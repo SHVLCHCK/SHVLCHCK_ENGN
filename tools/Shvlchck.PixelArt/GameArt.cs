@@ -1,5 +1,5 @@
 // 261227_code
-// 261228_documentation
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.PixelArt.Figures;
 using Shvlchck.PixelArt.People;
@@ -14,7 +14,7 @@ namespace Shvlchck.PixelArt;
 internal static class GameArt
 {
     /// <summary>Draws and saves all pictures, and the files that say where each one is.</summary>
-    /// <param name="gameFolder">The folder of the game, such as <c>games/prototypes/DeepSett</c>.</param>
+    /// <param name="gameFolder">The folder of the game, such as <c>games/prototypes/ActionRoguelite</c>.</param>
     /// <returns>The data folder with the pictures.</returns>
     /// <exception cref="ShvlchckException">Thrown when a text file has a mistake.</exception>
     public static string Save(string gameFolder)

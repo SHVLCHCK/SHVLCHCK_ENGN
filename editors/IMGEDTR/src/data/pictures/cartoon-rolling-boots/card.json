@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon rolling boots",
+  "about": "Two red boots on wheels.",
+  "kind": "thing",
+  "themes": ["treasure"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 209, "height": 168 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

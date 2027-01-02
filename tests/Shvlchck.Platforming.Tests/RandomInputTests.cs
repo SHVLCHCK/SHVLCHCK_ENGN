@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
@@ -33,7 +33,7 @@ public sealed class RandomInputTests
     [InlineData(5, 100f)]
     public void TheCharacterIsNeverInsideTheGroundOfTheRoom(int seed, float speed)
     {
-        PlatformerFeel feel = CreateFastFeel(speed);
+        PlatformerSettings feel = CreateFastFeel(speed);
 
         AssertStaysOutOfGround(Room, feel, new Vector2(1.5f, 1f), new Random(seed), steps: 10_000);
     }
@@ -52,12 +52,12 @@ public sealed class RandomInputTests
         while (playedMaps < 40)
         {
             TileMap map = CreateRandomMap(random);
-            PlatformerFeel feel = CreateFastFeel(random.Next(3, 60)) with
+            PlatformerSettings feel = CreateFastFeel(random.Next(3, 60)) with
             {
-                Size = new CharacterSize { TilesWide = width, TilesHigh = height },
+                Box = new BoxSize { TilesWide = width, TilesHigh = height },
             };
 
-            if (FindRoom(map, feel.Size, random) is Vector2 start)
+            if (FindRoom(map, feel.Box, random) is Vector2 start)
             {
                 AssertStaysOutOfGround(map, feel, start, random, StepsPerMap);
                 playedMaps++;
@@ -66,7 +66,7 @@ public sealed class RandomInputTests
     }
 
     /// <summary>Each button stays as it is for some steps, as with a person.</summary>
-    private static void AssertStaysOutOfGround(TileMap map, PlatformerFeel feel, Vector2 start, Random random, int steps)
+    private static void AssertStaysOutOfGround(TileMap map, PlatformerSettings feel, Vector2 start, Random random, int steps)
     {
         TestRunner runner = new(map, feel, start.X, start.Y);
         List<string> lastInputs = [];
@@ -83,7 +83,7 @@ public sealed class RandomInputTests
             {
                 runner.Hold(1, direction, jump, down);
 
-                if (GroundCheck.IsInsideGround(map, feel.Size.TilesWide, feel.Size.TilesHigh, runner.Feet))
+                if (GroundCheck.IsInsideGround(map, feel.Box.TilesWide, feel.Box.TilesHigh, runner.Feet))
                 {
                     Assert.Fail(
                         $"The feet are at {runner.Feet} after step {step}, in:\n{Describe(map)}\nThe last inputs were:\n"
@@ -99,7 +99,7 @@ public sealed class RandomInputTests
         }
     }
 
-    private static PlatformerFeel CreateFastFeel(float speed)
+    private static PlatformerSettings CreateFastFeel(float speed)
     {
         return TestFeel.WithSpeed(speed) with
         {
@@ -126,7 +126,7 @@ public sealed class RandomInputTests
         return new TileMap(tiles, []);
     }
 
-    private static Vector2? FindRoom(TileMap map, CharacterSize size, Random random)
+    private static Vector2? FindRoom(TileMap map, BoxSize size, Random random)
     {
         for (int attempt = 0; attempt < 50; attempt++)
         {

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 
@@ -8,11 +8,11 @@ namespace Shvlchck.Finds;
 public sealed record ThingEntry
 {
     /// <summary>Gets the name that the player sees.</summary>
-    [DataValue("The name that the player sees.", Pattern = FindsRules.TextPattern, PatternMeaning = FindsRules.TextPatternMeaning)]
+    [DataValue("The name that the player sees.", Pattern = FindsFile.TextPattern, PatternMeaning = FindsFile.TextPatternMeaning)]
     public required string Name { get; init; }
 
     /// <summary>Gets a sentence about it.</summary>
-    [DataValue("A sentence about it.", Pattern = FindsRules.TextPattern, PatternMeaning = FindsRules.TextPatternMeaning)]
+    [DataValue("A sentence about it.", Pattern = FindsFile.TextPattern, PatternMeaning = FindsFile.TextPatternMeaning)]
     public required string About { get; init; }
 
     /// <summary>Gets whether more than one can be carried. Without it, a second one is lost.</summary>
@@ -33,11 +33,11 @@ public abstract record LockEntry
 
     /// <summary>Gets the facts that all have to be set, or null.</summary>
     [DataValue(
-        "The facts that all have to be set before it opens.", Pattern = FindsRules.NamePattern, PatternMeaning = FindsRules.NamePatternMeaning)]
+        "The facts that all have to be set before it opens.", Pattern = FindsFile.NamePattern, PatternMeaning = FindsFile.NamePatternMeaning)]
     public IReadOnlyList<string>? NeedsFacts { get; init; }
 
     /// <summary>Gets what the game can say when it stays shut, or null.</summary>
-    [DataValue("What the game can say when it stays shut.", Pattern = FindsRules.TextPattern, PatternMeaning = FindsRules.TextPatternMeaning)]
+    [DataValue("What the game can say when it stays shut.", Pattern = FindsFile.TextPattern, PatternMeaning = FindsFile.TextPatternMeaning)]
     public string? LockedSays { get; init; }
 }
 
@@ -49,7 +49,7 @@ public sealed record ChestEntry : LockEntry
     public IReadOnlyDictionary<string, int>? Holds { get; init; }
 
     /// <summary>Gets the facts that opening it sets, or null.</summary>
-    [DataValue("The facts that opening it sets.", Pattern = FindsRules.NamePattern, PatternMeaning = FindsRules.NamePatternMeaning)]
+    [DataValue("The facts that opening it sets.", Pattern = FindsFile.NamePattern, PatternMeaning = FindsFile.NamePatternMeaning)]
     public IReadOnlyList<string>? Sets { get; init; }
 }
 

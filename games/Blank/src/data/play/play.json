@@ -1,0 +1,6 @@
+{
+  "$schema": "../../schemas/play.schema.json",
+  "formatVersion": 1,
+  "topText": "This is the place for your game.",
+  "helpText": "Pause: {pause}."
+}

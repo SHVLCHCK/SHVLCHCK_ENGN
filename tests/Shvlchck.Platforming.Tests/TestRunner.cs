@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.TileMaps;
@@ -11,16 +11,16 @@ internal sealed class TestRunner
     private readonly PlatformerCharacter character;
     private bool wasJumpHeld;
 
-    public TestRunner(TileMap map, PlatformerFeel feel, float x, float y, int stepsPerSecond = TestFeel.StepsPerSecond)
+    public TestRunner(TileMap map, PlatformerSettings feel, float x, float y, int stepsPerSecond = TestFeel.StepsPerSecond)
     {
         Assert.Null(feel.FindMistake(stepsPerSecond));
-        Assert.True(TileBox.Fits(map, feel.Size.TilesWide, feel.Size.TilesHigh, new Vector2(x, y)));
+        Assert.True(TileBox.Fits(map, feel.Box.TilesWide, feel.Box.TilesHigh, new Vector2(x, y)));
         character = new PlatformerCharacter(map, feel, new Vector2(x, y), stepsPerSecond);
     }
 
     public Vector2 Feet => character.Feet;
 
-    public Vector2 Speed => character.Speed;
+    public Vector2 Speed => character.Velocity;
 
     public bool IsOnGround => character.IsOnGround;
 

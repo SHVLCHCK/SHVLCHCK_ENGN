@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.PixelArt;
 
 /// <summary>What every movement has, whether a person or a small figure moves.</summary>
@@ -18,6 +18,16 @@ internal interface IMotionTiming
     NextMotion? Next { get; }
 
     IReadOnlyList<Moment> Moments { get; }
+}
+
+/// <summary>What follows from the times of a movement.</summary>
+internal static class MotionTiming
+{
+    /// <summary>Says how many pictures are shown in a second, at the usual speed when that depends on the distance.</summary>
+    public static float GetUsualFramesPerSecond(this IMotionTiming motion)
+    {
+        return motion.FramesPerSecond ?? motion.PixelsPerSecond!.Value / motion.PixelsPerFrame!.Value;
+    }
 }
 
 /// <summary>Finds the mistakes in the times of a movement that no schema can find.</summary>

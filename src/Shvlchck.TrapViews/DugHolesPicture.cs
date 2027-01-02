@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -47,8 +47,8 @@ public sealed class DugHolesPicture
         soil.AddStrip(CreateRing(reach + (look.RimWidth / 2f), look.RimHeight, 1f, Unevenness / 2f), CreateRing(reach, 0f, 0.55f, 0f));
         dark.AddStrip(CreateRing(reach, 0f, 1f, 0f), CreateRing(reach * 0.72f, 0f, 0.35f, 0f));
         dark.AddStrip(CreateRing(reach * 0.72f, 0f, 0.35f, 0f), CreateRing(0f, 0f, 0.1f, 0f));
-        rim = new MeshInstance(graphics.CreateMesh(soil.Create()), graphics.CreateTexture(Image.Load(data, look.Rim)));
-        inside = new MeshInstance(graphics.CreateMesh(dark.Create()), new Material { Color = look.Inside, Roughness = 1f });
+        rim = new MeshInstance(graphics.CreateMesh(soil.Build()), graphics.CreateTexture(Image.Load(data, look.Rim)));
+        inside = new MeshInstance(graphics.CreateMesh(dark.Build()), new Material { Color = look.Inside, Roughness = 1f });
     }
 
     /// <summary>Forgets all holes, because another room begins.</summary>
@@ -59,10 +59,10 @@ public sealed class DugHolesPicture
 
     /// <summary>Lets new holes open and old ones close.</summary>
     /// <param name="holes">The holes that are there, from <see cref="DugHoles.All"/>.</param>
-    /// <param name="seconds">How long the step is.</param>
-    public void Step(ReadOnlySpan<DugHole> holes, float seconds)
+    /// <param name="stepSeconds">How long the step is.</param>
+    public void Step(ReadOnlySpan<DugHole> holes, float stepSeconds)
     {
-        float part = seconds / look.SecondsToOpen;
+        float part = stepSeconds / look.SecondsToOpen;
 
         for (int index = shown.Count - 1; index >= 0; index--)
         {

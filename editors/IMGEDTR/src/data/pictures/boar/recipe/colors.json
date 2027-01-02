@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "boarFur": { "line": "#20130f", "dark": "#4a2c22", "middle": "#724636", "light": "#9c6a50" },
+    "boarMane": { "line": "#150d0c", "dark": "#2a1916", "middle": "#432821", "light": "#694437" },
+    "boarSnout": { "line": "#5c2f2a", "dark": "#a0685c", "middle": "#c99080", "light": "#e6b5a4" },
+    "boarEye": { "line": "#4a3408", "dark": "#b08018", "middle": "#eebc30", "light": "#ffdd55" },
+    "tusk": { "line": "#6b5a3c", "dark": "#c7b48c", "middle": "#efe3c4", "light": "#fffaea" },
+    "hoof": { "line": "#0f0c14", "dark": "#1d1719", "middle": "#352a2a", "light": "#574743" }
+  }
+}

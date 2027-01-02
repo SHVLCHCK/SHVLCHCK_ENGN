@@ -74,9 +74,10 @@ public sealed class PlayerFilesTests : IDisposable
 
         Assert.Equal(3, Read()?.Lives);
 
+        // What is left could be a file that somebody else put there, so it stays.
         Write(FirstSave with { Lives = 2 });
         Assert.Equal(2, Read()?.Lives);
-        Assert.Equal([SavePath], GetAllFiles());
+        Assert.Equal([SavePath, SavePath + "~unfinished"], GetAllFiles().Order(StringComparer.Ordinal));
     }
 
     [Fact]

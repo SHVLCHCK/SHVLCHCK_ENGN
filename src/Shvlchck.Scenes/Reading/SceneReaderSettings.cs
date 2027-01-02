@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -7,7 +7,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Scenes;
 
 /// <summary>How long a finished line stays when the story goes on by itself, for data files.</summary>
-public sealed record SelfReadingStyle
+public sealed record SelfReadingSettings
 {
     /// <summary>Gets the pause after every line, in seconds. It begins when the voice is silent.</summary>
     [DataValue("The pause after every line, in seconds. It begins when the voice is silent.", Minimum = 0, Maximum = 60)]
@@ -31,7 +31,7 @@ public sealed record SceneReaderSettings
     public required Font Font { get; init; }
 
     /// <summary>Gets how long a line stays when the story goes on by itself.</summary>
-    public required SelfReadingStyle SelfReading { get; init; }
+    public required SelfReadingSettings SelfReading { get; init; }
 
     /// <summary>Gets how often <see cref="SceneReader.Step"/> is called in a second, as in the <c>game.json</c> of the game.</summary>
     public required int StepsPerSecond { get; init; }

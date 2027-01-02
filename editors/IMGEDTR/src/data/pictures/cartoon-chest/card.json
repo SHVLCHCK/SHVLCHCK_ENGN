@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon chest",
+  "about": "A wooden treasure chest with iron bands, shut, and open with gold in it.",
+  "kind": "thing",
+  "themes": ["treasure", "cellar", "burrow"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 126, "height": 148 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

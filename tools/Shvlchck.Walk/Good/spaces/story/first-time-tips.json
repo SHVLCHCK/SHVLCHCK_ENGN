@@ -1,0 +1,139 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "story/first-time-tips",
+      "selectedPlace": "story/first-time-tips",
+      "selectedState": "built",
+      "topText": "Tip: Walk with {move-up}, {move-left}, {move-down} and {move-right}.\nRead: {use}, or click.",
+      "player.x": "3.5",
+      "player.y": "8",
+      "left": "5",
+      "tips.areOn": "true",
+      "tips.current": "walk",
+      "tips.read": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Left stick up",
+    "state": {
+      "screen": "playing",
+      "space": "story/first-time-tips",
+      "selectedPlace": "story/first-time-tips",
+      "selectedState": "built",
+      "topText": "Tip: Walk with {move-up}, {move-left}, {move-down} and {move-right}.\nRead: {use}, or click.",
+      "player.x": "3.5",
+      "player.y": "9.49",
+      "left": "5",
+      "tips.areOn": "true",
+      "tips.current": "walk",
+      "tips.read": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left stick left",
+    "state": {
+      "screen": "playing",
+      "space": "story/first-time-tips",
+      "selectedPlace": "story/first-time-tips",
+      "selectedState": "built",
+      "topText": "Tip: Walk with {move-up}, {move-left}, {move-down} and {move-right}.\nRead: {use}, or click.",
+      "player.x": "2.01",
+      "player.y": "9.59",
+      "left": "5",
+      "tips.areOn": "true",
+      "tips.current": "walk",
+      "tips.read": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Left stick down",
+    "state": {
+      "screen": "playing",
+      "space": "story/first-time-tips",
+      "selectedPlace": "story/first-time-tips",
+      "selectedState": "built",
+      "topText": "Tip: Walk with {move-up}, {move-left}, {move-down} and {move-right}.\nRead: {use}, or click.",
+      "player.x": "1.91",
+      "player.y": "8.1",
+      "left": "5",
+      "tips.areOn": "true",
+      "tips.current": "walk",
+      "tips.read": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Left stick right",
+    "state": {
+      "screen": "playing",
+      "space": "story/first-time-tips",
+      "selectedPlace": "story/first-time-tips",
+      "selectedState": "built",
+      "topText": "Tip: Walk with {move-up}, {move-left}, {move-down} and {move-right}.\nRead: {use}, or click.",
+      "player.x": "3.4",
+      "player.y": "8",
+      "left": "5",
+      "tips.areOn": "true",
+      "tips.current": "walk",
+      "tips.read": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "A button",
+    "state": {
+      "screen": "playing",
+      "space": "story/first-time-tips",
+      "selectedPlace": "story/first-time-tips",
+      "selectedState": "built",
+      "topText": "Walk around. Each tip shows once, when you need it. You have read 1 of 5.",
+      "player.x": "3.5",
+      "player.y": "8",
+      "left": "5",
+      "tips.areOn": "true",
+      "tips.current": "nothing",
+      "tips.read": "walk",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "Y button",
+    "state": {
+      "screen": "playing",
+      "space": "story/first-time-tips",
+      "selectedPlace": "story/first-time-tips",
+      "selectedState": "built",
+      "topText": "The tips are turned off.",
+      "player.x": "3.5",
+      "player.y": "8",
+      "left": "5",
+      "tips.areOn": "false",
+      "tips.current": "nothing",
+      "tips.read": "walk",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Back button",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "story/first-time-tips",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

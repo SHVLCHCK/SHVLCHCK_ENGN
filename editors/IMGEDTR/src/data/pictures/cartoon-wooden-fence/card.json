@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon wooden fence",
+  "about": "A picket fence with thick posts, a piece for every way it can go on, and a gate that opens.",
+  "kind": "fence",
+  "themes": ["village", "farm", "meadow"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 182, "height": 149 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

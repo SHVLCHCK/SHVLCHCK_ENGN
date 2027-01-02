@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -67,7 +67,7 @@ public sealed class CopiedEffectTests : IDisposable
         protected override void Load(GameDevices devices)
         {
             effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
-            effects.Start(Effect.Read(data, effectName), Vector3.Zero);
+            effects.Start(Effect.Load(data, effectName), Vector3.Zero);
         }
 
         protected override void Update(StepTime time, InputState input)

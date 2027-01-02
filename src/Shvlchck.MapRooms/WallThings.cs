@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -65,10 +65,10 @@ public static class WallThings
     /// <param name="pillars">The tiles that are pillars. Nothing else is placed on them.</param>
     /// <param name="keepFree">The tiles of walls that have to stay empty, such as those beside a door and behind a torch.</param>
     /// <param name="things">What there is.</param>
-    /// <param name="chance">A number that chooses the places.</param>
+    /// <param name="seed">A number that chooses the places.</param>
     /// <returns>The things at their places, in an order that is always the same.</returns>
     public static IReadOnlyList<PlacedWallThing> Place(
-        TileMap map, IReadOnlySet<(int Column, int Row)> pillars, IReadOnlySet<(int Column, int Row)> keepFree, IReadOnlyList<WallThing> things, int chance)
+        TileMap map, IReadOnlySet<(int Column, int Row)> pillars, IReadOnlySet<(int Column, int Row)> keepFree, IReadOnlyList<WallThing> things, int seed)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(pillars);
@@ -95,7 +95,7 @@ public static class WallThings
             while (column < map.Columns)
             {
                 // Only what fits at this place takes part, so a narrow piece of wall does not stay empty because of something wide.
-                WallThing? chosen = Choose([.. fitting.Where(thing => Fits(thing, column, row, place))], FindShare(column, row, (int)place, chance));
+                WallThing? chosen = Choose([.. fitting.Where(thing => Fits(thing, column, row, place))], FindShare(column, row, (int)place, seed));
 
                 if (chosen is null)
                 {

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/sacks/sacks.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "one": { "x": 0, "y": 0, "width": 36, "height": 40, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "two": { "x": 40, "y": 0, "width": 36, "height": 40, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "three": { "x": 80, "y": 0, "width": 36, "height": 46, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false }
+  }
+}

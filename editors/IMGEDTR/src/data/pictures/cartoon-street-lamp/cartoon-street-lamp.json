@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/cartoon-street-lamp/cartoon-street-lamp.png",
+  "pixelsPerTile": 96,
+  "pieces": {
+    "whole": { "x": 8, "y": 8, "width": 242, "height": 273, "below": 0 }
+  }
+}

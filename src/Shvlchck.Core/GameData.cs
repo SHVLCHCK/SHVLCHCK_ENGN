@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Reflection;
 using Shvlchck.Core.Changes;
 using Shvlchck.Core.Data;
@@ -93,6 +93,14 @@ public sealed class GameData : IDisposable
         return new GameData(new FolderSource(folder));
     }
 
+    /// <summary>Opens files that are only in memory.</summary>
+    /// <param name="files">The contents of each file, by its name with / between folders.</param>
+    /// <param name="description">Where they come from, for error messages.</param>
+    internal static GameData OpenFiles(IReadOnlyDictionary<string, byte[]> files, string description)
+    {
+        return new GameData(new MemorySource(files, description));
+    }
+
     /// <summary>Opens a pack file, which the pack command makes.</summary>
     /// <param name="path">The path of the file.</param>
     /// <returns>The data. The file stays open until you dispose it.</returns>
@@ -135,30 +143,30 @@ public sealed class GameData : IDisposable
 
     /// <summary>Reads and checks a JSON file.</summary>
     /// <typeparam name="T">The type that holds the file's contents.</typeparam>
-    /// <param name="name">The file's path from the data folder, such as "levels/first.json".</param>
+    /// <param name="fileName">The file's path from the data folder, such as "levels/first.json".</param>
     /// <param name="format">What the file must look like.</param>
     /// <returns>The contents.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing or has mistakes. The message lists all of them.
     /// </exception>
-    public T Read<T>(string name, DataFormat<T> format)
+    public T Read<T>(string fileName, DataFormat<T> format)
         where T : class
     {
         ArgumentNullException.ThrowIfNull(format);
-        return ReadChecked(() => format.Read(ReadBytes(name), Source.Describe(name), Index, DataErrorCodes.MistakeInFile));
+        return ReadChecked(() => format.Read(ReadBytes(fileName), Source.Describe(fileName), Index, DataErrorCodes.MistakeInFile));
     }
 
     /// <summary>Reads any file, such as a picture.</summary>
-    /// <param name="name">The file's path from the data folder, such as "art/ball.png".</param>
+    /// <param name="fileName">The file's path from the data folder, such as "art/ball.png".</param>
     /// <returns>The whole contents of the file.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when there is no file with exactly this name, or when the pack is damaged.
     /// </exception>
-    public byte[] ReadBytes(string name)
+    public byte[] ReadBytes(string fileName)
     {
-        ArgumentNullException.ThrowIfNull(name);
-        Index.ThrowIfMissing(name);
-        return Source.Read(name);
+        ArgumentNullException.ThrowIfNull(fileName);
+        Index.ThrowIfMissing(fileName);
+        return Source.Read(fileName);
     }
 
     /// <summary>
@@ -237,9 +245,9 @@ public sealed class GameData : IDisposable
     }
 
     /// <summary>Says where a file is, for error messages.</summary>
-    internal string Describe(string name)
+    internal string Describe(string fileName)
     {
-        return Source.Describe(name);
+        return Source.Describe(fileName);
     }
 
     /// <summary>Closes the pack file, if there is one.</summary>

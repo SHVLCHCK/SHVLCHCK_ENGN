@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Golden egg from the side",
+  "about": "A golden egg to find. It floats and shines.",
+  "kind": "thing",
+  "themes": ["treasure"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 64, "height": 80 },
+  "game": "Spadework",
+  "recipe": "sideFigure",
+  "shows": "floating"
+}

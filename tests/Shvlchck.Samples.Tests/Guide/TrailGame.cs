@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -41,20 +41,18 @@ internal sealed class TrailGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         ground = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(200f, 1f, 200f)));
 
-        snow = EffectWeather.Read(start.Data, "effects/footprints-in-snow.json");
+        snow = EffectWeather.Load(start.Data, "effects/footprints-in-snow.json");
         snow.Settle();
 
         memory = new GroundMemory(reach: 10f, cellSize: 0.025f);
-        footprints = EffectMarks.Read(start.Data, "effects/footprints-in-snow.json");
+        footprints = EffectMarks.Load(start.Data, "effects/footprints-in-snow.json");
         footprints.SetUp(memory);
 
         sounds = new SoundMaker(devices.Mixer);
-        stepInSnow = SoundRecipe.Read(start.Data, "effects/footprints-in-snow.json");
+        stepInSnow = SoundRecipe.Load(start.Data, "effects/footprints-in-snow.json");
     }
 
     protected override void Update(StepTime time, InputState input)

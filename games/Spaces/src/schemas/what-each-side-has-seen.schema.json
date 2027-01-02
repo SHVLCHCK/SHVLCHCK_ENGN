@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "what-each-side-has-seen",
+  "description": "A board game in which nobody sees the whole board.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "stepsPerTurn": {
+      "description": "How many steps each side has in a turn.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "tilesOfSight": {
+      "description": "How many tiles far both sides see.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "secondsPerStep": {
+      "description": "How long each step of the computer takes, in seconds.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 5
+    },
+    "brightnessOfRemembered": {
+      "description": "How bright a tile is that was seen before. 1 is as bright as one in sight.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "texts": {
+      "description": "The words.",
+      "type": "object",
+      "properties": {
+        "ownTurn": {
+          "description": "The line at the top in the turn of the player.",
+          "type": "string"
+        },
+        "otherTurn": {
+          "description": "The line at the top in the turn of the computer.",
+          "type": "string"
+        },
+        "theirView": {
+          "description": "The line at the top while the picture shows what the computer knows.",
+          "type": "string"
+        },
+        "over": {
+          "description": "The line at the top at the end. {other} is how many blocks the computer has.",
+          "type": "string"
+        },
+        "help": {
+          "description": "The line at the bottom. Names of actions in braces, such as {end-turn}, become keys.",
+          "type": "string"
+        },
+        "again": {
+          "description": "The line at the bottom after the end.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ownTurn",
+        "otherTurn",
+        "theirView",
+        "over",
+        "help",
+        "again"
+      ],
+      "additionalProperties": false
+    },
+    "takeSound": {
+      "description": "The sound when somebody in sight takes a block.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "map": {
+      "description": "The board. The sides begin at 'player' and 'computer', blocks lie at 'block', and doors are at 'door'.",
+      "type": "object",
+      "properties": {
+        "legend": {
+          "description": "What each character of the drawing in 'rows' is. A name here is one character that a US keyboard has, but not a space, a double quote or a backslash.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "The ground of the tile. A ledge holds only what comes from above. A slope is named after the way that it goes up. A steep one is one tile long. A gentle one is two tiles long, so its low half and its high half stand side by side.",
+                "enum": [
+                  "empty",
+                  "solid",
+                  "ledge",
+                  "steepUpRight",
+                  "steepUpLeft",
+                  "gentleUpRightLow",
+                  "gentleUpRightHigh",
+                  "gentleUpLeftLow",
+                  "gentleUpLeftHigh"
+                ]
+              },
+              "mark": {
+                "description": "A name for what is at the tile. The game decides which names it knows and what they mean. Leave it out for a tile that is only ground or empty.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "patternErrorMessage": "lowercase letters, digits and single hyphens, such as start"
+              }
+            },
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "description": "The map as a drawing made of text, with one text for each row of tiles, from the top to the bottom. Each character is a tile that 'legend' explains. All rows need the same number of characters.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "legend",
+        "rows"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "stepsPerTurn",
+    "tilesOfSight",
+    "secondsPerStep",
+    "brightnessOfRemembered",
+    "texts",
+    "takeSound",
+    "map"
+  ],
+  "additionalProperties": false
+}

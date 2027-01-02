@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -14,8 +14,7 @@ internal sealed unsafe class ImageRenderer : IDisposable
     private readonly GraphicsDevice device;
     private readonly ScreenSize size;
     private readonly SceneRenderer scene;
-    private readonly SdlGpuTexture* target;
-    private readonly SdlGpuTransferBuffer* transferBuffer;
+    private readonly ReadablePicture target;
     private bool isDisposed;
 
     public ImageRenderer(GraphicsDevice device, ScreenSize size, EdgeSmoothing? smoothing = null)
@@ -23,24 +22,11 @@ internal sealed unsafe class ImageRenderer : IDisposable
         this.device = device;
         this.size = size;
 
-        SdlGpuTextureCreateInfo createInfo = new()
-        {
-            Format = SdlGpuTextureFormat.Rgba8,
-            Usage = SdlGpuTextureUsages.ColorTarget,
-            Width = (uint)size.Width,
-            Height = (uint)size.Height,
-            LayerCountOrDepth = 1,
-            LevelCount = 1,
-        };
-
-        target = SdlGpu.CreateTexture(device.Handle, in createInfo);
-        SdlGpuError.ThrowIfNull(target, $"Could not make a {size.Width} by {size.Height} picture to draw on.");
-        transferBuffer = device.CreateTransferBuffer(SdlGpuTransferBufferUsage.Download, PixelsLength);
+        const SdlGpuTextureFormat Format = SdlGpuTextureFormat.Rgba8;
+        target = new ReadablePicture(device, size, Format);
         smoothing ??= EdgeSmoothing.Off;
-        scene = new SceneRenderer(device, createInfo.Format, smoothing.ChooseSampleCount(device, createInfo.Format));
+        scene = new SceneRenderer(device, Format, smoothing.ChooseSampleCount(device, Format));
     }
-
-    private int PixelsLength => size.Width * size.Height * Image.BytesPerPixel;
 
     /// <summary>Draws the frame and waits until the picture is ready.</summary>
     public Image Draw(Frame frame)
@@ -49,7 +35,7 @@ internal sealed unsafe class ImageRenderer : IDisposable
 
         try
         {
-            scene.Draw(commandBuffer, target, size, frame);
+            scene.Draw(commandBuffer, target.Texture, size, frame);
         }
         catch
         {
@@ -66,7 +52,7 @@ internal sealed unsafe class ImageRenderer : IDisposable
         using VideoPainter painter = new(device, picture.Size, SdlGpuTextureFormat.Rgba8);
         SdlGpuCommandBuffer* commandBuffer = device.StartCommands();
         painter.Upload(commandBuffer, picture);
-        painter.Draw(commandBuffer, target, size);
+        painter.Draw(commandBuffer, target.Texture, size);
         return Finish(commandBuffer);
     }
 
@@ -79,55 +65,13 @@ internal sealed unsafe class ImageRenderer : IDisposable
 
         isDisposed = true;
         scene.Dispose();
-        SdlGpu.ReleaseTransferBuffer(device.Handle, transferBuffer);
-        SdlGpu.ReleaseTexture(device.Handle, target);
+        target.Dispose();
     }
 
     private Image Finish(SdlGpuCommandBuffer* commandBuffer)
     {
-        AddDownload(commandBuffer);
-        SubmitAndWait(commandBuffer);
-        return ReadImage();
-    }
-
-    private void AddDownload(SdlGpuCommandBuffer* commandBuffer)
-    {
-        SdlGpuTextureRegion source = new()
-        {
-            Texture = target,
-            Width = (uint)size.Width,
-            Height = (uint)size.Height,
-            Depth = 1,
-        };
-        SdlGpuTextureTransferInfo destination = new() { TransferBuffer = transferBuffer };
-
-        SdlGpuCopyPass* copyPass = SdlGpu.BeginCopyPass(commandBuffer);
-        SdlGpu.DownloadFromTexture(copyPass, in source, in destination);
-        SdlGpu.EndCopyPass(copyPass);
-    }
-
-    private void SubmitAndWait(SdlGpuCommandBuffer* commandBuffer)
-    {
-        SdlGpuFence* fence = SdlGpu.SubmitCommandBufferAndAcquireFence(commandBuffer);
-        SdlGpuError.ThrowIfNull(fence, "Could not draw a picture.");
-        bool isDone = SdlGpu.WaitForFences(device.Handle, waitForAll: true, &fence, fenceCount: 1);
-
-        if (!isDone)
-        {
-            // Read SDL's error before cleaning up, because cleaning up can replace it.
-            Exception error = SdlGpuError.Create("The graphics card did not finish a picture.");
-            SdlGpu.ReleaseFence(device.Handle, fence);
-            throw error;
-        }
-
-        SdlGpu.ReleaseFence(device.Handle, fence);
-    }
-
-    private Image ReadImage()
-    {
+        ReadOnlySpan<PackedColor> drawnPixels = MemoryMarshal.Cast<byte, PackedColor>(target.SubmitAndRead(commandBuffer));
         Image image = new(size.Width, size.Height);
-        ReadOnlySpan<PackedColor> drawnPixels =
-            MemoryMarshal.Cast<byte, PackedColor>(GpuUpload.Map(device, transferBuffer, PixelsLength));
         Span<PackedColor> pixels = MemoryMarshal.Cast<byte, PackedColor>(image.Pixels);
 
         for (int index = 0; index < pixels.Length; index++)
@@ -135,7 +79,7 @@ internal sealed unsafe class ImageRenderer : IDisposable
             pixels[index] = drawnPixels[index].Unpremultiply();
         }
 
-        SdlGpu.UnmapTransferBuffer(device.Handle, transferBuffer);
+        target.EndReading();
         return image;
     }
 }

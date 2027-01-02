@@ -1,37 +1,38 @@
 {
   "title": "Manuals",
-  "intro": "Make a game or learn an editor. You can read the engine and editor manuals offline. The game links open GitHub.",
+  "intro": "Read the engine and editor manuals offline. Open a game on GitHub to learn how to play.",
   "startHeading": "Start here",
   "start": [
     {
       "manual": "editors/Shelf",
       "title": "Without typing commands",
-      "about": "Choose Starter to make a game or SFXEDTR to try an effect."
+      "about": "Use the shelf to make a game, explore Common Ground or open the picture and effects editors."
     },
     {
       "manual": ".",
       "title": "The engine's manual",
-      "about": "Make your first game, then learn each part of the engine."
+      "about": "Make a game, add a fight from Common Ground and try it with a short script."
     }
   ],
   "engineHeading": "The engine, page by page",
   "enginePages": {
-    "AI-Guide": "Build, check and export a small game with examples for people and AI agents.",
-    "Command-Line": "Find a command, its options and an example you can run.",
+    "AI-Guide": "Follow working examples from the first menu to fights, races, cards and saved games.",
+    "Command-Line": "Find commands and examples for creating, checking, running and exporting games.",
     "New-Game-Prompt": "Say what you want to play, and let an AI agent make the game.",
     "Engine-Systems": "See what the engine can do, what is still missing and how to ask for it.",
-    "Reading-a-Run": "Find out what happened in your game from pictures and reports, without watching it.",
+    "Reading-a-Run": "Use screenshots and a report to check when a ball reaches the edge.",
     "Dragging": "Let players pick things up and put them down, with a mouse, keys or a gamepad.",
     "Scenes": "Write a story in which the player's choices matter.",
     "Figures": "Draw large people and other figures from parts, and move them.",
+    "Pictures": "Find a picture by kind and see which characters are reserved.",
     "Voices": "Give a character a voice, time the mouth movements and fix pronunciation.",
-    "Exporting": "Turn your game into a program that you can give to others."
+    "Exporting": "Choose an optional intro, build a download and check what players receive."
   },
   "editorHeadings": {
     "SFXEDTR": "SFXEDTR, the special effects editor"
   },
   "morePagesHeading": "More pages",
-  "gamesHeading": "Games and test programs",
-  "gamesNote": "The manuals of these are on GitHub, so these links need a connection.",
+  "gamesHeading": "Games",
+  "gamesNote": "These links need an internet connection. The list of games on GitHub also leads to the archive.",
   "repositoryLink": "SHVLCHCK_ENGN on GitHub"
 }

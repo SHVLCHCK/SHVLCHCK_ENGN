@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../../schemas/painted-places.schema.json",
+  "formatVersion": 1,
+  "view": {
+    "width": 480,
+    "height": 270,
+    "secondsOfDark": 0.5,
+    "secondsOfLight": 0.8,
+    "secondsOfThings": 0.5,
+    "secondsOfTravel": 0.7,
+    "sway": 40,
+    "secondsOfSway": 0.4,
+    "speedOfPeople": 1,
+    "dimmedLight": 0.45,
+    "dimmedCorners": 0.4,
+    "secondsOfDimming": 0.4,
+    "calmAir": 0.3,
+    "haloStrength": 1.2,
+    "haloReach": 30
+  },
+  "pictures": {
+    "hill": {
+      "layers": [
+        { "picture": "sky.png", "speed": 0.05 },
+        { "picture": "hills.png", "speed": 0.4 },
+        { "picture": "ground.png", "speed": 0.9 }
+      ]
+    }
+  },
+  "things": {
+    "moon": { "picture": "hill", "layer": 0, "x": -60, "y": 185, "file": "moon.png" },
+    "door": { "picture": "hill", "layer": 2, "x": 112.5, "y": 45, "file": "door.png" },
+    "window": { "picture": "hill", "layer": 2, "x": 172.5, "y": 90, "file": "window.png" }
+  },
+  "lights": {
+    "day": { "light": "#ffffff" },
+    "night": { "light": "#39456e", "tint": "#e6ecff", "darkCorners": 0.4 }
+  },
+  "air": {
+    "fireflies": {
+      "look": {
+        "color": "#d8ff7a", "size": 3, "seconds": 5, "spread": 0, "speed": 14, "upwardSpeed": 6, "gravity": 0, "bendDegrees": 200, "fade": "even", "appearShare": 0.3,
+        "shine": 1, "halo": 0.7, "perSecond": 4
+      },
+      "from": { "left": -260, "bottom": 20, "width": 520, "height": 90 }
+    }
+  },
+  "places": {
+    "hill-by-day": { "picture": "hill", "light": "day", "things": [{ "thing": "door" }] },
+    "hill-at-night": {
+      "picture": "hill",
+      "light": "night",
+      "things": [
+        { "thing": "moon", "shine": 1, "halo": 0.5 },
+        { "thing": "door" },
+        { "thing": "window", "shine": 1, "halo": 0.6, "lamp": { "color": "#ffc860", "reach": 90, "strength": 0.7 } }
+      ],
+      "air": ["fireflies"]
+    }
+  }
+}

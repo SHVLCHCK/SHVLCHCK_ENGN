@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cards",
+  "description": "Which cards a deck has. What they do is a matter of the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "series": {
+      "description": "Cards that go through the same numbers in several groups, such as the four suits of a usual deck. Their names are like red-7.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "description": "The names of the groups, such as colors or suits. Each group has all the numbers.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lowestNumber": {
+            "description": "The first number of each group.",
+            "type": "integer",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "highestNumber": {
+            "description": "The last number of each group.",
+            "type": "integer",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "copies": {
+            "description": "How often each of these cards is in the deck.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "groups",
+          "lowestNumber",
+          "highestNumber",
+          "copies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "singles": {
+      "description": "Cards with names of their own, such as jokers.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name of the card, such as joker. The game finds it by this name.",
+            "type": "string"
+          },
+          "group": {
+            "description": "The color, suit or family that it belongs to. Left out, it has none.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Its number. Left out, it has none.",
+            "type": "integer",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "copies": {
+            "description": "How often it is in the deck.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "name",
+          "copies"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,153 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "story/painted-places",
+      "selectedPlace": "story/painted-places",
+      "selectedState": "built",
+      "topText": "A hill by day.",
+      "place": "hill-by-day",
+      "goal": "hill-by-day",
+      "things": "sun, house-door",
+      "near": "nothing",
+      "player": "0",
+      "facts": "",
+      "isDimmed": "false",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "story/painted-places",
+      "selectedPlace": "story/painted-places",
+      "selectedState": "built",
+      "topText": "A hill by day.",
+      "place": "hill-by-day",
+      "goal": "hill-by-day",
+      "things": "sun, house-door",
+      "near": "nothing",
+      "player": "-46.67",
+      "facts": "",
+      "isDimmed": "false",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "story/painted-places",
+      "selectedPlace": "story/painted-places",
+      "selectedState": "built",
+      "topText": "A hill by day.",
+      "place": "hill-by-day",
+      "goal": "hill-by-day",
+      "things": "sun, house-door",
+      "near": "nothing",
+      "player": "0",
+      "facts": "",
+      "isDimmed": "false",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "story/painted-places",
+      "selectedPlace": "story/painted-places",
+      "selectedState": "built",
+      "topText": "A hill by day.",
+      "place": "hill-by-day",
+      "goal": "hill-by-day",
+      "things": "sun, house-door",
+      "near": "nothing",
+      "player": "0",
+      "facts": "",
+      "isDimmed": "false",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "C",
+    "state": {
+      "screen": "playing",
+      "space": "story/painted-places",
+      "selectedPlace": "story/painted-places",
+      "selectedState": "built",
+      "topText": "The same hill in the evening. Only the light and the sun have changed.",
+      "place": "hill-in-the-evening",
+      "goal": "hill-in-the-evening",
+      "things": "sun, house-door",
+      "near": "nothing",
+      "player": "0",
+      "facts": "",
+      "isDimmed": "false",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "next-attack",
+    "control": "Q",
+    "state": {
+      "screen": "playing",
+      "space": "story/painted-places",
+      "selectedPlace": "story/painted-places",
+      "selectedState": "built",
+      "topText": "The same hill in the evening. Only the light and the sun have changed.",
+      "place": "hill-in-the-evening",
+      "goal": "hill-in-the-evening",
+      "things": "sun, house-door",
+      "near": "nothing",
+      "player": "0",
+      "facts": "",
+      "isDimmed": "true",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "walk-slowly",
+    "control": "Left Shift",
+    "state": {
+      "screen": "playing",
+      "space": "story/painted-places",
+      "selectedPlace": "story/painted-places",
+      "selectedState": "built",
+      "topText": "The same hill in the evening. Only the light and the sun have changed.",
+      "place": "hill-in-the-evening",
+      "goal": "hill-in-the-evening",
+      "things": "sun, house-door",
+      "near": "nothing",
+      "player": "53.67",
+      "facts": "",
+      "isDimmed": "true",
+      "isCalm": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "story/painted-places",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

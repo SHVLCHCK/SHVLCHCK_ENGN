@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [{ "needs": ["greeted-other"], "goTo": "again" }, { "needs": ["has-greeting"], "goTo": "greeting" }, { "goTo": "hello" }],
+  "parts": {
+    "hello": {
+      "lines": [{ "who": "Other green block", "says": "I have nothing to say yet. Talk to the block at the left first." }],
+      "goTo": "end"
+    },
+    "greeting": {
+      "lines": [
+        { "says": "You say hello from the other block." },
+        { "who": "Other green block", "says": "How nice! Say that I am well." }
+      ],
+      "goTo": "note"
+    },
+    "note": {
+      "sets": ["greeted-other"],
+      "lines": [{ "who": "Other green block", "says": "And come back whenever you like." }],
+      "goTo": "end"
+    },
+    "again": { "lines": [{ "who": "Other green block", "says": "Hello again." }], "goTo": "end" }
+  }
+}

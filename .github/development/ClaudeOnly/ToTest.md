@@ -14,6 +14,7 @@ Everything in SFXEDTR up to version 26.12.8.24 was tried on the PC and the Mac a
 | [The AI agent page](#the-ai-agent-page) | The new design of the shelf's page, with your changes |
 | [Start page](#start-page) | The page that links to all manuals |
 | [On the Mac](#on-the-mac) | After you push |
+| [The archive of prototypes](#the-archive-of-prototypes) | After you push and publish: play each download once |
 | [To decide](#to-decide) | No hurry |
 
 ## SFXEDTR on the PC
@@ -621,6 +622,32 @@ Push first. The steps for "Apple could not verify" are in the [shelf's manual](.
 - [ ] Move the app with Finder and try **Make portable** again. Is the folder `data` beside the app?
 - [ ] **Open the save folder**.
 - [ ] **How to play** from the title screen and from the pause, with keys and with a gamepad.
+
+## The archive of prototypes
+
+After you have pushed and published the release **prototypes-1**. Download each program from [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) and play it for a few minutes. They are fresh builds, and each one started for a few seconds without sound. Nobody has played them.
+
+- [ ] Does the page of the archive look right, and does a click on a cartridge open its page?
+- [ ] Fixin' (`Breakout.zip`)
+- [ ] Paddle Duel (`Pong.zip`)
+- [ ] Marble Run
+- [ ] Jukebox
+- [ ] Spadework
+- [ ] Deep Sett
+- [ ] Roadworks
+- [ ] Turned Earth
+- [ ] Call a Spade
+- [ ] Well, Spoken
+- [ ] Window
+- [ ] Mixed Scene
+- [ ] Many Sprites
+- [ ] Controls
+- [ ] Voices
+- [ ] Common Ground
+
+If you publish the engine's release **27.1.0.0** too:
+
+- [ ] Do `ActionRoguelite.zip`, `SFXEDTR.zip` and `Starter.zip` from its page start?
 
 ## The mini golf example
 

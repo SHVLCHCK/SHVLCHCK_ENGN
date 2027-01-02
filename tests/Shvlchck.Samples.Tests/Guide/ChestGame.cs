@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -36,7 +36,7 @@ internal sealed class ChestGame : Game, IInventoryGame
         page = new InventoryPage(grids, look, this);
 
         // They are made once, because the page asks for one in every frame.
-        hints = things.Things.ToDictionary(thing => thing.Key, thing => new InventoryHint(thing.Value.Name, thing.Value.Sentence));
+        hints = things.Things.ToDictionary(thing => thing.Key, thing => new InventoryHint(thing.Value.Name, thing.Value.About));
     }
 
     /// <summary>The chest could be shut, or too far away.</summary>

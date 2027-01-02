@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -28,9 +28,7 @@ internal sealed class VoiceGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
         font = Font.Load(start.Data, "fonts/plain.json", devices.Graphics);
         mixer = devices.Mixer;
         rumble = Sound.FromSamples("rumble", CreateRumble(), samplesPerSecond: 22050);

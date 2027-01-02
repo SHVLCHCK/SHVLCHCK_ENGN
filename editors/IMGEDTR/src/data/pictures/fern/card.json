@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Fern",
+  "about": "A low fern. It lies flat, so people walk over it.",
+  "kind": "plant",
+  "themes": ["forest"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 32, "height": 32 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

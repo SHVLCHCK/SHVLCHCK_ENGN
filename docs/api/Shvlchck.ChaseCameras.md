@@ -32,8 +32,10 @@ Construct `ChaseCamera(ChaseCameraSettings settings, Vector3 place, Vector3 head
 | --- | --- |
 | `void ChangeView(ChaseCameraSettings newSettings, Vector3 place)` | Installs new settings and snaps the view around `place` using the current heading. Null settings throw `ArgumentNullException`. Invalid settings throw `ArgumentException`. |
 | `void JumpTo(Vector3 place, Vector3 heading)` | Snaps the view and resets interpolation. Use after teleporting the target. A short horizontal heading uses negative Z. |
-| `void Follow(Vector3 place, Vector3 heading, Vector3 velocity, PhysicsWorld world, float seconds)` | Update once per game step. `place` and `heading` describe the object, and `velocity` is in meters per second. The camera looks along motion only when speed exceeds 5 m/s and its horizontal direction points partly forward. The physics world supplies surfaces for a ray test from the object toward the camera. On a hit, the camera moves within the obstruction distance minus 0.5 meters, with a minimum distance of 0.5 meters from the object. A closer wall can still block the view. Null world throws `ArgumentNullException`. Time outside 0.00001 to 1 second, including `NaN`, throws `ArgumentException`. |
+| `void Follow(Vector3 place, Vector3 heading, Vector3 velocity, PhysicsWorld world, float stepSeconds)` | Update once per game step. `place` and `heading` describe the object, and `velocity` is in meters per second. The camera looks along motion only when speed exceeds 5 m/s and its horizontal direction points partly forward. The physics world supplies surfaces for a ray test from the object toward the camera. On a hit, the camera moves within the obstruction distance minus 0.5 meters, with a minimum distance of 0.5 meters from the object. A closer wall can still block the view. Null world throws `ArgumentNullException`. Time outside 0.00001 to 1 second, including `NaN`, throws `ArgumentException`. |
 | `Camera GetCamera(float blend)` | Gets the perspective camera for drawing. Use `Frame.Blend`, where 0 is the previous step and 1 is the current step. The method reuses and updates the same camera, so use its result for the current draw. |
+
+*Not compiled.*
 
 ```csharp
 ChaseCamera chase = new(settings, position, heading);
@@ -42,6 +44,7 @@ chase.Follow(position, heading, velocity, world, stepSeconds);
 // During Draw.
 frame.UseCamera(chase.GetCamera(frame.Blend));
 ```
+
 ## ChaseCameraSettings
 
 [Source](../../src/Shvlchck.ChaseCameras/ChaseCameraSettings.cs) · [AI guide](../man/AI-Guide.md#a-camera-behind-the-car)

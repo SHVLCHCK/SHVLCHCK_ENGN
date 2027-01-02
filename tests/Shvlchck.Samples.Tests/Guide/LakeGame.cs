@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -28,12 +28,10 @@ internal sealed class LakeGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         box = devices.Graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
         shore = devices.Graphics.CreateMesh(CreateShore());
-        lake = EffectWater.Read(start.Data, "effects/mountain-lake.json");
+        lake = EffectWater.Load(start.Data, "effects/mountain-lake.json");
         lake.AddRings(LakeCorner, LakeSize, cellSize: 0.1f, IsWater);
         camera.LookFrom(new Vector3(0f, 3f, 11f), new Vector3(0f, 0f, -2f));
     }

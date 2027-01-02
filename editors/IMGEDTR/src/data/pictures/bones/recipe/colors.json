@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": { "bone": { "line": "#6f6556", "dark": "#b5a98f", "middle": "#dcd2ba", "light": "#f3ecda" } }
+}

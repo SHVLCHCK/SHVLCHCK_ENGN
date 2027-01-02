@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/pine/pine.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 76, "height": 142, "below": 8, "tilesWide": 1, "tilesDeep": 1, "isFlat": false }
+  }
+}

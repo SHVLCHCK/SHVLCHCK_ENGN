@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Flag from the side",
+  "about": "A flag for a checkpoint: down, on its way up, and waving.",
+  "kind": "thing",
+  "themes": ["meadow", "burrow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 64, "height": 80 },
+  "game": "Spadework",
+  "recipe": "sideFigure",
+  "shows": "waving"
+}

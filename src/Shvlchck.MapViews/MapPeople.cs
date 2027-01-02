@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -52,7 +52,7 @@ public sealed class MapPeople : IDisposable
             MapFigureLook look = looks.TryGetValue(person.Name, out MapFigureLook? found)
                 ? found
                 : throw MapViewErrorCodes.CreateError(lookFile, $"It does not say how '{person.Name}' looks. Add the name to the people.");
-            MapFigureAnimations animations = new(data, look.Animations, [Stand]);
+            MapFigureAnimations animations = MapFigureAnimations.Load(data, look.Animations, [Stand]);
             MapFigureMotion motion = new(animations, Stand, stepsPerSecond);
             motion.Restart(Stand, -Vector2.UnitY);
             people.Add((person, new MapFigurePicture(animations, look, graphics), motion));

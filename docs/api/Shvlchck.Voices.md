@@ -15,10 +15,11 @@ This library reads voice profiles and makes speech during playback. It reports t
 | [VoiceBank](#voicebank) | Loads voices and measures or checks lines. |
 | [SpeechPlayer](#speechplayer) | Plays lines and reports their progress. |
 | [SpokenWord](#spokenword) | Locates a word in the text and in time. |
-| [VoiceMode](#voicemode) | Sets what the player hears during speech. |
 | [Feeling](#feeling) | Adjusts pitch, speed, breath and volume for a line. |
 | [FeelingsFile](#feelingsfile) | Stores voice feelings by name. |
 | [PronunciationsFile](#pronunciationsfile) | Stores a spelling-to-sound dictionary. |
+
+[VoiceMode](Shvlchck.Core.md#voicemode) comes from Core.
 
 ## VoiceBank
 
@@ -30,12 +31,14 @@ Load this once for a set of voices. Share it between speech players.
 | --- | --- |
 | `string Name { get; }` | Relative path used to load the voices. |
 | `IReadOnlyList<string> VoiceNames { get; }` | Voice names in file order. |
-| `static VoiceBank Load(GameData data, string name, params ReadOnlySpan<string> pronunciationNames)` | Reads `voices.json` from any folder in the game data. The optional pronunciation paths are applied in order, with later entries taking precedence over earlier ones and the editor’s dictionary. Returns the bank. |
+| `static VoiceBank Load(GameData data, string fileName, params ReadOnlySpan<string> pronunciationNames)` | Reads `voices.json` from any folder in the game data. The optional pronunciation paths are applied in order, with later entries taking precedence over earlier ones and the editor’s dictionary. Returns the bank. |
 | `bool SaysWords(string voice)` | Whether the profile speaks words instead of murmuring. |
 | `IReadOnlyList<string> FindGuessedWords(string voice, string text)` | Finds words whose pronunciation is guessed, without duplicates. Returns an empty list for a murmuring voice. Digits can appear in the result. |
 | `float MeasureSeconds(string voice, string text, Feeling? feeling = null, VoiceMode mode = VoiceMode.WordsAndMurmurs)` | Measures a line in seconds without playing it. An omitted feeling leaves the profile as it is. Silent mode keeps the natural voice timing. |
 
 Voice names are matched without regard to case. These methods reject null required references with `ArgumentNullException`. Unknown voices throw `ShvlchckException` with code `SHV14003`. Loading with a different file name throws `SHV14002`. Bad voice or pronunciation data can throw `ShvlchckException` with code `SHV14001`, and game data can report its own read or format errors.
+
+*Not compiled.*
 
 ```csharp
 VoiceBank voices = VoiceBank.Load(data, "voices/voices.json", "voices/words.json");
@@ -66,6 +69,8 @@ Null text or voice throws `ArgumentNullException`. An unknown voice throws `Shvl
 
 `void Stop(float fadeSeconds = 0f)` marks the line as finished and asks for a fade-out. Pass 0 for a 0.01-second fade or up to 60 seconds. Repeating the call while a fade is active does not restart it. Times outside 0 to 60, including `NaN`, throw `ArgumentOutOfRangeException` even while idle.
 
+*Not compiled.*
+
 ```csharp
 SpeechPlayer speech = new(mixer, voices);
 speech.Say("badger", "Claws!", feeling: proud);
@@ -77,18 +82,6 @@ float openness = speech.MouthOpenness;
 [Source](../../src/Shvlchck.Voices/SpokenWord.cs) · [AI guide](../man/AI-Guide.md#speak-with-a-voice)
 
 Get this value from `SpeechPlayer.Words` or construct `SpokenWord(int Start, int Length, float Seconds)`. Its init-only properties describe a zero-based offset and span length in UTF-16 code units and a start time in seconds from the start of speech. A word can include punctuation. `int End { get; }` is the exclusive end offset, `Start + Length`. The generated `Deconstruct` outputs the three constructor values.
-
-## VoiceMode
-
-[Source](../../src/Shvlchck.Voices/VoiceMode.cs) · [AI guide](../man/AI-Guide.md#speak-with-a-voice)
-
-Set the mode on a speech player or pass it to duration measurement.
-
-| Value | Meaning |
-| --- | --- |
-| `WordsAndMurmurs = 0` | Each voice speaks as the voice editor made it: some say real words, and others murmur. |
-| `OnlyMurmurs = 1` | Everybody murmurs, also a voice that could say real words. |
-| `Silent = 2` |  Nobody is heard. A line still takes its time, so that text and mouths can follow it. The music does not get quieter.  |
 
 ## Feeling
 
@@ -103,6 +96,8 @@ Read this record from game data or initialize it for a line. Each init-only floa
 | `float? Breath` | Additive breath change from −1 to 1. Resulting breath is limited to 0 through 1. |
 | `float? Volume` | Loudness multiplier from 0 to 2. |
 
+*Not compiled.*
+
 ```csharp
 Feeling proud = new() { Pitch = 1.1f, Speed = 0.9f };
 ```
@@ -112,6 +107,8 @@ Feeling proud = new() { Pitch = 1.1f, Speed = 0.9f };
 [Source](../../src/Shvlchck.Voices/FeelingsFile.cs) · [AI guide](../man/AI-Guide.md#speak-with-a-voice)
 
 Read it with `GameData.Read` using `static DataFormat<FeelingsFile> Format { get; }`. The [schema](../../schemas/feelings.schema.json) describes the file. Its required `IReadOnlyDictionary<string, Feeling> Feelings { get; init; }` maps names to adjustments. A game can also initialize the record in code.
+
+*Not compiled.*
 
 ```csharp
 Feeling proud = data.Read("voices/feelings.json", FeelingsFile.Format).Feelings["proud"];

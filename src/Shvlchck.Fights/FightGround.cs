@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -53,7 +53,7 @@ internal sealed class FightGround(Func<Vector2, Vector2, bool>? isLineFree)
     /// <summary>It is enough when the middle or the nearest place of the body can be reached.</summary>
     public bool CanReach(Vector2 from, Fighter target)
     {
-        return IsLineFree(from, target.Middle) || IsLineFree(from, target.Rectangle.FindNearest(from));
+        return IsLineFree(from, target.Center) || IsLineFree(from, target.Rectangle.FindNearest(from));
     }
 
     /// <summary>Gives the direction from one place to another, one tile long.</summary>

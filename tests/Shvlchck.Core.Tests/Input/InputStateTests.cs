@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261226_documentation
 using System.Numerics;
 
@@ -131,5 +131,21 @@ public sealed class InputStateTests
     private void Advance(float jump)
     {
         input.Advance([jump, 0f], null, Screen);
+    }
+
+    [Theory]
+    [InlineData(0f, 0f, 0f, 0f, 0f, 0f)]
+    [InlineData(1f, 0f, 0f, 1f, -0.7071f, 0.7071f)]
+    [InlineData(0f, 0.5f, 0.25f, 0f, 0.5f, -0.25f)]
+    [InlineData(1f, 1f, 0f, 1f, 0f, 1f)]
+    public void FourActionsGiveAWayThatIsAtMostOneLong(float left, float right, float down, float up, float expectedX, float expectedY)
+    {
+        InputState keys = new(["left", "right", "down", "up"]);
+        keys.Advance([left, right, down, up], mousePosition: null, Screen);
+
+        Vector2 way = keys.GetDirection("left", "right", "down", "up");
+
+        Assert.Equal(expectedX, way.X, 0.0001f);
+        Assert.Equal(expectedY, way.Y, 0.0001f);
     }
 }

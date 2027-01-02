@@ -1,0 +1,118 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/what-each-side-has-seen",
+      "selectedPlace": "the-computers-turn/what-each-side-has-seen",
+      "selectedState": "built",
+      "topText": "Your turn. Take the yellow blocks, and open brown doors.  Steps left: 4.\nYou have 0. How many the computer has is a secret.",
+      "stepsLeft": "4",
+      "blocks": "0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "W",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/what-each-side-has-seen",
+      "selectedPlace": "the-computers-turn/what-each-side-has-seen",
+      "selectedState": "built",
+      "topText": "Your turn. Take the yellow blocks, and open brown doors.  Steps left: 3.\nYou have 0. How many the computer has is a secret.",
+      "stepsLeft": "3",
+      "blocks": "0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "A",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/what-each-side-has-seen",
+      "selectedPlace": "the-computers-turn/what-each-side-has-seen",
+      "selectedState": "built",
+      "topText": "Your turn. Take the yellow blocks, and open brown doors.  Steps left: 2.\nYou have 0. How many the computer has is a secret.",
+      "stepsLeft": "2",
+      "blocks": "0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "S",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/what-each-side-has-seen",
+      "selectedPlace": "the-computers-turn/what-each-side-has-seen",
+      "selectedState": "built",
+      "topText": "Your turn. Take the yellow blocks, and open brown doors.  Steps left: 1.\nYou have 0. How many the computer has is a secret.",
+      "stepsLeft": "1",
+      "blocks": "0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "D",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/what-each-side-has-seen",
+      "selectedPlace": "the-computers-turn/what-each-side-has-seen",
+      "selectedState": "built",
+      "topText": "The computer's turn.\nYou have 0. How many the computer has is a secret.",
+      "stepsLeft": "3",
+      "blocks": "0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "end-turn",
+    "control": "T",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/what-each-side-has-seen",
+      "selectedPlace": "the-computers-turn/what-each-side-has-seen",
+      "selectedState": "built",
+      "topText": "The computer's turn.\nYou have 0. How many the computer has is a secret.",
+      "stepsLeft": "2",
+      "blocks": "0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "next-attack",
+    "control": "Q",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/what-each-side-has-seen",
+      "selectedPlace": "the-computers-turn/what-each-side-has-seen",
+      "selectedState": "built",
+      "topText": "This is what the computer knows.  Steps left: 1.",
+      "stepsLeft": "1",
+      "blocks": "0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "the-computers-turn/what-each-side-has-seen",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

@@ -1,0 +1,91 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 5,
+  "things": {
+    "one": {
+      "width": 36,
+      "height": 40,
+      "below": 6,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [1, 6, 10, 4],
+      "layers": [
+        {
+          "material": "sackCloth",
+          "shape": "area",
+          "points": [[-7, 6], [-4, 4.5], [4, 4.5], [7, 6], [7.4, 13], [5, 18], [2, 19.6], [4, 23], [-4, 23], [-2, 19.6], [-5, 18], [-7.4, 13]],
+          "isRound": true
+        },
+        { "material": "bark", "shape": "line", "points": [[-3, 19.6], [3, 19.6]], "thickness": 1.4, "tone": "dark" },
+        { "material": "sackCloth", "shape": "line", "points": [[-2, 9], [1, 13]], "thickness": 1, "tone": "dark" }
+      ]
+    },
+    "two": {
+      "width": 36,
+      "height": 40,
+      "below": 6,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [1, 7, 15, 5],
+      "layers": [
+        {
+          "material": "sackCloth",
+          "shape": "area",
+          "points": [[-14, 8], [-11, 6.5], [-3, 6.5], [0, 8], [0.4, 15], [-2, 20], [-5, 21.6], [-3, 25], [-11, 25], [-9, 21.6], [-12, 20], [-14.4, 15]],
+          "isRound": true
+        },
+        { "material": "bark", "shape": "line", "points": [[-10, 21.6], [-4, 21.6]], "thickness": 1.4, "tone": "dark" },
+        { "material": "sackCloth", "shape": "line", "points": [[-9, 11], [-6, 15]], "thickness": 1, "tone": "dark" },
+        {
+          "material": "sackCloth",
+          "shape": "area",
+          "points": [[0, 5], [3, 3.5], [11, 3.5], [14, 5], [14.4, 12], [12, 17], [9, 18.6], [11, 22], [3, 22], [5, 18.6], [2, 17], [-0.4, 12]],
+          "isRound": true
+        },
+        { "material": "bark", "shape": "line", "points": [[4, 18.6], [10, 18.6]], "thickness": 1.4, "tone": "dark" },
+        { "material": "sackCloth", "shape": "line", "points": [[5, 8], [8, 12]], "thickness": 1, "tone": "dark" }
+      ]
+    },
+    "three": {
+      "width": 36,
+      "height": 46,
+      "below": 6,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [1, 7, 16, 5],
+      "layers": [
+        {
+          "material": "sackCloth",
+          "shape": "area",
+          "points": [[-15, 7], [-12, 5.5], [-4, 5.5], [-1, 7], [-0.6, 14], [-3, 19], [-6, 20.6], [-4, 24], [-12, 24], [-10, 20.6], [-13, 19], [-15.4, 14]],
+          "isRound": true
+        },
+        { "material": "bark", "shape": "line", "points": [[-11, 20.6], [-5, 20.6]], "thickness": 1.4, "tone": "dark" },
+        { "material": "sackCloth", "shape": "line", "points": [[-10, 10], [-7, 14]], "thickness": 1, "tone": "dark" },
+        {
+          "material": "sackCloth",
+          "shape": "area",
+          "points": [[1, 7], [4, 5.5], [12, 5.5], [15, 7], [15.4, 14], [13, 19], [10, 20.6], [12, 24], [4, 24], [6, 20.6], [3, 19], [0.6, 14]],
+          "isRound": true
+        },
+        { "material": "bark", "shape": "line", "points": [[5, 20.6], [11, 20.6]], "thickness": 1.4, "tone": "dark" },
+        { "material": "sackCloth", "shape": "line", "points": [[6, 10], [9, 14]], "thickness": 1, "tone": "dark" },
+        {
+          "material": "sackCloth",
+          "shape": "area",
+          "points": [[-7, 16], [-4, 14.5], [4, 14.5], [7, 16], [7.4, 23], [5, 28], [2, 29.6], [4, 33], [-4, 33], [-2, 29.6], [-5, 28], [-7.4, 23]],
+          "isRound": true
+        },
+        { "material": "bark", "shape": "line", "points": [[-3, 29.6], [3, 29.6]], "thickness": 1.4, "tone": "dark" },
+        { "material": "sackCloth", "shape": "line", "points": [[-2, 19], [1, 23]], "thickness": 1, "tone": "dark" }
+      ]
+    }
+  }
+}

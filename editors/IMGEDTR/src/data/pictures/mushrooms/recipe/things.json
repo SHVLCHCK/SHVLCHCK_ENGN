@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 32,
+      "height": 32,
+      "below": 0,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": true,
+      "hasLine": false,
+      "layers": [
+        { "material": "bone", "shape": "letters", "points": [[-9, 19]], "rows": [".mm", "mmd", "mmd", "ddd"] },
+        { "material": "mushroom", "shape": "letters", "points": [[-12, 25]], "rows": ["..mmmm..", ".mLmmLm.", "mmmmmmmd", "dmmLmmdd", ".dddddd."] },
+        { "material": "bone", "shape": "letters", "points": [[5, 11]], "rows": ["mm", "md", "dd"] },
+        { "material": "mushroom", "shape": "letters", "points": [[3, 15]], "rows": [".mmm.", "mLmmd", "ddddd"] },
+        { "material": "bone", "shape": "letters", "points": [[3, 25]], "rows": ["m", "d"] },
+        { "material": "mushroom", "shape": "letters", "points": [[2, 27]], "rows": ["mLm", "ddd"] }
+      ]
+    }
+  }
+}

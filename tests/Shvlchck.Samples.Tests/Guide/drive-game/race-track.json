@@ -1,0 +1,65 @@
+{
+  "formatVersion": 1,
+  "track": { "startPoint": "start", "startMeters": 30, "checkpoints": 6, "checkpointReach": 4, "wrongWaySpeed": 3, "wrongWaySeconds": 1 },
+  "roadside": {
+    "seed": 5,
+    "leastSolidGap": 3,
+    "kinds": {
+      "post": { "width": 0.25, "height": 1 },
+      "arrow": { "width": 2.4, "height": 1.6, "depth": 0.15 },
+      "tree": { "width": 1.6, "height": 6, "sizeVariation": 0.3, "solid": { "width": 1.6, "surface": "brick" } }
+    },
+    "cornerSigns": { "kind": "arrow", "mostRadius": 30, "count": 3, "gap": 8, "distance": 3 },
+    "rows": [{ "kinds": ["post"], "side": "both", "gap": 16, "distance": 0.8 }],
+    "groups": [{ "kinds": ["tree"], "count": 60, "nearest": 8, "farthest": 40, "together": 5, "spread": 12 }]
+  },
+  "colors": { "post": "#ffffff", "arrow": "#f2c14e", "tree": "#4f7a3a" },
+  "map": {
+    "size": 190,
+    "margin": 50,
+    "roadWidth": 6,
+    "edgeWidth": 3,
+    "dotSize": 11,
+    "playerDotSize": 15,
+    "road": "#e6e9f2",
+    "edge": "#10141fc0",
+    "startLine": "#f2c14e",
+    "playerRing": "#ffffff"
+  },
+  "dial": {
+    "radius": 88,
+    "margin": 50,
+    "speedPerMeter": 3.6,
+    "unit": "km/h",
+    "gearText": "Gear {gear}",
+    "reverseText": "Reverse",
+    "mostSpeed": 160,
+    "markStep": 20,
+    "highSpeed": 130,
+    "numberHeight": 52,
+    "smallHeight": 22,
+    "face": "#10141fb0",
+    "marks": "#dfe4f0",
+    "highMarks": "#ff8a5c",
+    "needle": "#ffd257",
+    "text": "#ffffff"
+  },
+  "signs": {
+    "placeText": "Place {place} of {cars}",
+    "lapText": "Lap {lap} of {laps}",
+    "timeText": "{time}",
+    "startText": "Go",
+    "lapDoneText": "Lap {time}",
+    "wrongWayText": "Wrong way",
+    "missedText": "You missed a part of the road. Go back onto it.",
+    "messageSeconds": 2,
+    "margin": 50,
+    "lineHeight": 36,
+    "messageHeight": 52,
+    "countdownHeight": 150,
+    "messageTop": 110,
+    "text": "#ffffff",
+    "message": "#ffd257",
+    "shadow": "#10141fc0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Bones",
+  "about": "A few old bones on the ground. They lie flat, so people walk over them.",
+  "kind": "thing",
+  "themes": ["burrow", "cellar"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 32, "height": 32 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

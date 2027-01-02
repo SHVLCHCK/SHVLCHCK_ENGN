@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "editor",
+  "description": "The screens of IMGEDTR.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "libraryWidth": {
+      "description": "The width of the kinds and filters on the left at the start, in pixels of a screen at 100 percent.",
+      "type": "number",
+      "minimum": 50,
+      "maximum": 2000
+    },
+    "chosenWidth": {
+      "description": "The width of the chosen picture on the right at the start.",
+      "type": "number",
+      "minimum": 50,
+      "maximum": 2000
+    },
+    "leastAreaWidth": {
+      "description": "How narrow these two can be made.",
+      "type": "number",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "searchHeight": {
+      "description": "The height of the part with the search above the cards.",
+      "type": "number",
+      "minimum": 20,
+      "maximum": 500
+    },
+    "leastCardWidth": {
+      "description": "How narrow a card can get before there are fewer beside each other.",
+      "type": "number",
+      "minimum": 50,
+      "maximum": 1000
+    },
+    "cardPictureShape": {
+      "description": "The height of the picture on a card, as a part of its width.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 3
+    },
+    "chosenPictureShape": {
+      "description": "The height of the large picture on the right, as a part of its width.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 3
+    },
+    "savingHeight": {
+      "description": "The room below the large picture while its colors are changed, for undoing and saving.",
+      "type": "number",
+      "minimum": 50,
+      "maximum": 1000
+    },
+    "mostTimesOnCard": {
+      "description": "How many times larger pixel art is at most on a card, so that a flower does not look as large as a tree.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "mostTimesChosen": {
+      "description": "How many times larger pixel art is at most on the right.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "mostTimesSmooth": {
+      "description": "How many times larger any other picture is at most. More would make it soft.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 20
+    },
+    "picturesReadAtOnce": {
+      "description": "How many pictures are read beside the program at the same time.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "picturesFinishedAtOnce": {
+      "description": "How many pictures that were read go to the graphics card in one step, so that scrolling never stops.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "viewColor": {
+      "description": "What is behind everything.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "backgrounds": {
+      "description": "What is behind a picture, by the first theme on its card. Each theme needs a color.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "description": "The theme.",
+            "enum": [
+              "village",
+              "farm",
+              "meadow",
+              "forest",
+              "burrow",
+              "cellar",
+              "indoors",
+              "treasure",
+              "fight"
+            ]
+          },
+          "color": {
+            "description": "The color.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          }
+        },
+        "required": [
+          "theme",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "skyColor": {
+      "description": "What is behind pixel art that is seen from the side.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "person": {
+      "description": "Who stands beside a large picture, to show how large it is.",
+      "type": "object",
+      "properties": {
+        "picture": {
+          "description": "The name of the person's picture. It must not be a reserved one.",
+          "type": "string"
+        },
+        "fromAbove": {
+          "description": "The movement beside something that is seen from above. Its first frame shows.",
+          "type": "string"
+        },
+        "fromTheSide": {
+          "description": "The movement beside something that is seen from the side.",
+          "type": "string"
+        },
+        "cartoon": {
+          "description": "The name of the person on a map of cartoons. It needs joints.",
+          "type": "string"
+        },
+        "cartoonTilesHigh": {
+          "description": "How high this person is, in tiles of the map.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "picture",
+        "fromAbove",
+        "fromTheSide",
+        "cartoon",
+        "cartoonTilesHigh"
+      ],
+      "additionalProperties": false
+    },
+    "map": {
+      "description": "The map on which somebody tries a set.",
+      "type": "object",
+      "properties": {
+        "tilesWide": {
+          "description": "At least so many tiles are beside each other in the window. It gets larger only in steps, so there can be more.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 60
+        },
+        "tilesHigh": {
+          "description": "At least so many tiles are above each other.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 60
+        },
+        "roomBelow": {
+          "description": "The room below the map, for the buttons.",
+          "type": "number",
+          "minimum": 20,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "tilesWide",
+        "tilesHigh",
+        "roomBelow"
+      ],
+      "additionalProperties": false
+    },
+    "zooms": {
+      "description": "The sizes of everything that can be chosen, in percent. 100 must be one of them.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 50,
+        "maximum": 300
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "libraryWidth",
+    "chosenWidth",
+    "leastAreaWidth",
+    "searchHeight",
+    "leastCardWidth",
+    "cardPictureShape",
+    "chosenPictureShape",
+    "savingHeight",
+    "mostTimesOnCard",
+    "mostTimesChosen",
+    "mostTimesSmooth",
+    "picturesReadAtOnce",
+    "picturesFinishedAtOnce",
+    "viewColor",
+    "backgrounds",
+    "skyColor",
+    "person",
+    "map",
+    "zooms"
+  ],
+  "additionalProperties": false
+}

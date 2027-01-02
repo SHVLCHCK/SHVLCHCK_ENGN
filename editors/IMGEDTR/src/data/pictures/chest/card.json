@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Chest",
+  "about": "A wooden treasure chest, shut and open.",
+  "kind": "thing",
+  "themes": ["treasure", "cellar", "burrow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 40, "height": 54 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

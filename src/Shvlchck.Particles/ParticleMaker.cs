@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -31,10 +31,10 @@ public sealed class ParticleMaker
     /// Moves the cloud on, and lets those burst whose moment came. Call it instead of <see cref="ParticleCloud.Step"/>, once in every step in
     /// which the game goes on.
     /// </summary>
-    /// <param name="seconds">The length of the step.</param>
-    public void Step(float seconds)
+    /// <param name="stepSeconds">The length of the step.</param>
+    public void Step(float stepSeconds)
     {
-        Cloud.Step(seconds);
+        Cloud.Step(stepSeconds);
 
         foreach (ref readonly Particle particle in Cloud.Bursting)
         {

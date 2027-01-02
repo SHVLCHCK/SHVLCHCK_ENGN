@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.TileMaps` and `tests/Shvlchck.TileMaps.Tests`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the map format. A game that only uses maps needs [the guide](../../docs/man/AI-Guide.md#2d-levels) and not this file.
 
-Spadework proved this library. [What step 25 settled](../../docs/dev/Engine-Design.md#what-step-25-settled), [What step 33 settled](../../docs/dev/Engine-Design.md#what-step-33-settled) and, for wide boxes and the view from above, [What step 35 settled](../../docs/dev/Engine-Design.md#what-step-35-settled) have the reasons behind its design. Read them before changing how something moves.
+Spadework proved this library. [Levels](../../docs/dev/systems/Levels.md) has the decisions that hold, with their reasons, and what is still weak. Read it before changing how something moves.
 
 ## Boundaries
 
@@ -52,8 +52,8 @@ Keep these true. Each one has tests.
 
 - Treat it as a change of every game that uses the library, even when it is an improvement. Say so to the user before making it.
 - Fix a mistake by first writing a test that shows it. `MapDrawing` in `tests/Shared` makes a map from a few lines of text.
-- A change that should not alter any movement must leave `artifacts/recorded-runs/Spadework.txt` the same in every digit. [Change the tile maps and animations](../../docs/dev/DEVELOPMENT.md#change-the-tile-maps-and-animations) says how to compare it.
-- When a movement changes on purpose, `LevelRouteTests` of Spadework must still reach every exit, seed and egg, and the user has to play it. No test can tell how a jump feels.
+- A change that should not alter any movement must leave the recorded runs in `tests/Shvlchck.Spaces.Tests` the same in every digit. [Change the tile maps and animations](../../docs/dev/DEVELOPMENT.md#change-the-tile-maps-and-animations) says how to compare it.
+- When a movement changes on purpose, the tests of the spaces that jump and run must still reach their goals, and the user has to play them. No test can tell how a jump feels.
 
 ## Workflow
 

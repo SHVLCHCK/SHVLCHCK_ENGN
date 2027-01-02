@@ -22,7 +22,7 @@ Use the [XML documentation agent](Dotnet-CSharp-XmlDocumentation.agent.md) and t
 ## Easy to predict
 
 - Provide one obvious way to do each common task. Before adding a second way, improve or replace the first.
-- Use the same names, argument order, units and patterns across modules. Prefer full words to abbreviations.
+- Use the same names, argument order, units and patterns across modules. [The words in names](SHVLCHCK-Development.agent.md#words-in-names) say which word means what. Prefer full words to abbreviations.
 - Let the compiler catch mistakes where it can: distinct types for easily confused values, required members and no hidden setup order.
 - Avoid behavior that cannot be seen from the code, such as discovery by naming convention or global state.
 

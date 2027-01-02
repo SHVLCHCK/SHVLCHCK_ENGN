@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Graphics;
@@ -51,7 +51,7 @@ internal sealed class RoomShapeMaker
             patch.AddTo(this);
         }
 
-        return [.. builders.OrderBy(builder => builder.Key, StringComparer.Ordinal).Select(builder => new RoomSurface(builder.Key, builder.Value.Create()))];
+        return [.. builders.OrderBy(builder => builder.Key, StringComparer.Ordinal).Select(builder => new RoomSurface(builder.Key, builder.Value.Build()))];
     }
 
     /// <summary>Gives the builder for everything with a certain picture.</summary>

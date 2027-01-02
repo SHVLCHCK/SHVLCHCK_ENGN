@@ -1,6 +1,7 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Runtime.InteropServices;
+using Shvlchck.Core;
 
 namespace Shvlchck.Graphics.Sdl3;
 
@@ -13,6 +14,9 @@ internal enum SdlGpuTextureFormat
     Red8 = 2,
 
     Rgba8 = 4,
+
+    /// <summary>The same with blue first, which the windows of most systems have.</summary>
+    Bgra8 = 12,
 
     /// <summary>Two numbers of 16 bits each, such as a slope.</summary>
     RgFloat16 = 28,
@@ -187,6 +191,50 @@ internal unsafe struct SdlGpuTextureRegion
     public uint Width;
     public uint Height;
     public uint Depth;
+}
+
+/// <summary>SDL_GPUBlitRegion.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct SdlGpuBlitRegion
+{
+    public SdlGpuTexture* Texture;
+    public uint MipLevel;
+    public uint LayerOrDepthPlane;
+    public uint X;
+    public uint Y;
+    public uint Width;
+    public uint Height;
+}
+
+/// <summary>SDL_GPUBlitInfo.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct SdlGpuBlitInfo
+{
+    public SdlGpuBlitRegion Source;
+    public SdlGpuBlitRegion Destination;
+    public SdlGpuLoadOperation LoadOperation;
+    public SdlFColor ClearColor;
+
+    /// <summary>SDL_FlipMode, where 0 is not flipped.</summary>
+    public int FlipMode;
+
+    /// <summary>SDL_GPUFilter, where 0 takes the nearest pixel.</summary>
+    public int Filter;
+    public byte Cycle;
+    public byte Padding1;
+    public byte Padding2;
+    public byte Padding3;
+
+    /// <summary>Copies a whole texture to another one of the same size.</summary>
+    public static SdlGpuBlitInfo ForWhole(SdlGpuTexture* source, SdlGpuTexture* destination, ScreenSize size)
+    {
+        return new SdlGpuBlitInfo
+        {
+            Source = new SdlGpuBlitRegion { Texture = source, Width = (uint)size.Width, Height = (uint)size.Height },
+            Destination = new SdlGpuBlitRegion { Texture = destination, Width = (uint)size.Width, Height = (uint)size.Height },
+            LoadOperation = SdlGpuLoadOperation.DoNotCare,
+        };
+    }
 }
 
 /// <summary>SDL_GPUTextureLocation.</summary>

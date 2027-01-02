@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -66,7 +66,7 @@ internal sealed class FlyingShots(Fight fight, FightGround ground, LeftClouds cl
 
             if (canSweep
                 && AreaCheck.Reaches(area, 0f, striker.Rectangle, aim, FindBody(shot))
-                && ground.IsLineFree(striker.Middle, shot.Place))
+                && ground.IsLineFree(striker.Center, shot.Place))
             {
                 shot.HasEnded = true;
                 fight.Note(new FightEvent(FightEventKind.ShotSweptAway, shot.Owner, striker, shot.Move, 0, shot.Place, shot.Name));

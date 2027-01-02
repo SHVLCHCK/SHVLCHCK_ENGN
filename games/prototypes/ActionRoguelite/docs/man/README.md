@@ -4,6 +4,8 @@ A dungeon game with a village. A heroine with a shovel goes down the well into t
 
 After each fight she chooses an upgrade that changes how she fights. A bag holds what she finds, and she can wear some of it. With the bricks that she brings home, and the things that the village has lost, she builds the village up again. Then she faces the Landlord himself. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
 
+[Start the game](#start-the-game). Choose **Play** for your first night. After the story, walk up to the well in the village, press Space and choose **Climb down**. Look for a way marked with a house. It leads to something the village has lost. At a resting place, stand beside the rope and press Space to go home.
+
 ## Controls
 
 | | Keyboard | Mouse | Gamepad |
@@ -340,7 +342,7 @@ You can change the pictures, texts and numbers of the game:
 
 ## Start the game
 
-The download for 64-bit Windows 10 or newer is on [the Releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases), as soon as it is published there. Unpack all of it, and start `ActionRoguelite.exe`. Nothing has to be installed. Windows can show a warning, because the program is not signed: choose **More info** and then **Run anyway**. There is no download for a Mac yet.
+The download for 64-bit Windows 10 or newer is on [the Releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases). Unpack all of it, and start `ActionRoguelite.exe`. Nothing has to be installed. Windows can show a warning, because the program is not signed: choose **More info** and then **Run anyway**. There is no download for a Mac yet.
 
 Only the download can keep files beside itself. When you run from the source, use **Open the save folder** to find your files.
 

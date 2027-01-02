@@ -1,5 +1,5 @@
-// 261228_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 
 namespace Shvlchck.Grids;
@@ -57,10 +57,10 @@ public sealed class GridPointer
 
     /// <summary>Lets the player point. Call it once in every step.</summary>
     /// <param name="input">What the player does.</param>
-    /// <param name="seconds">How long the step is, such as <c>time.StepSeconds</c>.</param>
-    public void Step(in GridPointerInput input, float seconds)
+    /// <param name="stepSeconds">How long the step is, such as <c>time.StepSeconds</c>.</param>
+    public void Step(in GridPointerInput input, float stepSeconds)
     {
-        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
+        NumberCheck.ThrowIfBelowZero(stepSeconds, nameof(stepSeconds));
         (int Right, int Up) direction = (Math.Sign(input.StepsRight), Math.Sign(input.StepsUp));
 
         if (direction != (0, 0))
@@ -77,7 +77,7 @@ public sealed class GridPointer
             FollowMouse(input.MousePlace);
         }
 
-        StepDirection(direction, seconds);
+        StepDirection(direction, stepSeconds);
     }
 
     private void FollowMouse(Vector2? mousePlace)

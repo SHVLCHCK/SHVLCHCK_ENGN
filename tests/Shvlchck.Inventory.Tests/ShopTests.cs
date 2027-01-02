@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 namespace Shvlchck.Inventory.Tests;
 
@@ -10,7 +10,7 @@ public sealed class ShopTests
 
     private readonly ThingGrids grids = new(
         new Dictionary<string, ThingRule> { ["lamp"] = new("tool", 1, 0), ["apple"] = new("food", 10, 1) },
-        [GridRule.CreateOpen("bag", 4), GridRule.CreateOpen("shop", 4)]);
+        [ThingGridRule.CreateOpen("bag", 4), ThingGridRule.CreateOpen("shop", 4)]);
 
     private int coins = 5;
 

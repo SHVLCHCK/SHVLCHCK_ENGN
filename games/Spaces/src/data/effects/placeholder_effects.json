@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schemas/shown-effects.schema.json",
+  "formatVersion": 1,
+  "effects": [
+    { "file": "effects/placeholder_campfire.json", "tilesUp": 0, "size": 1 },
+    { "file": "effects/placeholder_chimney-smoke.json", "tilesUp": 0.5, "size": 1 },
+    { "file": "effects/placeholder_big-blast.json", "tilesUp": 0, "size": 0.8 },
+    { "file": "effects/placeholder_metal-sparks.json", "tilesUp": 1, "size": 1.4 },
+    { "file": "effects/placeholder_golden-willow.json", "tilesUp": 0, "size": 0.5 },
+    { "file": "effects/placeholder_magic-burst.json", "tilesUp": 2, "size": 1 },
+    { "file": "effects/placeholder_electric-arc.json", "tilesUp": 0.6, "size": 1, "goesAcross": true },
+    { "file": "effects/placeholder_portal-ring.json", "tilesUp": 0, "size": 1 },
+    { "file": "effects/placeholder_shattering-glass.json", "tilesUp": 1.5, "size": 1.5 },
+    { "file": "effects/placeholder_confetti.json", "tilesUp": 0, "size": 1 }
+  ],
+  "secondsBetween": 0.8,
+  "tilesApart": 9,
+  "viewTiles": [16, 9],
+  "evening": "#8088a8",
+  "topText": "{effect}. {calm}",
+  "fullText": "Effects are as strong as in their files.",
+  "calmText": "Effects are calm: less shaking, fewer flashes.",
+  "helpText": "Choose: {move-left} and {move-right}.  Play again: {use}.  Calm: {change}.  Map: {back-to-map}.  Pause: {pause}."
+}

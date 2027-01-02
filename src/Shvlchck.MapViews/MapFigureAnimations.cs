@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Animation;
 using Shvlchck.Core;
@@ -20,18 +20,9 @@ public sealed class MapFigureAnimations
 
     private readonly Dictionary<string, (int Sheet, string[] Names)> movements = [];
 
-    /// <summary>Loads the animations.</summary>
-    /// <param name="data">The game's data.</param>
-    /// <param name="files">The files with the animations.</param>
-    /// <param name="neededMovements">The movements that the game plays, such as <c>walk</c>.</param>
-    /// <exception cref="ShvlchckException">Thrown when one of them is missing.</exception>
-    public MapFigureAnimations(GameData data, IReadOnlyList<string> files, params IReadOnlyList<string> neededMovements)
+    private MapFigureAnimations(IReadOnlyList<AnimationSheet> sheets, IReadOnlyList<string> files, IReadOnlyList<string> neededMovements)
     {
-        ArgumentNullException.ThrowIfNull(data);
-        ArgumentNullException.ThrowIfNull(files);
-        ArgumentNullException.ThrowIfNull(neededMovements);
-
-        Sheets = [.. files.Select(file => AnimationSheet.Load(data, file))];
+        Sheets = sheets;
 
         foreach (string movement in neededMovements)
         {
@@ -45,6 +36,21 @@ public sealed class MapFigureAnimations
 
     /// <summary>Gets the sheets with the animations, in the order of the files.</summary>
     public IReadOnlyList<AnimationSheet> Sheets { get; }
+
+    /// <summary>Loads the animations.</summary>
+    /// <param name="data">The game's data.</param>
+    /// <param name="files">The files with the animations.</param>
+    /// <param name="neededMovements">The movements that the game plays, such as <c>walk</c>.</param>
+    /// <returns>The animations.</returns>
+    /// <exception cref="ShvlchckException">Thrown when one of them is missing.</exception>
+    public static MapFigureAnimations Load(GameData data, IReadOnlyList<string> files, params IReadOnlyList<string> neededMovements)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(neededMovements);
+
+        return data.ReadChecked(() => new MapFigureAnimations([.. files.Select(file => AnimationSheet.Load(data, file))], files, neededMovements));
+    }
 
     /// <summary>Finds the sheet and the name of a movement from a side.</summary>
     /// <param name="movement">One of the movements that were asked for in the beginning.</param>

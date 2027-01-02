@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["item-shovel-1", "item-shovel-2", "item-shovel-3", "item-shovel-4"], "around": [0], "above": [0] } },
+  "parts": {
+    "item-shovel-1": { "color": "wood", "sticks": [{ "points": [[0, 31, 13], [0, 16, -2]], "thickness": [1.9, 1.9] }] },
+    "item-shovel-2": { "color": "wood", "lighter": -0.4, "sticks": [{ "points": [[0, 35, 10.4], [0, 28.4, 17]], "thickness": [1.9, 1.9] }] },
+    "item-shovel-3": {
+      "color": "metal",
+      "blend": 2.5,
+      "boxes": [{ "at": [0, 12.4, -5.6], "size": [1.6, 6.6, 6.6], "roundness": 1.6, "turned": [0, 45, 0] }],
+      "sticks": [{ "points": [[0, 11, -7], [0, 2.6, -15.4]], "thickness": [6.2, 0.7] }]
+    },
+    "item-shovel-4": { "color": "metal", "lighter": 1.2, "sticks": [{ "points": [[4, 13.6, -8.6], [4, 7, -13.4]], "thickness": [0.8, 0.4] }] }
+  }
+}

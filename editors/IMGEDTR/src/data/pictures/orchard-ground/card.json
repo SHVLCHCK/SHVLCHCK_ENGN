@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Orchard ground",
+  "about": "Grass with a road, a stone floor, a field, tall grass, loose earth, water, a ditch and walls.",
+  "kind": "ground",
+  "themes": ["farm", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 256, "height": 256 },
+  "game": "TurnedEarth",
+  "recipe": "grounds"
+}

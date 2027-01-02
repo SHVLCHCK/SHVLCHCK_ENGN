@@ -3,13 +3,24 @@
   <ItemGroup>
     <!-- The check and pack commands use the same code as games, so that they can never disagree. -->
     <InternalsVisibleTo Include="Shvlchck.Cli" />
+    <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Core.Tests" />
+    <!-- Their tests pretend to press keys and to move the mouse. -->
+    <InternalsVisibleTo Include="Shvlchck.Cars.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Grids.Tests" />
     <!-- Effects are saved as the text that a person wrote, and their controls need the limits of each value. -->
     <InternalsVisibleTo Include="Shvlchck.Effects" />
     <InternalsVisibleTo Include="Shvlchck.Effects.Tests" />
     <!-- The engine fills in what the player does, which games can only read. -->
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- Its button copies pictures into the folders of games. -->
+    <InternalsVisibleTo Include="IMGEDTR" />
+    <InternalsVisibleTo Include="IMGEDTR.Manual" />
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
+    <!-- A copy of a picture has to find the schemas of its game, as a copy of an effect does. -->
+    <InternalsVisibleTo Include="Shvlchck.PictureLibrary" />
+    <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />
     <!-- The list of the pages of a manual is written into the pack of a game. -->
     <InternalsVisibleTo Include="Shvlchck.Manuals" />
     <InternalsVisibleTo Include="Shvlchck.Manuals.Tests" />
@@ -19,12 +30,18 @@
     <!-- Songs are JSON files of another program, and are checked like the engine's own. -->
     <InternalsVisibleTo Include="Shvlchck.Music" />
     <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
+    <!-- The same files are changed and saved. -->
+    <InternalsVisibleTo Include="Shvlchck.Composing" />
+    <InternalsVisibleTo Include="Shvlchck.Composing.Tests" />
     <!-- Voices are a JSON file of another program too. -->
     <InternalsVisibleTo Include="Shvlchck.Voices" />
     <InternalsVisibleTo Include="Shvlchck.SoundMaking" />
     <InternalsVisibleTo Include="Shvlchck.SoundMaking.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Voices.Tests" />
     <InternalsVisibleTo Include="SFXEDTR.Manual" />
+    <!-- A test that plays like a person begins each place with the same random numbers. -->
+    <InternalsVisibleTo Include="Shvlchck.Walk" />
+    <InternalsVisibleTo Include="Shvlchck.Walk.Tests" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,126 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "figures/finished-pictures",
+      "selectedPlace": "figures/finished-pictures",
+      "selectedState": "built",
+      "topText": "Animation: stand, picture 0",
+      "player.x": "9.5",
+      "player.y": "6",
+      "animation": "stand",
+      "cell": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "figures/finished-pictures",
+      "selectedPlace": "figures/finished-pictures",
+      "selectedState": "built",
+      "topText": "Animation: wave, picture 3",
+      "player.x": "9.5",
+      "player.y": "6",
+      "animation": "wave",
+      "cell": "3",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "figures/finished-pictures",
+      "selectedPlace": "figures/finished-pictures",
+      "selectedState": "built",
+      "topText": "Animation: walk, picture 1",
+      "player.x": "9.5",
+      "player.y": "7.49",
+      "animation": "walk",
+      "cell": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "figures/finished-pictures",
+      "selectedPlace": "figures/finished-pictures",
+      "selectedState": "built",
+      "topText": "Animation: walk, picture 1",
+      "player.x": "8.01",
+      "player.y": "7.59",
+      "animation": "walk",
+      "cell": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "figures/finished-pictures",
+      "selectedPlace": "figures/finished-pictures",
+      "selectedState": "built",
+      "topText": "Animation: walk, picture 1",
+      "player.x": "7.91",
+      "player.y": "6.1",
+      "animation": "walk",
+      "cell": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "figures/finished-pictures",
+      "selectedPlace": "figures/finished-pictures",
+      "selectedState": "built",
+      "topText": "Animation: walk, picture 1",
+      "player.x": "9.4",
+      "player.y": "6",
+      "animation": "walk",
+      "cell": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "figures/finished-pictures",
+      "selectedPlace": "figures/finished-pictures",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Animation: stand, picture 0",
+      "player.x": "9.5",
+      "player.y": "6",
+      "animation": "stand",
+      "cell": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "figures/finished-pictures",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

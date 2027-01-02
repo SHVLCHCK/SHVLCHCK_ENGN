@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "best-times",
+  "description": "The clock of the game, and the page with the best times.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "runningText": {
+      "description": "What the game writes while the clock runs. {time} is the time so far.",
+      "type": "string"
+    },
+    "bestText": {
+      "description": "What the game writes after a new best time. {time} is the time.",
+      "type": "string"
+    },
+    "doneText": {
+      "description": "What the game writes after any other time. {time} is the time.",
+      "type": "string"
+    },
+    "listTitle": {
+      "description": "The name of the list on the page.",
+      "type": "string"
+    },
+    "page": {
+      "description": "The page with the best times.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The heading.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "The top of the heading.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "nameTop": {
+          "description": "The top of the line with the name of the list. When there are several lists, it has an arrow at each end.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "listTop": {
+          "description": "The top of the first result.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "visibleLines": {
+          "description": "How many results show at once. A longer list scrolls. With larger text, fewer show.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "rowHeight": {
+          "description": "The distance from one line to the next, and the height of the button.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "rowWidth": {
+          "description": "The width of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "placeWidth": {
+          "description": "The width of the place at the left of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "messageTop": {
+          "description": "The top of what the page says after a game.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "buttonTop": {
+          "description": "The top of the button at the bottom.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "newColor": {
+          "description": "The color of the result of the game that was just played.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "texts": {
+          "description": "What the page says.",
+          "type": "object",
+          "properties": {
+            "place": {
+              "description": "The place of a result, where {place} is the number.",
+              "type": "string"
+            },
+            "empty": {
+              "description": "What a list says as long as it is empty.",
+              "type": "string"
+            },
+            "back": {
+              "description": "The button that leaves the page with all lists.",
+              "type": "string"
+            },
+            "goOn": {
+              "description": "The button that goes on after a game.",
+              "type": "string"
+            },
+            "newBest": {
+              "description": "What the page says after a game that is the best one so far.",
+              "type": "string"
+            },
+            "newPlace": {
+              "description": "What the page says after a game that came into the list, where {place} is its place.",
+              "type": "string"
+            },
+            "noPlace": {
+              "description": "What the page says after a game that was not good enough for the list. {value} is its result.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "place",
+            "empty",
+            "back",
+            "goOn",
+            "newBest",
+            "newPlace",
+            "noPlace"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "nameTop",
+        "listTop",
+        "visibleLines",
+        "rowHeight",
+        "rowWidth",
+        "placeWidth",
+        "messageTop",
+        "buttonTop",
+        "newColor",
+        "texts"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "runningText",
+    "bestText",
+    "doneText",
+    "listTitle",
+    "page"
+  ],
+  "additionalProperties": false
+}

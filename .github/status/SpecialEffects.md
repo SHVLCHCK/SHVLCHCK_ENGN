@@ -1,6 +1,8 @@
 # SHVLCHCK: Special effects
 
-The library has 321 effects in 86 groups. Of these, 244 are visible and 77 are sound effects, including five rooms and four filters. See the [AI guide](../../docs/man/AI-Guide.md) for recipe names and the [editor manual](../../editors/SFXEDTR/docs/man/README.md) to try them. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+At 27.1.0.26 [the library](../../editors/SFXEDTR/src/data/effects) has 326 effects in 86 groups. Of these, 249 are visible and 77 are sound effects, including five rooms and four filters. See the [AI guide](../../docs/man/AI-Guide.md) for recipe names and the [editor manual](../../editors/SFXEDTR/docs/man/README.md) to try them. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+
+Try [Effects in Common Ground](../../games/Spaces/src/Effects/README.md). The game loads its own [copies](../../games/Spaces/src/data/effects). Its player asks for sounds and the game passes those requests to `EffectSounds.Play`. To copy a recipe into another game, use [effects](../../docs/man/Command-Line.md#effects).
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -15,12 +17,12 @@ The library has 321 effects in 86 groups. Of these, 244 are visible and 77 are s
 | Combo and countdown (2) | Counts and starting signals | 14 particles, 13% | Keep the count. The game says the number with `Say` or stops the effect |
 | Comic hit (2) | Drawn-film drama at a hit | No particles | Look right in a calm game. Calm effects leave it out |
 | Conditions (7) | A state that stays on a figure | 46 particles, 27% | Choose when it ends. The game calls `End` |
-| Digging (3) | Something under or out of the ground | 108 particles, 10% | Change the ground of the game |
+| Digging (4) | Something under or out of the ground | 108 particles, 10% | Change the ground of the game |
 | Dissolving (4) | A thing that vanishes or appears | 109 particles, 24% | Take it out of the rules. The game does that |
 | Dust and sparks (4) | Air that is alive in a quiet place | 91 particles, 4% | Collide with anything but the ground |
 | Embers and ash (2) | A mood after or near a fire | 176 particles, 2% | Set anything on fire |
 | Explosions (5) | Bombs, spells and pops | 141 particles, 319% | Hurt anybody, or break real things |
-| Fire (4) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
+| Fire (5) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
 | Fireworks (4) | Parties and finales | 541 particles, 5% | Light a world by day |
 | Flying magic (5) | Missiles that the game moves | 136 particles, 63% | Aim or hit. The game moves it with `MoveTo` and ends it |
 | Healing and strength (4) | Good and bad changes to a figure | 26 particles, 70% | Change a number of the game |
@@ -38,7 +40,7 @@ The library has 321 effects in 86 groups. Of these, 244 are visible and 77 are s
 | Numbers and words (4) | Damage, healing and words | 43 particles, 15% | Draw anything but numbers and short words, and need a font |
 | Old screens (3) | A look of an old picture | One or more passes over the whole picture | Leave texts alone when its file covers them |
 | On the lens (2) | Weather on the camera | One or more passes over the whole picture | Leave every pixel of pixel art whole |
-| Picking up (3) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
+| Picking up (4) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
 | Portals (3) | A way into another place | 37 particles, 97% | Carry anybody. The game does that |
 | Scene changes (9) | From one scene to the next | One or more passes over the whole picture | Hold the game still. The game does that with `IsOver` |
 | Shaking and flashes (3) | A felt knock | 39 particles, 38% | Flash more than three times in a second |
@@ -50,7 +52,7 @@ The library has 321 effects in 86 groups. Of these, 244 are visible and 77 are s
 | Smoke (3) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
 | Swings (5) | A crescent behind a blade | 68 particles, 11% | Work without the game saying where the blade is |
 | Teleport and hologram (3) | A figure that jumps or is only light | 42 particles, 20% | Move the figure. The game does that between |
-| Treasure (2) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
+| Treasure (3) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
 | Views (5) | A look through something | One or more passes over the whole picture | Keep texts clear when its file covers them |
 | Warning areas (3) | A hit that is announced | 0 particles, 30% | Damage anybody when it fills |
 | Blasts that are heard (3) | Bangs from small to far away | No particles. At most 8 of a kind at once | Hurt anybody or shake the view. The game does that |
@@ -82,7 +84,7 @@ The library has 321 effects in 86 groups. Of these, 244 are visible and 77 are s
 | Sky by day (5) | Noon, sunset, clouds, a rainbow and a whole day | Little | Rain by itself, or throw the shadows of clouds |
 | Slime and jelly (3) | Green slime, slime of lava, and jelly that wobbles, for a flat game | No particles. Under 0.1 milliseconds | Hurt anybody, or change the size that counts for hits |
 | Sounds that move (3) | A bee, a car that passes and thunder that comes late | No particles. At most 8 of a kind at once | Follow a figure by itself. The game moves it |
-| Splash (2) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
+| Splash (3) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
 | Steps (11) | Steps on the ground that the game names | No particles. At most 8 of a kind at once | Know the ground or the moment of a step. The game says both |
 | Swings that are heard (3) | A blade, an axe or a rope that pushes the air | No particles. At most 8 of a kind at once | Hit. The game plays a hit too |
 | Thunder (3) | Thunder that is near or far away | No particles. At most 8 of a kind at once | Flash. The game shows the lightning first |

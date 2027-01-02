@@ -1,16 +1,19 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Figures;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
+using Shvlchck.Cli.Pictures;
+using Shvlchck.Cli.Places;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
+using Shvlchck.Cli.StandIns;
 using Shvlchck.Cli.Videos;
 
 namespace Shvlchck.Cli;
@@ -19,6 +22,8 @@ namespace Shvlchck.Cli;
 internal sealed class CommandLine(
     SetupCommand setup,
     NewCommand newGame,
+    AddCommand add,
+    StandInsCommand standIns,
     RunCommand run,
     CheckCommand check,
     PackCommand pack,
@@ -28,14 +33,13 @@ internal sealed class CommandLine(
     SoundsCommand sounds,
     FiguresCommand figures,
     SongCommand song,
+    ComposeCommand compose,
     EffectsCommand effects,
+    PicturesCommand pictures,
     ManualCommand manual,
     TextWriter output,
     TextWriter errors)
 {
-    /// <summary>Comes before the corner of Common Ground from which a new game starts.</summary>
-    private const string LikeOption = "--like";
-
     /// <summary>Comes before the folder in which an export puts its zip.</summary>
     private const string ToOption = "--to";
 
@@ -47,16 +51,28 @@ internal sealed class CommandLine(
           setup              Download the version of SDL3 that the engine needs, and check it.
           check <program>    Read all of a program's data without starting it, and list every problem. <program> is the
                              folder that holds its project or its src folder, such as
-                             games/prototypes/Breakout.
+                             games/Starter.
           new <Name> <folder>
-                             Make a small game that works right away, with a test. The name looks like this: StarCatch.
-                             Without <folder>, it is in games/<Name> of the engine. With <folder>, an empty or new one
-                             outside the engine, the game is there and never changes the engine.
-                               --like <corner>        Start from a corner of games/CommonGround, such as --like green:
-                                                      green (seen from above, with waves of enemies), hillside (seen
-                                                      from the side, with jumps), yard (a battle in turns), cellar (rooms
-                                                      in 3D, a bag and a chest) or lane (a story with a quest, which has
-                                                      all five).
+                             Make a nearly empty game that works right away, with a title screen, settings, a manual, one
+                             empty screen to play on, and tests. The name looks like this: StarCatch. Without <folder>, it is in
+                             games/<Name> of the engine. With <folder>, an empty or new one outside the engine, the game is
+                             there and never changes the engine.
+                               --with <extras>        What it has from the start, such as --with music,best-times: music,
+                                                      best-times and pictures (somebody from the library who walks around).
+          add                List the places of Common Ground, each with a sentence that says what is in it.
+          add <place> <program>
+                             Copy a place into a game with everything that it needs, such as fights/from-above. It is on
+                             the title screen right away, and its tests pass. Without <program>, it goes into the game of the
+                             folder that you are in. It never replaces a file by itself.
+                               --replace              Get the original files of a place again, which loses your changes to them.
+                               --needs                Only list what the place needs, and copy nothing.
+          placeholders <program>
+                             List the pictures and sounds of a game that only stand in for real ones, and the lines that use
+                             them or that draw blocks. Without <program>, it looks at the game of the folder that you are in.
+          swap <placeholder> <new> <program>
+                             Put something real where a stand-in was, and change its name everywhere in the game. <new> is a
+                             picture of the library, such as smith, or a file in the data folder of the game.
+                               --replace              Replace files of the game that have the names of the new picture.
           run <program> <options>
                              Build a game and play it without a window, faster than real time. Prints the game's state,
                              and saves it with the screenshots in artifacts/runs. It needs --steps, --input or both:
@@ -74,7 +90,7 @@ internal sealed class CommandLine(
           pack <program>     Check a program's data, and put it into one file in artifacts/pack. The export command
                              does this by itself.
           export <program>   Make a program that runs on its own, as a zip in its release folder, such as
-                             games/prototypes/Breakout/release. Windows programs are exported on Windows, and Mac
+                             games/Starter/release. Windows programs are exported on Windows, and Mac
                              programs on a Mac.
                                --to <folder>          Put the zip into this folder instead.
           decoders           Download the video decoders, and check them. Only a game with the engine's intro needs them,
@@ -90,10 +106,31 @@ internal sealed class CommandLine(
                              picture and a file in src/data/figures. Run it again after changing a block.
           song <file> <wav>  Play a project file of the Soundtrack Editor into a WAV file, to listen to it: the intro, and
                              then the loop twice. Without <wav>, it is saved in artifacts/songs.
+          compose <file> <options>
+                             Compose a song and save it as a project file of the Soundtrack Editor. The same options always
+                             give the same song. <file> ends in .song for a game, or in .SHVLCHCK_SNDTRK_project for the editor.
+                               --seed <number>        What the song follows from. 1 if it is not given.
+                               --genre <name>         What is composed, such as Rock. Adventure if it is not given.
+                               --style <name>         How it sounds, such as "Soft pads". Chiptune if it is not given.
+                               --template <name>      A song for a purpose, such as "Boss fight", instead of the other three.
+                               --replace              Replace the file if it exists. Without it, nothing is ever replaced.
           effects            List the special effects of the library in SFXEDTR, each with a sentence that says what it is.
           effects <effect> <program>
                              Copy an effect with its sounds into the data/effects folder of a game. It never replaces
                              another file, unless --replace is at the end.
+          pictures <options> List the pictures of our games that a new game can use, each with a sentence that says what can be
+                             seen, its style, its view and its size in pixels. Without options, it lists all of them:
+                               --kind <kind>          person, animal, house, plant, fence, thing, ground or far-away.
+                               --theme <theme>        Where it fits: village, farm, meadow, forest, burrow, cellar, indoors,
+                                                      treasure or fight.
+                               --style <style>        pixel-art, cartoon or realistic.
+                               --view <view>          from-above, from-the-side or in-3d.
+                               --reserved             List our main characters instead, which belong to our own stories.
+          pictures <picture> <program>
+                             Copy a picture with the files beside it into the data/pictures folder of a game, and say how the
+                             game shows it. It never replaces another file by itself.
+                               --replace              Replace files of the game that have the same names but are different.
+                               --reserved             Copy one of our main characters, which belong to our own stories.
           manual <folder>    Make web pages from the manual in <folder>/docs/man, one for each .md file. They are in
                              <folder>/docs/html, and the engine's own manual is that of the folder . itself. In the engine's
                              repository this also makes docs/index.html, which links to all manuals.
@@ -110,17 +147,44 @@ internal sealed class CommandLine(
             case ["setup"]:
                 return await setup.RunAsync(AppContext.BaseDirectory);
 
-            case ["new", string name, LikeOption, string corner]:
-                return newGame.Run(AppContext.BaseDirectory, name, cornerName: corner);
+            case ["new", string name, .. string[] words] when NewOptions.Read(words) is NewOptions options:
+                return newGame.Run(AppContext.BaseDirectory, name, options.GameFolder, options.Extras);
 
-            case ["new", string name, string gameFolder, LikeOption, string corner]:
-                return newGame.Run(AppContext.BaseDirectory, name, gameFolder, corner);
+            case ["add"]:
+                return add.List(AppContext.BaseDirectory);
 
-            case ["new", string name]:
-                return newGame.Run(AppContext.BaseDirectory, name);
+            case ["add", string place, AddCommand.NeedsOption]:
+                return add.ShowNeeds(AppContext.BaseDirectory, place);
 
-            case ["new", string name, string gameFolder] when gameFolder != LikeOption:
-                return newGame.Run(AppContext.BaseDirectory, name, gameFolder);
+            case ["add", string place, AddCommand.ReplaceOption]:
+                return add.Add(place, Environment.CurrentDirectory, canReplace: true);
+
+            case ["add", string place]:
+                return add.Add(place, Environment.CurrentDirectory, canReplace: false);
+
+            case ["add", string place, string programPath] when !programPath.StartsWith('-'):
+                return add.Add(place, programPath, canReplace: false);
+
+            case ["add", string place, string programPath, AddCommand.ReplaceOption]:
+                return add.Add(place, programPath, canReplace: true);
+
+            case ["placeholders"]:
+                return standIns.List(Environment.CurrentDirectory);
+
+            case ["placeholders", string programPath]:
+                return standIns.List(programPath);
+
+            case ["swap", string oldName, string newName]:
+                return standIns.Swap(oldName, newName, Environment.CurrentDirectory, canReplace: false);
+
+            case ["swap", string oldName, string newName, AddCommand.ReplaceOption]:
+                return standIns.Swap(oldName, newName, Environment.CurrentDirectory, canReplace: true);
+
+            case ["swap", string oldName, string newName, string programPath] when !programPath.StartsWith('-'):
+                return standIns.Swap(oldName, newName, programPath, canReplace: false);
+
+            case ["swap", string oldName, string newName, string programPath, AddCommand.ReplaceOption]:
+                return standIns.Swap(oldName, newName, programPath, canReplace: true);
 
             case ["run", string programPath, .. string[] options] when !programPath.StartsWith('-'):
                 return await run.RunAsync(programPath, options);
@@ -161,6 +225,9 @@ internal sealed class CommandLine(
             case ["song", string songPath, string wavPath]:
                 return song.Run(AppContext.BaseDirectory, songPath, wavPath);
 
+            case ["compose", string songPath, .. string[] options] when !songPath.StartsWith('-'):
+                return compose.Run(songPath, options);
+
             case ["effects"]:
                 return effects.List(AppContext.BaseDirectory);
 
@@ -169,6 +236,13 @@ internal sealed class CommandLine(
 
             case ["effects", string effectName, string programPath, EffectsCommand.ReplaceOption]:
                 return effects.Copy(AppContext.BaseDirectory, effectName, programPath, canReplace: true);
+
+            case ["pictures", string pictureName, string programPath, .. string[] options]
+                when !pictureName.StartsWith('-') && !programPath.StartsWith('-'):
+                return pictures.Copy(AppContext.BaseDirectory, pictureName, programPath, options);
+
+            case ["pictures", .. string[] options]:
+                return pictures.List(AppContext.BaseDirectory, options);
 
             case ["manual", string manualFolder]:
                 return manual.WritePages(manualFolder);
@@ -198,7 +272,12 @@ internal sealed class CommandLine(
             [] => "No command was given.",
             ["setup", ..] => "The setup command takes no arguments.",
             ["new", ..] => "The new command takes the game's name, such as StarCatch, and then a folder if the game should be outside the engine's. "
-                + "With --like and the name of a corner at the end, such as --like green, it starts from that corner of games/CommonGround.",
+                + "With --with and the names of extras, such as --with music,best-times, it has them from the start.",
+            ["add", ..] => $"The add command takes the name of a place, such as fights/from-above, and then the game's folder if you are not in it. "
+                + $"{AddCommand.ReplaceOption} or {AddCommand.NeedsOption} comes last.",
+            ["placeholders", ..] => "The placeholders command takes the game's folder, or nothing when you are in it.",
+            ["swap", ..] => "The swap command takes the name of a placeholder, and the name of a picture in the library or a file of the game. "
+                + "The game's folder comes after them if you are not in it.",
             ["run", ..] => "The run command takes the program's folder first, and then its options.",
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",
@@ -207,6 +286,7 @@ internal sealed class CommandLine(
             ["sounds", ..] => "The sounds command takes the program's folder, or the file of an effect, the WAV file to save and the seconds.",
             ["figures", ..] => "The figures command takes one argument, the program's folder.",
             ["song", ..] => "The song command takes the song's project file, and then the WAV file to save if you want to choose it.",
+            ["compose", ..] => "The compose command takes the song's file first, and then its options.",
             ["effects", ..] => "The effects command takes nothing, or the name of an effect and the game's folder.",
             ["manual", ..] => "The manual command takes the folder that holds docs/man, and then the .html file to save if you want only one.",
             ["shaders", ..] => "The shaders command takes no arguments.",

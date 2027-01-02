@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Enemies;
@@ -15,7 +15,7 @@ namespace Shvlchck.Traps;
 /// <remarks>An enemy falls in only when the move <see cref="DugHoleSettings.Begins"/> is in its <see cref="EnemySettings.GameBegins"/>.</remarks>
 /// <example>
 /// <code>
-/// DugHoles holes = new(settings, map, 1f / stepsPerSecond);
+/// DugHoles holes = new(settings, map, stepsPerSecond);
 /// // In each step, after Fight.BeginStep:
 /// holes.Step(enemies.All);
 /// // When the hero digs:
@@ -24,12 +24,13 @@ namespace Shvlchck.Traps;
 /// </example>
 /// <param name="settings">How they work.</param>
 /// <param name="map">The walls. A hole needs level ground.</param>
-/// <param name="secondsPerStep">How long one step is.</param>
-public sealed class DugHoles(DugHoleSettings settings, TileMap map, float secondsPerStep)
+/// <param name="stepsPerSecond">How many steps the game makes in a second.</param>
+public sealed class DugHoles(DugHoleSettings settings, TileMap map, int stepsPerSecond)
 {
     /// <summary>A hole must have this share of its half width free around its middle, so that it does not reach into a wall.</summary>
     private const float ShareThatMustBeFree = 0.8f;
 
+    private readonly float secondsPerStep = 1f / stepsPerSecond;
     private readonly List<DugHole> holes = [];
     private int lastNumber;
 
@@ -44,9 +45,9 @@ public sealed class DugHoles(DugHoleSettings settings, TileMap map, float second
     /// <returns>The hole, or null when there is a wall.</returns>
     public DugHole? Dig(Fighter digger)
     {
-        Vector2 place = digger.Middle + (digger.Aim * settings.TilesInFront);
+        Vector2 place = digger.Center + (digger.Aim * settings.TilesInFront);
 
-        if (!HasRoom(digger.Middle, place))
+        if (!HasRoom(digger.Center, place))
         {
             return null;
         }
@@ -111,7 +112,7 @@ public sealed class DugHoles(DugHoleSettings settings, TileMap map, float second
     {
         foreach (DugHole hole in holes)
         {
-            if (hole.HeldCount < settings.MostHeld && !hole.Holds(fighter) && Vector2.Distance(fighter.Middle, hole.Place) <= Reach)
+            if (hole.HeldCount < settings.MostHeld && !hole.Holds(fighter) && Vector2.Distance(fighter.Center, hole.Place) <= Reach)
             {
                 hole.Hold(fighter);
                 fighter.Interrupt(settings.Begins);

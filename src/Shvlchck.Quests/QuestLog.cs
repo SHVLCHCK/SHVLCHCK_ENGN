@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.SavedGames;
@@ -15,9 +15,9 @@ namespace Shvlchck.Quests;
 /// </remarks>
 public sealed class QuestLog
 {
-    private static readonly IReadOnlyList<QuestNews> NoNews = [];
+    private static readonly IReadOnlyList<QuestEvent> NoNews = [];
 
-    private readonly QuestRules rules;
+    private readonly QuestsFile rules;
     private readonly GameMemory memory;
     private readonly QuestState[] quests;
     private int factCount;
@@ -25,7 +25,7 @@ public sealed class QuestLog
     /// <summary>Looks at where the quests are in a memory. What happened before is not told again.</summary>
     /// <param name="rules">The quests.</param>
     /// <param name="memory">What the game remembers.</param>
-    public QuestLog(QuestRules rules, GameMemory memory)
+    public QuestLog(QuestsFile rules, GameMemory memory)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(memory);
@@ -46,7 +46,7 @@ public sealed class QuestLog
     /// nothing and makes no garbage.
     /// </summary>
     /// <returns>What happened, in the order of the quests. A step that was done sets the fact that finishes or fails its quest.</returns>
-    public IReadOnlyList<QuestNews> Step()
+    public IReadOnlyList<QuestEvent> Step()
     {
         // Facts are never taken away, so another number of them is the only way in which something can be new.
         if (memory.Facts.Count == factCount)
@@ -54,7 +54,7 @@ public sealed class QuestLog
             return NoNews;
         }
 
-        List<QuestNews> news = [];
+        List<QuestEvent> news = [];
 
         // A quest can wait for another one, so look again until nothing changes.
         while (memory.Facts.Count != factCount)
@@ -69,7 +69,7 @@ public sealed class QuestLog
                 if (after != before)
                 {
                     quests[index] = after;
-                    news.Add(new QuestNews(Describe(before, after), after));
+                    news.Add(new QuestEvent(Describe(before, after), after));
                 }
             }
         }
@@ -90,20 +90,20 @@ public sealed class QuestLog
         });
     }
 
-    private static QuestNewsKind Describe(QuestState before, QuestState after)
+    private static QuestEventKind Describe(QuestState before, QuestState after)
     {
         return after.Status switch
         {
-            QuestStatus.Finished => QuestNewsKind.Finished,
-            QuestStatus.Failed => QuestNewsKind.Failed,
-            _ => before.Status == QuestStatus.NotBegun ? QuestNewsKind.Began : QuestNewsKind.NewStep,
+            QuestStatus.Finished => QuestEventKind.Finished,
+            QuestStatus.Failed => QuestEventKind.Failed,
+            _ => before.Status == QuestStatus.NotBegun ? QuestEventKind.Began : QuestEventKind.NewStep,
         };
     }
 
     private QuestState Follow(QuestEntry quest)
     {
-        string finished = QuestRules.GetFinishedFact(quest.Id);
-        string failed = QuestRules.GetFailedFact(quest.Id);
+        string finished = QuestsFile.GetFinishedFact(quest.Id);
+        string failed = QuestsFile.GetFailedFact(quest.Id);
 
         if (memory.HasFact(finished))
         {

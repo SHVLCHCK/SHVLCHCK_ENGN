@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -291,7 +291,7 @@ public sealed class EffectPlayerTests
 
         void PlayRound()
         {
-            PlayingEffect playing = player.Start(effect, Vector3.Zero, chance: 1);
+            PlayingEffect playing = player.Start(effect, Vector3.Zero, seed: 1);
 
             for (int step = 0; step < 90; step++)
             {

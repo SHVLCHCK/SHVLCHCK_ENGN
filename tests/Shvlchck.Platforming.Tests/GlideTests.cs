@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
@@ -32,10 +32,10 @@ public sealed class GlideTests
         Glide(character, new Vector2(6f, 0f), steps: 60);
         Assert.Equal(11f, character.Feet.X, Tolerance);
         Assert.True(character.IsOnGround);
-        Assert.Equal(6f, character.Speed.X);
+        Assert.Equal(6f, character.Velocity.X);
 
         Glide(character, new Vector2(100f, 0f), steps: 60);
-        Assert.Equal((19f - HalfWidth, 0f), (character.Feet.X, character.Speed.X));
+        Assert.Equal((19f - HalfWidth, 0f), (character.Feet.X, character.Velocity.X));
     }
 
     [Fact]
@@ -57,10 +57,10 @@ public sealed class GlideTests
         PlatformerCharacter character = Create(3f, 1f);
 
         Glide(character, new Vector2(0f, 30f), steps: 60);
-        Assert.Equal((9f - 1.875f, 0f, false), (character.Feet.Y, character.Speed.Y, character.IsOnGround));
+        Assert.Equal((9f - 1.875f, 0f, false), (character.Feet.Y, character.Velocity.Y, character.IsOnGround));
 
         Glide(character, new Vector2(0f, -30f), steps: 60);
-        Assert.Equal((1f, 0f, true), (character.Feet.Y, character.Speed.Y, character.IsOnGround));
+        Assert.Equal((1f, 0f, true), (character.Feet.Y, character.Velocity.Y, character.IsOnGround));
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed class GlideTests
         character.Step(new PlatformerInput(0f, IsJumpPressed: true, IsJumpHeld: true, 0f));
 
         Assert.False(character.HasJumped);
-        Assert.True(character.Speed.Y < 0f);
+        Assert.True(character.Velocity.Y < 0f);
     }
 
     [Fact]
@@ -123,9 +123,9 @@ public sealed class GlideTests
             character.Step(new PlatformerInput(1f, false, false, 0f), speedShare: 0.5f);
         }
 
-        Assert.Equal(3f, character.Speed.X);
+        Assert.Equal(3f, character.Velocity.X);
         character.Step(new PlatformerInput(1f, IsJumpPressed: true, IsJumpHeld: true, 0f), speedShare: 0f);
-        Assert.Equal(0f, character.Speed.X);
+        Assert.Equal(0f, character.Velocity.X);
         Assert.True(character.HasJumped);
     }
 

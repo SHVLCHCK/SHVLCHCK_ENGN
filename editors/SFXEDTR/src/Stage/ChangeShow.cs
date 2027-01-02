@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -71,7 +71,7 @@ internal sealed class ChangeShow(GraphicsDevice graphics)
         }
 
         const float Numbers = 0.618f;
-        change!.Start(changer, size, drawBefore, chance: chance * Numbers % 1f);
+        change!.Start(changer, size, drawBefore, seed: chance * Numbers % 1f);
         startedSize = size;
         hasStarted = true;
     }

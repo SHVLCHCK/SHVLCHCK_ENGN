@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/from-the-side/world-colors.schema.json",
+  "formatVersion": 1,
+  "light": { "x": 0.45, "y": 0.68, "z": 0.57, "lightAbove": 0.86, "darkBelow": 0.35 },
+  "materials": {
+    "earth": { "line": "#2b1d1c", "dark": "#4d3630", "middle": "#62463a", "light": "#8f6a50" },
+    "stone": { "line": "#2b1d1c", "dark": "#5a423a", "middle": "#705548", "light": "#836656" },
+    "grass": { "line": "#1e3a2b", "dark": "#33603a", "middle": "#558f43", "light": "#97c558" },
+    "looseEarth": { "line": "#533018", "dark": "#925f33", "middle": "#b8844a", "light": "#d6aa70" },
+    "pebble": { "line": "#533018", "dark": "#a08362", "middle": "#cbb693", "light": "#e6d9bd" },
+    "plank": { "line": "#38271f", "dark": "#80614a", "middle": "#ab8860", "light": "#d9b98a" },
+    "iron": { "line": "#23222a", "dark": "#454854", "middle": "#6c7280", "light": "#9aa3b0" }
+  }
+}

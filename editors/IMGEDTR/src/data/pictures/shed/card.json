@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Shed",
+  "about": "A wooden shed with a grey roof of old boards, one of them patched, and a pile of firewood beside it.",
+  "kind": "house",
+  "themes": ["farm", "village", "forest"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 128, "height": 92 },
+  "game": "IMGEDTR",
+  "recipe": "things"
+}

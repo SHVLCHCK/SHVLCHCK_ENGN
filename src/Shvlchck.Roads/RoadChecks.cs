@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Globalization;
 using System.Numerics;
@@ -201,7 +201,7 @@ internal sealed class RoadChecks
         {
             RoadPlace place = line.Places[index];
             RoadPlace next = line.Places[(index + 1) % line.Places.Count];
-            float slope = MathF.Abs(next.Middle.Y - place.Middle.Y) / line.PieceLength;
+            float slope = MathF.Abs(next.Center.Y - place.Center.Y) / line.PieceLength;
             int point = GetPointBefore(line, place.Distance);
             steepest[point] = MathF.Max(steepest.GetValueOrDefault(point), slope);
         }
@@ -226,7 +226,7 @@ internal sealed class RoadChecks
                 (RoadPlace place, RoadPlace other) = (line.Places[first], line.Places[second]);
                 float halves = place.HalfWidth + other.HalfWidth + (settings.EdgeWidth * 2f);
                 float least = halves + settings.LeastGap;
-                float distance = GetFlatDistance(place.Middle, other.Middle);
+                float distance = GetFlatDistance(place.Center, other.Center);
 
                 if (distance >= least || IsSamePart(line, place, other, least))
                 {
@@ -246,7 +246,7 @@ internal sealed class RoadChecks
         {
             string problem = distance < halves ? "crosses or touches" : "comes too close to";
             mistakes.Add(Format(
-                $"The road after {Describe(plan, first)} {problem} the road after {Describe(plan, second)}, near x {place.Middle.X:0} and z {place.Middle.Z:0}. Their middle lines must be {halves + settings.LeastGap:0.0} m apart there, and are {distance:0.0} m apart. Move the points away from each other."));
+                $"The road after {Describe(plan, first)} {problem} the road after {Describe(plan, second)}, near x {place.Center.X:0} and z {place.Center.Z:0}. Their middle lines must be {halves + settings.LeastGap:0.0} m apart there, and are {distance:0.0} m apart. Move the points away from each other."));
         }
     }
 
@@ -294,14 +294,14 @@ internal sealed class RoadChecks
             {
                 string point = Describe(plan, GetPointBefore(line, nearest.Distance));
                 mistakes.Add(Format(
-                    $"{name} stands on the road after {point}, near x {nearest.Middle.X:0} and z {nearest.Middle.Z:0}. Move it {settings.WallThickness - room:0.0} m away from the road."));
+                    $"{name} stands on the road after {point}, near x {nearest.Center.X:0} and z {nearest.Center.Z:0}. Move it {settings.WallThickness - room:0.0} m away from the road."));
             }
         }
     }
 
     private double GetRoomBeside(in RoadPlace place, IReadOnlyList<ExactPoint> corners)
     {
-        double distance = Outline.GetDistance(corners, new FlatVector(place.Middle.X, place.Middle.Z));
+        double distance = Outline.GetDistance(corners, new FlatVector(place.Center.X, place.Center.Z));
         return distance - place.HalfWidth - settings.EdgeWidth;
     }
 

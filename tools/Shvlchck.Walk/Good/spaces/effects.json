@@ -1,0 +1,110 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "effects",
+      "selectedPlace": "effects",
+      "selectedState": "built",
+      "topText": "Campfire. Effects are as strong as in their files.",
+      "chosen": "0",
+      "effect": "Campfire",
+      "isCalm": "false",
+      "playingCount": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "A",
+    "state": {
+      "screen": "playing",
+      "space": "effects",
+      "selectedPlace": "effects",
+      "selectedState": "built",
+      "topText": "Confetti. Effects are as strong as in their files.",
+      "chosen": "9",
+      "effect": "Confetti",
+      "isCalm": "false",
+      "playingCount": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "D",
+    "state": {
+      "screen": "playing",
+      "space": "effects",
+      "selectedPlace": "effects",
+      "selectedState": "built",
+      "topText": "Campfire. Effects are as strong as in their files.",
+      "chosen": "0",
+      "effect": "Campfire",
+      "isCalm": "false",
+      "playingCount": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "effects",
+      "selectedPlace": "effects",
+      "selectedState": "built",
+      "topText": "Campfire. Effects are as strong as in their files.",
+      "chosen": "0",
+      "effect": "Campfire",
+      "isCalm": "false",
+      "playingCount": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "C",
+    "state": {
+      "screen": "playing",
+      "space": "effects",
+      "selectedPlace": "effects",
+      "selectedState": "built",
+      "topText": "Campfire. Effects are calm: less shaking, fewer flashes.",
+      "chosen": "0",
+      "effect": "Campfire",
+      "isCalm": "true",
+      "playingCount": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "effects",
+      "selectedPlace": "effects",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Campfire. Effects are calm: less shaking, fewer flashes.",
+      "chosen": "0",
+      "effect": "Campfire",
+      "isCalm": "true",
+      "playingCount": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "effects",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

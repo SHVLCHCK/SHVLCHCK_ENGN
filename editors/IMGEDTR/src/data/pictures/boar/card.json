@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Boar",
+  "about": "A boar that warns, attacks, rests and gets beaten. From 16 sides.",
+  "kind": "animal",
+  "themes": ["forest", "fight"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 76, "height": 88 },
+  "game": "DeepSett",
+  "recipe": "figure",
+  "shows": "stand-down"
+}

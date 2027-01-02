@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Enemies;
@@ -18,15 +18,14 @@ internal sealed class MineTraps
 
     public MineTraps(TileMap map, int stepsPerSecond)
     {
-        float secondsPerStep = 1f / stepsPerSecond;
         DugHoleSettings hole = new() { Begins = "held", TilesInFront = 0.8f, TilesWide = 0.9f, MostAtOnce = 2, MostHeld = 1, Seconds = 8f };
         StruckBellSettings ringing = new() { Begins = "held", NearTiles = 4f, TilesWide = 1f, SecondsBetween = 15f };
         PushingWallSettings pushing = new() { WarnSeconds = 1f, Tiles = 2, TilesPerSecond = 1.5f, StaysSeconds = 3f, TilesPerSecondBack = 3f };
 
-        holes = new DugHoles(hole, map, secondsPerStep);
+        holes = new DugHoles(hole, map, stepsPerSecond);
         softWalls = new SoftWalls(map, mark: "soft", healthOfEach: 3);
-        pushingWalls = new PushingWalls(pushing, map, secondsPerStep);
-        bell = new StruckBell(map.FindMarks("bell").First().Middle, ringing, secondsPerStep);
+        pushingWalls = new PushingWalls(pushing, map, stepsPerSecond);
+        bell = new StruckBell(map.FindMarks("bell").First().Center, ringing, stepsPerSecond);
     }
 
     public int BrokenWalls => softWalls.BrokenCount;

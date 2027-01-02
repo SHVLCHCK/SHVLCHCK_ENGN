@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "counting-cards",
+  "description": "A game in which the numbers of cards count, against a dealer.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "rules": {
+      "description": "The rules.",
+      "type": "object",
+      "properties": {
+        "goal": {
+          "description": "What both sides want to reach. Whoever has more loses.",
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 100
+        },
+        "mostOfCard": {
+          "description": "How much a card counts at most, whatever its number is.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "moreForAce": {
+          "description": "How much more than 1 an ace counts when there is room for it.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "dealerStopsAt": {
+          "description": "The dealer takes cards until they have this much.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "leastInDeck": {
+          "description": "With fewer cards than this in the deck, all cards are shuffled before the next round.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "goal",
+        "mostOfCard",
+        "moreForAce",
+        "dealerStopsAt",
+        "leastInDeck"
+      ],
+      "additionalProperties": false
+    },
+    "tilesWide": {
+      "description": "How many tiles the picture shows from left to right.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "tilesHigh": {
+      "description": "How many tiles the picture shows from top to bottom.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "deck": {
+      "description": "Where the deck lies.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far to the right the middle of the place is, in units.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "y": {
+          "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "z": {
+          "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "scale": {
+          "description": "How large the cards are here. 1 is their usual size.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "spacing": {
+          "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "mostWidth": {
+          "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "fan": {
+          "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "tilt": {
+          "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "scale",
+        "spacing",
+        "fan",
+        "tilt"
+      ],
+      "additionalProperties": false
+    },
+    "player": {
+      "description": "How the cards of the player lie.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far to the right the middle of the place is, in units.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "y": {
+          "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "z": {
+          "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "scale": {
+          "description": "How large the cards are here. 1 is their usual size.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "spacing": {
+          "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "mostWidth": {
+          "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "fan": {
+          "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "tilt": {
+          "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "scale",
+        "spacing",
+        "fan",
+        "tilt"
+      ],
+      "additionalProperties": false
+    },
+    "dealer": {
+      "description": "How the cards of the dealer lie.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far to the right the middle of the place is, in units.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "y": {
+          "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "z": {
+          "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "scale": {
+          "description": "How large the cards are here. 1 is their usual size.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "spacing": {
+          "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "mostWidth": {
+          "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "fan": {
+          "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "tilt": {
+          "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "scale",
+        "spacing",
+        "fan",
+        "tilt"
+      ],
+      "additionalProperties": false
+    },
+    "used": {
+      "description": "Where the used cards lie.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far to the right the middle of the place is, in units.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "y": {
+          "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "z": {
+          "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "scale": {
+          "description": "How large the cards are here. 1 is their usual size.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "spacing": {
+          "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "mostWidth": {
+          "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "fan": {
+          "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "tilt": {
+          "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "scale",
+        "spacing",
+        "fan",
+        "tilt"
+      ],
+      "additionalProperties": false
+    },
+    "texts": {
+      "description": "The words.",
+      "type": "object",
+      "properties": {
+        "playing": {
+          "description": "The line at the top while the player can take a card.",
+          "type": "string"
+        },
+        "waiting": {
+          "description": "The line at the top while the last cards of a round are still on their way.",
+          "type": "string"
+        },
+        "won": {
+          "description": "The line at the top when the player has won.",
+          "type": "string"
+        },
+        "lost": {
+          "description": "The line at the top when the dealer has won.",
+          "type": "string"
+        },
+        "even": {
+          "description": "The line at the top when both have the same.",
+          "type": "string"
+        },
+        "help": {
+          "description": "The line at the bottom. Names of actions in braces, such as {card-draw}, become keys.",
+          "type": "string"
+        },
+        "again": {
+          "description": "The line at the bottom after a round.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "playing",
+        "waiting",
+        "won",
+        "lost",
+        "even",
+        "help",
+        "again"
+      ],
+      "additionalProperties": false
+    },
+    "wonSound": {
+      "description": "The sound of a round that the player wins.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "lostSound": {
+      "description": "The sound of a round that the player loses.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "rules",
+    "tilesWide",
+    "tilesHigh",
+    "deck",
+    "player",
+    "dealer",
+    "used",
+    "texts",
+    "wonSound",
+    "lostSound"
+  ],
+  "additionalProperties": false
+}

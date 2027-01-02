@@ -1,15 +1,11 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Cli.Export;
-using Shvlchck.Cli.New.Corners;
 using Shvlchck.Cli.Setup;
 
 namespace Shvlchck.Cli.New;
 
-/// <summary>
-/// Makes a new game from games/prototypes/Starter, or from a corner of games/CommonGround. Both are real games with tests of their own, so a copy
-/// always works.
-/// </summary>
+/// <summary>Makes a new game from games/Blank. That is a real game with tests of its own, so a copy always works.</summary>
 internal sealed class NewCommand(TextWriter output, TextWriter errors)
 {
     private const string SolutionName = "Shvlchck.slnx";
@@ -22,16 +18,15 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
     /// <param name="gameFolder">
     /// An empty or new folder outside the repository for the game. Without it, the game is made in the repository.
     /// </param>
-    /// <param name="cornerName">The corner of Common Ground from which the game starts, such as green. Without it, that is Starter.</param>
-    public int Run(string startingFolder, string name, string? gameFolder = null, string? cornerName = null)
+    /// <param name="extraNames">What the game begins with, such as <c>music,best-times</c>.</param>
+    public int Run(string startingFolder, string name, string? gameFolder = null, string? extraNames = null)
     {
         try
         {
             Workplace workplace = Workplace.FindFrom(startingFolder);
             GameName gameName = new(name);
-            IGameTemplate template = cornerName is null
-                ? new StarterTemplate(workplace.EngineFolder)
-                : new CornerTemplate(workplace.EngineFolder, cornerName);
+            IReadOnlyList<GameExtra> extras = GameExtra.Find(extraNames);
+            BlankTemplate template = new(workplace.EngineFolder, extras);
 
             if (gameFolder is not null)
             {
@@ -48,6 +43,8 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
                         + "folder, which a game must not change.");
             }
 
+            WriteExtras(extras);
+
             return ExitCode.Success;
         }
         catch (Exception exception) when (exception
@@ -58,7 +55,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
         }
     }
 
-    private void CreateInRepository(string repositoryFolder, IGameTemplate template, GameName name)
+    private void CreateInRepository(string repositoryFolder, BlankTemplate template, GameName name)
     {
         string gameFolder = $"games/{name.Code}";
         string sourceFolder = $"{gameFolder}/{ExportedProgram.SourceFolderName}";
@@ -78,7 +75,6 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
         EngineVersionFile.Write(Path.Combine(repositoryFolder, gameFolder), "../../schemas");
         File.WriteAllText(solutionPath, solution);
 
-        WriteOrigin(template);
         output.WriteLine($"""
             Created the game in {gameFolder} and its test in {testsFolder}, and added both to {SolutionName}.
             The title and publisher that players see are in {sourceFolder}/data/game.json.
@@ -90,17 +86,17 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
             Test it:           dotnet test --project {testsFolder}
             Check its data:    dotnet run --project tools/Shvlchck.Cli -- check {gameFolder}
             Look at it:        dotnet run --project tools/Shvlchck.Cli -- run {gameFolder} --steps 120 --screenshots end
+            Take a place of Common Ground, such as a fight: dotnet run --project tools/Shvlchck.Cli -- add
 
             docs/man/AI-Guide.md explains how to go on.
             """);
     }
 
-    private void CreateOutside(string engineFolder, IGameTemplate template, string gameFolder, GameName name)
+    private void CreateOutside(string engineFolder, BlankTemplate template, string gameFolder, GameName name)
     {
         string fullGameFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(gameFolder));
         OutsideGame.Create(engineFolder, template, fullGameFolder, name);
 
-        WriteOrigin(template);
         output.WriteLine($"""
             Created the game in {fullGameFolder}. It uses the engine in {engineFolder}, and never changes it.
             If the engine moves, write its new path in {Workplace.EngineFolderFileName}. No other file has it.
@@ -116,16 +112,22 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
             Check its data:    dotnet run --project engine -- check .
             Look at it:        dotnet run --project engine -- run . --steps 120 --screenshots end
             Give it to others: dotnet run --project engine -- export .
+            Take a place of Common Ground, such as a fight: dotnet run --project engine -- add
 
             {Path.Combine(engineFolder, "docs", "man", "AI-Guide.md")} explains how to go on.
             """);
     }
 
-    private void WriteOrigin(IGameTemplate template)
+    /// <summary>Nobody is asked anything, so this line says what else there is.</summary>
+    private void WriteExtras(IReadOnlyList<GameExtra> extras)
     {
-        if (template.Origin is string origin)
+        GameExtra[] others = [.. GameExtra.All.Except(extras)];
+
+        if (others.Length > 0)
         {
-            output.WriteLine($"{origin} The README.md beside its code says what is where.");
+            output.WriteLine();
+            output.WriteLine($"A new game can also begin with {string.Join(", or with ", others.Select(extra => $"{extra.Name} ({extra.About})"))}: "
+                + $"--with {string.Join(',', others.Select(extra => extra.Name))} at the end of the command.");
         }
     }
 

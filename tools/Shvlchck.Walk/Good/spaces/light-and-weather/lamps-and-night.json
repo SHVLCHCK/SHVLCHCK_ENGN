@@ -1,0 +1,142 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/lamps-and-night",
+      "selectedPlace": "light-and-weather/lamps-and-night",
+      "selectedState": "built",
+      "topText": "In 3D, lamps light the sides of things. The torches flicker.",
+      "player.x": "15.5",
+      "player.y": "7",
+      "areLampsOn": "true",
+      "isFlat": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "W",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/lamps-and-night",
+      "selectedPlace": "light-and-weather/lamps-and-night",
+      "selectedState": "built",
+      "topText": "In 3D, lamps light the sides of things. The torches flicker.",
+      "player.x": "15.5",
+      "player.y": "8.49",
+      "areLampsOn": "true",
+      "isFlat": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "A",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/lamps-and-night",
+      "selectedPlace": "light-and-weather/lamps-and-night",
+      "selectedState": "built",
+      "topText": "In 3D, lamps light the sides of things. The torches flicker.",
+      "player.x": "14.01",
+      "player.y": "8.59",
+      "areLampsOn": "true",
+      "isFlat": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "S",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/lamps-and-night",
+      "selectedPlace": "light-and-weather/lamps-and-night",
+      "selectedState": "built",
+      "topText": "In 3D, lamps light the sides of things. The torches flicker.",
+      "player.x": "13.91",
+      "player.y": "7.1",
+      "areLampsOn": "true",
+      "isFlat": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "D",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/lamps-and-night",
+      "selectedPlace": "light-and-weather/lamps-and-night",
+      "selectedState": "built",
+      "topText": "In 3D, lamps light the sides of things. The torches flicker.",
+      "player.x": "15.4",
+      "player.y": "7",
+      "areLampsOn": "true",
+      "isFlat": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/lamps-and-night",
+      "selectedPlace": "light-and-weather/lamps-and-night",
+      "selectedState": "built",
+      "topText": "In 3D, lamps light the sides of things. The torches flicker.",
+      "player.x": "15.5",
+      "player.y": "7",
+      "areLampsOn": "false",
+      "isFlat": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "C",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/lamps-and-night",
+      "selectedPlace": "light-and-weather/lamps-and-night",
+      "selectedState": "built",
+      "topText": "On a flat map, the same lamps make a part of the picture brighter.",
+      "player.x": "15.5",
+      "player.y": "7",
+      "areLampsOn": "false",
+      "isFlat": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "light-and-weather/lamps-and-night",
+      "selectedPlace": "light-and-weather/lamps-and-night",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "On a flat map, the same lamps make a part of the picture brighter.",
+      "player.x": "15.5",
+      "player.y": "7",
+      "areLampsOn": "false",
+      "isFlat": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "light-and-weather/lamps-and-night",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

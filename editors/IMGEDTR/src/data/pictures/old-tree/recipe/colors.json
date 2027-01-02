@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "shadow": { "line": "#0f0c1455", "dark": "#0f0c1455", "middle": "#0f0c1455", "light": "#0f0c1455" },
+    "oldLeaf": { "line": "#1b3329", "dark": "#28503a", "middle": "#386a45", "light": "#5c9152" },
+    "bark": { "line": "#2a1d1a", "dark": "#4f392e", "middle": "#6d5140", "light": "#927059" }
+  }
+}

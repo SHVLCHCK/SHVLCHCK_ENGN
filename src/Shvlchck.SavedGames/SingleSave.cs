@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.SavedGames;
@@ -32,7 +32,7 @@ public sealed class SingleSave
             : null;
     }
 
-    /// <summary>Gets what the game remembers. After <see cref="StartAgain()"/> it is another one.</summary>
+    /// <summary>Gets what the game remembers. After <see cref="Restart()"/> it is another one.</summary>
     public GameMemory Memory { get; private set; }
 
     /// <summary>Gets where the hero was last, or null when the hero has not been anywhere yet.</summary>
@@ -57,9 +57,9 @@ public sealed class SingleSave
     }
 
     /// <summary>Forgets everything, and saves that too. When something has to stay, give a memory with it.</summary>
-    public void StartAgain()
+    public void Restart()
     {
-        StartAgain(new GameMemory());
+        Restart(new GameMemory());
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ public sealed class SingleSave
     /// </summary>
     /// <param name="memory">What the game remembers from now on.</param>
     /// <param name="place">Where the hero is, or null when the hero has no place yet.</param>
-    public void StartAgain(GameMemory memory, SavedPlace? place = null)
+    public void Restart(GameMemory memory, SavedPlace? place = null)
     {
         ArgumentNullException.ThrowIfNull(memory);
         Memory = memory;

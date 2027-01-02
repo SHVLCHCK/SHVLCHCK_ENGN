@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon shovel",
+  "about": "A shovel with a wooden handle.",
+  "kind": "thing",
+  "themes": ["farm", "burrow", "treasure", "fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 184, "height": 184 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

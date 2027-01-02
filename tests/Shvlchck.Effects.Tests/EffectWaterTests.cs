@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Text;
@@ -185,7 +185,7 @@ public sealed class EffectWaterTests
     [Fact]
     public void WaterWithoutWavesIsNoSea()
     {
-        EffectWater water = EffectWater.Read(library, Lake);
+        EffectWater water = EffectWater.Load(library, Lake);
 
         Assert.Contains("waveHeight", Assert.Throws<InvalidOperationException>(() => water.DrawSea(new Frame(graphics))).Message);
     }
@@ -216,7 +216,7 @@ public sealed class EffectWaterTests
     [Fact]
     public void ATouchMakesRingsThatComeToRest()
     {
-        EffectWater water = EffectWater.Read(library, Lake);
+        EffectWater water = EffectWater.Load(library, Lake);
         WaterRings rings = AddRings(water);
         Assert.True(rings.IsCalm);
 
@@ -235,7 +235,7 @@ public sealed class EffectWaterTests
     [Fact]
     public void ATouchWithoutRingsSaysWhatIsMissing()
     {
-        EffectWater water = EffectWater.Read(library, Lake);
+        EffectWater water = EffectWater.Load(library, Lake);
 
         Assert.Contains("AddRings", Assert.Throws<InvalidOperationException>(() => water.Touch(Vector2.Zero, radius: 0.4f, depth: 0.1f)).Message);
     }
@@ -253,8 +253,8 @@ public sealed class EffectWaterTests
     [Fact]
     public void AFileOfAnotherFamilySaysWhatItIs()
     {
-        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectWater.Read(library, Hit)).Message);
-        Assert.Contains("This is water", Assert.Throws<ShvlchckException>(() => Effect.Read(library, Lake)).Message);
+        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectWater.Load(library, Hit)).Message);
+        Assert.Contains("This is water", Assert.Throws<ShvlchckException>(() => Effect.Load(library, Lake)).Message);
     }
 
     [Fact]
@@ -268,7 +268,7 @@ public sealed class EffectWaterTests
     [Fact]
     public void NoStepMakesGarbage()
     {
-        EffectWater water = EffectWater.Read(library, Lake);
+        EffectWater water = EffectWater.Load(library, Lake);
         AddRings(water);
         Run(water, steps: 20);
         long before = GC.GetAllocatedBytesForCurrentThread();

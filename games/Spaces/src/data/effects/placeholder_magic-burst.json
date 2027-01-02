@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Magic burst",
+  "about": "Light gathers in a circle, bursts into stars and leaves glitter.",
+  "theme": "fireAndBlasts",
+  "group": "Explosions",
+  "tags": ["magic", "spell", "burst", "star", "glitter", "purple"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "height": 4,
+  "colors": { "light": "#b890ff", "violet": "#9a5cff", "pink": "#ff7ad8", "white": "#fff4ff", "dark": "#3a2a6a" },
+  "controls": [
+    { "name": "Force", "about": "How far the burst reaches.", "changes": ["stars.outwardSpeed", "ring.size", "cloud.outwardSpeed"] },
+    { "name": "Glitter", "about": "How much glitter there is.", "most": 3, "changes": ["glitter.count", "stars.count"] },
+    { "name": "Gathering", "about": "How much light gathers before the burst.", "most": 2.5, "changes": ["gather.count", "gather.size"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["light.strength", "stars.shine", "flash.size"] }
+  ],
+  "parts": [
+    {
+      "id": "gather", "kind": "particles", "picture": "glow", "color": "violet", "otherColor": "pink", "count": 26, "seconds": 0.25,
+      "life": [0.3, 0.42], "size": ["shrink", 0.1, 0.18], "spread": [1.5, 2.2], "spreadUp": [-0.8, 0.8], "circleDegrees": [320, 520],
+      "pull": 26, "shine": 2, "halo": 0.6
+    },
+    { "id": "light", "kind": "lamp", "start": 0.5, "color": "light", "strength": ["flare", 6], "reach": 10, "seconds": 0.9 },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "start": 0.5, "rays": 4, "color": "light", "hotColor": "white", "size": ["pop", 4.6],
+      "opacity": "lateFade", "seconds": 0.24, "shine": 4, "halo": 0.8
+    },
+    {
+      "id": "cloud", "kind": "puffs", "startWith": "flash", "start": 0.02, "color": "dark", "glowColor": "violet", "hotColor": "pink",
+      "heat": ["burn", 0.9], "count": 12, "life": [0.5, 0.9], "size": ["swell", 0.8, 1.4], "outwardSpeed": [1.5, 4.5], "slowing": 4.5,
+      "shine": 1.6, "halo": 0.3, "ragged": 0.8
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "startWith": "flash", "start": 0.04, "color": "violet", "hotColor": "white",
+      "size": ["swell", 5.4], "opacity": "fade", "seconds": 0.5, "ringWidth": 0.12, "shine": 2, "halo": 0.5
+    },
+    {
+      "id": "stars", "kind": "particles", "picture": "star", "startWith": "flash", "start": 0.03, "color": "white", "otherColor": "pink",
+      "endColor": "violet", "count": 22, "life": [0.6, 1.2], "size": ["shrink", 0.16, 0.34], "outwardSpeed": [3, 7.5], "slowing": 3.2,
+      "gravity": 1, "turnDegrees": [-200, 200], "shine": 3, "halo": 0.6
+    },
+    {
+      "id": "tails", "kind": "ribbon", "behind": "stars", "color": "pink", "endColor": "violet", "width": ["shrink", 0.1],
+      "opacity": ["fade", 0.8], "life": 0.28, "shine": 1.6, "halo": 0.3
+    },
+    {
+      "id": "glitter", "kind": "particles", "picture": "star", "startWith": "flash", "start": 0.2, "color": "white", "otherColor": "light",
+      "count": 34, "seconds": 0.7, "life": [0.5, 1.1], "size": ["pulse", 0.06, 0.16], "spread": 2, "spreadUp": [-1.6, 1.6],
+      "rising": [-0.5, -0.1], "shine": 3, "halo": 0.5
+    },
+    { "id": "rise", "kind": "sound", "file": "sounds/placeholder_magic-gather.wav", "volume": 0.7, "pitch": [0.97, 1.03] },
+    { "id": "chime", "kind": "sound", "file": "sounds/placeholder_magic-burst.wav", "start": 0.5, "volume": 0.8, "pitch": [0.97, 1.03] }
+  ]
+}

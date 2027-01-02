@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon fir",
+  "about": "A tall dark fir whose branches hang down in rows like the feathers of a bird.",
+  "kind": "plant",
+  "themes": ["forest", "village", "meadow"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 282, "height": 307 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

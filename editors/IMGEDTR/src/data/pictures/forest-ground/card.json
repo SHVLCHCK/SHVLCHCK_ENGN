@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Forest ground",
+  "about": "The floor of a forest with a path, soft earth, water and rocks.",
+  "kind": "ground",
+  "themes": ["forest"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 256, "height": 256 },
+  "game": "DeepSett",
+  "recipe": "grounds"
+}

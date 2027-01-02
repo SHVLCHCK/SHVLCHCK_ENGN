@@ -25,6 +25,9 @@ This library lays out interactive controls, handles keyboard and mouse input, an
 | [ManualPanel](#manualpanel) | The manual of a program such as an editor. |
 | [ManualPanelResponse](#manualpanelresponse) | What the player did in the manual during one step. |
 | [ManualPanelTexts](#manualpaneltexts) | The words around the manual. |
+| [ProgramBar](#programbar) | What an editor has around its pages: the tabs at the top, how large everything is, and the manual that can cover the page. |
+| [CardSizes](#cardsizes) | How cards with pictures stand in the room that there is. |
+| [ShownCard](#showncard) | A card that `ToolScreen.Card` put on the screen. |
 
 ## ToolScreen
 
@@ -117,6 +120,8 @@ Null text, examples and collections throw `ArgumentNullException` where required
 | `ManualPanelResponse Manual(ManualPanel manual)` | Shows the manual in all the room that is left in the area: buttons for going through it, and the page below them. Give it an area of its own, or all of the window. On the page, the up and down arrows go through the text and select each link on the way, the left and right ones turn pages, Enter follows a link, and Backspace or Escape goes back. All of it works with the mouse too. `manual` — The manual. Returns whether the player wants to leave it, and a page on the web to open. Passing null for `manual` throws `ArgumentNullException`. |
 | `bool AlignsNamesRight { get; set; }` | Gets or sets whether the names beside fields and other controls stand against their control, as in a form, and not at the left side of the line. It counts for the controls that are described after it. |
 
+*Not compiled.*
+
 ```csharp
 screen.Begin(time, input);
 screen.BeginArea("controls", AreaSide.Rest);
@@ -126,6 +131,19 @@ screen.End();
 // During Draw.
 screen.Draw(frame);
 ```
+
+Disabled controls also show hints. `TextArea` throws `ArgumentOutOfRangeException` when `lines` or `mostCharacters` is below 1, or when `mostLines` is not 0 and below `lines`.
+
+| Member | What it does |
+| --- | --- |
+| `void Indent(float width)` | Lets the next control stand further to the right, such as to put a line into the middle. `width` — How far, in units. Zero or less changes nothing. |
+| `void SetNextNameWidth(float width)` | Gives the name beside the next control a width of its own, in units, so that several controls of one line can have names that line up with those of other lines. `width` — The width of the name with the gap after it. `ArgumentOutOfRangeException` unless `width` is finite and positive. |
+| `Vector2 MeasureHeading(string text)` | Finds out how much room a heading needs, such as to put it into the middle with `Indent`. `text` — The words. **Returns** The size in pixels, on one line. `ArgumentNullException` if `text` is null. |
+| `bool InfoButton(string name)` | Shows a small circle with an i in it, which the player presses to learn more. `name` — Its name, which is not shown. **Returns** True in the step in which the player presses it. |
+| `CardSizes MeasureCards(float leastWidth, float pictureShape)` | Finds out how many cards fit beside each other, and how large they get. They fill the whole width of the area. `leastWidth` — How narrow a card can get before there are fewer beside each other, in units. `pictureShape` — The height of a picture as a part of its width. **Returns** The sizes, for `Card`. `ArgumentOutOfRangeException` unless `leastWidth` is finite and positive. `ArgumentOutOfRangeException` unless `pictureShape` is finite and positive. |
+| `ShownCard Card(string name, string note, int index, CardSizes sizes, bool isChosen = false)` | Adds a card with a name and a line below its picture. It works like a button, with the mouse and the keyboard. `name` — Its name. Everything from `##` on is not shown. `note` — The second line. `index` — The place of the card among all of them, from 0 on. It decides where a new row begins. `sizes` — The sizes of all cards. `isChosen` — Whether it is the one that the rest of the page is about. **Returns** Where the picture belongs, and what the player does with the card. Draw the picture with `PaintSprite`. `ArgumentNullException` if `note` is null. |
+| `bool TopBar(ProgramBar bar, string? manualPage = null)` | Shows the bar at the top of an editor: a tab for each page, and on the right the size of everything and the buttons for the manual and the licenses. Call it before all other areas. `bar` — What the bar is about. `manualPage` — The page of the manual about what is on the screen now, or null for the list of all pages. **Returns** Whether the player wants to read the licenses. Call `ShowLicenses` of the window then. `ArgumentNullException` if `bar` is null. |
+| `string? ManualPage(ProgramBar bar)` | Shows the manual in all the room that is left, and closes it when the player leaves it. `bar` — The bar whose manual is open. **Returns** A page on the web that the player wants to see, or null. Give it to `ShowWebPage` of the window. The player was asked already. `ArgumentNullException` if `bar` is null. |
 
 ## PanelStyle
 
@@ -241,6 +259,8 @@ Construct `ChangeHistory<T>(T start, int most = 200)` with a reference type that
 | `void MarkSaved()` | Marks the current version saved and settles the group. |
 | `void Restart(T start)` | Clears both histories and installs a new saved version. Null throws `ArgumentNullException`. |
 
+*Not compiled.*
+
 ```csharp
 ChangeHistory<string> history = new("first");
 history.Change("Rename", "second");
@@ -274,6 +294,8 @@ The manual of a program such as an editor. `ToolScreen.Manual` shows it and lets
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 ManualPanelResponse response = parts.Screen.Manual(parts.ManualPanel);
 ```
@@ -304,6 +326,51 @@ Use `new ManualPanelTexts { … }` and set the properties you need.
 | `string WebQuestion { get; init; } = "Open this page in your browser?"` | Gets the question before an address on the web is opened. |
 | `string OpenWeb { get; init; } = "Open it"` | Gets the answer that opens it. |
 | `string Stay { get; init; } = "Stay here"` | Gets the answer that does not. |
+
+## ProgramBar
+
+[Source](../../src/Shvlchck.Panels/ProgramBar.cs) · [AI guide](../man/AI-Guide.md#buttons-sliders-and-text-fields)
+
+`sealed class ProgramBar`
+
+What an editor has around its pages: the tabs at the top, how large everything is, and the manual that can cover the page. It is the same in all of our editors. `ToolScreen.TopBar` shows the bar, and `ToolScreen.ManualPage` the manual.
+
+Use the constructor below.
+
+| Member | What it does |
+| --- | --- |
+| `ProgramBar(IReadOnlyList<string> pageNames, IReadOnlyList<int> zooms, ManualPanel manual)` | Creates a bar that shows the first page at the usual size. `pageNames` — The names of the pages, in the order of their tabs. `zooms` — The sizes that can be chosen, in percent. Without 100 among them, it begins with the first one. `manual` — The manual. `ArgumentNullException` if `pageNames` is null. `ArgumentNullException` if `zooms` is null. `ArgumentNullException` if `manual` is null. `ArgumentOutOfRangeException` if `pageNames.Count` is zero. `ArgumentOutOfRangeException` if `zooms.Count` is zero. |
+| `int Page { get; set; }` | Gets or sets the number of the page that is open. The first one is 0. `ArgumentOutOfRangeException` — Thrown when there is no such page. |
+| `int Zoom { get; }` | Gets how large everything is, in percent. Give a hundredth of it to `ToolScreen.Zoom` before each step. |
+| `bool IsManualOpen { get; }` | Gets whether the manual covers the page. The page is the same as before when it is closed. |
+| `ManualPanel Manual { get; }` | Gets the manual. |
+| `void OpenOrCloseManual(string? manualPage = null)` | Opens the manual, or closes it when it is open. Call it for the key F1. `manualPage` — The page about what is on the screen now, as `ManualPanel.Open` needs it. Without one, the list of all pages shows. `ArgumentException` — Thrown when the manual does not have the page. |
+
+Given `IReadOnlyList<string> pages, IReadOnlyList<int> zooms, ManualPanel manual`.
+
+```csharp
+var bar = new ProgramBar(pages, zooms, manual);
+```
+
+## CardSizes
+
+[Source](../../src/Shvlchck.Panels/ToolScreen.Cards.cs) · [AI guide](../man/AI-Guide.md#buttons-sliders-and-text-fields)
+
+`readonly record struct CardSizes(int Columns, float Width, float PictureHeight)`
+
+How cards with pictures stand in the room that there is. `ToolScreen.MeasureCards` finds it. `Columns` — How many cards are beside each other. `Width` — The width of a card, in units. `PictureHeight` — The height of the picture on it, in units.
+
+Pass the arguments shown above. They are also properties and can be read back in order with `Deconstruct`.
+
+## ShownCard
+
+[Source](../../src/Shvlchck.Panels/ToolScreen.Cards.cs) · [AI guide](../man/AI-Guide.md#buttons-sliders-and-text-fields)
+
+`readonly record struct ShownCard(OwnControl Control, ScreenArea Picture, ScreenArea Texts, bool IsVisible)`
+
+A card that `ToolScreen.Card` put on the screen. The program draws the picture on it. `Control` — What the player does with it, and where it is. `Picture` — The room for the picture, in pixels. `Texts` — The room for the two lines below it, in pixels. `IsVisible` — Whether at least a part of it is in sight. A picture that nobody sees does not have to be drawn.
+
+Pass the arguments shown above. They are also properties and can be read back in order with `Deconstruct`.
 
 ***
 

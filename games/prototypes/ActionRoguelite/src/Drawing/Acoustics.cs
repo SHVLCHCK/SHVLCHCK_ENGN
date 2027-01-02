@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -31,7 +31,7 @@ internal sealed class Acoustics
 
         foreach (TunnelLook tunnel in looks)
         {
-            tunnels.Add(tunnel, (new SoundRoom(RoomReader.Read(data, tunnel.Echo)), SoundRecipe.Read(data, tunnel.Step)));
+            tunnels.Add(tunnel, (new SoundRoom(SoundRooms.Load(data, tunnel.Echo)), SoundRecipe.Load(data, tunnel.Step)));
         }
 
         FindPlace = _ => Here;

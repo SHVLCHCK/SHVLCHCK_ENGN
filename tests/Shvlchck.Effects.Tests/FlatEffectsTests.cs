@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Text;
@@ -256,14 +256,14 @@ public sealed class FlatEffectsTests
         GameData library = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "editors/SFXEDTR/src/data"));
 
         Assert.EndsWith(
-            "This is water for a world with depth. Read it with EffectWater.Read.",
-            Assert.Throws<ShvlchckException>(() => EffectSideWater.Read(library, "effects/water/mountain-lake.json")).Message);
+            "This is water for a world with depth. Load it with EffectWater.Load.",
+            Assert.Throws<ShvlchckException>(() => EffectSideWater.Load(library, "effects/water/mountain-lake.json")).Message);
         Assert.EndsWith(
-            "This is a weather for a world with depth. Read it with EffectWeather.Read.",
-            Assert.Throws<ShvlchckException>(() => EffectFlatWeather.Read(library, "effects/weather-and-sky/drizzle.json")).Message);
+            "This is a weather for a world with depth. Load it with EffectWeather.Load.",
+            Assert.Throws<ShvlchckException>(() => EffectFlatWeather.Load(library, "effects/weather-and-sky/drizzle.json")).Message);
         Assert.EndsWith(
-            "This is water. Read it with EffectWater.Read.",
-            Assert.Throws<ShvlchckException>(() => EffectSlime.Read(library, "effects/water/mountain-lake.json")).Message);
+            "This is water. Load it with EffectWater.Load.",
+            Assert.Throws<ShvlchckException>(() => EffectSlime.Load(library, "effects/water/mountain-lake.json")).Message);
     }
 
     private static EffectSlime CreateSlime()

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -65,9 +65,7 @@ internal sealed class MeadowGame : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -167,7 +165,7 @@ internal sealed class MeadowGame : Game
 
         if (hero.Part is StrikePart { Area: SliceArea slice })
         {
-            DrawBox(frame, hero.Middle + (hero.Aim * slice.Tiles), new Vector2(0.3f), Color.White);
+            DrawBox(frame, hero.Center + (hero.Aim * slice.Tiles), new Vector2(0.3f), Color.White);
         }
 
         boxes?.Draw(frame, fight);

@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 
@@ -43,7 +43,7 @@ public sealed class RoadStrip
 
     internal float GetHeight(int row)
     {
-        return line.Places[row % rows.Length].Middle.Y;
+        return line.Places[row % rows.Length].Center.Y;
     }
 
     internal IEnumerable<LandTriangle> CreateTriangles()
@@ -84,7 +84,7 @@ public sealed class RoadStrip
 
     private static ExactPoint[] CreateRow(RoadPlace place, float edgeWidth)
     {
-        FlatVector middle = new(place.Middle.X, place.Middle.Z);
+        FlatVector middle = new(place.Center.X, place.Center.Z);
         FlatVector toRight = new(place.ToRight.X, place.ToRight.Z);
         double[] offsets = [-place.HalfWidth - edgeWidth, -place.HalfWidth, place.HalfWidth, place.HalfWidth + edgeWidth];
         return [.. offsets.Select(offset => ExactPoint.From(middle + (toRight * offset)))];

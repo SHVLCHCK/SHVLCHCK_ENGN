@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Daisies from the side",
+  "about": "Two white daisies.",
+  "kind": "plant",
+  "themes": ["meadow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 20, "height": 20 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

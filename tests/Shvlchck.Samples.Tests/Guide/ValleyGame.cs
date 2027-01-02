@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -35,9 +35,7 @@ internal sealed class ValleyGame : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         tower = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(2f, 8f, 2f)));
     }
 

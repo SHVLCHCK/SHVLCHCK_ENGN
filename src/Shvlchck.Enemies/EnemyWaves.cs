@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Fights;
@@ -125,14 +125,14 @@ public sealed class EnemyWaves
     /// Says what the camera shows, for enemies that come from the <c>edges</c>. Call it whenever the camera moves. Without it, they come from
     /// the edges of a view of 20 by 12 tiles around the hero.
     /// </summary>
-    /// <param name="middle">The middle of the view, in tiles.</param>
+    /// <param name="center">The middle of the view, in tiles.</param>
     /// <param name="tiles">How wide and high it is, in tiles.</param>
-    public void SetView(Vector2 middle, Vector2 tiles)
+    public void SetView(Vector2 center, Vector2 tiles)
     {
-        NumberCheck.ThrowIfNotFinite(middle, nameof(middle));
+        NumberCheck.ThrowIfNotFinite(center, nameof(center));
         NumberCheck.ThrowIfNotAboveZero(tiles.X, nameof(tiles));
         NumberCheck.ThrowIfNotAboveZero(tiles.Y, nameof(tiles));
-        places.View = (middle, tiles);
+        places.View = (center, tiles);
     }
 
     /// <summary>Goes on by one step: begins the next wave when its time has come, and brings whoever has to come now.</summary>

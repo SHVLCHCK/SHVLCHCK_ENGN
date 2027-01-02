@@ -1,20 +1,18 @@
-// 261228_code
-// 261228_documentation
-using Shvlchck.Core;
+// 270101_code
+// 270101_documentation
 using Shvlchck.Engine;
-using Shvlchck.Tests.Shared;
 using Shvlchck.Voices;
 
 namespace Shvlchck.Samples.Tests.Guide;
 
-/// <summary>Plays the example with a voice, without a window and with the voices of games/prototypes/Voices.</summary>
+/// <summary>Plays the example with a voice, without a window.</summary>
 public sealed class VoiceGameTests : IDisposable
 {
-    private readonly GameData data = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/prototypes/Voices/src/data"));
+    private readonly GuideGameData folder = new("voice-game");
 
     public void Dispose()
     {
-        data.Dispose();
+        folder.Dispose();
     }
 
     [Fact]
@@ -46,15 +44,12 @@ public sealed class VoiceGameTests : IDisposable
     [Fact]
     public void TheListOfWordsIsRight()
     {
-        using GameData example = GameData.OpenFolder(
-            Path.Combine(SavedSchema.FindRepository(), "tests/Shvlchck.Samples.Tests/Guide/voice-game"));
-
-        Assert.Equal("K L AA1 Z", example.Read("words.json", PronunciationsFile.Format).Pronunciations["claws"]);
+        Assert.Equal("K L AA1 Z", folder.Data.Read("words.json", PronunciationsFile.Format).Pronunciations["claws"]);
     }
 
     private HeadlessGame<VoiceGame> Start()
     {
-        return HeadlessGame.Start(start => new VoiceGame(start), data: data);
+        return HeadlessGame.Start(start => new VoiceGame(start), data: folder.Data);
     }
 
     private static string GetText(HeadlessGame<VoiceGame> game)

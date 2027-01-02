@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/cartoon-chest/cartoon-chest.png",
+  "pieces": {
+    "shut": { "x": 0, "y": 0, "width": 124, "height": 115 },
+    "open": { "x": 128, "y": 0, "width": 126, "height": 148 }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon baker",
+  "about": "A baker with a tall white hat and a rolling pin who stands and talks.",
+  "kind": "person",
+  "themes": ["village"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 86, "height": 201 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonFigure"
+}

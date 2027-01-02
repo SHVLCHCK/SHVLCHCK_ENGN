@@ -1,0 +1,14 @@
+[
+  { "name": "Overworld", "genre": "Adventure", "style": "Chiptune", "seed": 1 },
+  { "name": "Night drive", "genre": "Pop", "style": "Electronic", "seed": 21 },
+  { "name": "Boss fight", "genre": "Rock", "style": "Electronic", "seed": 66, "mood": { "energy": 0.6, "tension": 0.8 } },
+  { "name": "Town", "genre": "Adventure", "style": "Chiptune", "seed": 34, "mood": { "energy": -0.3, "brightness": 0.6 } },
+  { "name": "Menu", "genre": "Pop", "style": "Electronic", "seed": 12, "mood": { "energy": -0.6, "tension": -0.5 }, "remix": "Simple" },
+  { "name": "Arcade rush", "genre": "Rock", "style": "Chiptune", "seed": 8 },
+  { "name": "Royal court", "genre": "Classical", "style": "Chiptune", "seed": 5 },
+  { "name": "Neon dungeon", "genre": "Adventure", "style": "Electronic", "seed": 13 },
+  { "name": "Drifting", "genre": "Ambient", "style": "Soft pads", "seed": 3, "mood": { "energy": -0.4 } },
+  { "name": "Crypt", "genre": "Horror", "style": "Soft pads", "seed": 9, "mood": { "tension": 0.6 } },
+  { "name": "Chrome highway", "genre": "Synthwave", "style": "Retro synth", "seed": 27 },
+  { "name": "Final battle", "genre": "Orchestral", "style": "Electronic", "seed": 40, "mood": { "energy": 0.5, "tension": 0.5 } }
+]

@@ -32,7 +32,7 @@ These rules replace the ones in `AGENTS.md`:
 
 ## Before you judge
 
-Read the parts of [Engine-Design.md](../../docs/dev/Engine-Design.md) about the code you review, and [KNOWN-ISSUES.md](../../docs/KNOWN-ISSUES.md). Many choices that look odd are explained there. A deliberate choice is not a bug. You may still question it, if you say why.
+Read the pages of the systems whose code you review, which [Engine-Design.md](../../docs/dev/Engine-Design.md#the-systems) lists, and [KNOWN-ISSUES.md](../../docs/KNOWN-ISSUES.md). Many choices that look odd are explained there. A deliberate choice is not a bug. You may still question it, if you say why.
 
 ## What to look for
 

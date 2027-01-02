@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "grass": { "dark": "#4b8a3f", "middle": "#559447", "light": "#61a04f" },
+    "tufts": { "dark": "#35682f", "middle": "#3f7a38", "light": "#7cba5e" },
+    "daisies": { "dark": "#8fa08c", "middle": "#f6f4ee", "light": "#ffffff" },
+    "hearts": { "dark": "#c98a1e", "middle": "#f6c643", "light": "#ffe98f" },
+    "path": { "dark": "#d0aa74", "middle": "#dcba85", "light": "#e8cb9b" },
+    "path-edge": { "dark": "#8d6840", "middle": "#a98354", "light": "#c9a273" },
+    "pebbles": { "dark": "#94744f", "middle": "#c4a67e", "light": "#e6d2ae" },
+    "earth": { "dark": "#7d5234", "middle": "#8d5f3d", "light": "#9d6e49" },
+    "earth-edge": { "dark": "#4c2f20", "middle": "#6a4430", "light": "#8a5d42" },
+    "water": { "dark": "#3580b4", "middle": "#4290c2", "light": "#9fdcee" },
+    "water-edge": { "dark": "#23486b", "middle": "#2f6690", "light": "#5a9cc2" },
+    "bank": { "dark": "#6e4d36", "middle": "#936a49", "light": "#b98b61" },
+    "wall-top": { "dark": "#3e7a3d", "middle": "#478645", "light": "#55964f" },
+    "wall-edge": { "dark": "#1a0f14", "middle": "#2b1c22", "light": "#4a3a40" },
+    "rock": { "dark": "#6a6676", "middle": "#958fa0", "light": "#bfb9c6" }
+  }
+}

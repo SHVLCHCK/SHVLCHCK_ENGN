@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Tests.Shared;
 using Shvlchck.TileMaps;
@@ -33,7 +33,7 @@ public sealed class JumpTests
     [MemberData(nameof(Jumps))]
     public void ALongPressAndATapReachTheHeightsInTheData(float high, float shortest, float toTop, float toFall, int stepsPerSecond)
     {
-        PlatformerFeel feel = CreateFeel(high, shortest, toTop, toFall);
+        PlatformerSettings feel = CreateFeel(high, shortest, toTop, toFall);
 
         // The top is within a step, and the test sees only the end of the step, when the character has fallen a little again.
         float stepSeconds = 1f / stepsPerSecond;
@@ -60,7 +60,7 @@ public sealed class JumpTests
     [Fact]
     public void HoldingTheButtonLongerJumpsHigher()
     {
-        PlatformerFeel feel = TestFeel.Normal;
+        PlatformerSettings feel = TestFeel.Normal;
         int stepsToTop = (int)(feel.Jump.SecondsToTop * TestFeel.StepsPerSecond);
         List<float> heights = [.. Enumerable.Range(1, stepsToTop).Select(steps => MeasureHeight(feel, steps, TestFeel.StepsPerSecond))];
 
@@ -91,7 +91,7 @@ public sealed class JumpTests
         int stepsToCeiling = runner.Hold(1, jump: true).HoldUntil(() => runner.Speed.Y <= 0f, jump: true);
 
         Assert.InRange(stepsToCeiling, 1, 8);
-        Assert.Equal(4f - TestFeel.Normal.Size.TilesHigh, runner.Feet.Y);
+        Assert.Equal(4f - TestFeel.Normal.Box.TilesHigh, runner.Feet.Y);
         runner.HoldUntil(() => runner.IsOnGround);
         Assert.Equal(Floor, runner.Feet.Y);
     }
@@ -124,7 +124,7 @@ public sealed class JumpTests
     [Fact]
     public void TheFastestJumpAndFallGoThroughNothing()
     {
-        PlatformerFeel feel = TestFeel.Normal with
+        PlatformerSettings feel = TestFeel.Normal with
         {
             Jump = TestFeel.Normal.Jump with
             {
@@ -141,7 +141,7 @@ public sealed class JumpTests
 
         // It passes the ledge on the way up, stops at the ceiling, and lands on the ledge.
         underCeiling.Hold(1, jump: true).HoldUntil(() => underCeiling.Speed.Y <= 0f, jump: true);
-        Assert.Equal(48f - feel.Size.TilesHigh, underCeiling.Feet.Y);
+        Assert.Equal(48f - feel.Box.TilesHigh, underCeiling.Feet.Y);
         underCeiling.HoldUntil(() => underCeiling.IsOnGround);
         Assert.Equal(8f, underCeiling.Feet.Y);
 
@@ -155,14 +155,14 @@ public sealed class JumpTests
     [InlineData(0.4f, 0.2f, "'shortestTilesHigh' is 0.2, but a jump rises 0.27 tiles in its first step already")]
     public void NumbersThatDoNotFitTogetherAreExplained(float secondsToTop, float shortest, string expected)
     {
-        PlatformerFeel feel = CreateFeel(3.25f, shortest, secondsToTop, secondsToFall: 0.3f);
+        PlatformerSettings feel = CreateFeel(3.25f, shortest, secondsToTop, secondsToFall: 0.3f);
 
         Assert.Contains(expected, feel.FindMistake(TestFeel.StepsPerSecond));
     }
 
-    private static PlatformerFeel CreateFeel(float high, float shortest, float secondsToTop, float secondsToFall)
+    private static PlatformerSettings CreateFeel(float high, float shortest, float secondsToTop, float secondsToFall)
     {
-        JumpFeel jump = TestFeel.Normal.Jump with
+        JumpSettings jump = TestFeel.Normal.Jump with
         {
             TilesHigh = high,
             ShortestTilesHigh = shortest,
@@ -173,7 +173,7 @@ public sealed class JumpTests
         return TestFeel.Normal with { Jump = jump };
     }
 
-    private static float MeasureHeight(PlatformerFeel feel, int stepsHeld, int stepsPerSecond)
+    private static float MeasureHeight(PlatformerSettings feel, int stepsHeld, int stepsPerSecond)
     {
         TestRunner runner = new(Field, feel, 3f, Floor, stepsPerSecond);
         float highest = Floor;

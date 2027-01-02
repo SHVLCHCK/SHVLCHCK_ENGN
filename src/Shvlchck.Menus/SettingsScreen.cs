@@ -1,5 +1,5 @@
 // 261230_code
-// 261229_documentation
+// 270101_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -24,7 +24,7 @@ public enum SettingsLineKind
     /// <summary>Whether nothing is heard while the player uses another program.</summary>
     SilentInBackground,
 
-    /// <summary>How voices speak. Its choices are those of <see cref="VoicesSetting"/>.</summary>
+    /// <summary>How voices speak. Its choices are those of <see cref="VoiceMode"/>.</summary>
     Voices,
 
     /// <summary>Whether the game covers the whole screen.</summary>

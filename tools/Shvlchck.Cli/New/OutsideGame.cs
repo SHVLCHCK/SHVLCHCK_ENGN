@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Manuals;
@@ -8,7 +8,7 @@ namespace Shvlchck.Cli.New;
 
 /// <summary>Makes a new game in a folder of its own, which uses the engine without ever changing it.</summary>
 /// <remarks>
-/// The game's files come from a template such as games/prototypes/Starter, like those of a game in the repository. The files around them come from
+/// The game's files come from games/Blank, like those of a game in the repository. The files around them come from
 /// New/OutsideGame. build/Shvlchck.OutsideGame.targets says how such a game is built.
 /// </remarks>
 internal static partial class OutsideGame
@@ -30,15 +30,15 @@ internal static partial class OutsideGame
     private static readonly string[] SharedFiles = [".editorconfig", "global.json"];
 
     /// <param name="engineFolder">The engine's repository.</param>
-    /// <param name="template">The game from which this one is made.</param>
+    /// <param name="template">The game from which this one is made, with its extras.</param>
     /// <param name="gameFolder">The full path of the new folder.</param>
     /// <param name="name">The name of the game.</param>
     /// <exception cref="NewGameException">The folder cannot be used. The message says why, and nothing was made.</exception>
-    public static void Create(string engineFolder, IGameTemplate template, string gameFolder, GameName name)
+    public static void Create(string engineFolder, BlankTemplate template, string gameFolder, GameName name)
     {
         NewGameFolder.ThrowIfUnusable(engineFolder, gameFolder, name);
 
-        string sourceFolder = Path.Combine(engineFolder, template.FolderBesideNewGames);
+        string sourceFolder = Path.Combine(engineFolder, template.Folder);
         template.CopyGame(gameFolder, name, Adapt);
         template.CopyTests(Path.Combine(gameFolder, "tests"), name, Adapt);
 
@@ -50,7 +50,7 @@ internal static partial class OutsideGame
 
         string Adapt(string path, string text)
         {
-            return ChangePaths(path, text, engineFolder, sourceFolder, template.FolderBesideNewGames);
+            return ChangePaths(path, text, engineFolder, sourceFolder, template.Folder);
         }
     }
 
@@ -102,9 +102,9 @@ internal static partial class OutsideGame
         foreach (string templatePath in Directory.EnumerateFiles(templatesFolder, "*" + TemplateExtension, SearchOption.AllDirectories))
         {
             string relativePath = Path.GetRelativePath(templatesFolder, templatePath)[..^TemplateExtension.Length];
-            string targetPath = Path.Combine(gameFolder, StarterCopy.ReplaceName(relativePath, name));
+            string targetPath = Path.Combine(gameFolder, BlankTemplate.ReplaceName(relativePath, name));
             Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
-            File.WriteAllText(targetPath, StarterCopy.ReplaceName(File.ReadAllText(templatePath).Replace(HelpFilePlace, helpFile), name));
+            File.WriteAllText(targetPath, BlankTemplate.ReplaceName(File.ReadAllText(templatePath).Replace(HelpFilePlace, helpFile), name));
         }
     }
 

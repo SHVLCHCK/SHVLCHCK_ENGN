@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Stump from the side",
+  "about": "What is left of a tree after somebody cut it down.",
+  "kind": "thing",
+  "themes": ["forest", "meadow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 36, "height": 24 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

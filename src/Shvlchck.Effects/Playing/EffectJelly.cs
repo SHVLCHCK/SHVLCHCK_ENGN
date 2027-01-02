@@ -1,5 +1,5 @@
-// 261229_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -42,14 +42,14 @@ public sealed class EffectJelly
 
     /// <summary>Reads jelly from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/wobbling-jelly-2d.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/wobbling-jelly-2d.json</c>.</param>
     /// <param name="style">How the game is drawn, or null for the style that the file was made for.</param>
     /// <returns>The jelly, at rest.</returns>
     /// <exception cref="ShvlchckException">Thrown when the file is missing, has mistakes or is no jelly.</exception>
-    public static EffectJelly Read(GameData data, string name, ArtStyle? style = null)
+    public static EffectJelly Load(GameData data, string fileName, ArtStyle? style = null)
     {
-        EffectFile file = EffectReader.Read(data, name, style?.Name);
-        return file.Jelly is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectJelly(file, style ?? ArtStyle.Get(file.Style));
+        EffectFile file = EffectReader.Read(data, fileName, style?.Name);
+        return file.Jelly is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectJelly(file, style ?? ArtStyle.Get(file.Style));
     }
 
     /// <summary>Lets it wobble on. Call it once in every step.</summary>

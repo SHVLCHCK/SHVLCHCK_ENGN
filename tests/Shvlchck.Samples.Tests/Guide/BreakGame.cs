@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -45,16 +45,16 @@ internal sealed class BreakGame(GameStart start) : Game
     {
         white = new SpriteSheet(devices.Graphics.CreateTexture(new Image(18, 18)), pixelsPerUnit: 12f);
         effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
-        breaking = Effect.Read(data, "effects/breaking-clay.json");
-        burning = Effect.Read(data, "effects/burning-away.json");
-        lamplight = Effect.Read(data, "effects/seen-in-lamplight.json");
+        breaking = Effect.Load(data, "effects/breaking-clay.json");
+        burning = Effect.Load(data, "effects/burning-away.json");
+        lamplight = Effect.Load(data, "effects/seen-in-lamplight.json");
         effects.Start(lamplight, ghostPlace).ShowOn(ghost);
 
-        tv = EffectScreen.Read(data, "effects/old-tv.json");
-        danger = EffectScreen.Read(data, "effects/danger-at-the-edges.json");
+        tv = EffectScreen.Load(data, "effects/old-tv.json");
+        danger = EffectScreen.Load(data, "effects/danger-at-the-edges.json");
         danger.HideAtOnce();
 
-        change = EffectChange.Read(data, "effects/burning-picture.json");
+        change = EffectChange.Load(data, "effects/burning-picture.json");
         changer = new PictureChanger(devices.Graphics);
     }
 

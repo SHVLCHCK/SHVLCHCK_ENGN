@@ -1,0 +1,119 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "levels/rooms-in-3d",
+      "selectedPlace": "levels/rooms-in-3d",
+      "selectedState": "built",
+      "topText": "The same text as a room in 3D",
+      "player.x": "9.5",
+      "player.y": "5",
+      "isFlat": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "levels/rooms-in-3d",
+      "selectedPlace": "levels/rooms-in-3d",
+      "selectedState": "built",
+      "topText": "This is all that the rules know",
+      "player.x": "9.5",
+      "player.y": "5",
+      "isFlat": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "W",
+    "state": {
+      "screen": "playing",
+      "space": "levels/rooms-in-3d",
+      "selectedPlace": "levels/rooms-in-3d",
+      "selectedState": "built",
+      "topText": "This is all that the rules know",
+      "player.x": "9.5",
+      "player.y": "6.49",
+      "isFlat": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "A",
+    "state": {
+      "screen": "playing",
+      "space": "levels/rooms-in-3d",
+      "selectedPlace": "levels/rooms-in-3d",
+      "selectedState": "built",
+      "topText": "This is all that the rules know",
+      "player.x": "8.01",
+      "player.y": "6.59",
+      "isFlat": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "S",
+    "state": {
+      "screen": "playing",
+      "space": "levels/rooms-in-3d",
+      "selectedPlace": "levels/rooms-in-3d",
+      "selectedState": "built",
+      "topText": "This is all that the rules know",
+      "player.x": "7.91",
+      "player.y": "5.1",
+      "isFlat": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "D",
+    "state": {
+      "screen": "playing",
+      "space": "levels/rooms-in-3d",
+      "selectedPlace": "levels/rooms-in-3d",
+      "selectedState": "built",
+      "topText": "This is all that the rules know",
+      "player.x": "9.4",
+      "player.y": "5",
+      "isFlat": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "levels/rooms-in-3d",
+      "selectedPlace": "levels/rooms-in-3d",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "This is all that the rules know",
+      "player.x": "9.5",
+      "player.y": "5",
+      "isFlat": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "levels/rooms-in-3d",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

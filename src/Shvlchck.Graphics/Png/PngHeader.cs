@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Buffers.Binary;
 
@@ -35,10 +35,10 @@ internal readonly record struct PngHeader(
         byte filterMethod = data[11];
         byte interlaceMethod = data[12];
 
-        if (width == 0 || height == 0 || width > Image.MaximumSize || height > Image.MaximumSize)
+        if (width == 0 || height == 0 || width > Image.LargestSize || height > Image.LargestSize)
         {
             throw errors.Create(
-                $"It is {width} by {height} pixels, but both numbers must be from 1 to {Image.MaximumSize}.");
+                $"It is {width} by {height} pixels, but both numbers must be from 1 to {Image.LargestSize}.");
         }
 
         if (!IsAllowed(colorType, bitsPerSample))

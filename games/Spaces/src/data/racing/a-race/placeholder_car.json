@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../../schemas/car.schema.json",
+  "formatVersion": 1,
+  "chassis": {
+    "mass": 1000,
+    "width": 1.8,
+    "height": 1,
+    "length": 4,
+    "roughness": 0.3,
+    "springiness": 0.5,
+    "highestSpeed": 80,
+    "balls": [
+      { "right": -0.5, "up": 0.1, "back": -1.4, "radius": 0.4 },
+      { "right": 0.5, "up": 0.1, "back": -1.4, "radius": 0.4 },
+      { "right": -0.5, "up": 0.1, "back": 0, "radius": 0.4 },
+      { "right": 0.5, "up": 0.1, "back": 0, "radius": 0.4 },
+      { "right": -0.5, "up": 0.1, "back": 1.4, "radius": 0.4 },
+      { "right": 0.5, "up": 0.1, "back": 1.4, "radius": 0.4 }
+    ],
+    "bars": [
+      { "start": { "right": 0, "up": 0.1, "back": -1.4 }, "end": { "right": 0, "up": 0.1, "back": 1.4 }, "radius": 0.8 }
+    ]
+  },
+  "wheels": { "radius": 0.4, "toSide": 0.8, "toFront": 1.3, "toBack": 1.3, "springTop": 0.1 },
+  "springs": { "length": 0.4, "swingsPerSecond": 2, "calming": 0.5 },
+  "tires": {
+    "frontGrip": 1.1,
+    "rearGrip": 1.1,
+    "bestSlip": 0.1,
+    "slidingSlip": 0.5,
+    "slidingGrip": 0.8,
+    "slowSpeed": 3,
+    "lean": 0.5
+  },
+  "engine": {
+    "gears": [
+      { "topSpeed": 12, "pull": 10 },
+      { "topSpeed": 24, "pull": 8 },
+      { "topSpeed": 40, "pull": 6 }
+    ],
+    "reverse": { "topSpeed": 9, "pull": 6 },
+    "shiftUpAt": 0.85,
+    "shiftDownAt": 0.6,
+    "shiftSeconds": 0.1,
+    "frontShare": 0.5
+  },
+  "brakes": { "slowing": 12, "frontShare": 0.55, "coasting": 1.5, "airDrag": 0.0008 },
+  "steering": { "slowDegrees": 30, "fastDegrees": 8, "fastSpeed": 35, "secondsToSide": 0.2, "secondsToMiddle": 0.15 },
+  "balance": { "mostDegrees": 50, "leveling": 2.5, "steadiness": 1.5 }
+}

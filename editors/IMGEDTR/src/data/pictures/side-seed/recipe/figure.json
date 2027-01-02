@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../schemas/from-the-side/figure.schema.json",
+  "formatVersion": 1,
+  "frame": { "width": 64, "height": 80, "feetX": 32, "feetY": 74 },
+  "parts": [
+    {
+      "name": "seed",
+      "x": 0,
+      "y": 15,
+      "layers": [
+        { "material": "seed", "shape": "round", "points": [[0, 0], [5.5, 7]] },
+        { "material": "seed", "tone": "dark", "shape": "line", "thickness": 1.1, "points": [[-2, -4], [-2, 2]] },
+        { "material": "seed", "tone": "light", "shape": "pixels", "points": [[2, 3], [2, 4], [1, 4]] }
+      ]
+    },
+    {
+      "name": "seed-leaf",
+      "parent": "seed",
+      "x": 0,
+      "y": 6,
+      "layers": [
+        { "material": "leaf", "tone": "middle", "shape": "area", "points": [[-1, 0], [1, 4], [6, 5], [5, 1], [1, 0]] },
+        { "material": "leaf", "tone": "light", "shape": "pixels", "points": [[3, 3], [4, 3], [4, 4]] }
+      ]
+    }
+  ],
+  "motions": {
+    "floating": {
+      "frames": 80,
+      "framesPerSecond": 60,
+      "repeats": true,
+      "moments": [],
+      "shows": ["seed", "seed-leaf"],
+      "moves": {
+        "seed": { "keys": [{ "at": 0, "y": 0, "angle": -8 }, { "at": 40, "y": 4, "angle": 8 }] },
+        "seed-leaf": { "keys": [{ "at": 10, "angle": -12 }, { "at": 50, "angle": 14 }] }
+      }
+    }
+  }
+}

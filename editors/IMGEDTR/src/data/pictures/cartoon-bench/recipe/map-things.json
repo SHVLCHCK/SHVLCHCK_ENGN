@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../schemas/cartoon/map-things.schema.json",
+  "formatVersion": 1,
+  "things": { "whole": { "parts": ["legs", "seat", "back", "arms"], "tilesWide": 2 } },
+  "parts": {
+    "legs": {
+      "color": "metal",
+      "boxes": [
+        { "at": [6, 6, -22], "size": [1.6, 6.4, 1.8], "roundness": 0.8 },
+        { "at": [6, 6, 22], "size": [1.6, 6.4, 1.8], "roundness": 0.8 },
+        { "at": [-6, 14, -22], "size": [1.6, 14.4, 1.8], "roundness": 0.8 },
+        { "at": [-6, 14, 22], "size": [1.6, 14.4, 1.8], "roundness": 0.8 },
+        { "at": [0, 11.4, -22], "size": [7, 1.4, 1.8], "roundness": 0.8 },
+        { "at": [0, 11.4, 22], "size": [7, 1.4, 1.8], "roundness": 0.8 }
+      ]
+    },
+    "seat": {
+      "color": "boards",
+      "lighter": -0.1,
+      "boxes": [{ "at": [6.4, 13.6, 0], "size": [2.3, 1.3, 26], "roundness": 0.9 }],
+      "copies": { "rows": [{ "count": 3, "step": [-5, 0, 0] }], "haveLines": true, "unevenLight": 0.12 }
+    },
+    "back": {
+      "color": "boards",
+      "lighter": -0.05,
+      "boxes": [{ "at": [-5, 20.6, 0], "size": [1.2, 2.6, 26], "roundness": 0.9 }],
+      "copies": { "rows": [{ "count": 2, "step": [-0.8, 6.6, 0] }], "haveLines": true, "unevenLight": 0.12 }
+    },
+    "arms": {
+      "color": "metal",
+      "sticks": [
+        { "points": [[-6, 19.6, -24.4], [7, 19.6, -24.4], [7.6, 13, -24.4]], "thickness": [1.4, 1.4, 1.4] },
+        { "points": [[-6, 19.6, 24.4], [7, 19.6, 24.4], [7.6, 13, 24.4]], "thickness": [1.4, 1.4, 1.4] }
+      ]
+    }
+  }
+}

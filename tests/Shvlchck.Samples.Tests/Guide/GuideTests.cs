@@ -1,8 +1,7 @@
-// 261230_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Tests.Shared;
@@ -17,6 +16,7 @@ public sealed class GuideTests
 {
     private static readonly string Repository = SavedSchema.FindRepository();
 
+    /// <summary>The lines of a project file may be apart in it, because it lists more libraries than the example needs.</summary>
     [Fact]
     public void EveryCodeExampleIsAPartOfAFileThatIsBuilt()
     {
@@ -26,9 +26,13 @@ public sealed class GuideTests
         Assert.All(examples, example =>
         {
             Assert.True(example.SourcePath is not null, $"The example in line {example.LineNumber} has no comment that names its file.");
-            string source = Simplify(AsInANewGame(example.SourcePath, File.ReadAllText(Path.Combine(Repository, example.SourcePath))));
+            string source = Simplify(File.ReadAllText(Path.Combine(Repository, example.SourcePath)));
+            string code = Simplify(example.Code);
+            bool isPart = example.Language == "xml"
+                ? code.Split('\n').All(source.Split('\n').Contains)
+                : source.Contains(code, StringComparison.Ordinal);
             Assert.True(
-                source.Contains(Simplify(example.Code), StringComparison.Ordinal),
+                isPart,
                 $"The example in line {example.LineNumber} of {GuideDocument.GuidePath} is not the same as in {example.SourcePath}. "
                     + "Copy it from there again.");
         });
@@ -83,6 +87,17 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void AButtonIsFeltInTheGamepad()
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<BuzzGame> game = HeadlessGame.Start(_ => new BuzzGame(), data: data);
+
+        game.Play("press menu-select");
+
+        Assert.Equal([new PlayedVibration(1, 1f, 0.6f, 0.12f)], game.PlayedVibrations);
+    }
+
+    [Fact]
     public void TheWheelIsHeardWhileItTurns()
     {
         using GameData data = OpenStarterData();
@@ -98,8 +113,8 @@ public sealed class GuideTests
     [Fact]
     public void TheSongPlaysAndTheGameFollowsIt()
     {
-        using GameData data = OpenJukeboxData();
-        using HeadlessGame<SongGame> game = HeadlessGame.Start(start => new SongGame(start), data: data);
+        using GuideGameData folder = new("song-game");
+        using HeadlessGame<SongGame> game = HeadlessGame.Start(start => new SongGame(start), data: folder.Data);
 
         // The song has 80 beats in a minute, so its third bar begins after 6 seconds. The intro has two bars.
         game.Play("wait 359 steps");
@@ -113,8 +128,8 @@ public sealed class GuideTests
     [Fact]
     public void OneSongFadesIntoTheOther()
     {
-        using GameData data = GameData.OpenFolder(Path.Combine(Repository, "games/prototypes/DeepSett/src/data"));
-        using HeadlessGame<TwoSongsGame> game = HeadlessGame.Start(start => new TwoSongsGame(start), data: data);
+        using GuideGameData folder = new("two-songs-game");
+        using HeadlessGame<TwoSongsGame> game = HeadlessGame.Start(start => new TwoSongsGame(start), data: folder.Data);
 
         game.Play("wait 60 steps\npress use\nwait 60 steps");
 
@@ -126,8 +141,8 @@ public sealed class GuideTests
     [Fact]
     public void TheSongFollowsTheGame()
     {
-        using GameData data = OpenJukeboxData();
-        using HeadlessGame<TreasureGame> game = HeadlessGame.Start(start => new TreasureGame(start), data: data);
+        using GuideGameData folder = new("song-game");
+        using HeadlessGame<TreasureGame> game = HeadlessGame.Start(start => new TreasureGame(start), data: folder.Data);
 
         // The enemy is close after two and a half seconds, and the next bar begins after three.
         game.Play("wait 179 steps");
@@ -146,15 +161,14 @@ public sealed class GuideTests
     [Fact]
     public void ADroppedSongPlaysAndAnotherFileDoesNot()
     {
-        using GameData data = OpenJukeboxData();
-        using HeadlessGame<DropGame> game = HeadlessGame.Start(_ => new DropGame(), data: data);
-        string songs = Path.Combine(Repository, "games/prototypes/Jukebox/src/data");
+        using GuideGameData folder = new("song-game");
+        using HeadlessGame<DropGame> game = HeadlessGame.Start(_ => new DropGame(), data: folder.Data);
 
-        game.Play($"drop file {songs}/songs/test1.song\nwait 1 step");
+        game.Play($"drop file {folder.FolderPath}/songs/test1.song\nwait 1 step");
         Assert.Equal("Playing", GetText(game.GetState(), "message"));
         Assert.Equal("test1.song", Assert.Single(game.PlayedSounds).File);
 
-        game.Play($"drop file {songs}/game.json\nwait 1 step");
+        game.Play($"drop file {folder.FolderPath}/game.json\nwait 1 step");
         Assert.Equal("This file cannot be played", GetText(game.GetState(), "message"));
         Assert.Single(game.PlayedSounds);
     }
@@ -228,8 +242,8 @@ public sealed class GuideTests
             AssertShowsSomething(HeadlessGame.Start(_ => new ValleyGame(), canTakeScreenshots: true, data: data));
             using GameData editorData = OpenEditorData();
             AssertShowsSomething(HeadlessGame.Start(start => new NoteTool(start), canTakeScreenshots: true, data: editorData));
-            using GameData jukeboxData = OpenJukeboxData();
-            AssertShowsSomething(HeadlessGame.Start(start => new SongGame(start), canTakeScreenshots: true, data: jukeboxData));
+            using GuideGameData songs = new("song-game");
+            AssertShowsSomething(HeadlessGame.Start(start => new SongGame(start), canTakeScreenshots: true, data: songs.Data));
             using GuideGameData folder = new("menu-game");
             AssertShowsSomething(StartMenuGame(folder, PlayerFiles.InMemory(), canTakeScreenshots: true));
         }
@@ -287,24 +301,6 @@ public sealed class GuideTests
     }
 
     /// <summary>The guide may leave out indentation, and Git may change line endings.</summary>
-    /// <summary>
-    /// The guide shows paths as a new game in games/&lt;Name&gt; has them. A prototype is one folder deeper, so each of its paths that
-    /// leaves the game has one "../" more.
-    /// </summary>
-    private static string AsInANewGame(string sourcePath, string code)
-    {
-        const string Prototypes = "games/prototypes/";
-
-        if (!sourcePath.StartsWith(Prototypes, StringComparison.Ordinal))
-        {
-            return code;
-        }
-
-        // The folders between the file and the folder of its game.
-        int depth = sourcePath[Prototypes.Length..].Count(character => character == '/') - 1;
-        return Regex.Replace(code, @"(\.\./)+", way => way.Length / "../".Length > depth ? way.Value["../".Length..] : way.Value);
-    }
-
     private static string Simplify(string code)
     {
         return string.Join('\n', code.ReplaceLineEndings("\n").Split('\n').Select(line => line.Trim())).Trim();
@@ -312,18 +308,13 @@ public sealed class GuideTests
 
     internal static GameData OpenStarterData()
     {
-        return GameData.OpenFolder(Path.Combine(Repository, "games/prototypes/Starter/src/data"));
+        return GameData.OpenFolder(Path.Combine(Repository, "games/Starter/src/data"));
     }
 
     /// <summary>Opens data with the look and the fonts of controls. The guide says to copy them from there.</summary>
     internal static GameData OpenEditorData()
     {
         return GameData.OpenFolder(Path.Combine(Repository, "editors/SFXEDTR/src/data"));
-    }
-
-    private static GameData OpenJukeboxData()
-    {
-        return GameData.OpenFolder(Path.Combine(Repository, "games/prototypes/Jukebox/src/data"));
     }
 
     private static (string? Section, float Bar, float Beat) GetSongPosition(GameState state)

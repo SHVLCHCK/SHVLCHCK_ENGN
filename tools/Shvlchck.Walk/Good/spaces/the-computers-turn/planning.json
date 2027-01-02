@@ -1,0 +1,103 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/planning",
+      "selectedPlace": "the-computers-turn/planning",
+      "selectedState": "built",
+      "topText": "Your turn. Steps left: 3.\nYou: 0  Computer: 0",
+      "turn": "0",
+      "points": "0 to 0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "W",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/planning",
+      "selectedPlace": "the-computers-turn/planning",
+      "selectedState": "built",
+      "topText": "Your turn. Steps left: 2.\nYou: 0  Computer: 0",
+      "turn": "0",
+      "points": "0 to 0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "A",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/planning",
+      "selectedPlace": "the-computers-turn/planning",
+      "selectedState": "built",
+      "topText": "Your turn. Steps left: 2.\nYou: 0  Computer: 0",
+      "turn": "0",
+      "points": "0 to 0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "S",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/planning",
+      "selectedPlace": "the-computers-turn/planning",
+      "selectedState": "built",
+      "topText": "Your turn. Steps left: 1.\nYou: 0  Computer: 0",
+      "turn": "0",
+      "points": "0 to 0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "D",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/planning",
+      "selectedPlace": "the-computers-turn/planning",
+      "selectedState": "built",
+      "topText": "The computer's turn.\nYou: 1  Computer: 0",
+      "turn": "1",
+      "points": "1 to 0",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "end-turn",
+    "control": "T",
+    "state": {
+      "screen": "playing",
+      "space": "the-computers-turn/planning",
+      "selectedPlace": "the-computers-turn/planning",
+      "selectedState": "built",
+      "topText": "The computer's turn.\nYou: 1  Computer: 1",
+      "turn": "1",
+      "points": "1 to 1",
+      "isOver": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "the-computers-turn/planning",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

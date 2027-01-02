@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json;
 using Shvlchck.Core;
@@ -58,7 +58,7 @@ public sealed record InventoryLookFile
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing or has a mistake. The message lists the mistakes with their lines and columns.
     /// </exception>
-    public static InventoryLookFile Load(GameData data, string fileName, IReadOnlyList<GridRule> grids)
+    public static InventoryLookFile Load(GameData data, string fileName, IReadOnlyList<ThingGridRule> grids)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(grids);

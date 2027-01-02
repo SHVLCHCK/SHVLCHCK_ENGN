@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../schemas/bag-map.schema.json",
+  "formatVersion": 1,
+  "player": {
+    "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "numbers": { "speed": { "start": 4, "least": 1, "most": 12 } },
+  "worn": {
+    "red-boots": [{ "number": "speed", "times": 1.5 }],
+    "green-boots": [{ "number": "speed", "times": 2 }],
+    "blue-hat": [{ "number": "speed", "add": 1 }]
+  },
+  "colors": { "yellow-block": "#ffcf4a", "blue-hat": "#7fc8ff", "red-boots": "#ff6b5e", "green-boots": "#6fdc7a" },
+  "withinTiles": 0.8,
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 0, "up": 0, "down": 0 },
+      "lookAhead": { "distance": 0, "secondsBehind": 0 },
+      "heightAboveFeet": 0.4,
+      "secondsBehind": 0.12,
+      "secondsBehindInHeight": 0.12,
+      "edgeSpace": 3
+    }
+  },
+  "texts": {
+    "top": "Take what lies there, open the bag and put it on. Your speed: {speed}",
+    "help": "Walk: {move-up}, {move-left}, {move-down} and {move-right}.  Bag: {bag}.  Map: {back-to-map}.  Pause: {pause}.",
+    "chest": "The chest is open while you stand here: {bag}",
+    "noRoom": "The bag is full. Put something into the chest.",
+    "speed": "Speed {speed}"
+  },
+  "moveSound": "sounds/placeholder_open.wav",
+  "refusedSound": "sounds/placeholder_locked.wav",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "C": { "shape": "empty", "mark": "chest" },
+      "y": { "shape": "empty", "mark": "yellow-block" },
+      "h": { "shape": "empty", "mark": "blue-hat" },
+      "b": { "shape": "empty", "mark": "red-boots" }
+    },
+    "rows": [
+      "########################",
+      "#......................#",
+      "#..y...........b.......#",
+      "#......................#",
+      "#......####............#",
+      "#......#..y.........h..#",
+      "#......#...............#",
+      "#......#....P......##..#",
+      "#......#...........##..#",
+      "#..y...####............#",
+      "#...............y......#",
+      "#...C..................#",
+      "########################"
+    ]
+  }
+}

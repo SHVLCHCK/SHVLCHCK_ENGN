@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -41,18 +41,18 @@ public sealed class Font : IDisposable
 
     /// <summary>Reads a font from the game's data.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the font's JSON file, such as "fonts/plain.json".</param>
+    /// <param name="fileName">The name of the font's JSON file, such as "fonts/plain.json".</param>
     /// <param name="graphics">The graphics card, or null for a font that can only measure, such as in a test.</param>
     /// <returns>The font.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when a file is missing or wrong, or a character is not inside the picture.
     /// </exception>
-    public static Font Load(GameData data, string name, GraphicsDevice? graphics)
+    public static Font Load(GameData data, string fileName, GraphicsDevice? graphics)
     {
         ArgumentNullException.ThrowIfNull(data);
-        (FontFile file, Image picture) = data.ReadChecked(() => ReadFiles(data, name));
+        (FontFile file, Image picture) = data.ReadChecked(() => ReadFiles(data, fileName));
         SpriteSheet? sheet = graphics is null ? null : new SpriteSheet(graphics.CreateTexture(picture), pixelsPerUnit: 1f);
-        return Create(name, file, picture.Width, picture.Height, sheet);
+        return Create(fileName, file, picture.Width, picture.Height, sheet);
     }
 
     /// <summary>Reads a TrueType font from the game's data, and paints its characters for one size.</summary>
@@ -62,7 +62,7 @@ public sealed class Font : IDisposable
     /// empty box and is no mistake, because players can type anything.
     /// </remarks>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the font's file, such as "fonts/roboto-regular.ttf".</param>
+    /// <param name="fileName">The name of the font's file, such as "fonts/roboto-regular.ttf".</param>
     /// <param name="lineHeight">The height of a line in pixels, from 4 to 400. The letters are smaller.</param>
     /// <param name="graphics">The graphics card, or null for a font that can only measure, such as in a test.</param>
     /// <returns>The font.</returns>
@@ -72,15 +72,15 @@ public sealed class Font : IDisposable
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing or damaged, or is another kind of font.
     /// </exception>
-    public static Font LoadTrueType(GameData data, string name, int lineHeight, GraphicsDevice? graphics)
+    public static Font LoadTrueType(GameData data, string fileName, int lineHeight, GraphicsDevice? graphics)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentOutOfRangeException.ThrowIfLessThan(lineHeight, 4);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(lineHeight, 400);
 
-        PaintedFont painted = data.ReadChecked(() => TrueTypePainter.PaintFile(data.ReadBytes(name), name, lineHeight));
+        PaintedFont painted = data.ReadChecked(() => TrueTypePainter.PaintFile(data.ReadBytes(fileName), fileName, lineHeight));
         SpriteSheet? sheet = graphics is null ? null : new SpriteSheet(graphics.CreateTexture(painted.Picture), pixelsPerUnit: 1f);
-        return new Font(name, lineHeight, painted.Characters, sheet, painted.Missing);
+        return new Font(fileName, lineHeight, painted.Characters, sheet, painted.Missing);
     }
 
     /// <summary>Frees the picture on the graphics card. The font can no longer draw after this, but still measure.</summary>

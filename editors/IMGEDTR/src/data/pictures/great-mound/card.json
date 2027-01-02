@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Great mound",
+  "about": "A huge mound of earth with grass on top. It moves, because something large digs below it.",
+  "kind": "thing",
+  "themes": ["burrow", "fight"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 160, "height": 132 },
+  "game": "TurnedEarth",
+  "recipe": "figure",
+  "shows": "move-down"
+}

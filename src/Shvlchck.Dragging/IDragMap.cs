@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -25,5 +25,5 @@ public interface IDragMap<TThing, TPlace> : IDragGame<TThing, TPlace>
     /// <param name="place">One of <see cref="IDragGame{TThing, TPlace}.Places"/>.</param>
     /// <param name="screen">The size of the picture.</param>
     /// <returns>Where it is on the picture, in pixels.</returns>
-    Vector2 GetMiddle(TPlace place, ScreenSize screen);
+    Vector2 GetCenter(TPlace place, ScreenSize screen);
 }

@@ -1,0 +1,150 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "figures/with-joints",
+      "selectedPlace": "figures/with-joints",
+      "selectedState": "built",
+      "topText": "Below: stand. Over it: -",
+      "player.x": "9.5",
+      "player.y": "6",
+      "playing": "stand",
+      "playingOver": "nothing",
+      "footsteps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "A button",
+    "state": {
+      "screen": "playing",
+      "space": "figures/with-joints",
+      "selectedPlace": "figures/with-joints",
+      "selectedState": "built",
+      "topText": "Below: stand. Over it: wave",
+      "player.x": "9.5",
+      "player.y": "6",
+      "playing": "stand",
+      "playingOver": "wave",
+      "footsteps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "next-attack",
+    "control": "Right shoulder",
+    "state": {
+      "screen": "playing",
+      "space": "figures/with-joints",
+      "selectedPlace": "figures/with-joints",
+      "selectedState": "built",
+      "topText": "Below: stand. Over it: wave",
+      "player.x": "9.5",
+      "player.y": "6",
+      "playing": "stand",
+      "playingOver": "wave",
+      "footsteps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Left stick up",
+    "state": {
+      "screen": "playing",
+      "space": "figures/with-joints",
+      "selectedPlace": "figures/with-joints",
+      "selectedState": "built",
+      "topText": "Below: walk. Over it: wave",
+      "player.x": "9.5",
+      "player.y": "7.04",
+      "playing": "walk",
+      "playingOver": "wave",
+      "footsteps": "2",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left stick left",
+    "state": {
+      "screen": "playing",
+      "space": "figures/with-joints",
+      "selectedPlace": "figures/with-joints",
+      "selectedState": "built",
+      "topText": "Below: walk. Over it: -",
+      "player.x": "8.46",
+      "player.y": "7.11",
+      "playing": "walk",
+      "playingOver": "nothing",
+      "footsteps": "4",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Left stick down",
+    "state": {
+      "screen": "playing",
+      "space": "figures/with-joints",
+      "selectedPlace": "figures/with-joints",
+      "selectedState": "built",
+      "topText": "Below: walk. Over it: -",
+      "player.x": "8.39",
+      "player.y": "6.07",
+      "playing": "walk",
+      "playingOver": "nothing",
+      "footsteps": "6",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Left stick right",
+    "state": {
+      "screen": "playing",
+      "space": "figures/with-joints",
+      "selectedPlace": "figures/with-joints",
+      "selectedState": "built",
+      "topText": "Below: walk. Over it: -",
+      "player.x": "9.43",
+      "player.y": "6",
+      "playing": "walk",
+      "playingOver": "nothing",
+      "footsteps": "8",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "Start button",
+    "state": {
+      "screen": "paused",
+      "space": "figures/with-joints",
+      "selectedPlace": "figures/with-joints",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Below: stand. Over it: -",
+      "player.x": "9.5",
+      "player.y": "6",
+      "playing": "stand",
+      "playingOver": "nothing",
+      "footsteps": "8",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Back button",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "figures/with-joints",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

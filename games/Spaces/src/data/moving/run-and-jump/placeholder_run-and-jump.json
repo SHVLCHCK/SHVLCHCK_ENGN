@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schemas/run-and-jump.schema.json",
+  "formatVersion": 1,
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 1.5, "up": 3.75, "down": 0.5 },
+      "lookAhead": { "distance": 3, "secondsBehind": 0.4 },
+      "heightAboveFeet": 1.5,
+      "secondsBehind": 0.15,
+      "secondsBehindInHeight": 0.3,
+      "edgeSpace": 3
+    }
+  },
+  "topText": "Run over the slopes, and jump onto the thin ledges from below.",
+  "helpText": "Run: {move-left} and {move-right}.  Jump: {jump}, longer for higher.  Map: {back-to-map}.  Pause: {pause}.",
+  "jumpSound": "sounds/placeholder_jump.wav",
+  "map": {
+    "legend": {
+      ".": { "shape": "empty" },
+      "#": { "shape": "solid" },
+      "=": { "shape": "ledge" },
+      "/": { "shape": "steepUpRight" },
+      "`": { "shape": "steepUpLeft" },
+      "r": { "shape": "gentleUpRightLow" },
+      "R": { "shape": "gentleUpRightHigh" },
+      "L": { "shape": "gentleUpLeftHigh" },
+      "l": { "shape": "gentleUpLeftLow" },
+      "P": { "shape": "empty", "mark": "player" }
+    },
+    "rows": [
+      "#................................................#",
+      "#................................................#",
+      "#................................................#",
+      "#.......................................====.....#",
+      "#................................................#",
+      "#.................................====...........#",
+      "#.................====...........................#",
+      "#..........................................####..#",
+      "#..........................................####..#",
+      "#...........====........====..........=====####..#",
+      "#................/##`......................####..#",
+      "#...P.....rRLl../####`.......###........#######..#",
+      "##################################################",
+      "##################################################"
+    ]
+  }
+}

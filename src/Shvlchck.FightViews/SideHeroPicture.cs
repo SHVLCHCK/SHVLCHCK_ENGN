@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Fights;
@@ -15,10 +15,10 @@ public sealed class SideHeroPicture : IDisposable
     private const float SlowestWalk = 0.4f;
 
     private readonly SideHeroLook look;
-    private readonly SideFigurePictures pictures;
+    private readonly SideFigurePicture pictures;
     private readonly int stepsPerSecond;
     private readonly Dictionary<string, float> secondsOfMoves;
-    private SideFigure figure;
+    private SideFigureMotion figure;
     private bool isLanding;
 
     /// <summary>Loads the pictures.</summary>
@@ -38,27 +38,27 @@ public sealed class SideHeroPicture : IDisposable
 
         this.look = look;
         this.stepsPerSecond = stepsPerSecond;
-        pictures = new SideFigurePictures(data, look.Figure, graphics);
-        secondsOfMoves = names.ToDictionary(name => name, name => moves.GetMove(name).Sum(part => part.Seconds));
-        figure = new SideFigure(pictures, stepsPerSecond);
+        pictures = new SideFigurePicture(data, look.Figure, graphics);
+        secondsOfMoves = names.ToDictionary(name => name, moves.GetSeconds);
+        figure = new SideFigureMotion(pictures, stepsPerSecond);
     }
 
     /// <summary>Begins from the start, for a fight that begins again.</summary>
     public void Restart()
     {
-        figure = new SideFigure(pictures, stepsPerSecond);
+        figure = new SideFigureMotion(pictures, stepsPerSecond);
     }
 
     /// <summary>Follows one step.</summary>
     /// <param name="hero">What the rules know about the hero.</param>
-    /// <param name="speed">The speed, in tiles per second. Above 0, X goes to the right and Y up.</param>
+    /// <param name="velocity">The speed, in tiles per second. Above 0, X goes to the right and Y up.</param>
     /// <param name="way">How far the hero walked in this step, in tiles.</param>
     /// <param name="hasLanded">Whether the hero came to the ground in this step.</param>
-    public void Step(Fighter hero, Vector2 speed, float way, bool hasLanded)
+    public void Step(Fighter hero, Vector2 velocity, float way, bool hasLanded)
     {
         ArgumentNullException.ThrowIfNull(hero);
 
-        float aside = MathF.Abs(speed.X);
+        float aside = MathF.Abs(velocity.X);
         isLanding = hasLanded || (isLanding && aside <= SlowestWalk);
 
         if (hero.Move is string move)
@@ -72,7 +72,7 @@ public sealed class SideHeroPicture : IDisposable
             {
                 { IsBeaten: true } => SidePose.Beaten,
                 { IsDazed: true } => SidePose.Dazed,
-                { IsOnGround: false } => speed.Y > 0f ? SidePose.Rise : SidePose.Fall,
+                { IsOnGround: false } => velocity.Y > 0f ? SidePose.Rise : SidePose.Fall,
                 _ when aside >= look.RunsFrom => SidePose.Run,
                 _ when aside > SlowestWalk => SidePose.Walk,
                 _ => isLanding ? SidePose.Land : SidePose.Stand,
@@ -88,8 +88,7 @@ public sealed class SideHeroPicture : IDisposable
     {
         ArgumentNullException.ThrowIfNull(hero);
 
-        bool isPale = hero.IsSafeAfterHit && !hero.IsBeaten && hero.SecondsSinceHit % (2f * look.SecondsOfBlink) >= look.SecondsOfBlink;
-        float opacity = isPale ? look.OpacityOfBlink : 1f - hero.BeatenProgress;
+        float opacity = HeroBlink.IsPale(hero, look.SecondsOfBlink) ? look.OpacityOfBlink : 1f - hero.BeatenProgress;
         pictures.Draw(frame, figure, Vector2.Lerp(hero.PreviousFeet, hero.Feet, blend), blend, facesRight: hero.Aim.X >= 0f, opacity);
     }
 

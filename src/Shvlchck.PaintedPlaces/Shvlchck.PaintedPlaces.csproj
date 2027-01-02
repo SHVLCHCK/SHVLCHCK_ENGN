@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/NumberCheck.cs" Link="NumberCheck.cs" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../Shvlchck.Particles/Shvlchck.Particles.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.PaintedPlaces.Tests" />
+  </ItemGroup>
+
+</Project>

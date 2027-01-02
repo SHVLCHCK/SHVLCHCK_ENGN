@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["spark-1", "spark-2"], "around": [0], "above": [0] } },
+  "parts": {
+    "spark-1": {
+      "color": "gold",
+      "blend": 2,
+      "lighter": 0.4,
+      "sticks": [{ "points": [[0, 10, 19], [0, 14, 8], [0, 7, 4], [0, 12, -6]], "thickness": [0.3, 2.4, 2.4, 3.4] }],
+      "balls": [{ "at": [0, 12, -10], "size": [4, 5, 6] }]
+    },
+    "spark-2": { "color": "streak", "balls": [{ "at": [4, 12.4, -11], "size": [1.6, 2.8, 3.4] }] }
+  }
+}

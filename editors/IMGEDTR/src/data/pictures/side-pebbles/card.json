@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Pebbles from the side",
+  "about": "A few small gray stones.",
+  "kind": "thing",
+  "themes": ["meadow", "burrow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 22, "height": 10 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

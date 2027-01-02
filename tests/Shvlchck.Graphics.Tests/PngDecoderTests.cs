@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Png;
@@ -229,7 +229,7 @@ public sealed class PngDecoderTests
     [Fact]
     public void ATinyFileThatClaimsToBeEnormousIsRejectedBeforeItTakesMemory()
     {
-        byte[] file = Start(Image.MaximumSize, Image.MaximumSize, bits: 16, PngColorType.TrueColorWithAlpha)
+        byte[] file = Start(Image.LargestSize, Image.LargestSize, bits: 16, PngColorType.TrueColorWithAlpha)
             .AddRows(0)
             .Build();
         long allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
@@ -242,7 +242,7 @@ public sealed class PngDecoderTests
     [Theory]
     [InlineData(0, 1)]
     [InlineData(1, 0)]
-    [InlineData(Image.MaximumSize + 1, 1)]
+    [InlineData(Image.LargestSize + 1, 1)]
     [InlineData(1, -1)]
     public void ImpossibleSizesAreRejected(int width, int height)
     {

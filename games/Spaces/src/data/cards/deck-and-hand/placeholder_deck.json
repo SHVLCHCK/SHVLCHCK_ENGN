@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../../../../schemas/cards.schema.json",
+  "formatVersion": 1,
+  "series": [{ "groups": ["red", "blue", "green", "yellow"], "lowestNumber": 1, "highestNumber": 9, "copies": 1 }]
+}

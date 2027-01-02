@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
@@ -41,7 +41,7 @@ public sealed class DataFormat<T>
         this.version = version;
         shape = new Lazy<DataFileShape>(() => new DataFileShape(name, version, description, DataShapeBuilder.Build(typeInfo, Origin))
         {
-            Origin = Origin,
+            Origin = AdviceForOlder is string advice ? Origin with { AdviceForOlder = advice } : Origin,
             OldestVersion = OldestVersion ?? version,
         });
         SchemaFileName = name + DataFileShape.SchemaFileExtension;
@@ -72,6 +72,12 @@ public sealed class DataFormat<T>
     /// the older one, so that an older program still reads them.
     /// </summary>
     public Func<T, int>? ChooseVersion { get; init; }
+
+    /// <summary>
+    /// Gets what the error message says about a file of an older version, such as "Since version 2, 'size' is called 'box'. Change the name, and then the
+    /// version." It is in the schema too, for the check command. Without it, the message only says that the file is older.
+    /// </summary>
+    public string? AdviceForOlder { get; init; }
 
     /// <summary>Gets which program makes the files. Files of other programs are only read, so they have no schema.</summary>
     internal DataFileOrigin Origin { get; init; } = DataFileOrigin.Engine;

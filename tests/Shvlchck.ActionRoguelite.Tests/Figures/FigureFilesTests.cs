@@ -1,13 +1,13 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.ActionRoguelite.Tests.Fights;
+using Shvlchck.CartoonArt;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Art;
-using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 using Shvlchck.Games.ActionRoguelite.Drawing;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.JointedFigures;

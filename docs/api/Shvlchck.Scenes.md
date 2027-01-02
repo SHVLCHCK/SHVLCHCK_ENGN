@@ -25,7 +25,7 @@ This library runs stories made of conversations and stage directions. It tracks 
 | [IDirectionHandler](#idirectionhandler) | Supplies game-specific effects and tasks for directions. |
 | [ISceneTask](#iscenetask) | Lets an activity temporarily control a scene step. |
 | [SceneReaderSettings](#scenereadersettings) | Supplies the reader’s style, timing and game adapters. |
-| [SelfReadingStyle](#selfreadingstyle) | Sets the timing for automatic reading. |
+| [SelfReadingSettings](#selfreadingsettings) | Sets the timing for automatic reading. |
 | [SceneCastMember](#scenecastmember) | Stores a cast member’s display name and placement defaults. |
 
 ## Story
@@ -44,6 +44,8 @@ Load it from the story’s scene list or construct `Story(IReadOnlyList<StorySce
 | `IReadOnlyList<string> FindFactsForNextStory(IEnumerable<string> facts)` | Maps final facts into starting facts for another story using the settings callback. Drops null mappings and sorts the result in ordinal order. Duplicate mapped facts can remain. With no callback returns an empty list. Null facts throw `ArgumentNullException`. |
 
 `static Story Load(GameData data, string fileName, StorySettings settings)` reads the listed scenes with the usual direction format. `static Story Load<TDirection>(GameData data, string fileName, StorySettings settings, DataFormat<SceneFile<TDirection>> format)` reads them with a supplied format. `TDirection` derives from `StageDirection`. Both return a validated story. Supply at least one look for text checks. Null required arguments throw `ArgumentNullException`. Missing looks throw `ArgumentException`. Bad story or scene data can throw `ShvlchckException`, including code `SHV15001` for story checks. Data and font failures can propagate.
+
+*Not compiled.*
 
 ```csharp
 Story story = Story.Load(data, "story.json", settings);
@@ -94,6 +96,8 @@ Use `Begin` or `Continue` to obtain progress. A `SceneReader` can advance it and
 | `bool Follow()` | Updates progress after the conversation moves. Returns true for a new line, scene or ending, and false when there was no change. |
 | `IReadOnlyList<SaidLine> ListSaid()` | Returns spoken lines and chosen answers so far. Includes the current line once its words start. |
 
+*Not compiled.*
+
 ```csharp
 StoryPosition position = progress.Position;
 StoryProgress restored = StoryProgress.Continue(story, position);
@@ -121,6 +125,8 @@ Construct `SceneReader(StoryProgress progress, SceneReaderSettings settings, boo
 | `void Step(in SceneInput input)` | Processes one game step, including a command, task, direction or text input. Rules, directions and speaker callbacks can propagate exceptions. |
 | `void Restyle(SceneReaderSettings newSettings)` | Rebuilds the box with new settings and finishes the visible line when possible. Null settings or a nonpositive step rate throw `ArgumentNullException` or `ArgumentOutOfRangeException`, respectively. |
 | `void FinishLine()` | Reveals the whole line and stops speech when the reader is showing a line. During directions or after the ending it does nothing. |
+
+*Not compiled.*
 
 ```csharp
 SceneReader reader = new(progress, settings, isNew: true);
@@ -169,6 +175,8 @@ Start from `Stage.Empty` or read a stage from the progress or reader. Changes re
 | `Stage Unmark(string name, string mark)` | Returns a stage with the mark removed. |
 | `Stage After(StageDirection direction, IReadOnlyDictionary<string, SceneCastMember> cast)` | Applies the direction and returns the resulting stage. Uses cast positions for entrances. Null arguments throw `ArgumentNullException`. |
 | `string Describe()` | Returns stable diagnostic text for the place, people and marks. |
+
+*Not compiled.*
 
 ```csharp
 Stage stage = Stage.Empty.After(new StageDirection { Enter = "smith", At = StageSpot.Left }, cast);
@@ -221,14 +229,14 @@ Initialize it for the reader. Required fields have no defaults. Optional referen
 | --- | --- |
 | `required ConversationStyle Box` | How the box with the words looks. It has to be one of those with which the story was loaded, so that every text fits. |
 | `required Font Font` | The font of the box. One without a graphics card is enough, because the reader only measures with it. |
-| `required SelfReadingStyle SelfReading` | How long a line stays when the story goes on by itself. |
+| `required SelfReadingSettings SelfReading` | How long a line stays when the story goes on by itself. |
 | `required int StepsPerSecond` | How often `SceneReader.Step` is called in a second, as in the `game.json` of the game. |
 | `float SecondsPerSkippedLine` | How long each line shows while lines are skipped that were read before, in seconds. Defaults to `0.1f`. |
 | `ReadLines? ReadLines` | Which lines the player has read, or null in a game without skipping. |
 | `ILineSpeaker? Speaker` | What says the lines aloud, or null in a game without voices. |
 | `IDirectionHandler? Directions` | What plays the sounds of directions and does those of the game, or null for silent ones. |
 
-## SelfReadingStyle
+## SelfReadingSettings
 
 [Source](../../src/Shvlchck.Scenes/Reading/SceneReaderSettings.cs) · [AI guide](../man/AI-Guide.md#stories-with-scenes-and-large-figures)
 

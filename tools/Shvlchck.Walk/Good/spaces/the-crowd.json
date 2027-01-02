@@ -1,0 +1,157 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "the-crowd",
+      "selectedPlace": "the-crowd",
+      "selectedState": "built",
+      "topText": "Small red blocks: 300. Beaten: 0.",
+      "player.x": "30.5",
+      "player.y": "17",
+      "health": "12",
+      "wantedCount": "300",
+      "count": "300",
+      "beaten": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "Y button",
+    "state": {
+      "screen": "playing",
+      "space": "the-crowd",
+      "selectedPlace": "the-crowd",
+      "selectedState": "built",
+      "topText": "Small red blocks: 600. Beaten: 0.",
+      "player.x": "30.5",
+      "player.y": "17",
+      "health": "12",
+      "wantedCount": "600",
+      "count": "600",
+      "beaten": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "sword",
+    "control": "A button",
+    "state": {
+      "screen": "playing",
+      "space": "the-crowd",
+      "selectedPlace": "the-crowd",
+      "selectedState": "built",
+      "topText": "Small red blocks: 600. Beaten: 0.",
+      "player.x": "30.5",
+      "player.y": "17",
+      "health": "12",
+      "wantedCount": "600",
+      "count": "600",
+      "beaten": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "sword, a moment later",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "the-crowd",
+      "selectedPlace": "the-crowd",
+      "selectedState": "built",
+      "topText": "Small red blocks: 600. Beaten: 0.",
+      "player.x": "30.5",
+      "player.y": "17",
+      "health": "12",
+      "wantedCount": "600",
+      "count": "600",
+      "beaten": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "fireball",
+    "control": "Y button",
+    "state": {
+      "screen": "playing",
+      "space": "the-crowd",
+      "selectedPlace": "the-crowd",
+      "selectedState": "built",
+      "topText": "Small red blocks: 1000. Beaten: 0.",
+      "player.x": "30.5",
+      "player.y": "17",
+      "health": "12",
+      "wantedCount": "1000",
+      "count": "1000",
+      "beaten": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "fireball, a moment later",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "the-crowd",
+      "selectedPlace": "the-crowd",
+      "selectedState": "built",
+      "topText": "Small red blocks: 1000. Beaten: 0.",
+      "player.x": "30.5",
+      "player.y": "17",
+      "health": "12",
+      "wantedCount": "1000",
+      "count": "1000",
+      "beaten": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "lightning",
+    "control": "B button",
+    "state": {
+      "screen": "playing",
+      "space": "the-crowd",
+      "selectedPlace": "the-crowd",
+      "selectedState": "built",
+      "topText": "Small red blocks: 1000. Beaten: 0.",
+      "player.x": "30.5",
+      "player.y": "17",
+      "health": "12",
+      "wantedCount": "1000",
+      "count": "1000",
+      "beaten": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "lightning, a moment later",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "the-crowd",
+      "selectedPlace": "the-crowd",
+      "selectedState": "built",
+      "topText": "Small red blocks: 1000. Beaten: 0.",
+      "player.x": "30.5",
+      "player.y": "17",
+      "health": "12",
+      "wantedCount": "1000",
+      "count": "1000",
+      "beaten": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Back button",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "the-crowd",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

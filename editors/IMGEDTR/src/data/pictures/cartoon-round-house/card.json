@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon round house",
+  "about": "A round house with clay walls, a large roof of straw bundles, a blue door, two round windows and ivy.",
+  "kind": "house",
+  "themes": ["village", "meadow", "forest"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 502, "height": 450 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/shed/shed.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 128, "height": 92, "below": 8, "tilesWide": 3, "tilesDeep": 2, "isFlat": false }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon tall house",
+  "about": "A narrow house with two floors, seen from its gable side: blue roof tiles, white walls with dark beams, a red door and a round window.",
+  "kind": "house",
+  "themes": ["village"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 474, "height": 506 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

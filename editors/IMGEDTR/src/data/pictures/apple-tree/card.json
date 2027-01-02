@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Apple tree",
+  "about": "A small tree full of red apples.",
+  "kind": "plant",
+  "themes": ["farm", "village"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 64, "height": 78 },
+  "game": "TurnedEarth",
+  "recipe": "things"
+}

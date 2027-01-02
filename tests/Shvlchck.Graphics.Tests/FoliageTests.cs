@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -40,9 +40,9 @@ public sealed class FoliageTests : IDisposable
     [Fact]
     public void TheSameNumberGivesTheSameMeadow()
     {
-        (GrassBlade[] first, CopyGroup[] firstGroups) = GrassScatterer.Scatter(CreateGround(), new GrassPlan { Chance = 7 });
-        (GrassBlade[] again, CopyGroup[] groupsAgain) = GrassScatterer.Scatter(CreateGround(), new GrassPlan { Chance = 7 });
-        (GrassBlade[] other, _) = GrassScatterer.Scatter(CreateGround(), new GrassPlan { Chance = 8 });
+        (GrassBlade[] first, CopyGroup[] firstGroups) = GrassScatterer.Scatter(CreateGround(), new GrassPlan { Seed = 7 });
+        (GrassBlade[] again, CopyGroup[] groupsAgain) = GrassScatterer.Scatter(CreateGround(), new GrassPlan { Seed = 7 });
+        (GrassBlade[] other, _) = GrassScatterer.Scatter(CreateGround(), new GrassPlan { Seed = 8 });
 
         Assert.Equal(first, again);
         Assert.Equal(firstGroups, groupsAgain);

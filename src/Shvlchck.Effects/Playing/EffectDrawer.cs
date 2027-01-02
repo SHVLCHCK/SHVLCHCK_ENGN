@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -108,7 +108,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
                 GlowColor = part.GlowColor,
                 Heat = part.Heat * heat * heat,
                 Detail = part.Detail,
-                Chance = mark.Chance,
+                Seed = mark.Chance,
                 IsLit = isInSpace,
                 Look = GetPaintingLook(mark.Style) with { Outline = 0f },
                 Layer = layer,
@@ -325,7 +325,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             Wear = Math.Clamp(shape.Wear.From * shape.Wear.GetFactor(share), 0f, 1f),
             Detail = shape.IsArea ? Math.Clamp(shape.Full.To * shape.Full.GetFactor(share), 0f, 1f) : shape.Detail,
             Opening = shape.Opening,
-            Chance = EffectPlayer.FindChance(slot, moment.Part),
+            Seed = EffectPlayer.FindChance(slot, moment.Part),
             Softness = isInSpace && !shape.LiesOnGround ? FindSoftness(style, width / 4f) : 0f,
             Look = GetPaintingLook(style),
             Layer = layer,
@@ -369,7 +369,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             Halo = shape.Halo * solid,
             LightCover = float.Lerp(PatternCover, 1f, pattern.Fill),
             Seconds = now - moment.Begin,
-            Chance = EffectPlayer.FindChance(slot, moment.Part),
+            Seed = EffectPlayer.FindChance(slot, moment.Part),
             GroundGlow = painted.GroundGlow * slot.TotalSize,
             GroundHeight = !isInSpace && painted.GroundBelow is float below ? place.Y - (below * slot.TotalSize) : null,
             Look = GetPaintingLook(style) with { Outline = 0f },
@@ -435,7 +435,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             Halo = beam.Halo * solid,
             LightCover = PatternCover,
             Seconds = shown.Age,
-            Chance = EffectPlayer.FindChance(slot, moment.Part),
+            Seed = EffectPlayer.FindChance(slot, moment.Part),
             Look = GetPaintingLook(style) with { Outline = 0f },
             Layer = layer,
         };
@@ -681,7 +681,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             Wear = Math.Clamp(puff.Wear.To * puff.Wear.GetFactor(share), 0f, 1f),
             Detail = puff.Ragged,
             Seconds = GetShown(thing).Age,
-            Chance = thing.Chance,
+            Seed = thing.Chance,
             Softness = FindSoftness(style, puff.Softness ?? (size / 2f)),
             IsLit = part.IsLit && state.View == ParticleView.Space,
             Look = GetPaintingLook(style),
@@ -785,7 +785,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             Brightness = Math.Clamp(thing.Part.Shine, 1f, mostShine),
             Halo = thing.Part.Halo * color.Alpha,
             LightCover = 1f,
-            Chance = thing.Chance,
+            Seed = thing.Chance,
             Look = GetPaintingLook(style) with { Outline = 0f },
             Layer = layer,
         });

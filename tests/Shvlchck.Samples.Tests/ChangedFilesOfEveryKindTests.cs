@@ -1,5 +1,5 @@
-// 261231_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Audio;
 using Shvlchck.Cars;
 using Shvlchck.Cli.Tests;
@@ -20,13 +20,13 @@ namespace Shvlchck.Samples.Tests;
 
 /// <summary>
 /// Whatever a player breaks, the original is used and the player hears about it. These are the kinds of files that Common Ground does not
-/// have. Its own tests do the same with all of its files.
+/// have. Its own tests do the same with its files.
 /// </summary>
 public sealed class ChangedFilesOfEveryKindTests : IDisposable
 {
     private const string Guide = "tests/Shvlchck.Samples.Tests/Guide/";
-    private const string Cellar = "games/CommonGround/src/data";
-    private const string WellSpoken = "games/prototypes/WellSpoken/src/data";
+    private const string CommonGround = "games/Spaces/src/data";
+    private const string LargePeople = "tests/Shvlchck.Figures.Tests/Data";
 
     /// <summary>The folder with the data, the file, what is in it, what the player makes of that, and how a game reads it.</summary>
     private static readonly Dictionary<string, (string Folder, string File, string Right, string Wrong, Action<GameData> Read)> Mistakes = new()
@@ -37,15 +37,15 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
             Guide + "drive-game", "drive.json", "\"edgeSurface\": \"curb\"", "\"edgeSurface\": \"lava\"",
             data => data.ReadChecked(() => DriveFile.Load(data))),
         ["a figure with its shoulders below its hips"] = (
-            WellSpoken, "figures/badger.json", "\"shouldersY\": 190", "\"shouldersY\": 10", data => FigureFile.Load(data, "figures/badger.json")),
+            LargePeople, "figures/badger.json", "\"shouldersY\": 190", "\"shouldersY\": 10", data => FigureFile.Load(data, "figures/badger.json")),
         ["voices"] = (
-            WellSpoken, "voices/voices.json", "\"voices\"", "\"noises\"", data => VoiceBank.Load(data, "voices/voices.json")),
+            Guide + "voice-game", "voices/voices.json", "\"voices\"", "\"noises\"", data => VoiceBank.Load(data, "voices/voices.json")),
         ["an effect that starts after nothing"] = (
             Guide + "spell-game", "effects/frozen.json", "\"startAfter\": \"ice\"", "\"startAfter\": \"fire\"",
-            data => Effect.Read(data, "effects/frozen.json")),
+            data => Effect.Load(data, "effects/frozen.json")),
         ["an effect whose sound is missing"] = (
             Guide + "spell-game", "effects/frozen.json", "sounds/ice-grow.wav", "sounds/nowhere.wav",
-            data => Effect.Read(data, "effects/frozen.json")),
+            data => Effect.Load(data, "effects/frozen.json")),
         ["a chest that begins with something unknown"] = (
             Guide + "chest-game", "inventory.json", "\"begins\": { \"cheese\": 7", "\"begins\": { \"bread\": 7",
             data => InventoryFile.Load(data, "inventory.json")),
@@ -59,8 +59,8 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
             Guide + "robot-game", "figures/robot-movements.json", "\"right-foot\": { \"move\": [4", "\"nothing\": { \"move\": [4",
             data => JointedFigure.Load(data, "figures/robot.json", "figures/robot-movements.json")),
         ["a model of nothing"] = (
-            Cellar, "cellar/placeholder_models.json", "\"shape\": \"box\"", "\"shape\": \"nothing\"",
-            data => ModelsFile.Load(data, "cellar/placeholder_models.json")),
+            CommonGround, "levels/rooms-in-3d/placeholder_models.json", "\"shape\": \"box\"", "\"shape\": \"nothing\"",
+            data => ModelsFile.Load(data, "levels/rooms-in-3d/placeholder_models.json")),
     };
 
     private readonly TemporaryFolder mods = new();
@@ -70,10 +70,10 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
     /// <summary>Files that hold no text, by the folder with the data.</summary>
     public static TheoryData<string, string> BrokenFiles => new()
     {
-        { WellSpoken, "voices/voices.json" },
-        { WellSpoken, "art/badger.png" },
+        { Guide + "voice-game", "voices/voices.json" },
+        { LargePeople, "art/badger.png" },
         { Guide + "chest-game", "inventory.json" },
-        { Cellar, "cellar/placeholder_models.json" },
+        { CommonGround, "levels/rooms-in-3d/placeholder_models.json" },
         { "editors/Shelf/src/data", "fonts/roboto-bold.ttf" },
         { Guide + "spell-game", "sounds/ice-grow.wav" },
     };
@@ -140,7 +140,7 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
         File.WriteAllText(
             PrepareMod("words.json"),
             File.ReadAllText(Path.Combine(FindFolder(Guide + "voice-game"), "words.json")).Replace("K L AA1 Z", "K L QQ1 Z"));
-        File.Copy(Path.Combine(FindFolder(WellSpoken), "voices/voices.json"), mods.PathTo("voices.json"));
+        File.Copy(Path.Combine(FindFolder(Guide + "voice-game"), "voices/voices.json"), mods.PathTo("voices.json"));
 
         using GameData data = OpenWithMods(Guide + "voice-game");
         VoiceBank.Load(data, "voices.json", "words.json");

@@ -25,7 +25,7 @@ Use this file to coordinate specialist agents for .NET and C# repositories. Thes
 Put our own spin on things. Study other projects for ideas, then write our own design and code.
 
 - Do not copy code from another project, whatever its license allows. That includes translating it line by line from another language or only renaming and rearranging it.
-- Inside this repository, [Common Ground](games/CommonGround/README.md) is the one game to copy from, for people and for AI models. It uses only the engine's systems, as [the rule below](#systems-belong-in-the-engine) says, and `new <Name> <folder> --like green` starts a game from one of its corners. The other games are older, and some have systems of their own, so do not copy from them.
+- Inside this repository, [Common Ground](games/Spaces/docs/man/README.md) is the one game to copy from, for people and for AI models. It is a map with a space for each system, and uses only the engine's systems, as [the rule below](#systems-belong-in-the-engine) says. The command `new` makes a nearly empty game from `games/Blank`, and `add fights/from-above` copies a place of Common Ground into it. Never copy such files by hand. The other games are older, and some have systems of their own, so do not copy from them.
 - When a design or implementation takes inspiration from another project, record it in `docs/dev/Inspiration.md` as part of the same change. Create the file if it does not exist.
 - Give each entry the project's name, link and license, the idea we took, where we use it and how our version differs.
 
@@ -37,7 +37,7 @@ Put our own spin on things. Study other projects for ideas, then write our own d
 - **What makes one game itself stays in the game:** its story, how points count, its levels, its pictures, and the lines that connect parts of the engine.
 - **A game that grows the engine** may build something new first. Its last step moves that into the engine, and Common Ground then shows it. [The rules for new games](.github/agents/SHVLCHCK-NewGame.agent.md) say which games may do this.
 - **Values that change how a game looks or plays** stay in its data files, also when the code that reads them is in the engine.
-- **The finished games in `games/prototypes`** stay as they are.
+- **Our older games** are in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) and stay as they are. `games/prototypes` has only the games with which we grow the engine now.
 
 ## Record the work
 
@@ -45,7 +45,9 @@ Keep a record of what we do for each version in `docs/dev/makingof/`, one file p
 
 - Name the file `R##.##.##.##.md`, with two digits for each part of the version. Version 26.12.0.1 is `R26.12.00.01.md`, and 27.1.0.0 is `R27.01.00.00.md`. The current version is on the release badge in the root `README.md`. The programs take it from `ShvlchckEngineVersion` in `Directory.Build.props`, so raise both together. The release notes of each month have a page of their own in `docs/rn/`, without zeros in front, such as `rn27.1.md`. A test compares all of them.
 - Any task that changes the repository adds its work to the current version's file as part of the same change. Create the file if it does not exist.
+- [The page of that folder](docs/dev/makingof/README.md) sorts the files by what was built. A new file gets one line there, a link and a short sentence, in the same change. A test checks that none is missing.
 - Be concise, but cover all of the work: what was done, and why when the reason is not obvious. Include decisions and removals. Record only work that was actually done.
+- [The engine design](docs/dev/Engine-Design.md) leads to one short page for each system. A change that makes such a page wrong corrects it in the same change.
 
 ## Manuals
 
@@ -113,18 +115,21 @@ Read this master file first, then the relevant specialist before acting. Special
 | Physics library: how balls and bodies move, its public API, accuracy, speed and identical results | [SHVLCHCK-Physics.agent.md](.github/agents/SHVLCHCK-Physics.agent.md) |
 | Tile map library: its map format, how boxes move through tiles, its public API and identical results | [SHVLCHCK-TileMaps.agent.md](.github/agents/SHVLCHCK-TileMaps.agent.md) |
 | Libraries for games seen from above: walking and finding a way, going between areas, saved games, conversations, drawing maps with fences and people, and stories on a map | [SHVLCHCK-SeenFromAbove.agent.md](.github/agents/SHVLCHCK-SeenFromAbove.agent.md) |
-| Libraries for games with cars: how a car drives, the camera behind it, and building roads and land from points | [SHVLCHCK-Driving.agent.md](.github/agents/SHVLCHCK-Driving.agent.md) |
-| Parts for games with turns: ways and sight on a grid, pointing at tiles, the view over a map, battles in turns and how they are shown, the computer opponent, and the tool that measures games | [SHVLCHCK-Turns.agent.md](.github/agents/SHVLCHCK-Turns.agent.md) |
-| Fights, enemies, waves and bosses, running and jumping, chests, keys and quests, best results, music that follows the game, and Common Ground with the copies of its corners | [SHVLCHCK-Fights.agent.md](.github/agents/SHVLCHCK-Fights.agent.md) |
+| Libraries for games with cars: how a car drives, the camera behind it, building roads and land from points, things beside a road, races with computer drivers, what a race shows, and the clock with laps and checkpoints for any game | [SHVLCHCK-Driving.agent.md](.github/agents/SHVLCHCK-Driving.agent.md) |
+| Parts for games with turns: ways and sight on a grid, what each side has seen, pointing at tiles, the view over a map, battles in turns and how they are shown, the computer opponent, and the tool that measures games | [SHVLCHCK-Turns.agent.md](.github/agents/SHVLCHCK-Turns.agent.md) |
+| Fights, enemies, waves and bosses, running and jumping, chests, keys and quests, best results, music that follows the game | [SHVLCHCK-Fights.agent.md](.github/agents/SHVLCHCK-Fights.agent.md) |
 | Rooms in 3D, figures with joints, rooms that are different each time, inventories with their page, numbers and upgrades, traps, and the command `figures` | [SHVLCHCK-RoomsAndThings.agent.md](.github/agents/SHVLCHCK-RoomsAndThings.agent.md) |
+| Card games: decks, hands and piles, what each side may see, and how cards lie, move and turn over | [SHVLCHCK-Cards.agent.md](.github/agents/SHVLCHCK-Cards.agent.md) |
 | Drag and drop, and the values, turns and poses that follow a goal softly | [SHVLCHCK-Dragging.agent.md](.github/agents/SHVLCHCK-Dragging.agent.md) |
 | Voices: how they are made from the file of the voice editor, word times and mouths, feelings, and their public API | [SHVLCHCK-Voices.agent.md](.github/agents/SHVLCHCK-Voices.agent.md) |
-| Stories in scenes and large people: the scene format, the reader, the stage, saving a way, trying every way, faces and movement, and their public API | [SHVLCHCK-Scenes.agent.md](.github/agents/SHVLCHCK-Scenes.agent.md) |
+| Stories in scenes, large people, painted places and first-time tips: the scene format, the reader, the stage, saving a way, trying every way, faces and movement, how places, lights and things change, and their public API | [SHVLCHCK-Scenes.agent.md](.github/agents/SHVLCHCK-Scenes.agent.md) |
 | Buttons, sliders, text fields and undo for editors and tools: how they are described, drawn and used with the keyboard, typing, letters from font files, and their public API | [SHVLCHCK-Panels.agent.md](.github/agents/SHVLCHCK-Panels.agent.md) |
 | Special effects: the file of an effect, the library that plays it, sounds that are made while they play, places, rooms and filters for sounds, its checks, the recipes, and the pages of SFXEDTR | [SHVLCHCK-Effects.agent.md](.github/agents/SHVLCHCK-Effects.agent.md) |
+| The library of pictures: its cards, recipes, page and command, adding pictures of a new game, and the tools that draw pixel art and cartoons | [SHVLCHCK-Pictures.agent.md](.github/agents/SHVLCHCK-Pictures.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
 | Refactoring rounds between games, one chunk of the repository at a time: the chunks, the rules and the prompts, for every model | [SHVLCHCK-Refactoring.agent.md](.github/agents/SHVLCHCK-Refactoring.agent.md) |
+| Common Ground in `games/Spaces`, the template `games/Blank`, the commands `new`, `add`, `placeholders` and `swap`, and the library of stand-ins | [SHVLCHCK-Spaces.agent.md](.github/agents/SHVLCHCK-Spaces.agent.md) |
 | Making a game that only uses the engine, also a copy of one in `games/`: use only the engine's systems, and stop and ask when one is missing | [Engine-Systems.md](docs/man/Engine-Systems.md) |
 | Planning or starting a new game that adds features to the engine: what must happen first, for every model | [SHVLCHCK-NewGame.agent.md](.github/agents/SHVLCHCK-NewGame.agent.md) |
 | AI-first support: what documentation, examples, error messages and self-checks must exist | [SHVLCHCK-AIFirst.agent.md](.github/agents/SHVLCHCK-AIFirst.agent.md) |
@@ -190,7 +195,7 @@ This replaces any wider wording about "the tests" elsewhere. In a version number
 
 - **While working, and before committing or handing over a change,** run the tests of what was built or changed, and of what uses it. Say which ran. Do not run all tests for a small change.
 - **Before a new `x.x.x.1` version is committed,** run all tests if that version changed something that the games use, such as drawing, sound or saving. A version that only touches an editor, the shelf or documents runs its own tests.
-- **Before every `x.x.1.x` version,** which goes to main, always run all tests.
+- **Before every `x.x.1.x` version,** which goes to main, always run all tests, and then [the walk through the games](docs/dev/DEVELOPMENT.md#walk-through-the-games-like-a-person).
 
 ## Completion report
 

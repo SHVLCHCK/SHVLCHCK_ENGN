@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -48,6 +48,9 @@ public sealed class TileMap
     /// <summary>Gets how many tiles the map is high.</summary>
     public int Rows => shapes.GetLength(1);
 
+    /// <summary>Gets how many tiles the map is wide and high, such as for a camera.</summary>
+    public Vector2 Size => new(Columns, Rows);
+
     /// <summary>
     /// Gets the tiles that have a name, such as the place where a character starts. A map that was read from a file has them in reading
     /// order, and a map made in code in the order in which they were given.
@@ -61,6 +64,25 @@ public sealed class TileMap
     {
         ArgumentNullException.ThrowIfNull(name);
         return Marks.Where(mark => mark.Name == name);
+    }
+
+    /// <summary>Gives the first tile with a name, which the map must have, such as the one where the player begins.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="fileName">The file with the map, for the message when the tile is missing.</param>
+    /// <returns>The tile.</returns>
+    /// <exception cref="ShvlchckException">Thrown when no tile has the name.</exception>
+    public TileMark FindTile(string name, string fileName)
+    {
+        return FindMarks(name).FirstOrDefault() ?? throw DataMistake.In(fileName, $"The map has no tile with the mark '{name}'.");
+    }
+
+    /// <summary>Says which name the tile at a place has, such as to find out what the player stands on.</summary>
+    /// <param name="place">The place, in tiles from the lower left corner of the map. It can be outside the map.</param>
+    /// <returns>The name, or null when the tile has none.</returns>
+    public string? FindMark(Vector2 place)
+    {
+        (int column, int row) = ((int)MathF.Floor(place.X), (int)MathF.Floor(place.Y));
+        return Marks.FirstOrDefault(mark => mark.Column == column && mark.Row == row)?.Name;
     }
 
     /// <summary>
@@ -90,6 +112,20 @@ public sealed class TileMap
         return map ?? throw new ShvlchckException(
             TileMapErrorCodes.WrongMap,
             string.Join(Environment.NewLine, mistakes.Select(mistake => $"{fileName}, {mistake.Place}: {mistake.Message}")));
+    }
+
+    /// <summary>Makes the map of a game that is seen from above. It is solid on all four sides, so nobody leaves it.</summary>
+    /// <param name="data">The game's data.</param>
+    /// <param name="fileName">The file with the map, such as <c>levels/meadow.json</c>.</param>
+    /// <param name="entry">The map in the contents of the file, which <c>data.Read</c> returned.</param>
+    /// <param name="path">The name that <paramref name="entry"/> has in the file, as in <see cref="Load"/>.</param>
+    /// <returns>The map.</returns>
+    /// <exception cref="ShvlchckException">Thrown when the map has mistakes, as in <see cref="Load"/>.</exception>
+    public static TileMap LoadFromAbove(GameData data, string fileName, TileMapEntry entry, string path = "map")
+    {
+        TileMap map = Load(data, fileName, entry, path);
+        map.IsSolidAboveAndBelow = true;
+        return map;
     }
 
     /// <summary>Makes a map that can change without changing this one, such as for playing a level from its beginning again.</summary>
@@ -159,6 +195,18 @@ public sealed class TileMap
         }
 
         shapes[column, row] = shape;
+    }
+
+    /// <summary>Checks that a map is small enough for the rules of a game, such as for rules that keep a bit for each tile in one number.</summary>
+    /// <param name="mostTiles">How many tiles the map may have.</param>
+    /// <param name="fileName">The file with the map, for the message.</param>
+    /// <exception cref="ShvlchckException">Thrown when the map has more tiles.</exception>
+    public void ThrowIfLargerThan(int mostTiles, string fileName)
+    {
+        if (shapes.Length > mostTiles)
+        {
+            throw DataMistake.In(fileName, $"The map has {shapes.Length} tiles, but at most {mostTiles} are possible.");
+        }
     }
 
     /// <summary>Says whether a tile is in the map.</summary>

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schemas/cartoon/surfaces.schema.json",
+  "formatVersion": 1,
+  "size": 256,
+  "earth": {},
+  "walls": {
+    "corridor-floor": {
+      "seed": 19,
+      "rows": 4,
+      "stonesInARow": 4,
+      "gap": 0.035,
+      "gapColor": "#2c2036",
+      "stones": ["#4a3a58", "#66566c"],
+      "edges": 0.12,
+      "shift": 0,
+      "unevenness": 0,
+      "isChecked": true
+    }
+  },
+  "panels": {}
+}

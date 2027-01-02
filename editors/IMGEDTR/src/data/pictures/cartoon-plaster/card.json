@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon plaster",
+  "about": "Light plaster for the walls of houses. A game gives it any color.",
+  "kind": "ground",
+  "themes": ["village", "indoors"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 256, "height": 256 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonSurface"
+}

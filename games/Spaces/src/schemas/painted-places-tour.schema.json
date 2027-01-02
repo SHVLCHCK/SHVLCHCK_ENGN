@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "painted-places-tour",
+  "description": "A walk through painted places.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "stops": {
+      "description": "The places in the order in which they come, at least one.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "description": "The name of the place.",
+            "type": "string"
+          },
+          "words": {
+            "description": "What the line at the top says there.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "place",
+          "words"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "things": {
+      "description": "What happens when somebody uses a thing, by the names in the file with the places.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "description": "What the line at the top says then.",
+            "type": "string"
+          },
+          "changes": {
+            "description": "The fact that becomes true, or not true any more when it was. The places decide what it changes.",
+            "type": "string"
+          },
+          "isFarAway": {
+            "description": "Whether only a click reaches it, such as the moon. Without it, the block can use it when it is beside it.",
+            "type": "boolean"
+          },
+          "leadsTo": {
+            "description": "The place to which it leads, such as a door.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "words"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "person": {
+      "description": "The blue block.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "The width.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "height": {
+          "description": "The height.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "pixelsPerSecond": {
+          "description": "How fast it walks, in each second.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "mostAside": {
+          "description": "How far it can go from the middle.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "reach": {
+          "description": "How near a thing has to be to use it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "pixelsPerSecond",
+        "mostAside",
+        "reach"
+      ],
+      "additionalProperties": false
+    },
+    "topText": {
+      "description": "The line at the top. {words} is what there is to say.",
+      "type": "string"
+    },
+    "nearText": {
+      "description": "The same while something is beside the player. {thing} is its name.",
+      "type": "string"
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {change}, become keys.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "stops",
+    "things",
+    "person",
+    "topText",
+    "nearText",
+    "helpText"
+  ],
+  "additionalProperties": false
+}

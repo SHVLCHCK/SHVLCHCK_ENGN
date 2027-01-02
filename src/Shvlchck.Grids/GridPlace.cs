@@ -1,5 +1,9 @@
-// 261227_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
+using System.Numerics;
+using Shvlchck.Core;
+using Shvlchck.Graphics;
+
 namespace Shvlchck.Grids;
 
 /// <summary>A tile of a map, by its column and row. It may also be outside the map.</summary>
@@ -7,6 +11,19 @@ namespace Shvlchck.Grids;
 /// <param name="Row">The row, counted from 0 at the bottom.</param>
 public readonly record struct GridPlace(int Column, int Row)
 {
+    /// <summary>Finds the tile below the mouse, on a map with its lower left corner at 0, 0.</summary>
+    /// <param name="camera">The camera that shows the map.</param>
+    /// <param name="input">What the player does.</param>
+    /// <returns>The tile, which can be beside the map, or null when there is no mouse.</returns>
+    public static GridPlace? FindBelowMouse(Camera camera, InputState input)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        ArgumentNullException.ThrowIfNull(input);
+        return input.MousePosition is Vector2 mouse && camera.ScreenToWorld(mouse, input.ScreenSize) is Vector3 found
+            ? new GridPlace((int)MathF.Floor(found.X), (int)MathF.Floor(found.Y))
+            : null;
+    }
+
     /// <summary>Gets the tile next to this one.</summary>
     /// <param name="direction">On which side.</param>
     /// <returns>The other tile. It can be outside the map.</returns>

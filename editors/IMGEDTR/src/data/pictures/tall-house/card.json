@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Tall house",
+  "about": "A narrow house with two floors, seen from its gable side, with a green roof, a round window and a chimney.",
+  "kind": "house",
+  "themes": ["village"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 124, "height": 186 },
+  "game": "IMGEDTR",
+  "recipe": "things"
+}

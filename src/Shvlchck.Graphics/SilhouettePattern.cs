@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -21,7 +21,7 @@ public readonly record struct SilhouettePattern(MixedPattern Pattern)
     public float Seconds { get; init; }
 
     /// <summary>Gets a number from 0 to 1 that makes this one look different from others.</summary>
-    public float Chance { get; init; }
+    public float Seed { get; init; }
 
     /// <summary>
     /// Gets the middle of the whole figure, or null for that of the sprite or mesh. Give all sprites of a figure the same, so that the pattern
@@ -40,7 +40,7 @@ public readonly record struct SilhouettePattern(MixedPattern Pattern)
         Pattern.ThrowIfImpossible();
         NumberCheck.ThrowIfNotPart(Heat, nameof(Heat));
         NumberCheck.ThrowIfNotFinite(Seconds, nameof(Seconds));
-        NumberCheck.ThrowIfNotFinite(Chance, nameof(Chance));
+        NumberCheck.ThrowIfNotFinite(Seed, nameof(Seed));
         NumberCheck.ThrowIfNotFinite(Center ?? Vector3.Zero, nameof(Center));
         NumberCheck.ThrowIfNotAboveZero(Reach, nameof(Reach));
         Look.ThrowIfImpossible();

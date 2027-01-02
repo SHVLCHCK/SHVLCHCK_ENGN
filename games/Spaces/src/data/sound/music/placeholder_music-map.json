@@ -1,0 +1,91 @@
+{
+  "$schema": "../../../schemas/music-map.schema.json",
+  "formatVersion": 1,
+  "player": {
+    "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "followers": [
+    {
+      "mark": "red-block",
+      "mood": "fight",
+      "walk": {
+        "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+        "tilesPerSecond": 3,
+        "slowShare": 0.4,
+        "secondsToFullSpeed": 0.1,
+        "secondsToStop": 0.07,
+        "secondsToTurn": 0.05,
+        "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+        "leanToTurn": 1.2
+      },
+      "noticesWithinTiles": 6
+    },
+    {
+      "mark": "large-red-block",
+      "mood": "boss",
+      "walk": {
+        "box": { "tilesWide": 0.95, "tilesHigh": 0.95 },
+        "tilesPerSecond": 2.2,
+        "slowShare": 0.4,
+        "secondsToFullSpeed": 0.1,
+        "secondsToStop": 0.07,
+        "secondsToTurn": 0.05,
+        "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+        "leanToTurn": 1.2
+      },
+      "noticesWithinTiles": 7
+    }
+  ],
+  "secondsUntilBack": 12,
+  "moodNames": { "calm": "a calm walk", "home": "safe at home", "fight": "something follows you", "boss": "something large follows you" },
+  "takeSound": "sounds/placeholder_open.wav",
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 0, "up": 0, "down": 0 },
+      "lookAhead": { "distance": 0, "secondsBehind": 0 },
+      "heightAboveFeet": 0.4,
+      "secondsBehind": 0.12,
+      "secondsBehindInHeight": 0.12,
+      "edgeSpace": 3
+    }
+  },
+  "topText": "The music says: {mood}.",
+  "helpText": "Walk to the red blocks, the yellow blocks and the green home: {move-up}, {move-left}, {move-down} and {move-right}.  Map: {back-to-map}.  Pause: {pause}.",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "h": { "shape": "empty", "mark": "home" },
+      "o": { "shape": "empty", "mark": "block" },
+      "e": { "shape": "empty", "mark": "red-block" },
+      "E": { "shape": "empty", "mark": "large-red-block" }
+    },
+    "rows": [
+      "##################################",
+      "#................................#",
+      "#..e.............................#",
+      "#............o...............E...#",
+      "#......###............###........#",
+      "#......#................#........#",
+      "#..............................o.#",
+      "#................P...............#",
+      "#................................#",
+      "#......#................#........#",
+      "#......###............###........#",
+      "#.............hhhh...............#",
+      "#..o..........hhhh...............#",
+      "#.............hhhh...............#",
+      "##################################"
+    ]
+  }
+}

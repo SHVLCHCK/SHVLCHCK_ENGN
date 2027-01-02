@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon horseshoe",
+  "about": "A red horseshoe with bright ends, like a magnet.",
+  "kind": "thing",
+  "themes": ["treasure"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 182, "height": 196 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

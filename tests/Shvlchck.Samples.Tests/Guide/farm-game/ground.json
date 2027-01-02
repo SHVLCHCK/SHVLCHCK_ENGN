@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/map-ground.schema.json",
+  "formatVersion": 1,
+  "pixelsPerTile": 32,
+  "groundPieces": "pictures/village-ground/village-ground.json",
+  "pieces": {
+    "house": { "file": "pictures/red-house/red-house.json" },
+    "fence": { "file": "pictures/wooden-fence/wooden-fence.json", "joins": ["gate"] },
+    "gate": { "file": "pictures/wooden-fence/wooden-fence.json", "piece": "gate-shut", "fromSide": "gate-side-shut" },
+    "tree": { "file": "pictures/apple-tree/apple-tree.json" }
+  }
+}

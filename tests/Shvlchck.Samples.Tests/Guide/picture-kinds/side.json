@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/side-ground.schema.json",
+  "formatVersion": 1,
+  "pixelsPerTile": 32,
+  "groundPieces": "pictures/side-ground/side-ground.json",
+  "pieces": {
+    "tree": { "file": "pictures/side-tree/side-tree.json" },
+    "vine": { "file": "pictures/side-vine/side-vine.json" }
+  }
+}

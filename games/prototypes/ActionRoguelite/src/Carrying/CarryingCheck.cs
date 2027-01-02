@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Finds;
@@ -14,7 +14,7 @@ internal static class CarryingCheck
 {
     /// <summary>Checks the files.</summary>
     /// <exception cref="ShvlchckException">Thrown for the first mistake.</exception>
-    public static void ThrowIfWrong(FindsRules finds, ItemsFile items, CarryingFile inventory, HeroineFile heroine, UpgradesFile upgrades)
+    public static void ThrowIfWrong(FindsFile finds, ItemsFile items, CarryingFile inventory, HeroineFile heroine, UpgradesFile upgrades)
     {
         if (FindMistakeOfItems(finds, items, inventory, heroine, upgrades) is string mistake)
         {
@@ -28,7 +28,7 @@ internal static class CarryingCheck
     }
 
     private static string? FindMistakeOfItems(
-        FindsRules finds, ItemsFile items, CarryingFile inventory, HeroineFile heroine, UpgradesFile upgrades)
+        FindsFile finds, ItemsFile items, CarryingFile inventory, HeroineFile heroine, UpgradesFile upgrades)
     {
         if (finds.Things.Keys.FirstOrDefault(name => !items.Items.ContainsKey(name)) is string missing)
         {
@@ -65,7 +65,7 @@ internal static class CarryingCheck
             : null;
     }
 
-    private static string? FindMistake(string name, ItemEntry item, FindsRules finds, CarryingFile inventory, UpgradesFile upgrades)
+    private static string? FindMistake(string name, ItemEntry item, FindsFile finds, CarryingFile inventory, UpgradesFile upgrades)
     {
         if (!finds.Things.TryGetValue(name, out Shvlchck.Finds.ThingEntry? thing))
         {
@@ -128,8 +128,8 @@ internal static class CarryingCheck
             items.Items.Select((item, order) => (item.Key, Rule: new ThingRule(item.Value.Kind, item.Value.MostInSquare ?? 1, order)))
                 .ToDictionary(item => item.Key, item => item.Rule),
             [
-                GridRule.CreateOpen("bag", inventory.BagSquares),
-                new GridRule("worn", [.. inventory.Worn.Select(place => new SquareRule(place.Accepts, place.IsNeeded == true))]),
+                ThingGridRule.CreateOpen("bag", inventory.BagSquares),
+                new ThingGridRule("worn", [.. inventory.Worn.Select(place => new SquareRule(place.Accepts, place.IsNeeded == true))]),
             ]);
 
         if (inventory.StartsWearing.FirstOrDefault(name => start.Add(1, new ThingStack(name)) != MoveAnswer.Done) is string tooMuch)

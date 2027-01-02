@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -99,7 +99,7 @@ public sealed class FigurePartsDrawingTests : DrawingTest
         SpriteFigure figure = new(Feet, PictureWidth);
         Vector3 middle = Feet + new Vector3(0f, PictureHeight * Stretch / 2f, 0f);
         BreakPattern pattern = new();
-        pattern.Break(BreakMaterial.Glass, new Vector2(PictureWidth, PictureHeight * Stretch), Vector2.Zero, chance: 0.3f, mostPieces: 2);
+        pattern.Break(BreakMaterial.Glass, new Vector2(PictureWidth, PictureHeight * Stretch), Vector2.Zero, seed: 0.3f, mostPieces: 2);
         BrokenPiece piece = new(pattern, Index: 0)
         {
             Center = middle,

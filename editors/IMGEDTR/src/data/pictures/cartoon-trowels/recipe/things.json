@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["item-trowels-1", "item-trowels-2", "item-trowels-3", "item-trowels-4"], "around": [0], "above": [0] } },
+  "parts": {
+    "item-trowels-1": { "color": "wood", "sticks": [{ "points": [[0, 34, 13], [0, 24, 9.8]], "thickness": [2.3, 2.3] }] },
+    "item-trowels-2": {
+      "color": "metal",
+      "blend": 1.5,
+      "sticks": [{ "points": [[0, 24, 9.8], [0, 18, 8]], "thickness": [1, 1] }, { "points": [[0, 16, 7.4], [0, 5, 4]], "thickness": [5, 0.6] }]
+    },
+    "item-trowels-3": { "color": "wood", "sticks": [{ "points": [[0, 34, -13], [0, 24, -9.8]], "thickness": [2.3, 2.3] }] },
+    "item-trowels-4": {
+      "color": "metal",
+      "blend": 1.5,
+      "sticks": [{ "points": [[0, 24, -9.8], [0, 18, -8]], "thickness": [1, 1] }, { "points": [[0, 16, -7.4], [0, 5, -4]], "thickness": [5, 0.6] }]
+    }
+  }
+}

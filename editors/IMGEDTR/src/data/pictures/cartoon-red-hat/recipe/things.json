@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["item-red-hat-1", "item-red-hat-2", "item-red-hat-3"], "around": [0], "above": [0] } },
+  "parts": {
+    "item-red-hat-1": { "color": "scarf", "blend": 3, "sticks": [{ "points": [[0, 18.5, 0], [0, 26, 1], [0, 33, 7], [0, 31, 15]], "thickness": [12, 8, 4.4, 1.6] }] },
+    "item-red-hat-2": { "color": "streak", "boxes": [{ "at": [2, 8.4, 0], "size": [12, 3.4, 15], "roundness": 3.2 }] },
+    "item-red-hat-3": { "color": "streak", "balls": [{ "at": [2, 28.6, 16.4], "size": [4, 4, 4] }] }
+  }
+}

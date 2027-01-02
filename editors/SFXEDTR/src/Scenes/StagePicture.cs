@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Graphics;
@@ -20,7 +20,7 @@ internal sealed class StagePicture(GraphicsDevice graphics)
     /// <summary>Shows the last picture in an area, and makes a new one when the size of the area changed.</summary>
     public void Show(ToolScreen screen, ScreenArea area)
     {
-        (int Width, int Height) size = (Math.Clamp((int)area.Width, 1, Image.MaximumSize), Math.Clamp((int)area.Height, 1, Image.MaximumSize));
+        (int Width, int Height) size = (Math.Clamp((int)area.Width, 1, Image.LargestSize), Math.Clamp((int)area.Height, 1, Image.LargestSize));
         stepsWithSameSize = size == wantedSize ? stepsWithSameSize + 1 : 0;
         wantedSize = size;
         bool isRight = view is not null && (view.Texture.Width, view.Texture.Height) == size;

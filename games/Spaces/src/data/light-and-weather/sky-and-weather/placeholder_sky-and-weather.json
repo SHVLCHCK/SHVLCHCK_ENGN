@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../schemas/sky-and-weather.schema.json",
+  "formatVersion": 1,
+  "world": {
+    "player": {
+      "box": { "tilesWide": 0.7, "tilesHigh": 0.7 },
+      "tilesPerSecond": 5,
+      "slowShare": 0.4,
+      "secondsToFullSpeed": 0.1,
+      "secondsToStop": 0.07,
+      "secondsToTurn": 0.05,
+      "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+      "leanToTurn": 1.2
+    },
+    "tilesHigh": 1.1,
+    "camera": { "degreesDown": 16, "degreesAround": 0, "distance": 13, "degreesOfView": 50, "secondsBehind": 0.15, "secondsBehindInHeight": 0.15 },
+    "ground": "#5f7f4f",
+    "wall": "#56617d",
+    "wallHeight": 0.3
+  },
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "T": { "shape": "solid", "mark": "tree" },
+      "H": { "shape": "solid", "mark": "house" },
+      "h": { "shape": "solid", "mark": "covered" },
+      "F": { "shape": "solid", "mark": "flag" }
+    },
+    "rows": [
+      "################################",
+      "#..T........T..........T...T...#",
+      "#......T..................T....#",
+      "#.T.......hhh....T.............#",
+      "#.........hHh...............T..#",
+      "#.........hhh........T.........#",
+      "#..T............P...F..........#",
+      "#..........................T...#",
+      "#..............................#",
+      "#.....T........................#",
+      "#......................T.......#",
+      "#..............................#",
+      "################################"
+    ]
+  },
+  "weathers": [
+    { "name": "clear" },
+    { "name": "rain", "file": "light-and-weather/sky-and-weather/placeholder_rain.json" },
+    { "name": "snow", "file": "light-and-weather/sky-and-weather/placeholder_snow.json" }
+  ],
+  "secondsToChange": 3,
+  "timesFaster": 6,
+  "glare": 0.1,
+  "flag": { "width": 1.6, "height": 1, "tilesUp": 4, "color": "#3f8cff" },
+  "footprints": { "stepLength": 0.55, "aside": 0.16, "length": 0.42, "depth": 0.12 },
+  "topText": "{time}, {weather}",
+  "helpText": "Walk: {move-up}, {move-left}, {move-down} and {move-right}.  Weather: {change}.  Hold for a faster day: {use}.  Map: {back-to-map}.  Pause: {pause}."
+}

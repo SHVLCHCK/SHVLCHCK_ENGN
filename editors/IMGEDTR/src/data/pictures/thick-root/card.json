@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Thick root",
+  "about": "A thick root that comes up from the ground on three legs.",
+  "kind": "plant",
+  "themes": ["burrow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 52, "height": 60 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

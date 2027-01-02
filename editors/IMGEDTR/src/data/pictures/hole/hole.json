@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/hole/hole.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 40, "height": 34, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": true }
+  }
+}

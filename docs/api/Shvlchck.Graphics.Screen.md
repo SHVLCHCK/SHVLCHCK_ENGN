@@ -90,7 +90,7 @@ Construct with `ChangeLook(ChangeForm Form)`. The arguments are init-only proper
 | `Color HotColor { get; init; } = new(1f, 0.95f, 0.8f)` | Gets the color where the border is brightest. |
 | `Color? Between { get; init; }` | Gets a color that covers the old picture before the new one comes, or null to go straight to the new one. A fade, a circle, a wipe and blinds use it. |
 | `int Count { get; init; }` | Gets how many slats a blind has, how many columns run down in the height of the picture, how many pixels are left at most, or how fine the border of a fire is, from 1 to 64. 0 takes what looks good. |
-| `float Chance { get; init; }` | Gets a number from 0 to 1 that makes this change different from others. |
+| `float Seed { get; init; }` | Gets a number from 0 to 1 that makes this change different from others. |
 
 ## ColorFringes
 
@@ -206,13 +206,15 @@ Changes from what is on the screen now to something else, for example from a men
 | `float Share { get; }` | Gets how far the change has come, from 0 for only the old picture to 1 for only the new one. |
 | `bool IsOver { get; }` | Gets whether only the new picture is seen. |
 | `void Start(in ChangeLook look, float seconds, ScreenSize size, Action<Frame> drawWhatIsSeenNow)` | Starts a change. Call it before the game changes anything. `look` — What it looks like. `seconds` — How long it takes, above 0. `size` — How large the window is, such as the last `Frame.ScreenSize`. `drawWhatIsSeenNow` — Draws the picture that is on the screen now, such as `Game.Draw`. When it calls `Use` itself, a change that still runs is also on it. `ArgumentException` — Thrown when one of the numbers is not possible. `ShvlchckException` — Thrown when the graphics card fails. Passing null for `drawWhatIsSeenNow` throws `ArgumentNullException`. |
-| `void Step(float seconds)` | Lets time go by. Without it, the change stands still. `seconds` — How much time went by. `ArgumentOutOfRangeException` — Thrown when the time is below 0. |
+| `void Step(float stepSeconds)` | Lets time go by. Without it, the change stands still. `stepSeconds` — How much time went by. `ArgumentOutOfRangeException` — Thrown when the time is below 0. |
 | `void GoTo(float share)` | Goes to a moment of the change, such as 0.5 for the middle. `share` — How far it has come, from 0 to 1. `ArgumentOutOfRangeException` — Thrown when it is not a number from 0 to 1. |
 | `void Stop()` | Ends the change at once. Only the new picture is seen. |
 | `void Use(Frame frame)` | Shows the change on a picture. Call it for every picture. When the change is over, it does nothing. `frame` — The picture, with the new scene. Passing null for `frame` throws `ArgumentNullException`. |
 | `void Dispose()` | Frees the memory that the old pictures take. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 changer!.Use(frame);
@@ -240,7 +242,7 @@ Create with `new PictureLooks()`.
 | `OldTv? Tv { get; set; }` | Gets or sets the old TV, or null for none. |
 | `bool CoverScreen { get; set; }` | Gets or sets whether the looks also change what `Frame.DrawOnScreen(in Sprite)` draws, such as texts and menus. False keeps them easy to read. True looks more like one real old screen. |
 | `float Seconds { get; set; }` | Gets or sets how much time went by, in seconds. What moves in a look moves with it. `ArgumentOutOfRangeException` — Thrown when it is not an ordinary number. |
-| `float Chance { get; set; }` | Gets or sets a number from 0 to 1 that makes the drops, scratches and so on different from those of another game. `ArgumentOutOfRangeException` — Thrown when it is not a number from 0 to 1. |
+| `float Seed { get; set; }` | Gets or sets a number from 0 to 1 that makes the drops, scratches and so on different from those of another game. `ArgumentOutOfRangeException` — Thrown when it is not a number from 0 to 1. |
 
 ## RainOnLens
 

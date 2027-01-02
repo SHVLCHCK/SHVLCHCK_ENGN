@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": {
+    "whole": { "parts": ["jar-of-bees-1", "jar-of-bees-2", "jar-of-bees-3", "jar-of-bees-4", "jar-of-bees-5", "jar-of-bees-6"], "around": [0], "above": [0] }
+  },
+  "parts": {
+    "jar-of-bees-1": {
+      "color": "glass",
+      "blend": 3,
+      "boxes": [{ "at": [0, 13.2, 0], "size": [9.6, 12.72, 11.28], "roundness": 6 }, { "at": [0, 26.4, 0], "size": [7.2, 2.4, 7.68], "roundness": 1.2 }]
+    },
+    "jar-of-bees-2": { "color": "leather", "lighter": 0.5, "boxes": [{ "at": [1, 30.48, 0], "size": [8.88, 2.88, 9.36], "roundness": 1.44 }] },
+    "jar-of-bees-3": { "color": "glass", "lighter": 1, "balls": [{ "at": [10.08, 18, 6.72], "size": [0.6, 4.08, 1.44] }] },
+    "jar-of-bees-4": {
+      "color": "streak",
+      "balls": [
+        { "at": [7, 17.33, 0.62], "size": [0.99, 3.97, 2.11], "turned": [0, -24, 0] },
+        { "at": [6, 16.96, -2.48], "size": [0.99, 3.35, 1.86], "turned": [0, 24, 0] }
+      ]
+    },
+    "jar-of-bees-5": { "color": "gold", "balls": [{ "at": [8, 12, 0], "size": [4.09, 4.34, 6.2] }] },
+    "jar-of-bees-6": {
+      "color": "eye",
+      "sticks": [
+        { "points": [[10.23, 15.84, 0.87], [11.97, 12, 1.12], [10.23, 8.28, 0.87]], "thickness": [0.78, 0.78, 0.78] },
+        { "points": [[9.86, 14.98, 3.72], [11.1, 12, 3.97], [9.86, 9.15, 3.72]], "thickness": [0.71, 0.71, 0.71] },
+        { "points": [[8, 12, 5.58], [8, 11.38, 8.06]], "thickness": [0.87, 0.12] }
+      ],
+      "balls": [{ "at": [11.47, 13.12, -3.47], "size": [0.62, 1.18, 0.81] }]
+    }
+  }
+}

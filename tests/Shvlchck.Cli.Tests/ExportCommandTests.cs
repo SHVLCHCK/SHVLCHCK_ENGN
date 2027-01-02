@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261230_documentation
 using System.IO.Compression;
 using System.Net;
@@ -8,6 +8,7 @@ using Shvlchck.Cli.External;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Videos;
 using Shvlchck.Graphics;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -54,6 +55,26 @@ public sealed class ExportCommandTests : IDisposable
             [Path.Combine(exportFolder, "README.txt"), Path.Combine(exportFolder, "Star.exe")],
             Directory.GetFileSystemEntries(exportFolder).Order(StringComparer.Ordinal));
         Assert.Contains($"Exported {exportFolder} ", output.ToString());
+    }
+
+    [Fact]
+    public async Task BlocksAndPlainSoundsGiveAWarningAndNoError()
+    {
+        string sound = Path.Combine(SavedSchema.FindRepository(), "games/Blank/src/data/sounds/placeholder_menu-move.wav");
+        File.Copy(sound, Path.Combine(game.ProgramFolder, "data", "placeholder_sword.wav"));
+
+        Assert.Equal(ExitCode.Success, await ExportAsync(ExportPlatform.Windows));
+
+        Assert.Contains("Exported ", output.ToString());
+        Assert.Contains("Warning: the game still has 1 file that stands in for a real one", output.ToString());
+    }
+
+    [Fact]
+    public async Task AFinishedGameGivesNoWarning()
+    {
+        Assert.Equal(ExitCode.Success, await ExportAsync(ExportPlatform.Windows));
+
+        Assert.DoesNotContain("Warning", output.ToString());
     }
 
     [Fact]
@@ -394,7 +415,7 @@ public sealed class ExportCommandTests : IDisposable
         int exitCode = await ExportAsync(ExportPlatform.Windows, folder.PathTo("programs"));
 
         Assert.Equal(ExitCode.Failed, exitCode);
-        Assert.Contains("games/prototypes/Window", errors.ToString());
+        Assert.Contains("games/Starter", errors.ToString());
     }
 
     [Fact]

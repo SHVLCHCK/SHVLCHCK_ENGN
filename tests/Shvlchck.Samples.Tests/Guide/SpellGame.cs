@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -47,10 +47,10 @@ internal sealed class SpellGame(GameStart start) : Game
     {
         white = new SpriteSheet(devices.Graphics.CreateTexture(new Image(8, 24)), pixelsPerUnit: 12f);
         effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
-        chain = Effect.Read(data, "effects/chain-lightning.json");
-        beam = Effect.Read(data, "effects/steady-beam.json");
-        bubble = Effect.Read(data, "effects/shield-bubble.json");
-        ice = Effect.Read(data, "effects/frozen.json");
+        chain = Effect.Load(data, "effects/chain-lightning.json");
+        beam = Effect.Load(data, "effects/steady-beam.json");
+        bubble = Effect.Load(data, "effects/shield-bubble.json");
+        ice = Effect.Load(data, "effects/frozen.json");
         shield = effects.Start(bubble, others[0]);
     }
 

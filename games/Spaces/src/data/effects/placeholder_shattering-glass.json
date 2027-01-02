@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Shattering glass",
+  "about": "Glass bursts into long, sharp splinters that glitter as they fall.",
+  "theme": "breakingAndChanging",
+  "group": "Shattering",
+  "tags": ["break", "window", "bottle", "splinters", "brick", "shatter"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "brick",
+  "colors": { "side": "#e8fbff", "glint": "#f4feff", "blue": "#8fd8f4" },
+  "controls": [
+    {
+      "name": "Force", "about": "How far the splinters fly.", "most": 2.5,
+      "changes": ["splinters.outwardSpeed", "splinters.forwardSpeed", "glitter.outwardSpeed"]
+    },
+    {
+      "name": "Splinters", "about": "How many splinters there are. In 3D, the game cuts them before.", "most": 1.2,
+      "changes": ["splinters.count"]
+    },
+    { "name": "Glitter", "about": "How many tiny pieces glitter.", "most": 3, "changes": ["glitter.count"] },
+    { "name": "Shaking", "about": "How far the view shakes.", "most": 4, "changes": ["shake.shake"] }
+  ],
+  "styles": {
+    "cartoon": { "glitter.size": ["shrink", 0.05, 0.12] }
+  },
+  "parts": [
+    {
+      "id": "splinters", "kind": "pieces", "form": "own", "material": "glass", "color": "side", "count": 26, "life": [1.1, 1.6],
+      "size": "lateFade", "outwardSpeed": [1, 3.4], "forwardSpeed": [0.4, 2], "gravity": 11, "groundBelow": 1.8, "bounce": 0.2,
+      "turnDegrees": [-420, 420]
+    },
+    {
+      "id": "glitter", "kind": "particles", "picture": "star", "color": "glint", "endColor": "blue", "count": 26, "life": [0.4, 1],
+      "size": ["pulse", 0.04, 0.1], "spread": 0.4, "spreadUp": [0, 0.45], "outwardSpeed": [0.8, 3], "gravity": 7, "groundBelow": 1.8,
+      "shine": 2.2, "halo": 0.35
+    },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "color": "blue", "hotColor": "glint", "rays": 7, "size": ["pop", 0.9],
+      "opacity": "fade", "seconds": 0.12, "shine": 2
+    },
+    { "id": "shake", "kind": "feel", "shake": 0.03, "vibrateQuick": 0.6, "seconds": 0.16 },
+    { "id": "sound", "kind": "sound", "file": "sounds/placeholder_glass-burst.wav", "volume": 0.8, "pitch": [0.95, 1.08] }
+  ]
+}

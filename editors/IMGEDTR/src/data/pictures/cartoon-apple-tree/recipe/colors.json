@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "leaves": { "dark": "#2b6340", "middle": "#3f8f4a", "light": "#74bd55" },
+    "trunk": { "dark": "#53301f", "middle": "#7d4c2c", "light": "#a86f40" },
+    "apples": { "dark": "#9c2430", "middle": "#dd3f3c", "light": "#ff8a6a" }
+  }
+}

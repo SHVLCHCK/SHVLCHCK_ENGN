@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Grids;
 
 namespace Shvlchck.Battles;
@@ -94,12 +94,12 @@ public sealed class BattleChooser
 
     /// <summary>Lets the player choose. Call it once in every step, also while the other side has its turn.</summary>
     /// <param name="input">What the player does.</param>
-    /// <param name="seconds">How long the step is.</param>
+    /// <param name="stepSeconds">How long the step is.</param>
     /// <returns>What the game has to do now, one after the other, or nothing.</returns>
-    public IReadOnlyList<BattleCommand> Step(in BattleChooserInput input, float seconds)
+    public IReadOnlyList<BattleCommand> Step(in BattleChooserInput input, float stepSeconds)
     {
         bool wasLedByMouse = pointer.IsLedByMouse;
-        pointer.Step(input.Pointer, seconds);
+        pointer.Step(input.Pointer, stepSeconds);
 
         // A click that brings the mouse back only points, because the player has not seen yet what it would do there.
         bool isConfirmed = input.IsConfirmed && wasLedByMouse == pointer.IsLedByMouse;

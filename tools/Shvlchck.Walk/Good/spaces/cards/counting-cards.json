@@ -1,0 +1,64 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "cards/counting-cards",
+      "selectedPlace": "cards/counting-cards",
+      "selectedState": "built",
+      "topText": "You have 14, and the dealer shows 10. Come as close to 21 as you can, but not above.\nWon 0, lost 0, even 0",
+      "player": "4 10",
+      "playerCount": "14",
+      "dealer": "K ?",
+      "dealerCount": "10",
+      "end": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "card-draw",
+    "control": "X button",
+    "state": {
+      "screen": "playing",
+      "space": "cards/counting-cards",
+      "selectedPlace": "cards/counting-cards",
+      "selectedState": "built",
+      "topText": "You have 24. Now the dealer.\nWon 0, lost 0, even 0",
+      "player": "4 10 J",
+      "playerCount": "24",
+      "dealer": "K 9",
+      "dealerCount": "19",
+      "end": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "card-deal",
+    "control": "Right shoulder",
+    "state": {
+      "screen": "playing",
+      "space": "cards/counting-cards",
+      "selectedPlace": "cards/counting-cards",
+      "selectedState": "built",
+      "topText": "You have 0. Now the dealer.\nWon 0, lost 1, even 0",
+      "player": "",
+      "playerCount": "0",
+      "dealer": "",
+      "dealerCount": "0",
+      "end": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Back button",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "cards/counting-cards",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

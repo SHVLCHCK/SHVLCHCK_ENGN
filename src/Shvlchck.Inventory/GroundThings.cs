@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Inventory;
 
@@ -94,8 +94,8 @@ public sealed class GroundThings
     }
 
     /// <summary>Plays one step, in which somebody takes what is near enough.</summary>
-    /// <param name="middle">Where the one who takes things stands.</param>
-    public void Step(Vector2 middle)
+    /// <param name="center">Where the one who takes things stands.</param>
+    public void Step(Vector2 center)
     {
         taken.Clear();
         WasRefused = false;
@@ -103,7 +103,7 @@ public sealed class GroundThings
         for (int index = all.Count - 1; index >= 0; index--)
         {
             GroundThing thing = all[index];
-            float distance = Vector2.Distance(thing.Place, middle);
+            float distance = Vector2.Distance(thing.Place, center);
 
             if (distance > reach * AwayShare)
             {

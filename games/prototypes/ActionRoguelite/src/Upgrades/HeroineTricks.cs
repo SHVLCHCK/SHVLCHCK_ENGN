@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Fights;
@@ -86,7 +86,7 @@ internal sealed class HeroineTricks
 
         if (isHurt)
         {
-            fight.LeaveCloud(heroine, Files.Moves, UpgradeMath.Prickles, heroine.Middle);
+            fight.LeaveCloud(heroine, Files.Moves, UpgradeMath.Prickles, heroine.Center);
             isHurt = false;
         }
     }
@@ -112,7 +112,7 @@ internal sealed class HeroineTricks
             else if (happened.Kind == FightEventKind.Beaten && happened.Attacker == heroine && Extras.LetsThemBurst && happened.Thing != UpgradeMath.Burst)
             {
                 // Whoever is beaten by a burst does not burst, or a crowd would be gone after one blow.
-                bursts.Add(happened.Fighter.Middle);
+                bursts.Add(happened.Fighter.Center);
             }
         }
     }
@@ -128,7 +128,7 @@ internal sealed class HeroineTricks
 
             if (Extras.ShakesGround && swingsThatHit % Files.Upgrades.SwingsUntilShake == 0)
             {
-                shakesAt = hit.Fighter.Middle;
+                shakesAt = hit.Fighter.Center;
             }
         }
         else if (hit.Thing == UpgradeMath.Spark)
@@ -139,7 +139,7 @@ internal sealed class HeroineTricks
 
     private void JumpFrom(Fighter victim)
     {
-        sparkFrom = jumpsLeft > 0 ? (victim.Middle, victim.Body, victim.Number) : null;
+        sparkFrom = jumpsLeft > 0 ? (victim.Center, victim.Body, victim.Number) : null;
     }
 
     private void SendSpark()
@@ -169,11 +169,11 @@ internal sealed class HeroineTricks
 
         foreach (Fighter enemy in near)
         {
-            float distance = Vector2.DistanceSquared(enemy.Middle, middle);
+            float distance = Vector2.DistanceSquared(enemy.Center, middle);
 
-            if (enemy.Number != number && !enemy.IsBeaten && !enemy.IsHidden && distance < least && map.IsLineFree(middle, enemy.Middle))
+            if (enemy.Number != number && !enemy.IsBeaten && !enemy.IsHidden && distance < least && map.IsLineFree(middle, enemy.Center))
             {
-                (next, least) = (enemy.Middle, distance);
+                (next, least) = (enemy.Center, distance);
             }
         }
 
@@ -201,7 +201,7 @@ internal sealed class HeroineTricks
             return;
         }
 
-        fight.FindWithin(heroine.Middle, Files.Moves.Shots![UpgradeMath.Bee].Tiles, near, FightSide.Enemies);
+        fight.FindWithin(heroine.Center, Files.Moves.Shots![UpgradeMath.Bee].Tiles, near, FightSide.Enemies);
 
         if (near.Count == 0)
         {
@@ -211,7 +211,7 @@ internal sealed class HeroineTricks
         for (int bee = 0; bee < Extras.ApronBees; bee++)
         {
             fight.SendShot(
-                heroine, Files.Moves, UpgradeMath.Bee, heroine.Middle, Vector2.Transform(heroine.Aim, Matrix3x2.CreateRotation(FullCircle * bee / Extras.ApronBees)));
+                heroine, Files.Moves, UpgradeMath.Bee, heroine.Center, Vector2.Transform(heroine.Aim, Matrix3x2.CreateRotation(FullCircle * bee / Extras.ApronBees)));
         }
 
         stepsUntilBees = stepsBetweenBees;

@@ -1,5 +1,5 @@
 // 261228_code
-// 261228_documentation
+// 270101_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -8,7 +8,7 @@ namespace Shvlchck.Effects;
 /// <summary>How all effects are drawn, as a small file of its own.</summary>
 /// <remarks>
 /// The library has one for each <see cref="ArtStyleName"/>. A game that wants another one, for example because its art has 24 pixels in a
-/// unit, puts a file into its data folder, reads it with <see cref="GameData.Read"/> and gives it to <see cref="Effect.Read"/>.
+/// unit, puts a file into its data folder, reads it with <see cref="GameData.Read"/> and gives it to <see cref="Effect.Load"/>.
 /// </remarks>
 public sealed record ArtStyle
 {

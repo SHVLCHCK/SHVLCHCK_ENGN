@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../../schemas/from-the-side/figure.schema.json",
+  "formatVersion": 1,
+  "frame": { "width": 64, "height": 80, "feetX": 32, "feetY": 74 },
+  "parts": [
+    {
+      "name": "flag-end",
+      "parent": "flag-middle",
+      "x": 8,
+      "y": 0,
+      "layers": [{ "material": "cloth", "tone": "dark", "shape": "area", "points": [[-1, 5], [9, 1], [-1, -4]] }]
+    },
+    {
+      "name": "flag-middle",
+      "parent": "flag",
+      "x": 8,
+      "y": 0,
+      "layers": [{ "material": "cloth", "tone": "middle", "shape": "area", "points": [[-1, 6.5], [9, 5], [9, -4], [-1, -5.5]] }]
+    },
+    {
+      "name": "flag",
+      "x": 2,
+      "y": 12,
+      "layers": [
+        { "material": "cloth", "tone": "middle", "shape": "area", "points": [[-1, 8], [9, 6.5], [9, -5.5], [-1, -7]] },
+        { "material": "cloth", "tone": "light", "shape": "line", "thickness": 1.6, "points": [[0, 6], [8, 4.7]] }
+      ]
+    },
+    {
+      "name": "post",
+      "x": 0,
+      "y": 0,
+      "layers": [
+        { "material": "wood", "tone": "middle", "shape": "area", "points": [[-2, 0], [2, 0], [2, 54], [-2, 54]] },
+        { "material": "wood", "tone": "dark", "shape": "area", "points": [[-2, 0], [-0.5, 0], [-0.5, 54], [-2, 54]] },
+        { "material": "wood", "tone": "light", "shape": "line", "thickness": 1.1, "points": [[1.5, 4], [1.5, 52]] },
+        { "material": "gold", "shape": "round", "points": [[0, 56], [3.6, 3.6]] },
+        { "material": "leaf", "tone": "middle", "shape": "area", "points": [[-7, 0], [-5, 4], [-3, 2], [0, 5], [3, 2], [6, 4], [7, 0]] }
+      ]
+    }
+  ],
+  "motions": {
+    "down": {
+      "frames": 1,
+      "framesPerSecond": 1,
+      "repeats": true,
+      "moments": [],
+      "shows": ["post", "flag", "flag-middle", "flag-end"],
+      "moves": { "flag": { "keys": [{ "at": 0, "angle": -80, "wide": 0.55, "high": 0.7 }] } }
+    },
+    "rising": {
+      "frames": 36,
+      "framesPerSecond": 60,
+      "repeats": false,
+      "next": { "motion": "waving", "frame": 0 },
+      "moments": [{ "name": "flag-up", "frame": 30 }],
+      "shows": ["post", "flag", "flag-middle", "flag-end"],
+      "moves": {
+        "flag": {
+          "keys": [
+            { "at": 0, "y": 0, "angle": -80, "wide": 0.55, "high": 0.7 },
+            { "at": 26, "y": 34, "angle": 12, "wide": 1, "high": 1 },
+            { "at": 36, "y": 32, "angle": -4 }
+          ]
+        },
+        "flag-middle": { "keys": [{ "at": 0, "angle": 0 }, { "at": 14, "angle": -30 }, { "at": 28, "angle": 16 }, { "at": 36, "angle": 0 }] },
+        "flag-end": { "keys": [{ "at": 0, "angle": 0 }, { "at": 18, "angle": -35 }, { "at": 30, "angle": 20 }, { "at": 36, "angle": 11 }] }
+      }
+    },
+    "waving": {
+      "frames": 48,
+      "framesPerSecond": 60,
+      "repeats": true,
+      "moments": [],
+      "shows": ["post", "flag", "flag-middle", "flag-end"],
+      "moves": {
+        "flag": { "keys": [{ "at": 0, "y": 32, "angle": -4 }, { "at": 24, "angle": 6 }] },
+        "flag-middle": { "keys": [{ "at": 12, "angle": -12 }, { "at": 36, "angle": 12 }] },
+        "flag-end": { "keys": [{ "at": 20, "angle": -18 }, { "at": 44, "angle": 18 }] }
+      }
+    }
+  }
+}

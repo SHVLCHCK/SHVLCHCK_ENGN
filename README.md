@@ -4,7 +4,7 @@
   <br>
   <br>
 
-[![Release 27.1.0.0](https://img.shields.io/badge/Release-27.1.0.0-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![Release 27.1.1.0](https://img.shields.io/badge/Release-27.1.1.0-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
@@ -71,9 +71,15 @@ cd "C:/Games/Star Catch"
 dotnet run --project src
 ```
 
-You now have a small game that already works, with a title screen, a ball that you move until the time is up, and a pause menu.
+You now have a nearly empty game that already works, with a title screen, settings, a manual and a pause menu.
 
-**4. Make it yours.** Open `src/data/rules.json` in your game's folder, make `playerSize` larger, and play again. The ball is bigger. Your game's code is in `src`, and the [manual](https://shvlchck.github.io/SHVLCHCK_ENGN/docs/html/README.html) explains how to change it ([as Markdown](docs/man/README.md)).
+**4. Put a fight into it.** Run this in your game's folder, and play again. The title screen has a new line for it. Without the name at the end, `add` lists everything that you can copy, such as quests, cards and cars.
+
+```powershell
+dotnet run --project engine -- add fights/from-above
+```
+
+**5. Make it yours.** Open `src/data/fights/from-above/placeholder_fight.json`, make `tilesPerSecond` larger, and play again. You are faster. Your game's code is in `src`, and the [manual](https://shvlchck.github.io/SHVLCHCK_ENGN/docs/html/README.html) explains how to change it ([as Markdown](docs/man/README.md)).
 
 ## 3. Use an AI model
 
@@ -82,8 +88,10 @@ An AI agent is a program that can read and change files and run commands on your
 ## Learn more
 
 - [More about SHVLCHCK](OVERVIEW.md): what the engine can do, its sample games, and how to work on the engine itself
-- [Game demos](games/README.md), some of which you can download and play
+- [Common Ground](games/Spaces/docs/man/README.md), a map of what the engine can do, with a small place to try for each part
+- [Game demos](games/README.md), and [our older games](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), which you can download and play
 - [SFXEDTR](editors/SFXEDTR/README.md), an editor with a library of special effects for games
+- [IMGEDTR](editors/IMGEDTR/docs/man/README.md), which shows a library of pictures for games, changes their colors, tries fences on a small map, takes in pictures of your own and copies pictures into a game
 - [The shelf](editors/Shelf/README.md), which starts the editors and makes new games
 - [Troubleshooting](docs/TROUBLESHOOTING.md) if something does not work
 

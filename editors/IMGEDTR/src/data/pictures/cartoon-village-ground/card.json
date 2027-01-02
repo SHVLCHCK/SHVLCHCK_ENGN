@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon village ground",
+  "about": "Meadow with small daisies, a sandy path, soft earth, water, and walls of grey stone with grass on top.",
+  "kind": "ground",
+  "themes": ["village", "meadow", "farm"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 768, "height": 768 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapGround"
+}

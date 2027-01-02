@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../schemas/grid-fight.schema.json",
+  "formatVersion": 1,
+  "pointing": { "secondsBeforeRepeat": 0.3, "secondsBetweenRepeats": 0.1 },
+  "secondsPerTile": 0.12,
+  "secondsPerAction": 0.4,
+  "tilesAround": 1.5,
+  "attackNames": { "sword": "Sword", "fireball": "Fireball", "arrow": "Arrow", "lightning": "Lightning" },
+  "texts": {
+    "yourTurn": "Round {round} of {last}. Choose where to go, or a red block to attack.",
+    "theirTurn": "The red blocks think.",
+    "won": "All red blocks are beaten.",
+    "lost": "The red blocks won.",
+    "attack": "Your attack: {attack}.",
+    "attackWithDamage": "Your attack: {attack}. It takes {damage} health here.",
+    "help": "Point with the mouse or the keys.  Choose: {choose}.  Next attack: {next-attack}.  Take back: {take-back}.  End turn: {end-turn}.  Map: {back-to-map}.",
+    "helpAtEnd": "Once more: {choose}.  Map: {back-to-map}."
+  },
+  "attackSounds": {
+    "sword": "sounds/placeholder_sword.wav",
+    "fireball": "sounds/placeholder_explosion.wav",
+    "arrow": "sounds/placeholder_shot.wav",
+    "lightning": "sounds/placeholder_lightning.wav",
+    "red-sword": "sounds/placeholder_sword.wav",
+    "red-arrow": "sounds/placeholder_shot.wav"
+  },
+  "hitSound": "sounds/placeholder_hit.wav",
+  "beatenSound": "sounds/placeholder_beaten.wav"
+}

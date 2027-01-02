@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../../schemas/settings-page.schema.json",
+  "formatVersion": 1,
+  "heading": "Settings",
+  "headingTop": 30,
+  "parts": [
+    {
+      "heading": "Sound",
+      "lines": [
+        { "text": "Sounds", "setting": "effectsVolume", "note": "You hear it when you hit the ground." }
+      ]
+    },
+    {
+      "heading": "Picture",
+      "lines": [
+        {
+          "text": "Text size",
+          "setting": "textSize",
+          "choices": [
+            { "id": "normal", "text": "Normal" },
+            { "id": "large", "text": "Large" },
+            { "id": "largest", "text": "Largest" }
+          ]
+        },
+        { "text": "Calm effects", "setting": "calm", "note": "Nothing shakes when you hit the ground." },
+        {
+          "text": "Your color",
+          "name": "color",
+          "choices": [
+            { "id": "blue", "text": "Blue" },
+            { "id": "green", "text": "Green" },
+            { "id": "yellow", "text": "Yellow" }
+          ],
+          "note": "A line that only this place has. A game can have as many of its own as it needs."
+        }
+      ]
+    },
+    {
+      "heading": "Controls",
+      "lines": [
+        { "text": "Keys and buttons", "setting": "keys", "note": "These are the real ones. They count in the whole game." }
+      ]
+    },
+    {
+      "heading": "All of it",
+      "lines": [
+        { "text": "Original settings", "setting": "originalSettings", "note": "Sets everything on this page back, also the keys." }
+      ]
+    }
+  ],
+  "listTop": 160,
+  "listHeight": 384,
+  "rowHeight": 48,
+  "rowWidth": 900,
+  "messageTop": 556,
+  "messageHeight": 108,
+  "unavailableColor": "#98a3c2",
+  "warningColor": "#ffb454",
+  "texts": {
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No",
+    "originalSettingsQuestion": "Do you want to set everything on this page back, also the keys and buttons of the whole game?",
+    "originalSettingsDone": "Everything is as it was in the beginning."
+  }
+}

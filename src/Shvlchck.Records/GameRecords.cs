@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Globalization;
 using Shvlchck.Core;
@@ -164,7 +164,7 @@ public sealed class GameRecords
     /// <exception cref="ArgumentException">Thrown when there is no such list. The message lists those that there are.</exception>
     public string Format(string list, double value)
     {
-        return GetEntry(list).Kind == ResultKind.Time ? FormatTime(value) : value.ToString("0.##", CultureInfo.InvariantCulture);
+        return GetEntry(list).Kind == ResultKind.Time ? TimeText.Write(value) : value.ToString("0.##", CultureInfo.InvariantCulture);
     }
 
     /// <summary>Writes down the best result of each list, for the state report of the game.</summary>
@@ -184,14 +184,6 @@ public sealed class GameRecords
                 group.Add("best", entry.Value.Results[0].Value);
             }
         });
-    }
-
-    private static string FormatTime(double seconds)
-    {
-        // A little is added, because 1.13 seconds are 1.1299999 in the computer.
-        long hundredths = (long)Math.Floor((Math.Abs(seconds) * 100.0) + 0.0001);
-        string sign = seconds < 0.0 ? "-" : string.Empty;
-        return string.Create(CultureInfo.InvariantCulture, $"{sign}{hundredths / 6000}:{hundredths / 100 % 60:00}.{hundredths % 100:00}");
     }
 
     private static IEnumerable<(string Path, string Message)> FindMistakes(RecordsFile file, IReadOnlyList<string> names)

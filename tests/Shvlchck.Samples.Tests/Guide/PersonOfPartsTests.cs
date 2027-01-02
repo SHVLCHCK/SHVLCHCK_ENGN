@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -35,7 +35,7 @@ public sealed class PersonOfPartsTests
 
     private static Image DrawTwoPeople()
     {
-        using GameData data = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/prototypes/Starter/src/data"));
+        using GameData data = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/Starter/src/data"));
         using HeadlessGame<TwoPeopleGame> game = HeadlessGame.Start(
             _ => new TwoPeopleGame(), canTakeScreenshots: true, screenSize: new ScreenSize(ScreenSide, ScreenSide), data: data);
         game.Play("wait 1 step");

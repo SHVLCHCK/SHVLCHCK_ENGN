@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["shared-the-cake"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "sets": ["shared-the-cake"],
+      "lines": [{ "who": "Beekeeper", "says": "A cake? For me? Thank you!" }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Beekeeper", "says": "It was very good." }],
+      "goTo": "end"
+    }
+  }
+}

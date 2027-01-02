@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon cooking pot",
+  "about": "A blue cooking pot that lies upside down, like a helmet.",
+  "kind": "thing",
+  "themes": ["indoors", "treasure"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 224, "height": 123 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

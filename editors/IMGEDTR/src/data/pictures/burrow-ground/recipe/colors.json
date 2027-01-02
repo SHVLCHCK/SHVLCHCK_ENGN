@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "looseEarth": { "line": "#4c2811", "dark": "#8a5224", "middle": "#b4783a", "light": "#dba664" },
+    "burrowFloor": { "line": "#57525f", "dark": "#7d7886", "middle": "#898491", "light": "#97929e" },
+    "slab": { "line": "#686472", "dark": "#9d9aa5", "middle": "#afacb6", "light": "#c2c0c8" },
+    "deepWater": { "line": "#173a4d", "dark": "#2a6174", "middle": "#337285", "light": "#86c6c6" },
+    "earthTop": { "line": "#1a1319", "dark": "#271d24", "middle": "#2e2329", "light": "#46363f" },
+    "earthFront": { "line": "#2a1d20", "dark": "#4b3532", "middle": "#61463e", "light": "#7d5d4f" },
+    "stone": { "line": "#38373f", "dark": "#5f6069", "middle": "#83858c", "light": "#aeb0b2" },
+    "root": { "line": "#2b1d1c", "dark": "#5a4235", "middle": "#80624b", "light": "#a18162" }
+  }
+}

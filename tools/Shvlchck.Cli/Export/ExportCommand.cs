@@ -1,10 +1,12 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Cli.StandIns;
 using Shvlchck.Cli.Videos;
+using Shvlchck.PictureLibrary;
 using Shvlchck.Core;
 using Shvlchck.Engine.Intro;
 using Shvlchck.Manuals;
@@ -34,6 +36,7 @@ internal sealed class ExportCommand(
         {
             string exportedPath = await ExportAsync(programPath, zipFolder);
             output.WriteLine($"Exported {exportedPath} ({MeasureMegabytes(exportedPath):0.0} MB)");
+            WarnAboutStandIns(programPath);
             return ExitCode.Success;
         }
         catch (Exception exception) when (exception
@@ -42,6 +45,20 @@ internal sealed class ExportCommand(
         {
             errors.WriteLine($"Export failed. {exception.Message}");
             return ExitCode.Failed;
+        }
+    }
+
+    /// <summary>Somebody may want to show a game to friends before its pictures are done, so this stops nothing.</summary>
+    private void WarnAboutStandIns(string programPath)
+    {
+        string source = Path.GetDirectoryName(ExportedProgram.FindProject(programPath))!;
+        StandInFinder finder = new(Workplace.FindFrom(source).EngineFolder, source);
+        int files = finder.FindFiles().Count;
+        int lines = finder.FindDrawing().Count;
+
+        if (files + lines > 0)
+        {
+            output.WriteLine($"Warning: the game still has {StandInsCommand.DescribeCount(files, lines)}. The placeholders command lists them.");
         }
     }
 

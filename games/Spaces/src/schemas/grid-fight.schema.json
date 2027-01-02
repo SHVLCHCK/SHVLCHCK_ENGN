@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "grid-fight",
+  "description": "How a battle in turns is shown, and what the player reads.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "pointing": {
+      "description": "How often the chosen tile moves on while a key is held.",
+      "type": "object",
+      "properties": {
+        "secondsBeforeRepeat": {
+          "description": "How long a direction is held until the chosen tile moves on by itself, in seconds.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 5
+        },
+        "secondsBetweenRepeats": {
+          "description": "How long each tile takes after that, in seconds.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "secondsBeforeRepeat",
+        "secondsBetweenRepeats"
+      ],
+      "additionalProperties": false
+    },
+    "secondsPerTile": {
+      "description": "How long it takes to go one tile, in seconds.",
+      "type": "number",
+      "minimum": 0.02,
+      "maximum": 2
+    },
+    "secondsPerAction": {
+      "description": "How long everything else is shown, in seconds, such as a strike.",
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 5
+    },
+    "tilesAround": {
+      "description": "How much room is above and below the map, in tiles.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "attackNames": {
+      "description": "The names of the attacks on the screen, by their names in the file of the fighters.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "texts": {
+      "description": "The words.",
+      "type": "object",
+      "properties": {
+        "yourTurn": {
+          "description": "The line at the top in the player's turn. {round} and {last} are numbers.",
+          "type": "string"
+        },
+        "theirTurn": {
+          "description": "The line at the top in the turn of the red blocks.",
+          "type": "string"
+        },
+        "won": {
+          "description": "The line at the top when the red blocks are beaten.",
+          "type": "string"
+        },
+        "lost": {
+          "description": "The line at the top when the red blocks won.",
+          "type": "string"
+        },
+        "attack": {
+          "description": "The second line at the top, with the chosen {attack}.",
+          "type": "string"
+        },
+        "attackWithDamage": {
+          "description": "The same line while somebody would lose health, which is {damage}.",
+          "type": "string"
+        },
+        "help": {
+          "description": "The line at the bottom. Names of actions in braces, such as {choose}, become keys.",
+          "type": "string"
+        },
+        "helpAtEnd": {
+          "description": "The line at the bottom when the battle is over.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "yourTurn",
+        "theirTurn",
+        "won",
+        "lost",
+        "attack",
+        "attackWithDamage",
+        "help",
+        "helpAtEnd"
+      ],
+      "additionalProperties": false
+    },
+    "attackSounds": {
+      "description": "The sound of a strike or a shot, by the name of the attack.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "hitSound": {
+      "description": "The sound when somebody loses health.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "beatenSound": {
+      "description": "The sound when somebody is beaten.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "pointing",
+    "secondsPerTile",
+    "secondsPerAction",
+    "tilesAround",
+    "attackNames",
+    "texts",
+    "attackSounds",
+    "hitSound",
+    "beatenSound"
+  ],
+  "additionalProperties": false
+}

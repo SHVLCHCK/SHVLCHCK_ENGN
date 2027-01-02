@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon trowels",
+  "about": "Two small trowels, one for each hand.",
+  "kind": "thing",
+  "themes": ["farm", "treasure", "fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 162, "height": 168 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

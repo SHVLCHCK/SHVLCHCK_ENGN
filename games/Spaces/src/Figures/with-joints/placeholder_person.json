@@ -1,0 +1,233 @@
+{
+  "$schema": "../../../../../schemas/block-figure.schema.json",
+  "formatVersion": 1,
+  "pixelsPerUnit": 3,
+  "height": 40,
+  "degreesFromAbove": 30,
+  "lineColor": "#10141f",
+  "lineWidth": 0.7,
+  "build": {
+    "joints": {
+      "right-foot": {
+        "at": [0, 0, 3],
+        "group": "legs"
+      },
+      "left-foot": {
+        "at": [0, 0, -3],
+        "group": "legs"
+      },
+      "body": {
+        "at": [0, 14, 0]
+      },
+      "head": {
+        "at": [0, 27, 0],
+        "on": "body"
+      },
+      "right-hand": {
+        "at": [1.5, 16, 8.5],
+        "on": "body"
+      },
+      "left-hand": {
+        "at": [1.5, 16, -8.5],
+        "on": "body"
+      }
+    },
+    "limbs": {
+      "right-leg": {
+        "on": "body",
+        "points": [
+          [0, 14, 3],
+          [0.8, 7.5, 3],
+          [0, 2, 3]
+        ],
+        "to": "right-foot"
+      },
+      "left-leg": {
+        "on": "body",
+        "points": [
+          [0, 14, -3],
+          [0.8, 7.5, -3],
+          [0, 2, -3]
+        ],
+        "to": "left-foot"
+      },
+      "right-arm": {
+        "on": "body",
+        "points": [
+          [0, 26, 7.5],
+          [-0.8, 21, 8.2],
+          [1.5, 16, 8.5]
+        ],
+        "to": "right-hand"
+      },
+      "left-arm": {
+        "on": "body",
+        "points": [
+          [0, 26, -7.5],
+          [-0.8, 21, -8.2],
+          [1.5, 16, -8.5]
+        ],
+        "to": "left-hand"
+      }
+    },
+    "parts": [
+      {
+        "picture": "upper-arm",
+        "limb": "left-arm",
+        "bone": "upper",
+        "isMirrored": true
+      },
+      {
+        "picture": "lower-arm",
+        "limb": "left-arm",
+        "bone": "lower",
+        "isMirrored": true
+      },
+      {
+        "picture": "upper-leg",
+        "limb": "left-leg",
+        "bone": "upper",
+        "isMirrored": true
+      },
+      {
+        "picture": "lower-leg",
+        "limb": "left-leg",
+        "bone": "lower",
+        "isMirrored": true
+      },
+      {
+        "picture": "foot",
+        "on": "left-foot",
+        "isMirrored": true
+      },
+      {
+        "picture": "upper-leg",
+        "limb": "right-leg",
+        "bone": "upper"
+      },
+      {
+        "picture": "lower-leg",
+        "limb": "right-leg",
+        "bone": "lower"
+      },
+      {
+        "picture": "foot",
+        "on": "right-foot"
+      },
+      {
+        "picture": "body",
+        "on": "body"
+      },
+      {
+        "picture": "head",
+        "on": "head",
+        "nearer": 2
+      },
+      {
+        "picture": "hat",
+        "on": "head",
+        "nearer": 3,
+        "onlyWith": "hat"
+      },
+      {
+        "picture": "upper-arm",
+        "limb": "right-arm",
+        "bone": "upper"
+      },
+      {
+        "picture": "lower-arm",
+        "limb": "right-arm",
+        "bone": "lower"
+      }
+    ]
+  },
+  "pictures": {
+    "body": {
+      "blocks": [
+        {
+          "at": [0, 20, 0],
+          "size": [7, 13, 12],
+          "color": "#3f8cff"
+        }
+      ]
+    },
+    "head": {
+      "blocks": [
+        {
+          "at": [0, 33, 0],
+          "size": [10, 11, 11],
+          "color": "#7fb2ff"
+        },
+        {
+          "at": [5.2, 33.5, 2.6],
+          "size": [0.4, 2.4, 1.6],
+          "color": "#ffffff"
+        },
+        {
+          "at": [5.2, 33.5, -2.6],
+          "size": [0.4, 2.4, 1.6],
+          "color": "#ffffff"
+        }
+      ]
+    },
+    "hat": {
+      "blocks": [
+        {
+          "at": [0, 39.2, 0],
+          "size": [13, 1.4, 14],
+          "color": "#ffcf4a"
+        },
+        {
+          "at": [0, 42, 0],
+          "size": [7, 5, 8],
+          "color": "#ffcf4a"
+        }
+      ]
+    },
+    "upper-arm": {
+      "blocks": [
+        {
+          "at": [-0.4, 23.5, 7.9],
+          "size": [3.2, 6, 3.2],
+          "color": "#2f6fd0"
+        }
+      ]
+    },
+    "lower-arm": {
+      "blocks": [
+        {
+          "at": [0.4, 18, 8.4],
+          "size": [3, 6, 3],
+          "color": "#7fb2ff"
+        }
+      ]
+    },
+    "upper-leg": {
+      "blocks": [
+        {
+          "at": [0.4, 10.8, 3],
+          "size": [4, 7.5, 4],
+          "color": "#2a5cab"
+        }
+      ]
+    },
+    "lower-leg": {
+      "blocks": [
+        {
+          "at": [0.4, 4.8, 3],
+          "size": [3.6, 6.5, 3.6],
+          "color": "#2a5cab"
+        }
+      ]
+    },
+    "foot": {
+      "blocks": [
+        {
+          "at": [1.5, 1.5, 3],
+          "size": [7, 3, 4.4],
+          "color": "#1f4480"
+        }
+      ]
+    }
+  }
+}

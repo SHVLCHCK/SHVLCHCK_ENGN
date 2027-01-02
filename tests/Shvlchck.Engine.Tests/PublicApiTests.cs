@@ -1,14 +1,17 @@
-// 261231_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Reflection;
 using Shvlchck.Animation;
 using Shvlchck.Audio;
 using Shvlchck.Battles;
 using Shvlchck.BattleViews;
+using Shvlchck.Cards;
+using Shvlchck.CardViews;
 using Shvlchck.Cars;
 using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
+using Shvlchck.Courses;
 using Shvlchck.Dragging;
 using Shvlchck.Effects;
 using Shvlchck.Enemies;
@@ -29,18 +32,24 @@ using Shvlchck.MapViews;
 using Shvlchck.Menus;
 using Shvlchck.Music;
 using Shvlchck.Numbers;
+using Shvlchck.PaintedPlaces;
 using Shvlchck.Panels;
 using Shvlchck.Particles;
 using Shvlchck.Physics;
+using Shvlchck.Placeholders;
 using Shvlchck.Platforming;
 using Shvlchck.Quests;
+using Shvlchck.Races;
+using Shvlchck.RaceViews;
 using Shvlchck.Records;
 using Shvlchck.Roads;
+using Shvlchck.Roadsides;
 using Shvlchck.SavedGames;
 using Shvlchck.Scenes;
 using Shvlchck.SoundMaking;
 using Shvlchck.StoryMaps;
 using Shvlchck.TileMaps;
+using Shvlchck.Tips;
 using Shvlchck.TopDown;
 using Shvlchck.Traps;
 using Shvlchck.TrapViews;
@@ -72,13 +81,21 @@ public sealed class PublicApiTests
     private static readonly Assembly TravelLibrary = typeof(AreaJourney).Assembly;
     private static readonly Assembly SavedGamesLibrary = typeof(SaveSlots).Assembly;
     private static readonly Assembly ConversationsLibrary = typeof(Conversation).Assembly;
+    private static readonly Assembly CardsLibrary = typeof(CardTable).Assembly;
+    private static readonly Assembly CardViewsLibrary = typeof(CardMovement).Assembly;
     private static readonly Assembly CarsLibrary = typeof(Car).Assembly;
     private static readonly Assembly ChaseCamerasLibrary = typeof(ChaseCamera).Assembly;
     private static readonly Assembly FloatingLibrary = typeof(FloatingBodies).Assembly;
     private static readonly Assembly ParticlesLibrary = typeof(ParticleCloud).Assembly;
     private static readonly Assembly EffectsLibrary = typeof(EffectPlayer).Assembly;
+    private static readonly Assembly PaintedPlacesLibrary = typeof(PlaceShow).Assembly;
+    private static readonly Assembly TipsLibrary = typeof(FirstTimeTips).Assembly;
     private static readonly Assembly PanelsLibrary = typeof(ToolScreen).Assembly;
     private static readonly Assembly RoadsLibrary = typeof(RoadBuilder).Assembly;
+    private static readonly Assembly CoursesLibrary = typeof(CourseClock).Assembly;
+    private static readonly Assembly RacesLibrary = typeof(Race).Assembly;
+    private static readonly Assembly RaceViewsLibrary = typeof(RaceSigns).Assembly;
+    private static readonly Assembly RoadsidesLibrary = typeof(RoadsidePlanner).Assembly;
     private static readonly Assembly DraggingLibrary = typeof(DragSettings).Assembly;
     private static readonly Assembly FiguresLibrary = typeof(FigurePicture).Assembly;
     private static readonly Assembly GridsLibrary = typeof(GridWays).Assembly;
@@ -105,6 +122,7 @@ public sealed class PublicApiTests
     private static readonly Assembly MapRoomsLibrary = typeof(RoomShapes).Assembly;
     private static readonly Assembly TrapsLibrary = typeof(DugHoles).Assembly;
     private static readonly Assembly TrapViewsLibrary = typeof(DugHolesPicture).Assembly;
+    private static readonly Assembly PlaceholdersLibrary = typeof(PlaceholderPainters).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -129,6 +147,7 @@ public sealed class PublicApiTests
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
             FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, MapViewsLibrary, BattleViewsLibrary, StoryMapsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
             NumbersLibrary, LevelPlansLibrary, InventoryLibrary, InventoryViewsLibrary, JointedFiguresLibrary, MapRoomsLibrary, TrapsLibrary, TrapViewsLibrary,
+            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardViewsLibrary, PaintedPlacesLibrary, TipsLibrary, PlaceholdersLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -166,6 +185,22 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(ChaseCamerasLibrary));
         Assert.Equal(["Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(FloatingLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RoadsLibrary));
+
+        // The clock knows nothing of cars, because it also fits a ball and somebody who runs.
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(CoursesLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Roads"], GetEngineReferences(RoadsidesLibrary));
+        Assert.Equal(["Shvlchck.Cars", "Shvlchck.Core", "Shvlchck.Courses", "Shvlchck.Physics", "Shvlchck.Roads"], GetEngineReferences(RacesLibrary));
+        Assert.Equal(
+            ["Shvlchck.Cars", "Shvlchck.Core", "Shvlchck.Courses", "Shvlchck.Graphics", "Shvlchck.Physics", "Shvlchck.Races", "Shvlchck.Roads"],
+            GetEngineReferences(RaceViewsLibrary));
+
+        // The rules of cards know nothing of pictures, and neither library knows who drags a card.
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(CardsLibrary));
+        Assert.Equal(["Shvlchck.Cards", "Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(CardViewsLibrary));
+
+        // A painted place knows no scene, and a tip knows no menu. The game connects them.
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Particles"], GetEngineReferences(PaintedPlacesLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TipsLibrary));
 
         // The page with results in the menus takes plain lines, so neither needs the other.
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RecordsLibrary));
@@ -208,6 +243,14 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.TileMaps"], GetEngineReferences(MapRoomsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.Fights", "Shvlchck.TileMaps"], GetEngineReferences(TrapsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Effects", "Shvlchck.Graphics", "Shvlchck.MapRooms", "Shvlchck.TileMaps", "Shvlchck.Traps"], GetEngineReferences(TrapViewsLibrary));
+
+        // Stand-ins can show everything that the spaces of Common Ground need. Nothing in the engine knows them, so a finished game leaves them out.
+        Assert.Equal(
+            [
+                "Shvlchck.Audio", "Shvlchck.CardViews", "Shvlchck.Cards", "Shvlchck.Cars", "Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.FightViews", "Shvlchck.Fights",
+                "Shvlchck.Graphics", "Shvlchck.MapRooms", "Shvlchck.Physics", "Shvlchck.Roads", "Shvlchck.TileMaps", "Shvlchck.TopDown",
+            ],
+            GetEngineReferences(PlaceholdersLibrary));
 
         // Scenes work without voices, music and figures, and figures work without scenes.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(FiguresLibrary));

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "looseEarth": { "line": "#4c2811", "dark": "#8a5224", "middle": "#b4783a", "light": "#dba664" },
+    "meadow": { "line": "#54803f", "dark": "#79a653", "middle": "#82b058", "light": "#8dba61" },
+    "sand": { "line": "#8f8465", "dark": "#c2b48f", "middle": "#d2c5a0", "light": "#dfd4b3" },
+    "water": { "line": "#1f4c70", "dark": "#38759f", "middle": "#4286b0", "light": "#9fd3e2" },
+    "bank": { "line": "#33261f", "dark": "#5e4735", "middle": "#7c6047", "light": "#a08362" },
+    "wallTop": { "line": "#4d4a50", "dark": "#8f8b8a", "middle": "#a19d99", "light": "#bbb7b0" },
+    "wallFront": { "line": "#3c393f", "dark": "#5e5a5e", "middle": "#77736f", "light": "#928d87" },
+    "petal": { "line": "#8c8aa0", "dark": "#d5d3de", "middle": "#f4f1f0", "light": "#ffffff" },
+    "pollen": { "line": "#8a5a1d", "dark": "#c98a2a", "middle": "#eeb93f", "light": "#fbdc78" }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "motions",
+  "description": "The movements of a cartoon thing, for the art program.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "motions": {
+      "description": "The movements, by their names.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "frames": {
+            "description": "How many pictures it has.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "framesPerSecond": {
+            "description": "How many pictures are shown in a second.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "repeats": {
+            "description": "Whether it starts again after the last picture.",
+            "type": "boolean"
+          },
+          "swings": {
+            "description": "What swings there and back. Where two of them move the same part, both count, one after the other.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "parts": {
+                  "description": "The names of the parts. Left out, everything swings.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "times": {
+                  "description": "How often they swing there and back in the whole movement. A whole number, so that a movement that repeats has no jump.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 120
+                },
+                "around": {
+                  "description": "The place around which they turn, such as where a wing begins: forward, up, and to the figure's right. Left out, it is the middle of the ground.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "turned": {
+                  "description": "How far they are turned at the other end, in degrees: the front up, the right side up, and around itself to the right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "moved": {
+                  "description": "How far they are moved at the other end: forward, up, and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "times"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "frames",
+          "framesPerSecond",
+          "repeats",
+          "swings"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "motions"
+  ],
+  "additionalProperties": false
+}

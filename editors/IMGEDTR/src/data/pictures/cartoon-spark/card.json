@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon spark",
+  "about": "A yellow spark that flies to the right.",
+  "kind": "thing",
+  "themes": ["fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 185, "height": 73 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

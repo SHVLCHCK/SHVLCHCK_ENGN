@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon tree",
+  "about": "A round tree with a dark line around it.",
+  "kind": "plant",
+  "themes": ["meadow", "village"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 128, "height": 128 },
+  "game": "MarbleRun",
+  "recipe": "code"
+}

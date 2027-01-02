@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -115,15 +115,15 @@ public sealed class EffectSky
 
     /// <summary>Reads a sky from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/clear-day.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/clear-day.json</c>.</param>
     /// <returns>The sky.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no sky.
     /// </exception>
-    public static EffectSky Read(GameData data, string name)
+    public static EffectSky Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Sky is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectSky(file);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
+        return file.Sky is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectSky(file);
     }
 
     /// <summary>Lets time go by for the day, the clouds and everything else that moves. Call it once in every step.</summary>
@@ -294,7 +294,7 @@ public sealed class EffectSky
         Sky.Clouds = CreateClouds(file, values);
         Sky.Rainbow = values.Rainbow is float rainbow ? new SkyRainbow { Strength = rainbow } : null;
         Sky.ShootingStars = values.ShootingStars is float perMinute 
-            ? new SkyShootingStars { PerMinute = MathF.Min(perMinute, SkyShootingStars.MostPerMinute), Chance = ChanceOfShootingStars }
+            ? new SkyShootingStars { PerMinute = MathF.Min(perMinute, SkyShootingStars.MostPerMinute), Seed = ChanceOfShootingStars }
             : null;
 
         if (values.NorthernLights is float northern)

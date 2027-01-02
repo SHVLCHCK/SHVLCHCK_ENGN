@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Text;
 using System.Text.Json;
@@ -34,7 +34,7 @@ public sealed class RecipeTests
     [MemberData(nameof(Files))]
     public void EverySoundIsLoudEnoughAndNeverTooLoud(string name)
     {
-        SoundRecipe recipe = SoundRecipe.Read(data, name);
+        SoundRecipe recipe = SoundRecipe.Load(data, name);
         float[] sound = Recording.Make(recipe.Settings, seconds: 12f);
 
         Assert.InRange(Recording.FindPeak(sound), 0.02f, LoudestSample);
@@ -66,7 +66,7 @@ public sealed class RecipeTests
     [Fact]
     public void EveryKindHasARecipe()
     {
-        IEnumerable<SoundKind> kinds = Files.Select(row => SoundRecipe.Read(data, row.Data).Kind).Distinct().Order();
+        IEnumerable<SoundKind> kinds = Files.Select(row => SoundRecipe.Load(data, row.Data).Kind).Distinct().Order();
 
         Assert.Equal(Enum.GetValues<SoundKind>(), kinds);
     }
@@ -74,7 +74,7 @@ public sealed class RecipeTests
     [Fact]
     public void AnEffectWithoutASoundSaysSo()
     {
-        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => SoundRecipe.Read(data, "effects/fire-and-blasts/dust-cloud.json"));
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => SoundRecipe.Load(data, "effects/fire-and-blasts/dust-cloud.json"));
 
         Assert.Contains("This effect has no sound that is made while it plays", mistake.Message);
     }

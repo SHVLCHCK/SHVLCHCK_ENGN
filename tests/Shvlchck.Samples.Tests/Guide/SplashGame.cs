@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -39,22 +39,20 @@ internal sealed class SplashGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(devices.Graphics.CreateTexture(whitePixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
         effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
 
         ArtStyle style = ArtStyle.PixelArt with { PixelsPerUnit = 32f };
-        water = EffectSideWater.Read(start.Data, "effects/calm-pond-2d.json", style);
+        water = EffectSideWater.Load(start.Data, "effects/calm-pond-2d.json", style);
         Pond = water.AddLine(left: -4f, right: 6f, height: -0.5f);
 
-        rain = EffectFlatWeather.Read(start.Data, "effects/downpour-2d.json", style);
+        rain = EffectFlatWeather.Load(start.Data, "effects/downpour-2d.json", style);
         rain.Falling.SetLedges(Ledges);
         rain.Falling.AddWater(Pond);
 
-        slime = EffectSlime.Read(start.Data, "effects/green-slime-2d.json", style);
+        slime = EffectSlime.Load(start.Data, "effects/green-slime-2d.json", style);
         slime.Place = new Vector2(-9f, 0f);
-        jelly = EffectJelly.Read(start.Data, "effects/wobbling-jelly-2d.json", style);
+        jelly = EffectJelly.Load(start.Data, "effects/wobbling-jelly-2d.json", style);
     }
 
     protected override void Update(StepTime time, InputState input)

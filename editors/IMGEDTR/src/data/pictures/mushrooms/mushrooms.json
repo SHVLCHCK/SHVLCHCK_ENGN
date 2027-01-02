@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/mushrooms/mushrooms.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 32, "height": 32, "below": 0, "tilesWide": 1, "tilesDeep": 1, "isFlat": true }
+  }
+}

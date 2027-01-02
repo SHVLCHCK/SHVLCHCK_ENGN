@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Seed from the side",
+  "about": "A glowing seed to collect. It floats and turns.",
+  "kind": "thing",
+  "themes": ["meadow", "treasure"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 64, "height": 80 },
+  "game": "Spadework",
+  "recipe": "sideFigure",
+  "shows": "floating"
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["item-badger-boots-1", "item-badger-boots-2", "item-badger-boots-3", "item-badger-boots-4"], "around": [0], "above": [0] } },
+  "parts": {
+    "item-badger-boots-1": {
+      "color": "fur",
+      "blend": 3,
+      "lighter": -0.4,
+      "boxes": [{ "at": [0, 20, 13], "size": [5, 11, 5], "roundness": 2.6 }],
+      "balls": [{ "at": [0, 8.4, 8], "size": [6, 6, 9.4] }]
+    },
+    "item-badger-boots-2": {
+      "color": "fur",
+      "blend": 3,
+      "boxes": [{ "at": [0, 20, -7], "size": [5, 11, 5], "roundness": 2.6 }],
+      "balls": [{ "at": [0, 8.4, -12], "size": [6, 6, 9.4] }]
+    },
+    "item-badger-boots-3": {
+      "color": "streak",
+      "sticks": [{ "points": [[5.6, 29, 13], [6.4, 10, 8.4]], "thickness": [1.6, 1] }, { "points": [[5.6, 29, -7], [6.4, 10, -11.6]], "thickness": [1.6, 1] }]
+    },
+    "item-badger-boots-4": {
+      "color": "streak",
+      "lighter": -0.3,
+      "sticks": [
+        { "points": [[6, 5, 10], [7, 0.6, 8]], "thickness": [1.4, 0.3] },
+        { "points": [[6, 5, -10], [7, 0.6, -12]], "thickness": [1.4, 0.3] },
+        { "points": [[6, 5, 6], [7, 0.6, 4]], "thickness": [1.4, 0.3] },
+        { "points": [[6, 5, -14], [7, 0.6, -16]], "thickness": [1.4, 0.3] },
+        { "points": [[6, 5, 2], [7, 0.6, 0]], "thickness": [1.4, 0.3] },
+        { "points": [[6, 5, -18], [7, 0.6, -20]], "thickness": [1.4, 0.3] }
+      ]
+    }
+  }
+}

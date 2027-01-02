@@ -1,0 +1,48 @@
+[
+  {
+    "action": "open the manual",
+    "control": "",
+    "state": {
+      "screen": "manual",
+      "manualPage": "How to play",
+      "selectedLink": "Starter",
+      "askedAddress": "nothing",
+      "note": "nothing",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "menu-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "manual",
+      "manualPage": "How to play",
+      "selectedLink": "Controls",
+      "askedAddress": "nothing",
+      "note": "nothing",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "menu-back",
+    "control": "Escape",
+    "state": {
+      "screen": "title",
+      "selectedMenuItem": "manual",
+      "note": "Move around until the time is up",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  }
+]

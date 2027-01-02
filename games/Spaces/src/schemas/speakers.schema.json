@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "speakers",
+  "description": "A row of blocks that speak.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "speakers": {
+      "description": "Who speaks, from the left to the right.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name in the line at the top.",
+            "type": "string"
+          },
+          "voice": {
+            "description": "The name of the voice in voices.json.",
+            "type": "string",
+            "x-voice": true
+          },
+          "color": {
+            "description": "The color of the block.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "lines": {
+            "description": "What it says, one line after the other. It begins again after the last one.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-spoken": true
+            }
+          }
+        },
+        "required": [
+          "name",
+          "voice",
+          "color",
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tilesBetween": {
+      "description": "How much space is from one to the next, in tiles.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "tiles": {
+      "description": "How wide and high one is, in tiles.",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 10
+    },
+    "musicDip": {
+      "description": "How the music gets quieter while somebody speaks. Here there is no music, but a game with some needs it.",
+      "type": "object",
+      "properties": {
+        "volume": {
+          "description": "How loud the music is while somebody speaks, from 0 for silent to 1 for as loud as before.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "secondsDown": {
+          "description": "How long the music takes to get quieter, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "secondsHeld": {
+          "description": "How long the music stays quiet after the voice, in seconds. It then does not rise between two lines.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "secondsUp": {
+          "description": "How long the music takes to come back, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "volume",
+        "secondsDown",
+        "secondsHeld",
+        "secondsUp"
+      ],
+      "additionalProperties": false
+    },
+    "topText": {
+      "description": "The line at the top, where {name}, {feeling}, {mode} and {words} are replaced. The words come as they are said.",
+      "type": "string"
+    },
+    "noFeelingText": {
+      "description": "What the line calls a voice without a feeling.",
+      "type": "string"
+    },
+    "wordsText": {
+      "description": "What the line calls voices that say words or murmur.",
+      "type": "string"
+    },
+    "murmursText": {
+      "description": "What the line calls voices that all murmur.",
+      "type": "string"
+    },
+    "silentText": {
+      "description": "What the line calls voices that only move the mouth.",
+      "type": "string"
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {use}, become keys.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "speakers",
+    "tilesBetween",
+    "tiles",
+    "topText",
+    "noFeelingText",
+    "wordsText",
+    "murmursText",
+    "silentText",
+    "helpText"
+  ],
+  "additionalProperties": false
+}

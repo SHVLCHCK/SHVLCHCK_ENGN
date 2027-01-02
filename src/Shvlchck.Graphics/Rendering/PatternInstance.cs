@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -118,7 +118,7 @@ internal struct PatternInstance
             TopRight = new Vector4(0f, 0f, 0f, painting.Seconds),
             ToPattern = new Vector4(1f, 0f, 0f, 1f),
             Blocks = new Vector4(0f, 0f, look.PixelSize, look.ColorSteps),
-            Repeats = new Vector4(pattern.Repeat, pattern.SecondRepeat, painting.Chance, pattern.RingWidth),
+            Repeats = new Vector4(pattern.Repeat, pattern.SecondRepeat, painting.Seed, pattern.RingWidth),
             Motion = new Vector4(pattern.Flow, pattern.Spin, pattern.Stretch),
             Shape = new Vector4(pattern.Wobble, pattern.Grown, pattern.Fill, look.HasHardEdges ? 1f : 0f),
             Shine = new Vector4(painting.Brightness, painting.Halo, painting.Heat, painting.LightCover),

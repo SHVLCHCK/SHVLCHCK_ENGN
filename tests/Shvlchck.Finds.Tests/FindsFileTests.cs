@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
@@ -11,7 +11,7 @@ public sealed class FindsFileTests
     [Fact]
     public void TheSavedSchemaIsCurrent()
     {
-        SavedSchema.AssertAreCurrent((FindsFile.Format.CreateSchema(), "schemas/finds.schema.json"));
+        SavedSchema.AssertAreCurrent((FindsFileContents.Format.CreateSchema(), "schemas/finds.schema.json"));
     }
 
     [Theory]

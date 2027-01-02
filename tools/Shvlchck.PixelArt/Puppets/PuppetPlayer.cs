@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.PixelArt.Files;
 
@@ -11,9 +11,6 @@ namespace Shvlchck.PixelArt.Puppets;
 /// <param name="view">To which side she looks.</param>
 internal sealed class PuppetPlayer(PuppetFile puppet, IReadOnlyDictionary<string, Motion> motions, View view)
 {
-    /// <summary>After this many rounds, swinging hair does the same in every round, so the end of a loop fits its start.</summary>
-    private const int RoundsBeforeLoop = 5;
-
     private readonly Queue<Axes> earlierShovels = new();
 
     private SwingingAngle? shovelTurn;
@@ -27,33 +24,14 @@ internal sealed class PuppetPlayer(PuppetFile puppet, IReadOnlyDictionary<string
     {
         shovelTurn = null;
         earlierShovels.Clear();
-        Motion motion = motions[name];
 
         // What comes before is played too, but only for the swinging.
-        foreach (Motion earlier in FindWhatComesBefore(motion))
+        foreach (string earlier in EarlierMotions.Find(name, motion => motions[motion].File))
         {
-            _ = PlayOnce(earlier);
+            _ = PlayOnce(motions[earlier]);
         }
 
-        return PlayOnce(motion);
-    }
-
-    private List<Motion> FindWhatComesBefore(Motion motion)
-    {
-        List<Motion> earlier = [];
-
-        if (motion.File.After is string name)
-        {
-            earlier.AddRange(FindWhatComesBefore(motions[name]));
-            earlier.Add(motions[name]);
-        }
-
-        if (motion.File.Repeats)
-        {
-            earlier.AddRange(Enumerable.Repeat(motion, RoundsBeforeLoop));
-        }
-
-        return earlier;
+        return PlayOnce(motions[name]);
     }
 
     private List<PosedPicture> PlayOnce(Motion motion)
@@ -100,8 +78,8 @@ internal sealed class PuppetPlayer(PuppetFile puppet, IReadOnlyDictionary<string
 
         if (shovelTurn is null || shovelLift is null)
         {
-            shovelTurn = new SwingingAngle(puppet.Shovel, pose[PoseChannel.ShovelTurn]);
-            shovelLift = new SwingingAngle(puppet.Shovel, pose[PoseChannel.ShovelLift]);
+            shovelTurn = new SwingingAngle(puppet.Shovel.SwingsPerSecond, puppet.Shovel.SwingDamping, pose[PoseChannel.ShovelTurn]);
+            shovelLift = new SwingingAngle(puppet.Shovel.SwingsPerSecond, puppet.Shovel.SwingDamping, pose[PoseChannel.ShovelLift]);
             handSpeedUp = 0f;
         }
         else

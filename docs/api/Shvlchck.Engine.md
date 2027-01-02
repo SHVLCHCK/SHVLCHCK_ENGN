@@ -22,6 +22,8 @@ This library starts a game and runs its fixed simulation steps and drawing. It a
 | [PlayedSound](#playedsound) | Records a sound started during windowless play. |
 | [PlayedVibration](#playedvibration) | A vibration that a game asked for while it ran without a window. |
 
+The engine also uses [Shvlchck.Videos](../../src/Shvlchck.Videos/) for the intro.
+
 ## Game
 
 [Source](../../src/Shvlchck.Engine/Game.cs) · [AI guide](../man/AI-Guide.md#the-main-ideas)
@@ -47,9 +49,13 @@ Call this static class from the program entry point, on the main thread when ope
 
 `static int Run<TGame>(string[] args, Func<GameStart, TGame> createGame)` requires `TGame : Game`. Pass command-line arguments and a factory that returns the game. It loads game data using the game type’s assembly and normally opens a window and runs until closed. Development arguments support recording, playback and windowless execution. Exported games ignore arguments. Null arguments throw `ArgumentNullException`. For a normal development run, 0 means success, 1 a reported engine or data failure, and 2 invalid command usage. Windowless and exported runs can return 3 for a crash. Unhandled exceptions from game code can propagate in a windowed development run.
 
+*Not compiled.*
+
 ```csharp
 return GameRunner.Run(args, createGame);
 ```
+
+In development, `--show-boxes` sets `GameStart.ShowsBoxes` and `--intro` plays the engine intro before the game.
 
 ## GameStart
 
@@ -68,10 +74,18 @@ Receive this object in the factory passed to the runner. The game can retain its
 | --- | --- |
 | `ChosenControls Controls { get; }` | Gets the keys and buttons that do each action, which the player can change when the game has a page for it. A help line asks it for the name of a key. While a recording plays, it has what `input.json` says. |
 
+*Not compiled.*
+
 ```csharp
 GameData data = start.Data;
 RandomNumbers random = start.Random;
 ```
+
+Changes to files in an exported game take effect on the next start.
+
+| Member | What it does |
+| --- | --- |
+| `bool ShowsBoxes { get; }` | Gets whether to show the boxes of the rules above the picture, such as with `FightView`. It is true when the game was started with `--show-boxes`, with or without a window. The players of an exported game cannot turn it on. Use it only for drawing, so that a recording still plays the same. |
 
 ## GameDevices
 
@@ -88,6 +102,8 @@ Receive this object when the engine loads the game. Keep the devices you need du
 | Member | Behavior |
 | --- | --- |
 | `GamepadVibration Vibration { get; }` | Gets what makes the gamepad vibrate. Without a gamepad it works the same, but nothing is felt. |
+
+*Not compiled.*
 
 ```csharp
 SoundMixer mixer = devices.Mixer;
@@ -117,6 +133,8 @@ Get it from `GameDevices.Window`. Work with it on the game thread.
 | `bool ShowFolder(string folder)` | Shows a folder in the program that the system has for folders, such as the one with the player's saved games. The folder is made when it does not exist yet. Without a window, and while a recording plays, nothing opens and nothing is made. A test finds the path in `HeadlessGame<TGame>.OpenedFolders`. `folder` — The whole path of the folder. An empty path, as with in-memory player files, returns false without recording a request. Failure to create the directory due to an I/O or permission error also returns false. Returns whether it was opened, or would be if there was a window. Passing null for `folder` throws `ArgumentNullException`. |
 | `bool ShowWebPage(string address)` | Shows a page on the web in the player's browser. Ask the player first, because the game goes behind another window. Without a window, and while a recording plays, nothing opens. A test finds the address in `HeadlessGame<TGame>.OpenedWebPages`. `address` — The whole address, such as "https://example.com/". Never one that comes from another player or the internet. Returns whether it was opened, or would be if there was a window. `ArgumentException` — Supply an absolute HTTP or HTTPS URI. A malformed address or another scheme throws this exception. Passing null for `address` throws `ArgumentNullException`. |
 
+*Not compiled.*
+
 ```csharp
 window.AsksBeforeClosing = true;
 if (input.WasCloseRequested && mayClose)
@@ -125,13 +143,17 @@ if (input.WasCloseRequested && mayClose)
 }
 ```
 
+| Member | What it does |
+| --- | --- |
+| `string? TitleBarText { get; set; }` | Gets or sets the text in the title bar, or null for the title of the game. A program with several pages can say here which one is open. A game rarely needs it. |
+
 ## HeadlessGame
 
 [Source](../../src/Shvlchck.Engine/HeadlessGame.cs) · [AI guide](../man/AI-Guide.md#the-main-ideas)
 
 Use this static factory for simulated runs and programmatic tests.
 
-`static HeadlessGame<TGame> Start<TGame>(Func<GameStart, TGame> createGame, int seed = 0, bool canTakeScreenshots = false, ScreenSize? screenSize = null, GameData? data = null, PlayerFiles? playerFiles = null, bool isExported = false)` requires `TGame : Game`. It loads the game and returns it before any simulation steps have run. The seed must be nonnegative. An omitted size uses the game’s window dimensions. Game art scale comes from game settings. Omitted data is opened from the game assembly. If you supply data, you must dispose it yourself after the run. Omitted player files are temporary in-memory files. Enable screenshots only when the graphics device is needed. On macOS, create screenshot-capable runs on the main thread.
+`static HeadlessGame<TGame> Start<TGame>(Func<GameStart, TGame> createGame, int seed = 0, bool canTakeScreenshots = false, ScreenSize? screenSize = null, GameData? data = null, PlayerFiles? playerFiles = null, bool isExported = false, bool showsBoxes = false)` requires `TGame : Game`. `showsBoxes` sets `GameStart.ShowsBoxes`. It loads the game and returns it before any simulation steps have run. The seed must be nonnegative. An omitted size uses the game’s window dimensions. Game art scale comes from game settings. Omitted data is opened from the game assembly. If you supply data, you must dispose it yourself after the run. Omitted player files are temporary in-memory files. Enable screenshots only when the graphics device is needed. On macOS, create screenshot-capable runs on the main thread.
 
 Null factory throws `ArgumentNullException`. Negative seed throws `ArgumentOutOfRangeException`. A factory that returns null throws `ArgumentException`. Bad game data or unavailable graphics can throw `ShvlchckException`. Dispose the returned run when finished.
 
@@ -169,6 +191,8 @@ Both `Play` overloads stop advancing once the game closes. When supplied, `after
 | `IReadOnlyList<string> OpenedFolders { get; }` | Gets the folders that the program would have shown with `GameWindow.ShowFolder` so far, in order. |
 | `IReadOnlyList<string> OpenedWebPages { get; }` | Gets the pages on the web that the program would have shown with `GameWindow.ShowWebPage` so far, in order. |
 
+*Not compiled.*
+
 ```csharp
 using HeadlessGame<MyGame> running = HeadlessGame.Start(createGame);
 running.Play("wait 3 steps");
@@ -192,6 +216,8 @@ Read these records from `HeadlessGame<TGame>.PlayedSounds`. Their positional con
 | `bool IsLoop { get; init; }` | Whether the sound is a repeating effect. Defaults to false. |
 | `bool IsVoice { get; init; }` | Whether it is speech. Defaults to false. |
 | `long? StoppedStep { get; init; }` | Step of a recorded stop, or null if no stop was reported. Natural completion can leave it null. |
+
+*Not compiled.*
 
 ```csharp
 bool played = running.PlayedSounds.Any(sound => sound.Step == running.StepCount && sound.File == "sounds/hit.wav");

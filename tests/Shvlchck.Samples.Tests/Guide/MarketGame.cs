@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Conversations;
@@ -69,9 +69,7 @@ internal sealed class MarketGame : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        square = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        square = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
         boxPainter = new ConversationPainter(market.Box, Font.Load(data, market.Box.Font, devices.Graphics), devices.Graphics);
 
         Image girl = MarketPerson.Draw(clothes: new Color(0.8f, 0.35f, 0.3f), hair: new Color(0.45f, 0.25f, 0.15f));

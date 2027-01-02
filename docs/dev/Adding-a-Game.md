@@ -8,11 +8,11 @@
 
 </div>
 
-This page tells how a new game joins the engine's repository, from the first idea to the push. It is about the games that we add to grow the engine, which we call prototypes, in `games/prototypes/`. To make your own game with the engine, use [the prompt for AI models](../man/New-Game-Prompt.md) or [the manual](../man/README.md) instead.
+This page tells how a new game joins the engine's repository, from the first idea to the push. It is about the games that we add to grow the engine, which we call prototypes, in `games/prototypes/`. The finished ones move into [an archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) later. To make your own game with the engine, use [the prompt for AI models](../man/New-Game-Prompt.md) or [the manual](../man/README.md) instead.
 
-**Only these games may build systems that the engine does not have.** That is what they are for: a new system grows in the game first and moves into the engine later. A game counts as one of them only when it has steps of its own in [the engine design](Engine-Design.md#steps) and csb has said yes to them. Every other game uses [what the engine has](../man/Engine-Systems.md), and stops and asks when a system is missing. That also holds for a copy of one of our games, and for a game that somebody puts into `games/` without such a plan.
+**Only these games may build systems that the engine does not have.** That is what they are for: a new system grows in the game first and moves into the engine later. A game counts as one of them only when it has steps of its own in [the plan](Plan.md#steps) and csb has said yes to them. Every other game uses [what the engine has](../man/Engine-Systems.md), and stops and asks when a system is missing. That also holds for a copy of one of our games, and for a game that somebody puts into `games/` without such a plan.
 
-"We" are csb, who runs the project, and an AI model, so far mostly Claude. The examples are from [Turned Earth](../../games/prototypes/TurnedEarth/README.md), a turn-based strategy game. It was started before all of this was written down.
+"We" are csb, who runs the project, and an AI model, so far mostly Claude. The examples are from [Turned Earth](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/TurnedEarth), a turn-based strategy game. It was started before all of this was written down.
 
 | CONTENTS |
 |---|
@@ -39,22 +39,22 @@ The exact rules for this are in [the rules for a new game](../../.github/agents/
 
 csb chooses the game. The AI model writes a plan: the game in plain words, what goes into data files, the risks, and a list of small steps. Each step has its prompt, a model and an effort. The riskiest part comes early. Nothing is built until csb says yes.
 
-The plan goes into [the engine design](Engine-Design.md). [The strategy game](Engine-Design.md#the-strategy-game) shows the whole plan of Turned Earth, with what csb decided and what the AI model proposed. The first step takes the next free number, which is x.x.X.1 after a version that ends in .0, and each step after it is one higher. csb supplies what only a person can, such as a cartridge picture.
+The plan of the game goes into [our plan](Plan.md). The chapter "The strategy game" in [the old design document](Engine-Design.md#the-history-of-the-steps) shows the whole one of Turned Earth, with what csb decided and what the AI model proposed. The first step takes the next free number, which is x.x.X.1 after a version that ends in .0, and each step after it is one higher. csb supplies what only a person can, such as a cartridge picture.
 
 ## Building it in steps
 
-Each step is small and ends with a game that runs. It usually gets a thread of its own, so that the model starts fresh and reads what it needs. [How the steps work](Engine-Design.md#how-the-steps-work) says which model and effort to use, and [the rules for every step](Engine-Design.md#rules-for-every-step) say what each step must do. In short:
+Each step is small and ends with a game that runs. It usually gets a thread of its own, so that the model starts fresh and reads what it needs. [How the steps work](Plan.md#how-the-steps-work) says which model and effort to use, and [the rules for every step](Plan.md#rules-for-every-step) say what each step must do. In short:
 
 - The new code comes with tests, the build has no warnings, all tests pass, and the program is run.
 - What was done goes into [the making-of notes](makingof), one file for each version, and the documents that the step makes out of date are brought up to date.
 - The step is committed once all tests pass. csb pushes.
 - csb tries what cannot be tested without a person, such as how the game feels and sounds, and says what to change.
 
-Turned Earth was planned as steps 54 to 63. It began as [a small battle](Engine-Design.md#what-step-54-settled) in which one person led both sides, and got digging, a computer opponent and the giant honey badger one step at a time. Pictures, story, menus and music come in later steps than the rules.
+Turned Earth was planned as steps 54 to 63. It began as a small battle in which one person led both sides, and got digging, a computer opponent and the giant honey badger one step at a time. Pictures, story, menus and music come in later steps than the rules.
 
 ## Finishing
 
-The game is listed in [the list of games](../../games/README.md) with its manual, and later with a download. Parts that another game would use move into the engine, and the game switches to them. In the same step, [Common Ground](../../games/CommonGround/README.md) gets a small corner that shows the new system. It is the one game that others copy from, so it has to know everything that the engine can do. [The Prototypes agent](../../.github/agents/SHVLCHCK-Prototypes.agent.md) says when a part is ready to move.
+The game is listed in [the list of games](../../games/README.md) with its manual, and later with a download. Parts that another game would use move into the engine, and the game switches to them. In the same step, [Common Ground](../../games/Spaces/docs/man/README.md) gets a small subspace that shows the new system. It is the one game that others copy from, so it has to know everything that the engine can do. [The Prototypes agent](../../.github/agents/SHVLCHCK-Prototypes.agent.md) says when a part is ready to move.
 
 ## Review, documentation and push
 

@@ -54,7 +54,25 @@ This library handles selectable menus, player settings and lists that scroll. It
 | [SettingsPart](#settingspart) | A part of the page for settings, such as sound, for data files. |
 | [SettingsScreen](#settingsscreen) | The page on which players change their settings: the contents of `settings-page.json`. |
 | [SettingsTexts](#settingstexts) | What the page for settings says, for data files. |
-| [VoicesSetting](#voicessetting) | What the player wants to hear when somebody speaks. |
+| [GameMenus](#gamemenus) | What the file with the menus has in every game, for data files. |
+| [MenuFlow](#menuflow) | Leads from one menu to the next and back: it makes the menu of each screen, and remembers which one opened a page. |
+| [Notice](#notice) | What has just happened, in words that stay on the screen for a while. |
+| [PlayerPages](#playerpages) | The pages that every game has: settings, keys and buttons, and the manual, with what the player chose on them. |
+| [QuestLine](#questline) | A quest on the page: what it is called, what it says now, and whether it is done. |
+| [QuestsMenuResponse](#questsmenuresponse) | What one step on the page with the quests did. |
+| [QuestsMenu](#questsmenu) | The page with what is open and what is done, in the style of the menus. |
+| [QuestsTexts](#queststexts) | The words of the page with the quests, such as in the language of a game. |
+| [QuestsScreen](#questsscreen) | Where the things of the page with the quests are, which `QuestsMenu` shows. |
+| [ResultLine](#resultline) | One line of a list of results, ready to show. |
+| [ResultsList](#resultslist) | A list of results, ready to show on a `ResultsMenu`. |
+| [ResultsMenuResponse](#resultsmenuresponse) | What happened on the page with results in one step. |
+| [ResultsMenu](#resultsmenu) | A page with the best results in the style of the menus. |
+| [ResultsTexts](#resultstexts) | What the page with results says, for data files. |
+| [ResultsScreen](#resultsscreen) | The page with the best results, for data files. |
+| [ScreenText](#screentext) | Writes texts at the top or the bottom of the screen, with the keys in them that the player has now. |
+| [ScreenTextFile](#screentextfile) | The contents of a file such as `screen-text.json`: how the texts look that a game writes on the screen. |
+
+[VoiceMode](Shvlchck.Core.md#voicemode) comes from Core.
 
 ## Menu
 
@@ -72,6 +90,8 @@ Construct `Menu<TAction>(MenuScreen<TAction> screen, MenuStyle style, SettingsKe
 | `MenuBox GetRow(int index)` | Calculates the row rectangle in design units. Pass a zero-based row index. |
 | `MenuBox GetSlider(int index)` | Calculates the volume bar rectangle in design units. Pass the row index. The rectangle calculations do not check whether the row or its slider exists. |
 | `void ReportState(GameState state)` | Reports the selected action or setting as `selectedMenuItem`. A null state throws `ArgumentNullException`. A duplicate field can throw `ArgumentException`. |
+
+*Not compiled.*
 
 ```csharp
 Menu<Choice> menu = new(screen, style, keeper);
@@ -237,20 +257,25 @@ Read it from game data or create it for `MenuPainter.DrawProblem`. All propertie
 
 [Source](../../src/Shvlchck.Menus/MenuPainter.cs) · [AI guide](../man/AI-Guide.md#menus)
 
-Construct `MenuPainter(MenuStyle style, Font font, GraphicsDevice graphics)` while loading with the menu style, a drawing font and the game graphics device. Null arguments throw `ArgumentNullException`. Use during drawing with the current frame.
+`sealed class MenuPainter`
 
-| Method | Meaning |
-| --- | --- |
-| `void Draw<TAction>(Frame frame, Menu<TAction> menu, string? note = null)` | Draws the shade and menu. The optional note replaces the screen’s note. `TAction` is an enum. Null frame or menu throws `ArgumentNullException`. |
-| `void DrawProblem(Frame frame, PlayerFileProblem problem, PlayerFileTexts texts)` | Draws the unreadable or unsaved warning. Draws nothing for `None`. Null texts throw `ArgumentNullException`. A warning uses the same frame checks as `Write`. |
-| `void Write(Frame frame, string content, TextStyle textStyle, float x, float top, TextAlignment alignment = TextAlignment.Center)` | Draws text at horizontal anchor `x` and vertical top in design units. The alignment selects which edge or center uses that anchor. Null frame or style throws `ArgumentNullException`. Null content can throw `ArgumentException` from text drawing. Font or drawing errors can propagate. |
-| `void Dispose()` | Frees painter resources. Keep the supplied font alive while drawing and dispose it with its owner. |
+Draws menus on top of everything else. What is drawn later covers what was drawn before.
 
-| Member | Behavior |
+Use the constructor below.
+
+| Member | What it does |
 | --- | --- |
-| `void Draw(Frame frame, ControlsMenu menu)` | Covers the game with the shade, and draws the page for keys and buttons on it. `frame` — The picture to draw on. `menu` — The page. A text that is too long for its place is written smaller. Passing null for `frame` or `menu` throws `ArgumentNullException`. |
-| `void Draw(Frame frame, SettingsMenu menu)` | Covers the game with the shade, and draws the page for settings on it, or the one for keys that is open inside it. `frame` — The picture to draw on. `menu` — The page. A text that is too long for its place is written smaller. Passing null for `frame` or `menu` throws `ArgumentNullException`. |
-| `void Draw(Frame frame, ManualMenu menu)` | Covers the game with the shade, and draws the page with the manual on it. `frame` — The picture to draw on. `menu` — The page. Passing null for `frame` or `menu` throws `ArgumentNullException`. |
+| `MenuPainter(MenuStyle style, Font font, GraphicsDevice graphics)` | Prepares for drawing. Call this while the game loads. `style` — The sizes and colors. `font` — The font, which `Font.Load` reads with the name in `MenuStyle.Font`. `graphics` — The graphics card. `ArgumentNullException` if `style` is null. `ArgumentNullException` if `font` is null. `ArgumentNullException` if `graphics` is null. |
+| `void Draw<TAction>(Frame frame, Menu<TAction> menu, string? note = null) where TAction : struct, Enum` | Covers the game with the shade, and draws a menu on it. The sizes of its texts are those of the style that the menu has. `TAction` — The game's enum with everything that a line can do. `frame` — The picture to draw on. `menu` — The menu. `note` — The text below the heading, when the game puts something into it, such as a score. Without it, the one of the screen. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `menu` is null. |
+| `void Draw(Frame frame, ControlsMenu menu)` | Covers the game with the shade, and draws the page for keys and buttons on it. `frame` — The picture to draw on. `menu` — The page. A text that is too long for its place is written smaller. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `menu` is null. |
+| `void Draw(Frame frame, SettingsMenu menu)` | Covers the game with the shade, and draws the page for settings on it, or the one for keys that is open inside it. `frame` — The picture to draw on. `menu` — The page. A text that is too long for its place is written smaller. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `menu` is null. |
+| `void Draw(Frame frame, ManualMenu menu)` | Covers the game with the shade, and draws the page with the manual on it. `frame` — The picture to draw on. `menu` — The page. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `menu` is null. |
+| `void Draw(Frame frame, ResultsMenu menu)` | Draws the page with results and darkens what is behind it. `frame` — The frame. `menu` — The page. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `menu` is null. |
+| `void Draw(Frame frame, QuestsMenu menu)` | Darkens the frame and draws the page with what is open and what is done. `frame` — The picture to draw on. `menu` — The page. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `menu` is null. |
+| `void DrawProblem(Frame frame, PlayerFileProblem problem, PlayerFileTexts texts)` | Tells the player that something could not be read or saved. Draws nothing when all is well. `frame` — The picture to draw on. `problem` — What went wrong, from `SafePlayerFiles.Problem`. `texts` — What to say, and where. `ArgumentNullException` if `texts` is null. |
+| `void Write(Frame frame, string content, TextStyle textStyle, float x, float top, TextAlignment alignment = TextAlignment.Center)` | Writes a text of your own on a menu, such as a list of high scores. `frame` — The picture to draw on. `content` — The text. `textStyle` — Its size and color. `x` — Where it is from the left, in the unit of `MenuStyle.DesignWidth`. `top` — Where its top is, in the same unit. `alignment` — Whether `x` is its middle, its left end or its right end. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `textStyle` is null. |
+
+*Not compiled.*
 
 ```csharp
 // During Load. Keep the painter with the game’s drawing resources.
@@ -272,6 +297,8 @@ Construct `MenuBox(float Left, float Top, float Width, float Height)` or get one
 Get it with `static DesignFit Create(float designWidth, float designHeight, ScreenSize screen)`. It fits the design in the screen using the smaller of the width and height scales, then centers it. Nonpositive design dimensions throw `ArgumentOutOfRangeException`. Supply finite positive dimensions and a screen with positive width and height.
 
 `DesignFit(float Scale, Vector2 Origin)` stores the pixels per design unit and top-left screen point as init-only properties. They can be deconstructed in that order. `Vector2 ToScreen(Vector2 place)` multiplies a design point by scale and adds origin. `Vector2 FromScreen(Vector2 pixel)` reverses the conversion. Both coordinate systems have Y downward. Use a nonzero scale for the reverse conversion.
+
+*Not compiled.*
 
 ```csharp
 DesignFit fit = DesignFit.Create(1280f, 720f, screenSize);
@@ -297,6 +324,8 @@ Construct `ScrollingList(int visibleLines, int count = 0)` for the number of on-
 | `int? FindLine(Vector2 place, float width, ScrollingListStyle style)` | Returns the row at the pointer, or an index proportional to the pointer height on the scrollbar. Returns null when no row or bar is hit. Use design units from the list’s top-left and include the scrollbar in `width`. Null style throws `ArgumentNullException`. |
 | `void SetCount(int count)` | Resizes the logical list and clamps the selection and scroll. Negative counts throw `ArgumentOutOfRangeException`. |
 
+*Not compiled.*
+
 ```csharp
 ScrollingList list = new(visibleLines: 4, count: 12);
 list.MoveBy(5);
@@ -307,9 +336,18 @@ int topRow = list.FirstVisible;
 
 [Source](../../src/Shvlchck.Menus/ScrollingListPainter.cs) · [AI guide](../man/AI-Guide.md#menus)
 
-Construct `ScrollingListPainter(ScrollingListStyle style, Font font, GraphicsDevice graphics)` during loading. Null inputs throw `ArgumentNullException`. Call `void Dispose()` when releasing painter resources. The font stays with its owner.
+`sealed class ScrollingListPainter`
 
-`void Draw(Frame frame, ScrollingList list, in DesignFit fit, Vector2 place, float width, Func<int, string> getName, Func<int, string?>? getValue = null)` draws on the current frame. Pass the list’s top-left point and full width in design units, and a fit for that design. Callbacks return left and optional right text for the zero-based index passed to them. Null frame, list or name callback throws `ArgumentNullException`. Height uses `list.VisibleLines` times row height. Reserve room for the scrollbar within the width. Draw any background yourself first.
+Draws a scrolling list on the screen, with a bar at its right edge when not all of it is in view. It draws only the lines. What is behind them, such as a panel, belongs to the game, which draws it first.
+
+Use the constructor below.
+
+| Member | What it does |
+| --- | --- |
+| `ScrollingListPainter(ScrollingListStyle style, Font font, GraphicsDevice graphics)` | Prepares for drawing. Call this while the game loads. `style` — The sizes and colors. `font` — The font. `graphics` — The graphics card. `ArgumentNullException` if `style` is null. `ArgumentNullException` if `font` is null. `ArgumentNullException` if `graphics` is null. |
+| `void Draw(Frame frame, ScrollingList list, in DesignFit fit, Vector2 place, float width, Func<int, string> getName, Func<int, string?>? getValue = null)` | Draws the lines that show. The list is as high as `ScrollingList.VisibleLines` of the list times `ScrollingListStyle.RowHeight`. `frame` — The picture to draw on. `list` — Which lines show, and which one is selected. `fit` — Where the picture that all sizes are for is on the screen. `place` — The top left corner of the list, in the unit of that picture. `width` — The width of the list with its bar, in the same unit. `getName` — Gives the text at the left end of a line. The first line of the list has the number 0. `getValue` — Gives the text at the right end of a line, or null for none. Without it, no line has one. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `list` is null. `ArgumentNullException` if `getName` is null. |
+
+*Not compiled.*
 
 ```csharp
 // During Load. Keep the painter with the game’s drawing resources.
@@ -337,15 +375,17 @@ Read it with `static DataFormat<PlayerSettings> Format { get; }` or initialize i
 | `int? VibrationStrength { get; init; }` | Gets how strongly the gamepad vibrates, from 0 for not at all to 100. It is null in a game without vibration, and in files that were saved before a game had it. `SettingsKeeper` then takes the one of a new player. File range is 0 to 100. |
 | `int? MainVolume { get; init; }` | Gets the volume of everything together, from 0 for silent to 100, or null in a game without it. File range is 0 to 100. |
 | `bool? IsSilentInBackground { get; init; }` | Gets whether nothing is heard while the player uses another program, or null in a game that does not ask. |
-| `VoicesSetting? Voices { get; init; }` | Gets how voices speak, or null in a game without voices. |
+| `VoiceMode? Voices { get; init; }` | Gets how voices speak, or null in a game without voices. |
 | `bool? IsCalm { get; init; }` | Gets whether effects are calm, or null in a game that does not ask. |
 | `ReadingSize? TextSize { get; init; }` | Gets how large texts are, or null in a game that does not ask. |
 | `ReadingSpeed? TextSpeed { get; init; }` | Gets how fast the words of a story appear, or null in a game that does not ask. |
 | `IReadOnlyDictionary<string, string>? Choices { get; init; }` | Gets what the player chose in the lines that only this game has, by the names of the lines, or null in a game without them. `SettingsKeeper.GetChoice` reads one. |
 | `float MainLoudness { get; }` | Gets `MainVolume` in the form that the sound mixer's `MainVolume` takes. Without one, it is the loudest. |
 | `float TextScale { get; }` | Gets how many times as high as normal texts are, from `TextSize`: 1, 1.25 or 1.5. Multiply the line heights of the game's own texts with it. Menus take `MenuStyle.WithTextSize` instead. |
-| `VoicesSetting VoicesOrFirst { get; }` | Gets `Voices`, or the first way to speak when the game does not ask. |
+| `VoiceMode VoicesOrFirst { get; }` | Gets `Voices`, or the first way to speak when the game does not ask. |
 | `float VibrationShare { get; }` | Gets `VibrationStrength` in the form that `GamepadVibration.PlayerStrength` takes. Without one, it is the strongest. |
+
+*Not compiled.*
 
 ```csharp
 PlayerSettings defaults = data.Read(PlayerSettings.FileName, PlayerSettings.Format);
@@ -364,6 +404,8 @@ Construct `SettingsKeeper(SafePlayerFiles files, PlayerSettings newPlayerSetting
 | --- | --- |
 | `string GetChoice(string name)` | Gets what is chosen in a line that only this game has. `name` — The name of the line in `settings-page.json`, such as "difficulty". Returns the name of the choice, such as "normal". `ShvlchckException` — Thrown when the game's own `settings.json` does not say what a new player has. Passing null for `name` throws `ArgumentNullException`. |
 | `void ResetAll()` | Gives the player the settings of someone who never changed them. `Save` keeps that. |
+
+*Not compiled.*
 
 ```csharp
 SettingsKeeper keeper = new(files, defaults);
@@ -402,6 +444,8 @@ Keeps the keys and buttons that the player chose, so that they are still there a
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 keys = new ControlsKeeper(files, start.Controls, menus.Page);
 ```
@@ -424,6 +468,8 @@ The page on which players see what each action is on the keyboard, the mouse and
 | `void ReportState(GameState state)` | Adds what is selected, and whether the page waits for a key, to what a game reports about itself. `state` — What the game adds the rest to. Passing null for `state` throws `ArgumentNullException`. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 page = new ControlsMenu(keeper, keys.Style);
@@ -543,6 +589,8 @@ The page on which players read the manual of the game. Call `Open` when the play
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 page = new ManualMenu(manual, screen, menus.Style, font, devices.Graphics, settings, keys);
 ```
@@ -584,6 +632,8 @@ Use `new ManualScreen { … }` and set all required properties.
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 screen = data.Read(ManualScreen.FileName, ManualScreen.Format);
 ```
@@ -609,18 +659,20 @@ Use `new ManualTexts { … }` and set all required properties.
 
 ## PortableTexts
 
-[Source](../../src/Shvlchck.Menus/SettingsScreen.cs) · [AI guide](../man/AI-Guide.md#a-page-for-settings)
+[Source](../../src/Shvlchck.Menus/SettingsScreen.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed record PortableTexts`
 
 What the page for settings says about a portable game, for data files. It is a part of `SettingsTexts`.
 
-Use `new PortableTexts { … }` and set all required properties.
+Create it with `new PortableTexts { … }` and set all required properties.
 
-| Member | Behavior |
+| Member | What it does |
 | --- | --- |
 | `required string Stop { get; init; }` | Gets the text of the line in a game that is portable. |
-| `required string StopNote { get; init; }` | Gets what the page says about that line while it is selected. |
+| `required string StopNote { get; init; }` | Gets what the page says about that line while it is selected. Explain that the data folder becomes an archive. |
 | `required string Started { get; init; }` | Gets the message after the game became portable. |
-| `required string Stopped { get; init; }` | Gets the message after the game stopped being portable. |
+| `required string Stopped { get; init; }` | Gets the message after the game stopped being portable. Use `{folder}` for the active folder and `{archive}` for the archive name. |
 | `required string ReplaceQuestion { get; init; }` | Gets the question before files of the player are replaced. |
 | `required string Failed { get; init; }` | Gets the message when copying did not work. |
 | `required string HiddenPlace { get; init; }` | Gets why it is impossible on a freshly downloaded game on a Mac. |
@@ -697,7 +749,7 @@ What a line of the page for settings shows and changes. The page does all of it 
 | `MusicVolume` | The volume of the music, with a bar. |
 | `VoicesVolume` | The volume of the voices, with a bar. |
 | `SilentInBackground` | Whether nothing is heard while the player uses another program. |
-| `Voices` | How voices speak. Its choices are those of `VoicesSetting`. |
+| `Voices` | How voices speak. Its choices are those of `VoiceMode`. |
 | `FullScreen` | Whether the game covers the whole screen. |
 | `Calm` | Whether effects are calm. |
 | `TextSize` | How large texts are. Its choices are those of `ReadingSize`. |
@@ -727,6 +779,8 @@ The page on which players change everything that they can set in a game. Call `S
 | `void ReportState(GameState state)` | Adds what is selected and what the page says to what a game reports about itself. `state` — What the game adds the rest to. Passing null for `state` throws `ArgumentNullException`. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 page = new SettingsMenu(settings, screen, menus.Style, playerFiles, keys);
@@ -780,6 +834,8 @@ Use `new SettingsScreen { … }` and set all required properties.
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 settings = new SettingsKeeper(files, data.Read(PlayerSettings.FileName, PlayerSettings.Format), screen);
 ```
@@ -802,17 +858,332 @@ Use `new SettingsTexts { … }` and set all required properties.
 | `string? OriginalSettingsDone { get; init; }` | Gets the message after all settings were reset, or null for a page without that line. |
 | `PortableTexts? Portable { get; init; }` | Gets the texts about a portable game, or null for a page without that line. |
 
-## VoicesSetting
+## GameMenus
 
-[Source](../../src/Shvlchck.Menus/VoicesSetting.cs) · [AI guide](../man/AI-Guide.md#a-page-for-settings)
+[Source](../../src/Shvlchck.Menus/GameMenus.cs) · [AI guide](../man/AI-Guide.md#menus)
 
-What the player wants to hear when somebody speaks. It has the same names and numbers as `VoiceMode` of the library for voices, which menus do not need. So a game with voices writes `speech.Mode = (VoiceMode)settings.VoicesOrFirst`.
+`abstract record GameMenus`
 
-| Value | Behavior |
+What the file with the menus has in every game, for data files. A game adds its own menus in a record that inherits from it. The file is usually `menus.json`. `PlayerPages` makes the pages that every game has from it, and `MenuFlow<TScreen, TAction>` leads from one menu to the next.
+
+Derive a record from `GameMenus` and set the required properties.
+
+| Member | What it does |
 | --- | --- |
-| `WordsAndMurmurs` | Each voice speaks as it was made: some say real words, and others murmur. |
-| `OnlyMurmurs` | Everybody murmurs. |
-| `Silent` | Nobody is heard. |
+| `required MenuStyle Style { get; init; }` | Gets the sizes and colors that all menus share. |
+| `required ControlsScreen Keys { get; init; }` | Gets the page on which players choose their keys and buttons. |
+| `required PlayerFileTexts PlayerFiles { get; init; }` | Gets what the menus say when the player's files are damaged or cannot be saved. |
+
+## MenuFlow
+
+[Source](../../src/Shvlchck.Menus/MenuFlow.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`abstract class MenuFlow<TScreen, TAction> where TScreen : struct, Enum where TAction : struct, Enum`
+
+Leads from one menu to the next and back: it makes the menu of each screen, and remembers which one opened a page. A game inherits from it, and says which menu a screen has and what its lines do. It knows nothing about pictures, sounds or windows. After each step, the game looks at `MenuSounds`, `RequestedFolder`, `AreLicensesRequested` and `IsQuitRequested`, and does what they say. `TScreen` — Everything that the player can see, such as the title screen, the game itself and each page. `TAction` — What the lines of the game's menus do.
+
+Derive a type from `MenuFlow` and implement its abstract members.
+
+| Member | What it does |
+| --- | --- |
+| `protected MenuFlow(PlayerPages pages)` | Creates the flow. It shows nothing before `Begin`. `pages` — The pages that every game has. `ArgumentNullException` if `pages` is null. |
+| `SettingsKeeper Settings { get; }` | Gets what keeps the settings. |
+| `TScreen Screen { get; }` | Gets what the player sees. |
+| `Menu<TAction>? Menu { get; }` | Gets the menu on the screen, or null on a screen without one, such as the game itself or a page. |
+| `SettingsMenu? SettingsPage { get; }` | Gets the page for settings while it is open, or null. |
+| `(bool HasMoved, bool HasChosen) MenuSounds { get; protected set; }` | Gets or sets what the menus did in the last step, for their sounds. |
+| `string? RequestedFolder { get; }` | Gets the folder with the player's files when the player asked to see it in the last step, or null. |
+| `bool AreLicensesRequested { get; protected set; }` | Gets or sets whether the player asked for the licenses in the last step. |
+| `bool IsQuitRequested { get; protected set; }` | Gets or sets whether the player wants to leave the game. |
+| `void StepSettingsPage(StepTime time, InputState input)` | Lets the player use the page for settings for one step. Without an open page, it does nothing. `time` — How long the step is. `input` — What the player does. The page also needs a key that was pressed. |
+| `void CloseManual()` | Shows the menu again that opened the manual. Without an open manual, it does nothing. |
+| `protected abstract MenuScreen<TAction>? FindMenu(TScreen screen)` | Finds the menu of a screen. `screen` — The screen. **Returns** The menu, or null for a screen without one. |
+| `protected void Begin(TScreen firstScreen)` | Checks the menus of all screens and the page for settings, and shows the first screen. Call it at the end of the constructor, so that a mistake in a menu stops the game at the start, and not when the player gets there. `firstScreen` — The first screen. `ShvlchckException` — Thrown when a menu has a mistake, such as no lines. |
+| `protected void CheckMenu(MenuScreen<TAction>? menu)` | Checks a menu that a screen has only sometimes. Call it for each of them at the start. `menu` — The menu, or null for none. `ShvlchckException` — Thrown when the menu has a mistake, such as no lines. |
+| `protected void ForgetRequests()` | Forgets what the player asked for, and the sounds. Call it at the beginning of each step. |
+| `protected TAction? StepMenu(in MenuInput input)` | Lets the player use the menu on the screen for one step. `input` — What the player does. **Returns** What the line does that the player chose, or null. |
+| `protected virtual void Open(TScreen screen)` | Shows a screen, with its menu if it has one. `screen` — The screen. |
+| `protected void OpenPage(TScreen page)` | Shows a page, and remembers the screen before it with its selected line, for `GoBack`. `page` — The screen of the page. |
+| `protected void OpenSettings(TScreen page)` | Opens the page for settings. Call `StepSettingsPage` in each step while it is open. `page` — The screen of the page. |
+| `protected void OpenManual(TScreen page)` | Opens the page with the manual. The game draws and steps its `ManualMenu` until `CloseManual`. `page` — The screen of the page. |
+| `protected void GoBack()` | Shows the screen again that opened the page, with the same line selected. |
+
+## Notice
+
+[Source](../../src/Shvlchck.Menus/Notice.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed class Notice(int stepsToStay)`
+
+What has just happened, in words that stay on the screen for a while. `stepsToStay` — How many steps the words stay.
+
+Pass the arguments shown above.
+
+| Member | What it does |
+| --- | --- |
+| `string? Words { get; }` | Gets the words, or null when they have been on the screen long enough. |
+| `void Step()` | Goes on by one step. A game can wait with it while something else is read. |
+| `void Clear()` | Takes the words away at once. |
+| `void Add(string more)` | Says something more, after what is on the screen already. `more` — The words. |
+
+Given `Notice notice, string message`.
+
+```csharp
+notice.Add(message);
+```
+
+## PlayerPages
+
+[Source](../../src/Shvlchck.Menus/PlayerPages.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed class PlayerPages`
+
+The pages that every game has: settings, keys and buttons, and the manual, with what the player chose on them.
+
+Load it with `PlayerPages.Load`.
+
+| Member | What it does |
+| --- | --- |
+| `SafePlayerFiles Files { get; }` | Gets the player's files, for everything that the game keeps. A damaged one counts as none. |
+| `SettingsKeeper Settings { get; }` | Gets what keeps the player's settings. |
+| `ControlsKeeper Keys { get; }` | Gets what keeps the keys and buttons that the player chose. |
+| `static PlayerPages Load(GameData data, GameMenus menus, PlayerFiles playerFiles, ChosenControls controls)` | Reads the pages and what the player chose on them. The game's data needs `settings-page.json` and `settings.json`. `data` — The game's data. `menus` — The file with the menus of the game. `playerFiles` — The player's files, which a game gets as `start.PlayerFiles`. `controls` — The controls of the game, which a game gets as `start.Controls`. `ShvlchckException` — Thrown when a file is missing or has a mistake. The message says how to correct it. **Returns** The pages. `ArgumentNullException` if `data` is null. `ArgumentNullException` if `menus` is null. `ArgumentNullException` if `playerFiles` is null. `ArgumentNullException` if `controls` is null. |
+| `SettingsMenu CreateSettingsMenu()` | Creates the page for settings, with the one for keys and buttons. Its first line is selected. `ShvlchckException` — Thrown when the page has a mistake, such as a line without choices. **Returns** The page. |
+| `ManualMenu LoadManualMenu(GraphicsDevice graphics)` | Loads the page with the manual. Its texts and places are in `manual-page.json` of the game's data, and `game.json` needs `"showsManual": true`. `graphics` — The graphics card, which gets the letters and pictures of the page. `ShvlchckException` — Thrown when a file is missing or has a mistake, or when the font lacks a character. **Returns** The page, which shows the list of all pages. `ArgumentNullException` if `graphics` is null. |
+
+Given `GameData data, GameMenus menus, PlayerFiles files, ChosenControls controls`.
+
+```csharp
+var pages = PlayerPages.Load(data, menus, files, controls);
+```
+
+## QuestLine
+
+[Source](../../src/Shvlchck.Menus/QuestsMenu.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`readonly record struct QuestLine(string Name, string Says, bool IsDone = false)`
+
+A quest on the page: what it is called, what it says now, and whether it is done. `Name` — The name that the player sees. `Says` — The sentence of what to do now, or of the end. `IsDone` — Whether it is done, which puts it below the ones that are open.
+
+Pass the arguments shown above. They are also properties and can be read back in order with `Deconstruct`.
+
+## QuestsMenuResponse
+
+[Source](../../src/Shvlchck.Menus/QuestsMenu.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`readonly record struct QuestsMenuResponse(bool HasMoved, bool IsLeaving)`
+
+What one step on the page with the quests did. `HasMoved` — Whether the list scrolled, such as for a sound. `IsLeaving` — Whether the player wants to leave the page.
+
+Pass the arguments shown above. They are also properties and can be read back in order with `Deconstruct`.
+
+## QuestsMenu
+
+[Source](../../src/Shvlchck.Menus/QuestsMenu.cs) · [AI guide](../man/AI-Guide.md#quests-doors-keys-and-chests)
+
+`sealed class QuestsMenu`
+
+The page with what is open and what is done, in the style of the menus. It takes plain lines of text, so that it works with any list of tasks, and scrolls with the mouse, the keys and a gamepad. Make a new one each time the page opens. Draw it with `MenuPainter.Draw(Frame, QuestsMenu)`. A list that overlaps the button or a button that extends below the page causes `ShvlchckException`.
+
+Use the constructor below.
+
+| Member | What it does |
+| --- | --- |
+| `QuestsMenu(QuestsScreen screen, MenuStyle style, Font font, IReadOnlyList<QuestLine> quests, ReadingSize? textSize = null)` | Creates the page. `screen` — Where its things are. `style` — The style of the menus. `font` — The font of the style, with which the sentences are split into lines. `quests` — The quests, in the order in which they show. Open ones come first, whatever their order. `textSize` — How large the player wants to read, or null for the normal size. `ArgumentNullException` if `screen` is null. `ArgumentNullException` if `style` is null. `ArgumentNullException` if `font` is null. `ArgumentNullException` if `quests` is null. A list that overlaps the button or a button that extends below the page causes `ShvlchckException`. |
+| `MenuBox Button { get; }` | Gets the button that leaves the page, in the picture of the menus. |
+| `static string? FindMistake(QuestsScreen screen, MenuStyle style, Font font, string sentence)` | Says what is wrong with a sentence on the page, so that a game can check its quests when it loads. `screen` — Where the things of the page are. `style` — The style of the menus. `font` — The font of the style. `sentence` — The sentence. **Returns** What is wrong, or null when it fits at every text size. `ArgumentNullException` if `screen` is null. `ArgumentNullException` if `style` is null. `ArgumentNullException` if `font` is null. `ArgumentNullException` if `sentence` is null. |
+| `QuestsMenuResponse Step(InputState input)` | Lets the player scroll and leave the page. `input` — The input of this step, with the actions of the menus. **Returns** What happened. `ArgumentNullException` if `input` is null. |
+| `void ReportState(GameState state)` | Writes what the page shows into a report on the game. `state` — The report. `ArgumentNullException` if `state` is null. |
+
+Given `QuestsMenu menu, InputState input`.
+
+```csharp
+var response = menu.Step(input);
+```
+
+## QuestsTexts
+
+[Source](../../src/Shvlchck.Menus/QuestsScreen.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed record QuestsTexts`
+
+The words of the page with the quests, such as in the language of a game.
+
+Create it with `new QuestsTexts { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `required string Open { get; init; }` | Gets the line above what is open. |
+| `required string Done { get; init; }` | Gets the line above what is done. |
+| `required string Empty { get; init; }` | Gets what the page says while there is nothing on it. |
+| `required string Back { get; init; }` | Gets the button that leaves the page. |
+
+## QuestsScreen
+
+[Source](../../src/Shvlchck.Menus/QuestsScreen.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed record QuestsScreen`
+
+Where the things of the page with the quests are, which `QuestsMenu` shows. All places are in the picture of the `MenuStyle`. The page has a heading, the lines of what is open and what is done, and a button. A sentence that is too long for a line takes up to three of them.
+
+Create it with `new QuestsScreen { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `required string Heading { get; init; }` | Gets the heading. |
+| `required float HeadingTop { get; init; }` | Gets the top of the heading. In a data file, minimum `0`, maximum `10000`. |
+| `required float ListTop { get; init; }` | Gets the top of the first line. In a data file, minimum `0`, maximum `10000`. |
+| `required int VisibleLines { get; init; }` | Gets how many lines show at once. In a data file, minimum `3`, maximum `100`. |
+| `required float RowHeight { get; init; }` | Gets the distance from one line to the next. In a data file, minimum `1`, maximum `1000`. |
+| `required float RowWidth { get; init; }` | Gets the width of a line. In a data file, minimum `100`, maximum `10000`. |
+| `required float ButtonTop { get; init; }` | Gets the top of the button. In a data file, minimum `0`, maximum `10000`. |
+| `required Color DoneColor { get; init; }` | Gets the color of what is done. |
+| `required QuestsTexts Texts { get; init; }` | Gets the words of the page. |
+
+## ResultLine
+
+[Source](../../src/Shvlchck.Menus/ResultsList.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`readonly record struct ResultLine(string Value, string? Text = null)`
+
+One line of a list of results, ready to show. `Value` — The result, such as "1250" or "1:05.23". It stands at the right. `Text` — What belongs to it, such as "Level 3", or null. It stands beside the place.
+
+Pass the arguments shown above. They are also properties and can be read back in order with `Deconstruct`.
+
+## ResultsList
+
+[Source](../../src/Shvlchck.Menus/ResultsList.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed record ResultsList(string Name, IReadOnlyList<ResultLine> Lines)`
+
+A list of results, ready to show on a `ResultsMenu`. `Name` — What the list is about, such as "The meadow, 3 laps". `Lines` — The results, with the best one first.
+
+Pass the arguments shown above. They are also properties and can be read back in order with `Deconstruct`.
+
+## ResultsMenuResponse
+
+[Source](../../src/Shvlchck.Menus/ResultsMenu.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`readonly record struct ResultsMenuResponse(bool HasMoved, bool IsLeaving)`
+
+What happened on the page with results in one step. `HasMoved` — Whether another list shows, or other lines of it. A game can play a sound then. `IsLeaving` — Whether the player leaves the page. Show the menu from before, or go on with the game.
+
+Pass the arguments shown above. They are also properties and can be read back in order with `Deconstruct`.
+
+## ResultsMenu
+
+[Source](../../src/Shvlchck.Menus/ResultsMenu.cs) · [AI guide](../man/AI-Guide.md#a-list-of-the-best-results)
+
+`sealed class ResultsMenu`
+
+A page with the best results in the style of the menus. It is used with the mouse, the keyboard or a gamepad. There are two kinds. The one with all lists opens from a menu: left and right show another list. The one from `AfterGame` shows a single list with the new result marked, and says which place it has. It knows only lines of text, so the results can come from anywhere, such as the library Shvlchck.Records. Call `Step(InputState)` once in each step, and `MenuPainter.Draw(Shvlchck.Graphics.Frame, ResultsMenu)` to draw it.
+
+Use the constructor below.
+
+| Member | What it does |
+| --- | --- |
+| `ResultsMenu(ResultsScreen screen, MenuStyle style, IReadOnlyList<ResultsList> lists, ReadingSize? textSize = null, int shown = 0)` | Creates the page with all lists. `screen` — The places and texts of the page. `style` — The sizes and colors of the menus, as they are in the file. `lists` — The lists. There must be at least one. `textSize` — The text size that the player chose, or null for the normal one. `shown` — Which of the lists shows first. `ArgumentException` — Thrown when there is no list. `ShvlchckException` — Thrown when the parts of the page do not fit below each other. |
+| `int Shown { get; }` | Gets which of the lists shows. |
+| `ResultsList List { get; }` | Gets the list that shows. |
+| `string? Message { get; }` | Gets what the page says about the game that was just played, or null on the page with all lists. |
+| `MenuBox Button { get; }` | Gets the button that leaves the page, in units of the menus. |
+| `static ResultsMenu AfterGame(ResultsScreen screen, MenuStyle style, ResultsList list, string value, int? place, ReadingSize? textSize = null)` | Creates the page for the end of a game, with its list and its place. `screen` — The places and texts of the page. `style` — The sizes and colors of the menus, as they are in the file. `list` — The list, with the new result in it. `value` — The new result, ready to show. `place` — The place of the new result, where 0 is the best, or null when it is not in the list. `textSize` — The text size that the player chose, or null for the normal one. `ShvlchckException` — Thrown when the parts of the page do not fit below each other. **Returns** The page. `ArgumentNullException` if `screen` is null. `ArgumentNullException` if `list` is null. `ArgumentNullException` if `value` is null. |
+| `ResultsMenuResponse Step(InputState input)` | Goes on by one step. `input` — What the player does. **Returns** What happened. `ArgumentNullException` if `input` is null. |
+| `void ReportState(GameState state)` | Writes down what shows, for the state report of the game. `state` — The report. `ArgumentNullException` if `state` is null. |
+| `MenuBox GetArrow(bool isNext)` | Gives the box with the arrow to another list, in units of the menus. `isNext` — True for the arrow at the right, false for the one at the left. **Returns** The box. On a page with a single list, nothing is drawn there. |
+
+Given `ResultsMenu menu, InputState input`.
+
+```csharp
+var response = menu.Step(input);
+```
+
+## ResultsTexts
+
+[Source](../../src/Shvlchck.Menus/ResultsScreen.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed record ResultsTexts`
+
+What the page with results says, for data files. It is a part of a `ResultsScreen`.
+
+Create it with `new ResultsTexts { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `required string Place { get; init; }` | Gets how the place of a result is written. |
+| `required string Empty { get; init; }` | Gets what an empty list says. |
+| `required string Back { get; init; }` | Gets the text of the button that leaves the page with all lists. |
+| `required string GoOn { get; init; }` | Gets the text of the button that goes on after a game. |
+| `required string NewBest { get; init; }` | Gets what the page says after a game that is the best one. |
+| `required string NewPlace { get; init; }` | Gets what the page says after a game with another place in the list. |
+| `required string NoPlace { get; init; }` | Gets what the page says after a game that is not in the list. |
+
+## ResultsScreen
+
+[Source](../../src/Shvlchck.Menus/ResultsScreen.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed record ResultsScreen`
+
+The page with the best results, for data files. Put it into the menu file of the game and give it to a `ResultsMenu`. Its texts, colors and margins come from the `MenuStyle`.
+
+Create it with `new ResultsScreen { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `required string Heading { get; init; }` | Gets the heading. |
+| `required float HeadingTop { get; init; }` | Gets the top of the heading. In a data file, minimum `0`, maximum `10000`. |
+| `required float NameTop { get; init; }` | Gets the top of the line with the name of the list. In a data file, minimum `0`, maximum `10000`. |
+| `required float ListTop { get; init; }` | Gets the top of the results. In a data file, minimum `0`, maximum `10000`. |
+| `required int VisibleLines { get; init; }` | Gets how many results show at once. In a data file, minimum `1`, maximum `100`. |
+| `required float RowHeight { get; init; }` | Gets the distance from one line to the next. In a data file, minimum `1`, maximum `1000`. |
+| `required float RowWidth { get; init; }` | Gets the width of a line. In a data file, minimum `1`, maximum `10000`. |
+| `required float PlaceWidth { get; init; }` | Gets how much of a line the place has. In a data file, minimum `1`, maximum `10000`. |
+| `required float MessageTop { get; init; }` | Gets the top of what the page says after a game. In a data file, minimum `0`, maximum `10000`. |
+| `required float ButtonTop { get; init; }` | Gets the top of the button. In a data file, minimum `0`, maximum `10000`. |
+| `required Color NewColor { get; init; }` | Gets the color of the result of the game that was just played. |
+| `required ResultsTexts Texts { get; init; }` | Gets what the page says. |
+
+## ScreenText
+
+[Source](../../src/Shvlchck.Menus/ScreenText.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed class ScreenText : IDisposable`
+
+Writes texts at the top or the bottom of the screen, with the keys in them that the player has now. Dispose it to free its font.
+
+Load it with `ScreenText.Load`. Dispose it when you finish using it.
+
+| Member | What it does |
+| --- | --- |
+| `const int TextLayer = -1` | The layer on the screen for texts and other signs. The menus are on layer 0 and above. |
+| `static ScreenText Load(GameData data, string fileName, ChosenControls controls, ControlsScreen keys, SettingsKeeper settings, GraphicsDevice graphics)` | Loads the look and the font. `data` — The game's data. `fileName` — The file with the look, such as `screen-text.json`. `controls` — The keys and buttons that the player has chosen. `keys` — The page with the actions, which knows all their names. `settings` — The player's settings, for the size of the texts. `graphics` — The graphics card. `ShvlchckException` — Thrown when the file or the font is missing or has a mistake. **Returns** What writes the texts. `ArgumentNullException` if `data` is null. `ArgumentNullException` if `controls` is null. `ArgumentNullException` if `keys` is null. `ArgumentNullException` if `settings` is null. `ArgumentNullException` if `graphics` is null. |
+| `string NameControls(string text)` | Replaces the name of each action in braces, such as `{swing}`, by the key or button that does it now. It is only for drawing, because a recording does not know which device was used. `text` — The text. **Returns** The text with the names of the keys. `ArgumentNullException` if `text` is null. |
+| `void Draw(Frame frame, string content, bool isAtTop)` | Writes a text with a panel behind it. `frame` — The frame. `content` — The text. `isAtTop` — Whether it is at the top of the screen, or at the bottom. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `content` is null. |
+| `void Dispose()` | Frees the font. |
+
+Given `ScreenText text, Frame frame, string message`.
+
+```csharp
+text.Draw(frame, message, isAtTop: true);
+```
+
+## ScreenTextFile
+
+[Source](../../src/Shvlchck.Menus/ScreenTextFile.cs) · [AI guide](../man/AI-Guide.md#menus)
+
+`sealed record ScreenTextFile`
+
+The contents of a file such as `screen-text.json`: how the texts look that a game writes on the screen.
+
+Create it with `new ScreenTextFile { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `static DataFormat<ScreenTextFile> Format { get; }` | Gets the format, with which a game reads the file. Format version 1. |
+| `required string Font { get; init; }` | Gets the font. |
+| `required float LineShare { get; init; }` | Gets the height of a line, as a share of the height of the window. In a data file, minimum `0.01`, maximum `0.2`. |
+| `required float MarginShare { get; init; }` | Gets the space around a text, as a share of the height of the window. In a data file, minimum `0`, maximum `0.2`. |
+| `required Color Color { get; init; }` | Gets the color of the text. |
+| `required Color Panel { get; init; }` | Gets the color behind it. |
 
 ***
 

@@ -1,5 +1,5 @@
-// 261230_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Png;
 
@@ -10,7 +10,7 @@ namespace Shvlchck.Graphics;
 public sealed class Image
 {
     /// <summary>The largest width and height that an image can have, which is also the limit for textures.</summary>
-    public const int MaximumSize = 16384;
+    public const int LargestSize = 16384;
 
     /// <summary>Red, green, blue and alpha take one byte each.</summary>
     internal const int BytesPerPixel = 4;
@@ -18,8 +18,8 @@ public sealed class Image
     private readonly byte[] pixels;
 
     /// <summary>Creates a fully see-through picture.</summary>
-    /// <param name="width">The width in pixels, from 1 to <see cref="MaximumSize"/>.</param>
-    /// <param name="height">The height in pixels, from 1 to <see cref="MaximumSize"/>.</param>
+    /// <param name="width">The width in pixels, from 1 to <see cref="LargestSize"/>.</param>
+    /// <param name="height">The height in pixels, from 1 to <see cref="LargestSize"/>.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the width or height is outside its limits.
     /// </exception>
@@ -44,15 +44,15 @@ public sealed class Image
 
     /// <summary>Reads a PNG picture from the game's data.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the PNG file, such as "art/ball.png".</param>
+    /// <param name="fileName">The name of the PNG file, such as "art/ball.png".</param>
     /// <returns>The picture.</returns>
     /// <exception cref="ShvlchckException">
-    /// Thrown when the file is missing, is damaged, is not a PNG picture, or is larger than <see cref="MaximumSize"/>.
+    /// Thrown when the file is missing, is damaged, is not a PNG picture, or is larger than <see cref="LargestSize"/>.
     /// </exception>
-    public static Image Load(GameData data, string name)
+    public static Image Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return data.ReadChecked(() => FromPng(data.ReadBytes(name), name));
+        return data.ReadChecked(() => FromPng(data.ReadBytes(fileName), fileName));
     }
 
     /// <summary>Reads a PNG picture that is not in the game's data, such as one that a test compares a screenshot with.</summary>
@@ -61,15 +61,15 @@ public sealed class Image
     /// inside the file are ignored, so save pictures as ordinary sRGB.
     /// </remarks>
     /// <param name="png">The contents of the PNG file.</param>
-    /// <param name="name">The file's name, which error messages mention.</param>
+    /// <param name="fileName">The file's name, which error messages mention.</param>
     /// <returns>The picture.</returns>
     /// <exception cref="ShvlchckException">
-    /// Thrown when the contents are damaged, are not a PNG picture, or are larger than <see cref="MaximumSize"/>.
+    /// Thrown when the contents are damaged, are not a PNG picture, or are larger than <see cref="LargestSize"/>.
     /// </exception>
-    public static Image FromPng(ReadOnlySpan<byte> png, string name)
+    public static Image FromPng(ReadOnlySpan<byte> png, string fileName)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        return PngDecoder.Decode(png, name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        return PngDecoder.Decode(png, fileName);
     }
 
     /// <summary>Turns the picture into the contents of a PNG file.</summary>
@@ -113,7 +113,7 @@ public sealed class Image
     private static void ThrowIfOutsideLimits(int size, string parameterName)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(size, 1, parameterName);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(size, MaximumSize, parameterName);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(size, LargestSize, parameterName);
     }
 
     private int GetPixelStart(int x, int y)

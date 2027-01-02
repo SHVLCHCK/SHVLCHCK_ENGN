@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 2,
+  "things": {
+    "whole": {
+      "width": 40,
+      "height": 86,
+      "below": 5,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [6, 11, 11, 3],
+      "layers": [
+        { "material": "iron", "shape": "area", "points": [[-6, 8], [6, 8], [6, 11], [-6, 11]], "isRound": true },
+        { "material": "iron", "shape": "area", "points": [[-4, 11], [4, 11], [4, 17], [-4, 17]], "isRound": true },
+        { "material": "iron", "shape": "area", "points": [[-1, 17], [2, 17], [2, 54], [-1, 54]], "isRound": true },
+        { "material": "iron", "shape": "area", "points": [[-3, 34], [4, 34], [4, 36], [-3, 36]] },
+        { "material": "iron", "shape": "area", "points": [[-5, 53], [6, 53], [6, 56], [-5, 56]], "isRound": true },
+        { "material": "lamp", "shape": "area", "points": [[-5, 56], [6, 56], [8, 70], [-7, 70]], "tone": "middle" },
+        { "material": "lamp", "shape": "balls", "points": [[0.5, 61, 3, 5]], "tone": "light" },
+        { "material": "iron", "shape": "line", "points": [[-5, 56], [-7, 70]], "thickness": 1, "tone": "line" },
+        { "material": "iron", "shape": "line", "points": [[5.5, 56], [7.5, 70]], "thickness": 1, "tone": "line" },
+        { "material": "iron", "shape": "area", "points": [[-10, 69], [11, 69], [4, 76], [-3, 76]], "isRound": true },
+        { "material": "iron", "shape": "area", "points": [[-1, 76], [2, 76], [2, 79], [-1, 79]] }
+      ]
+    }
+  }
+}

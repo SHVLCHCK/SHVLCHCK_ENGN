@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Fights;
@@ -25,7 +25,7 @@ public sealed class DroppedThing
     public string Name { get; private set; } = "";
 
     /// <summary>Gets what the file says about it.</summary>
-    public ThingSettings Settings { get; private set; } = null!;
+    public DroppedThingSettings Settings { get; private set; } = null!;
 
     /// <summary>Gets its middle, in tiles.</summary>
     public Vector2 Place { get; internal set; }
@@ -45,7 +45,7 @@ public sealed class DroppedThing
 
     private int? stepsToStay;
 
-    internal void Begin(int number, string name, ThingSettings settings, Vector2 place, int stepsPerSecond)
+    internal void Begin(int number, string name, DroppedThingSettings settings, Vector2 place, int stepsPerSecond)
     {
         Number = number;
         Name = name;
@@ -86,7 +86,7 @@ internal sealed class DroppedThings(Fight fight, TileMap? map, int stepsPerSecon
 
     public List<DroppedThing> PickedUp => pickedUp;
 
-    public DroppedThing Drop(string name, ThingSettings settings, Vector2 place)
+    public DroppedThing Drop(string name, DroppedThingSettings settings, Vector2 place)
     {
         DroppedThing thing = unused.Count > 0 ? unused.Pop() : new DroppedThing(fight);
         thing.Begin(++lastNumber, name, settings, place, stepsPerSecond);
@@ -136,9 +136,9 @@ internal sealed class DroppedThings(Fight fight, TileMap? map, int stepsPerSecon
         if (thing.IsFlying)
         {
             // It flies through walls, because somebody who sees it come must get it.
-            Vector2 way = hero.Middle - thing.Place;
+            Vector2 way = hero.Center - thing.Place;
             float step = thing.Settings.TilesPerSecond / stepsPerSecond;
-            thing.Place = Lengths.IsWithin(way, step) ? hero.Middle : thing.Place + (Lengths.GetDirection(way) * step);
+            thing.Place = Lengths.IsWithin(way, step) ? hero.Center : thing.Place + (Lengths.GetDirection(way) * step);
         }
         else if (box is not null)
         {

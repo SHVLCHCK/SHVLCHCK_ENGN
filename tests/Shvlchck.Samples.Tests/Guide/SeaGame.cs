@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -34,12 +34,10 @@ internal sealed class SeaGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         box = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(CrateSize)));
 
-        sea = EffectWater.Read(start.Data, "effects/gentle-sea.json");
+        sea = EffectWater.Load(start.Data, "effects/gentle-sea.json");
         sea.AddRings(corner: new Vector2(-10f), size: new Vector2(20f), cellSize: 0.1f, isWater: _ => true);
 
         // The body is what the crate is in the world. The shape says where it takes up room in the water.

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Text;
@@ -136,7 +136,7 @@ public sealed class ScreenAndChangeTests
     {
         using PictureChanger changer = new(graphics);
         EffectChange change = ReadChange($"\"form\": \"{Name(form)}\", \"seconds\": 0.5");
-        change.Start(changer, new ScreenSize(320, 180), _ => { }, new Vector2(0.2f, 0.3f), chance: 0.4f);
+        change.Start(changer, new ScreenSize(320, 180), _ => { }, new Vector2(0.2f, 0.3f), seed: 0.4f);
         changer.Use(frame);
 
         Assert.Equal(form.ToString(), changer.Look.Form.ToString());
@@ -209,8 +209,8 @@ public sealed class ScreenAndChangeTests
     {
         GameData library = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "editors/SFXEDTR/src/data"));
 
-        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectScreen.Read(library, Hit)).Message);
-        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectChange.Read(library, Hit)).Message);
+        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectScreen.Load(library, Hit)).Message);
+        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectChange.Load(library, Hit)).Message);
     }
 
     private static string Name<T>(T form)

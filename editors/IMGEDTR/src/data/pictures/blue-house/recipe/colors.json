@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "shadow": { "line": "#0f0c1455", "dark": "#0f0c1455", "middle": "#0f0c1455", "light": "#0f0c1455" },
+    "poppy": { "line": "#6a1d22", "dark": "#a83236", "middle": "#d84e48", "light": "#f0837a" },
+    "leaf": { "line": "#1d3b2a", "dark": "#2e5b38", "middle": "#437b43", "light": "#6fa453" },
+    "wood": { "line": "#2e1a14", "dark": "#5d3d2a", "middle": "#83593b", "light": "#aa7d55" },
+    "plaster": { "line": "#7e6c58", "dark": "#c3af90", "middle": "#e2d3b4", "light": "#f2e8d0" },
+    "blueRoof": { "line": "#1f2b42", "dark": "#374c6b", "middle": "#4c6789", "light": "#7390ae" },
+    "stone": { "line": "#38373f", "dark": "#5f6069", "middle": "#83858c", "light": "#aeb0b2" },
+    "glass": { "line": "#1f2f40", "dark": "#35536b", "middle": "#5688a0", "light": "#b5dbe0" },
+    "iron": { "line": "#1d1e26", "dark": "#40444f", "middle": "#666d7a", "light": "#99a2ae" }
+  }
+}

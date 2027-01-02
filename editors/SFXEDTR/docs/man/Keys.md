@@ -47,12 +47,6 @@ These keys count only in one place. Go there with the Tab key first.
 - Drag the lines between the areas to make one of them larger. A double-click on a line brings back the first size.
 - Turn the wheel to scroll. A bar at the right edge of an area shows that there is more.
 
-## A page for trying
-
-**Try the controls** at the top has every kind of button, slider and field that the editor uses. Nothing on it is kept, and nothing can break.
-
-![The page Try the controls with buttons, sliders, colors, fields and lists](Try-the-Controls.png)
-
 ***
 
 ❰ [Back to the manual](README.md)

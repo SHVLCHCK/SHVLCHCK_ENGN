@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/cartoon/surfaces.schema.json",
+  "formatVersion": 1,
+  "size": 256,
+  "earth": {},
+  "walls": {
+    "pillar": { "seed": 9, "rows": 6, "stonesInARow": 4, "gap": 0.12, "gapColor": "#241c22", "stones": ["#66575c", "#72626a", "#5c4e55"], "edges": 0.3 }
+  },
+  "panels": {}
+}

@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.ActionRoguelite.Tests.Fights;
@@ -151,7 +151,7 @@ public sealed class UpgradeMathTests
         static int Count(params (string, int)[] upgrades)
         {
             RoomVisit visit = Begin(upgrades);
-            visit.Enemies.Drop(RoomVisit.Brick, visit.Heroine.Middle + new Vector2(4f, 0f));
+            visit.Enemies.Drop(RoomVisit.Brick, visit.Heroine.Center + new Vector2(4f, 0f));
             visit.Wait(120);
             return visit.BrickCount;
         }

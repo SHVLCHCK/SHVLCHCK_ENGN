@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Rubble",
+  "about": "A low heap of earth and stones that lies flat on the ground.",
+  "kind": "thing",
+  "themes": ["burrow", "farm"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 40, "height": 40 },
+  "game": "TurnedEarth",
+  "recipe": "things"
+}

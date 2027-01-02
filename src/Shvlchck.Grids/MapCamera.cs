@@ -1,5 +1,5 @@
-// 261228_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -50,10 +50,10 @@ public sealed class MapCamera
 
     /// <summary>Moves the view. Call it once in every step.</summary>
     /// <param name="input">What moves it.</param>
-    /// <param name="seconds">How long the step is, such as <c>time.StepSeconds</c>.</param>
-    public void Step(in MapCameraInput input, float seconds)
+    /// <param name="stepSeconds">How long the step is, such as <c>time.StepSeconds</c>.</param>
+    public void Step(in MapCameraInput input, float stepSeconds)
     {
-        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
+        NumberCheck.ThrowIfBelowZero(stepSeconds, nameof(stepSeconds));
         NumberCheck.ThrowIfNotFinite(input.Steering, nameof(input.Steering));
         previousCenter = center;
         Vector2 steering = Vector2.Clamp(input.Steering + FindPushOfMouse(input), -Vector2.One, Vector2.One);
@@ -61,9 +61,9 @@ public sealed class MapCamera
         // Two directions at once must not be faster than one.
         Vector2 wantedSpeed = (steering.Length() > 1f ? Vector2.Normalize(steering) : steering) * settings.TilesPerSecond;
         speed = settings.SecondsToFullSpeed > 0f
-            ? MoveTowards(speed, wantedSpeed, settings.TilesPerSecond / settings.SecondsToFullSpeed * seconds)
+            ? MoveTowards(speed, wantedSpeed, settings.TilesPerSecond / settings.SecondsToFullSpeed * stepSeconds)
             : wantedSpeed;
-        center += speed * seconds;
+        center += speed * stepSeconds;
 
         isGoingToTile = steering == Vector2.Zero && (isGoingToTile || input.TileToShow != lastTileToShow);
         lastTileToShow = input.TileToShow;
@@ -71,7 +71,7 @@ public sealed class MapCamera
         if (isGoingToTile && input.TileToShow is GridPlace tile)
         {
             Vector2 goal = input.IsTileInMiddle ? GetMiddle(tile) : FindCenterThatShows(tile, input.ScreenSize);
-            center = MoveTowards(center, goal, settings.TilesPerSecondToTile * seconds);
+            center = MoveTowards(center, goal, settings.TilesPerSecondToTile * stepSeconds);
         }
 
         center = KeepOnMap(center, camera.GetViewSize(input.ScreenSize));

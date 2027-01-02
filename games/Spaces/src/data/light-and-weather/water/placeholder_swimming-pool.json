@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Swimming pool",
+  "about": "Bright blue water over tiles, which bend with every ripple.",
+  "theme": "water",
+  "group": "Lake",
+  "tags": ["pool", "tiles", "blue", "clear", "summer", "bath"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "pool",
+  "colors": { "water": "#0f8fc0" },
+  "controls": [
+    { "name": "Clear", "about": "How far one sees into the water. Less is a deeper blue.", "changes": ["water.clearDistance"] },
+    { "name": "Movement", "about": "How steep the ripples are, and how fast they run.", "changes": ["water.rippleStrength", "water.rippleSpeed"] },
+    { "name": "Bending", "about": "How much the ripples bend the tiles.", "changes": ["water.bending"] },
+    { "name": "Glitter", "about": "How strongly the sun glitters on the water.", "changes": ["water.glitter"] }
+  ],
+  "water": {
+    "deepColor": "water", "clearDistance": 3, "mirrorSize": 0.5,
+    "rippleStrength": 0.3, "rippleSize": 0.6, "rippleSpeed": 0.6, "gusts": 0.35, "gustSize": 3,
+    "bending": 0.8, "glitter": 0.8, "shoreDepth": 0.02, "lightPatterns": 0.7, "ringSpeed": 1.3, "ringHalfSeconds": 2
+  }
+}

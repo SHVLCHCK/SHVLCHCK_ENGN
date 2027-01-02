@@ -1,5 +1,5 @@
-// 261230_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -88,7 +88,7 @@ public sealed partial class ManualTests
         string all = string.Concat(pages.Values);
         string[] names =
         [
-            "Library", "Sounds", "Effect", "Scenes", "Try the controls", "Simple", "Parts", "Every number", "Variations",
+            "Library", "Sounds", "Effect", "Scenes", "Simple", "Parts", "Every number", "Variations",
             .. PartKind.All.Select(kind => kind.ShownName),
             .. Enum.GetValues<EffectTheme>().Select(EffectNames.Describe),
         ];
@@ -118,7 +118,8 @@ public sealed partial class ManualTests
     [InlineData("Library/NewEffect.cs")]
     [InlineData("Library/LibraryPage.cs", "… … with ", "Rest the mouse", "Click one")]
     [InlineData("EffectsEditor.cs", "The editor has not", "The program stopped", ", ")]
-    [InlineData("../../../src/Shvlchck.Effects/Files/GameEffects.cs", "Could not write")]
+    [InlineData("../../../src/Shvlchck.Core/Data/GameFolder.cs")]
+    [InlineData("../../../src/Shvlchck.Panels/GameChoice.cs")]
     public void EveryMessageIsExplained(string file, params string[] leftOut)
     {
         string code = File.ReadAllText(Path.Combine(ManualFiles.EditorFolder, "src", file));
@@ -138,7 +139,8 @@ public sealed partial class ManualTests
 
         (_, string result) = Follow(walkthrough);
 
-        Assert.True(File.ReadAllText(walkthrough.ResultFile) == result, $"{page} gives another effect than before. {TakeAgain} Then check its text.");
+        // Git can give the saved file the line endings of Windows.
+        Assert.True(File.ReadAllText(walkthrough.ResultFile).ReplaceLineEndings("\n") == result.ReplaceLineEndings("\n"), $"{page} gives another effect than before. {TakeAgain} Then check its text.");
     }
 
     [Theory]
@@ -180,9 +182,16 @@ public sealed partial class ManualTests
             names.UnionWith(Texts().Matches(File.ReadAllText(file)).Select(text => text.Groups["text"].Value.Split("##")[0]));
         }
 
-        // The field of a color belongs to the engine.
-        string colorField = Path.Combine(ManualFiles.EditorFolder, "..", "..", "src", "Shvlchck.Panels", "ToolScreen.Colors.cs");
-        names.UnionWith(Texts().Matches(File.ReadAllText(colorField)).Select(text => text.Groups["text"].Value.Split("##")[0]));
+        // The themes and styles of the library get their names from the engine.
+        names.UnionWith(Enum.GetValues<EffectTheme>().Select(EffectNames.Describe));
+        names.UnionWith(Enum.GetValues<ArtStyleName>().Select(EffectNames.Describe));
+
+        // The field of a color, the bar at the top and the choice of a game belong to the engine.
+        foreach (string file in new[] { "ToolScreen.Colors.cs", "ToolScreen.Programs.cs", "GameChoice.cs" })
+        {
+            string code = File.ReadAllText(Path.Combine(ManualFiles.EditorFolder, "..", "..", "src", "Shvlchck.Panels", file));
+            names.UnionWith(Texts().Matches(code).Select(text => text.Groups["text"].Value.Split("##")[0]));
+        }
 
         foreach (EffectFile effect in library.Effects.Select(effect => effect.File))
         {

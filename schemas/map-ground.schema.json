@@ -12,13 +12,51 @@
       "description": "The version of this file format. It changes only when older files stop working.",
       "const": 1
     },
+    "groundPieces": {
+      "description": "The file with the pieces of a ground from the library, such as 'pictures/village-ground/village-ground.json'. The marks of its other grounds are their names in it, such as 'path'. With it, leave out every value about a ground or a wall.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "pieces": {
+      "description": "Things that have a file with their pieces, such as those from the library, with their marks of the map. Left out, there are none.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "description": "The file with the pieces of its picture, such as 'pictures/well/well.json'.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "piece": {
+            "description": "The role of the piece in that file, such as 'shut'. Left out, it is the whole picture.",
+            "type": "string"
+          },
+          "fromSide": {
+            "description": "The role of the piece that is drawn instead where a fence goes up and down through it, such as 'gate-side-shut'. Left out, it always looks the same.",
+            "type": "string"
+          },
+          "joins": {
+            "description": "With it, the thing is a fence, whose pieces have the sides as their roles, such as 'up-right'. These are the marks that it joins besides its own, such as the one of a gate. The list can be empty.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
     "groundPicture": {
       "description": "The picture with the grounds and the walls.",
       "type": "string",
       "x-dataFile": ".png"
     },
     "thingPicture": {
-      "description": "The picture with the things.",
+      "description": "The picture with the things. Left out, each of them names its own.",
       "type": "string",
       "x-dataFile": ".png"
     },
@@ -27,6 +65,10 @@
       "type": "integer",
       "minimum": 2,
       "maximum": 256
+    },
+    "isSmooth": {
+      "description": "True for cartoons, which are drawn smooth. Left out, every pixel stays a sharp square, as pixel art needs it.",
+      "type": "boolean"
     },
     "groundTiles": {
       "description": "After how many tiles the pattern of the usual ground repeats.",
@@ -53,6 +95,11 @@
           "description": "The pixels from the upper edge.",
           "type": "integer",
           "minimum": 0
+        },
+        "gap": {
+          "description": "The pixels between two patterns that are beside each other. Left out, there are none.",
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
@@ -72,6 +119,11 @@
         },
         "y": {
           "description": "The pixels from the upper edge.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "gap": {
+          "description": "The pixels between two patterns that are beside each other. Left out, there are none.",
           "type": "integer",
           "minimum": 0
         }
@@ -95,6 +147,11 @@
           "description": "The pixels from the upper edge.",
           "type": "integer",
           "minimum": 0
+        },
+        "gap": {
+          "description": "The pixels between two patterns that are beside each other. Left out, there are none.",
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
@@ -104,7 +161,7 @@
       "additionalProperties": false
     },
     "laidGrounds": {
-      "description": "The other grounds, with their marks of the map. Each has five patterns like the walls.",
+      "description": "The other grounds, with their marks of the map. Each has five patterns like the walls. Left out, there are none.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
@@ -118,6 +175,11 @@
             "description": "The pixels from the upper edge.",
             "type": "integer",
             "minimum": 0
+          },
+          "gap": {
+            "description": "The pixels between two patterns that are beside each other. Left out, there are none.",
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -128,7 +190,7 @@
       }
     },
     "things": {
-      "description": "Trees and other things, with their marks of the map.",
+      "description": "Trees and other things, with their marks of the map. Left out, there are none.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
@@ -174,6 +236,11 @@
             "description": "How many pixels of it are below its tile.",
             "type": "integer",
             "minimum": 0
+          },
+          "tilesWide": {
+            "description": "How many tiles of ground it covers from the left to the right, such as 5 for a house. Its mark is on the first one. Left out, it is 1.",
+            "type": "integer",
+            "minimum": 1
           },
           "isFlat": {
             "description": "Whether it lies flat on the ground, so that nobody is behind it.",
@@ -228,16 +295,7 @@
   },
   "required": [
     "formatVersion",
-    "groundPicture",
-    "thingPicture",
-    "pixelsPerTile",
-    "groundTiles",
-    "patternTiles",
-    "ground",
-    "wallTop",
-    "wallFront",
-    "laidGrounds",
-    "things"
+    "pixelsPerTile"
   ],
   "additionalProperties": false
 }

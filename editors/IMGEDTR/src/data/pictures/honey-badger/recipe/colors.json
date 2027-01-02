@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "tusk": { "line": "#6b5a3c", "dark": "#c7b48c", "middle": "#efe3c4", "light": "#fffaea" },
+    "badgerFur": { "line": "#0f0c14", "dark": "#1e1a24", "middle": "#332e3a", "light": "#544d5c" },
+    "badgerMantle": { "line": "#5c5757", "dark": "#a39c94", "middle": "#d6cfc2", "light": "#f7f2e6" },
+    "badgerNose": { "line": "#0f0c14", "dark": "#241c22", "middle": "#4a3c42", "light": "#8d7a80" },
+    "badgerMouth": { "line": "#3a0f16", "dark": "#7c2330", "middle": "#b13a44", "light": "#e0726e" },
+    "badgerEye": { "line": "#4a1608", "dark": "#b04a12", "middle": "#f08a24", "light": "#ffc14d" }
+  }
+}

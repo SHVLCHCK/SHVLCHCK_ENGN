@@ -22,9 +22,9 @@ Add the `Shvlchck.Dragging` reference from the example. Implement `IDragGame<TTh
 | `FindPlace` | The place under the mouse, even if it refuses the thing, or null for a gap |
 | `CanDrop` | Whether that move is legal. Leave the game unchanged each time it asks |
 
-The mouse position is in screen pixels. Use `Camera.ScreenToWorld` with the current screen size for squares in the world. For a table in 3D, see [CardDragTable.cs](../../games/prototypes/CallASpade/src/CardDragTable.cs).
+The mouse position is in screen pixels. Use `Camera.ScreenToWorld` with the current screen size for squares in the world. For a level table in 3D, `Camera.ScreenToGround` finds the point below the mouse, as [CarryGame.cs](../../tests/Shvlchck.Samples.Tests/Guide/CarryGame.cs) shows. For cards, [the engine finds them](AI-Guide.md#drag-a-card), flat and in 3D.
 
-In [TableLayout](../../games/prototypes/CallASpade/src/Drawing/TableLayout.cs), `Camera.ScreenToGround` finds a point on the table for a hole and a point at carry height for a moving card. Handle a null result when the view misses the plane. Where cards overlap, test the top card first.
+Ask `ScreenToGround` once for the height of the table, to find the place below the mouse, and once for the height at which a thing is carried, to draw it there. Handle a null result when the view misses the plane. Where cards overlap, test the top card first.
 
 ## Read one step
 
@@ -42,7 +42,7 @@ In a bag of several rows, going to the next square one after the other is tiring
 | Member | What the game supplies |
 |---|---|
 | `GetThingAt` | What lies in a place, as a member of `Things`, or null when it is empty |
-| `GetMiddle` | The middle of a place on the picture, in pixels |
+| `GetCenter` | The middle of a place on the picture, in pixels |
 
 Then set `StepsRight` and `StepsUp` to −1, 0 or 1, and leave `StepsToNext` at 0. The keys go to the nearest place in that direction, also into another field of squares beside or below. While nothing is carried, they stop at empty squares too, and `KeyPlace` says where they are. While something is carried, they leave out places that refuse it.
 

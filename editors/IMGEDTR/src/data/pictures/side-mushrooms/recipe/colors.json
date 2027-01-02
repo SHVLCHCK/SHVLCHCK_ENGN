@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../schemas/from-the-side/world-colors.schema.json",
+  "formatVersion": 1,
+  "light": { "x": 0.45, "y": 0.68, "z": 0.57, "lightAbove": 0.86, "darkBelow": 0.35 },
+  "materials": {
+    "petal": { "line": "#8c8aa0", "dark": "#c4c3d3", "middle": "#f1eef0", "light": "#ffffff" },
+    "mushroom": { "line": "#5b2420", "dark": "#96392f", "middle": "#c4533f", "light": "#e08466" }
+  }
+}

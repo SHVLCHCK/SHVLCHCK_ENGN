@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 17,
+  "things": {
+    "whole": {
+      "width": 128,
+      "height": 92,
+      "below": 8,
+      "tilesWide": 3,
+      "tilesDeep": 2,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [6, 0, 58, 7],
+      "layers": [
+        {
+          "material": "wood",
+          "shape": "area",
+          "points": [[-42, 0], [28, 0], [28, 40], [-42, 40]],
+          "pattern": { "kind": "boards", "width": 7, "height": 64, "unevenness": 0.35 }
+        },
+        { "material": "wood", "shape": "area", "points": [[-42, 0], [-38, 0], [-38, 40], [-42, 40]], "tone": "dark" },
+        { "material": "wood", "shape": "area", "points": [[24, 0], [28, 0], [28, 40], [24, 40]], "tone": "dark" },
+        { "material": "wood", "shape": "area", "points": [[-20, 0], [8, 0], [8, 33], [-20, 33]], "tone": "line" },
+        {
+          "material": "wood",
+          "shape": "area",
+          "points": [[-18, 0], [6, 0], [6, 31], [-18, 31]],
+          "pattern": { "kind": "planks", "width": 6, "height": 64, "unevenness": 0.2 }
+        },
+        { "material": "wood", "shape": "line", "points": [[-16, 5], [4, 26]], "thickness": 3, "tone": "light" },
+        { "material": "wood", "shape": "area", "points": [[-18, 4], [6, 4], [6, 7], [-18, 7]], "tone": "light" },
+        { "material": "wood", "shape": "area", "points": [[-18, 25], [6, 25], [6, 28], [-18, 28]], "tone": "light" },
+        { "material": "iron", "shape": "area", "points": [[1, 15], [4, 15], [4, 19], [1, 19]] },
+        { "material": "glass", "shape": "area", "points": [[-35, 16], [-25, 16], [-25, 26], [-35, 26]] },
+        { "material": "wood", "shape": "area", "points": [[-36, 20], [-24, 20], [-24, 22], [-36, 22]] },
+        { "material": "wood", "shape": "area", "points": [[-36, 26], [-24, 26], [-24, 28], [-36, 28]], "tone": "dark" },
+        { "material": "wood", "shape": "area", "points": [[-36, 14], [-24, 14], [-24, 16], [-36, 16]], "tone": "light" },
+        { "material": "wood", "shape": "balls", "points": [[33, 4, 4, 4]], "tone": "dark" },
+        { "material": "wood", "shape": "balls", "points": [[41, 4, 4, 4]], "tone": "dark" },
+        { "material": "wood", "shape": "balls", "points": [[49, 4, 4, 4]], "tone": "dark" },
+        { "material": "wood", "shape": "balls", "points": [[33, 12, 4, 4]], "tone": "dark" },
+        { "material": "wood", "shape": "balls", "points": [[41, 12, 4, 4]], "tone": "dark" },
+        { "material": "wood", "shape": "balls", "points": [[49, 12, 4, 4]], "tone": "dark" },
+        { "material": "wood", "shape": "balls", "points": [[33, 20, 4, 4]], "tone": "dark" },
+        { "material": "wood", "shape": "balls", "points": [[41, 20, 4, 4]], "tone": "dark" },
+        { "material": "wood", "shape": "balls", "points": [[49, 20, 4, 4]], "tone": "dark" },
+        {
+          "material": "wood",
+          "shape": "balls",
+          "points": [
+            [33, 4, 2.6, 2.6],
+            [33, 12, 2.6, 2.6],
+            [33, 20, 2.6, 2.6],
+            [41, 4, 2.6, 2.6],
+            [41, 12, 2.6, 2.6],
+            [41, 20, 2.6, 2.6],
+            [49, 4, 2.6, 2.6],
+            [49, 12, 2.6, 2.6],
+            [49, 20, 2.6, 2.6]
+          ],
+          "tone": "light"
+        },
+        {
+          "material": "oldWood",
+          "shape": "area",
+          "points": [[-50, 36], [36, 36], [36, 80], [-50, 80]],
+          "pattern": { "kind": "boards", "width": 9, "height": 64, "unevenness": 0.2 }
+        },
+        { "material": "oldWood", "shape": "area", "points": [[-50, 36], [36, 36], [36, 39], [-50, 39]], "tone": "dark" },
+        { "material": "oldWood", "shape": "area", "points": [[-50, 50], [36, 50], [36, 52], [-50, 52]], "tone": "dark" },
+        { "material": "oldWood", "shape": "area", "points": [[-50, 66], [36, 66], [36, 68], [-50, 68]], "tone": "dark" },
+        { "material": "wood", "shape": "area", "points": [[6, 54], [23, 58], [20, 70], [3, 66]], "tone": "middle" },
+        { "material": "iron", "shape": "balls", "points": [[7, 57, 1, 1], [20, 60, 1, 1], [18, 68, 1, 1], [5, 64, 1, 1]], "tone": "light" }
+      ]
+    }
+  }
+}

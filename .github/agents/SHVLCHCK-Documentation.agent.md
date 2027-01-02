@@ -6,7 +6,7 @@ description: Rules for an outside assistant such as ChatGPT that brings the docu
   SHVLCHCK Documentation Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261229
+  Last updated: 270101
 -->
 
 # SHVLCHCK Documentation Agent
@@ -45,10 +45,10 @@ Other pages in `docs/` are fine after that.
 
 Leave these alone:
 
-- `docs/dev/Engine-Design.md`, `docs/dev/Inspiration.md`, `docs/dev/makingof/` and `docs/rn/`
+- `docs/dev/Engine-Design.md`, `docs/dev/Plan.md`, `docs/dev/systems/`, `docs/dev/Inspiration.md`, `docs/dev/makingof/` and `docs/rn/`
 - the released sections of `docs/CHANGELOG.md`, unless one is wrong. New lines go under `Unreleased`, as [the changelog agent](Repository-Changelog.md#release-format) says.
 - the version badge in the root `README.md`
-- everything in the folder of the game that is being built at the moment. Finished games are fine, Turned Earth included.
+- everything in the folder of the game that is being built at the moment. Finished games are fine. Those in the archive get no more changes.
 - everything that is not a documentation page, apart from `docs/index.json`, such as code, data, schemas, solution and project files, `AGENTS.md`, `.github/` (apart from [the status documents](#the-status-documents)), and the templates in `tools/`
 
 ## Manuals
@@ -135,7 +135,7 @@ No test checks the links of other pages, so check yours by hand, including the p
 
 - **Do not change any code block**, and keep its `<!-- from ... -->` comment on the line right above it. Each `csharp`, `json` and `xml` block is copied word for word from that file.
 - **Do not add `csharp`, `json`, `xml` or `text` blocks.** The first three need a source file, and every `text` block is run as an input script. A new terminal command goes in an `sh` block, within the limits below.
-- The commands written as `tools/Shvlchck.Cli -- <command>` must be exactly `check`, `export`, `new`, `run`, `setup` and `sounds`, all six and no others.
+- The commands written as `tools/Shvlchck.Cli -- <command>` must be exactly `add`, `check`, `effects`, `export`, `new`, `pictures`, `placeholders`, `run`, `setup`, `sounds` and `swap`, all eleven and no others.
 - Do not write any new `--word` anywhere on the page, not even in prose. Every one must be an option that `help` lists, except `--project`, `--record` and `--play`.
 - The example game is `StarCatch`. Keep that name, and add no game with it.
 - Do not start a line with `<!-- from ` anywhere else.
@@ -154,20 +154,34 @@ To see the commands and options:
 dotnet run --project tools/Shvlchck.Cli -- help
 ```
 
+### docs/man/Engine-Systems.md
+
+`OutsideGamePagesTests.cs`: every library in `src/` has a row that begins with its name in backticks, such as `| `Shvlchck.Cards``.
+
+### The manuals of the editors
+
+`ManualTests.cs` in `tests/Shvlchck.SFXEDTR.Tests/` and `tests/Shvlchck.IMGEDTR.Tests/` compare these manuals with the editors:
+
+- **A word in bold is the name of something on the screen,** written exactly as there. Use bold for nothing else.
+- Every page ends with its link back to the manual, and every picture in the folder is shown once, with a text of more than 15 characters that says what one sees.
+- In the manual of SFXEDTR, each message that the editor can show is explained, and every key is in the table.
+- `Every-Value.md` and `Every-Mistake.md` of SFXEDTR and [Pictures.md](../../docs/man/Pictures.md) of the engine are written by programs. Do not change them. If one is wrong, say so in your report.
+
 ### Pages for games in their own folder
 
 `tests/Shvlchck.Cli.Tests/OutsideGamePagesTests.cs`:
 
 - `docs/man/README.md`, `Command-Line.md`, `AI-Guide.md` and `New-Game-Prompt.md` each contain at least one `--project engine -- <command>`, and every such command exists.
 - In `New-Game-Prompt.md`, the first `text` block is the prompt that people copy. It contains `dotnet run --project tools/Shvlchck.Cli -- new <GameName> "<folder for the game>"`, `docs/man/AI-Guide.md` and `AGENTS.md`. Put no other `text` block above it.
+- The parts `ONLY THE ENGINE'S SYSTEMS:`, `SPECIAL EFFECTS:` and `PICTURES:` of that prompt are compared line by line with the instructions of a new game. Leave them as they are, and say in your report what should change.
 - The same page contains `git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN` and no `github.com/Shovelchick/` address.
 
-### games/prototypes/Starter/docs/
+### games/Starter/docs/
 
-The `new` command copies this folder into every new game and replaces `Starter` with the game's name. `NewCommandTests.cs` and `NewOutsideGameTests.cs` in `tests/Shvlchck.Cli.Tests/` check the copy. A page you add here goes into every new game too, so add one only when the user asks.
+Starter is an example that stays as it is. Since version 27.1.0.17, the `new` command copies `games/Blank/docs/` into every new game, and replaces `Blank` with the game's name. `NewCommandTests.cs` and `NewOutsideGameTests.cs` in `tests/Shvlchck.Cli.Tests/` check the copy. The rules below hold for both folders. A page that you add to Blank goes into every new game too, so add one only when the user asks.
 
 - The manual still begins with the `<div align="center">` block of the picture, as the very first characters. Add no other `<div` or `<img`.
-- Keep the `## Controls` heading, `dotnet run --project games/prototypes/Starter/src` and the words `in the folder of the repository`.
+- Keep the `## Controls` heading, `dotnet run --project games/Starter/src` and the words `in the folder of the repository`.
 - Write `Starter` with a capital S, never `starter`, and in a sentence that still reads well with another name.
 - A relative link that leaves the game must lead to the engine's `docs/` folder, such as `](../../../../../docs/` from `docs/man/`. A link to another page of the manual is just its name. No other link may start with `](..`.
 
@@ -183,7 +197,7 @@ dotnet test --project tests/Shvlchck.Samples.Tests --filter-class Shvlchck.Sampl
 dotnet test --project tests/Shvlchck.Cli.Tests --filter-class Shvlchck.Cli.Tests.GuideCommandTests Shvlchck.Cli.Tests.CommandLinePageTests Shvlchck.Cli.Tests.OutsideGamePagesTests
 ```
 
-After a change in `games/prototypes/Starter/docs/`, run this too:
+After a change in `games/Starter/docs/`, run this too:
 
 ```sh
 dotnet test --project tests/Shvlchck.Cli.Tests --filter-class Shvlchck.Cli.Tests.NewCommandTests Shvlchck.Cli.Tests.NewOutsideGameTests

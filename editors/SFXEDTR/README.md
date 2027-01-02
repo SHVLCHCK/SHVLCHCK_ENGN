@@ -16,4 +16,4 @@ Make special effects for games: fire, smoke, explosions, fireworks, swings, shot
 
 - [Manual](docs/man/README.md)
 - [Source code](src)
-- [Releases](release)
+- [Releases](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases)

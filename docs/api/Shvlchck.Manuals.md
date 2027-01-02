@@ -28,6 +28,8 @@ The manual of a program, for a page inside it. Every manual is written once, as 
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 manual = GameManual.Open(data);
 ```

@@ -1,0 +1,147 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "physics/balls-and-platforms",
+      "selectedPlace": "physics/balls-and-platforms",
+      "selectedState": "built",
+      "topText": "Bring the balls over the gap into the yellow field: 0 of 3",
+      "player.x": "-11",
+      "player.y": "0.5",
+      "player.z": "0",
+      "platform.x": "-1.98",
+      "platform.y": "-0.25",
+      "platform.z": "0",
+      "ballsInGoal": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "W",
+    "state": {
+      "screen": "playing",
+      "space": "physics/balls-and-platforms",
+      "selectedPlace": "physics/balls-and-platforms",
+      "selectedState": "built",
+      "topText": "Bring the balls over the gap into the yellow field: 0 of 3",
+      "player.x": "-11",
+      "player.y": "0.5",
+      "player.z": "-0.38",
+      "platform.x": "-1.31",
+      "platform.y": "-0.25",
+      "platform.z": "0",
+      "ballsInGoal": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "A",
+    "state": {
+      "screen": "playing",
+      "space": "physics/balls-and-platforms",
+      "selectedPlace": "physics/balls-and-platforms",
+      "selectedState": "built",
+      "topText": "Bring the balls over the gap into the yellow field: 0 of 3",
+      "player.x": "-11.39",
+      "player.y": "0.5",
+      "player.z": "-1.56",
+      "platform.x": "0.12",
+      "platform.y": "-0.25",
+      "platform.z": "0",
+      "ballsInGoal": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "S",
+    "state": {
+      "screen": "playing",
+      "space": "physics/balls-and-platforms",
+      "selectedPlace": "physics/balls-and-platforms",
+      "selectedState": "built",
+      "topText": "Bring the balls over the gap into the yellow field: 0 of 3",
+      "player.x": "-12.46",
+      "player.y": "0.5",
+      "player.z": "-2.26",
+      "platform.x": "1.52",
+      "platform.y": "-0.25",
+      "platform.z": "0",
+      "ballsInGoal": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "D",
+    "state": {
+      "screen": "playing",
+      "space": "physics/balls-and-platforms",
+      "selectedPlace": "physics/balls-and-platforms",
+      "selectedState": "built",
+      "topText": "Bring the balls over the gap into the yellow field: 0 of 3",
+      "player.x": "-11.94",
+      "player.y": "0.5",
+      "player.z": "-2.11",
+      "platform.x": "2.4",
+      "platform.y": "-0.25",
+      "platform.z": "0",
+      "ballsInGoal": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "physics/balls-and-platforms",
+      "selectedPlace": "physics/balls-and-platforms",
+      "selectedState": "built",
+      "topText": "Bring the balls over the gap into the yellow field: 0 of 3",
+      "player.x": "-11",
+      "player.y": "0.5",
+      "player.z": "0",
+      "platform.x": "2.5",
+      "platform.y": "-0.25",
+      "platform.z": "0",
+      "ballsInGoal": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "physics/balls-and-platforms",
+      "selectedPlace": "physics/balls-and-platforms",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Bring the balls over the gap into the yellow field: 0 of 3",
+      "player.x": "-11",
+      "player.y": "0.5",
+      "player.z": "0",
+      "platform.x": "2.5",
+      "platform.y": "-0.25",
+      "platform.z": "0",
+      "ballsInGoal": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "physics/balls-and-platforms",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

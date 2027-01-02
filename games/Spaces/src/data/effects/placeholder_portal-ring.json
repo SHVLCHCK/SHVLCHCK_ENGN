@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Portal ring",
+  "about": "An upright ring of violet fire, in which a deep whirl turns.",
+  "theme": "magicAndEnergy",
+  "group": "Portals",
+  "tags": ["portal", "door", "gate", "teleport", "whirl", "ring", "violet"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 3.1,
+  "colors": { "deep": "#3c1a8c", "violet": "#a45cff", "pale": "#f2dcff" },
+  "controls": [
+    { "name": "Size", "about": "How large it is.", "most": 1.6, "changes": ["whirl.size", "rim.size", "pool.size"] },
+    { "name": "Whirl", "about": "How fast it turns inside.", "most": 4, "changes": ["whirl.turnDegrees"] },
+    { "name": "Fire", "about": "How much fire is on its edge.", "most": 1.6, "changes": ["rim.shine", "rim.fill", "embers.perSecond"] },
+    { "name": "Bending", "about": "How much it bends the picture around it.", "most": 3, "changes": ["bend.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "whirl", "kind": "shape", "form": "painted", "up": 1.45, "color": "deep", "hotColor": "violet", "size": 1.95,
+      "heightForWidth": 1.35, "pattern": "spiral", "secondPattern": "clouds", "mix": "bends", "mask": "disk", "repeat": 4,
+      "secondRepeat": 1.5, "fill": 0.75, "turnDegrees": -70, "growSeconds": 0.6, "grows": "outward", "shine": 1.2
+    },
+    {
+      "id": "rim", "kind": "shape", "form": "painted", "up": 1.45, "color": "violet", "hotColor": "pale", "size": 2.35,
+      "heightForWidth": 1.28, "pattern": "waves", "secondPattern": "flames", "mix": "either", "mask": "ring", "ringWidth": 0.24,
+      "repeat": 3, "secondRepeat": 2.4, "flowUp": 0.8, "wobble": 0.4, "fill": 0.35, "turnDegrees": 40, "growSeconds": 0.5,
+      "grows": "around", "shine": 2, "halo": 0.35
+    },
+    { "id": "pool", "kind": "shape", "form": "glow", "color": "violet", "size": 2.4, "opacity": 0.5, "liesOnGround": true, "shine": 1.2 },
+    {
+      "id": "embers", "kind": "particles", "picture": "glow", "up": 1.45, "color": "pale", "endColor": "violet", "perSecond": 22,
+      "life": [0.5, 1.1], "size": ["shrink", 0.05, 0.11], "spread": 1.05, "hollow": 0.7, "spreadUp": [-1.2, 1.2],
+      "outwardSpeed": [0.2, 0.7], "rising": [0.2, 0.8], "shine": 2.4, "halo": 0.4
+    },
+    { "id": "bend", "kind": "bend", "form": "ring", "up": 1.45, "strength": 0.08, "size": 3, "heightForWidth": 1.25, "ringWidth": 0.35 },
+    { "id": "light", "kind": "lamp", "up": 1.2, "color": "violet", "strength": 2.2, "reach": 5.5, "flicker": 0.2 },
+    {
+      "id": "close", "kind": "shape", "form": "glow", "startAfter": "whirl", "up": 1.45, "color": "violet", "hotColor": "pale",
+      "size": ["shrink", 1.6], "seconds": 0.3, "shine": 2, "halo": 0.4
+    },
+    { "id": "open", "kind": "sound", "file": "sounds/placeholder_portal-open.wav", "volume": 0.8 },
+    { "id": "hum", "kind": "sound", "file": "sounds/placeholder_portal-hum.wav", "start": 0.4, "volume": 0.4, "repeatAfter": 2 }
+  ]
+}

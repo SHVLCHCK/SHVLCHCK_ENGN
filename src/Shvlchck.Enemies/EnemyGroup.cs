@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -307,7 +307,7 @@ public sealed class EnemyGroup
 
         foreach (WayFinder wayFinder in wayFinders.Values)
         {
-            wayFinder.SetGoal(goal.Middle);
+            wayFinder.SetGoal(goal.Center);
         }
 
         waysHome.BeginStep();
@@ -403,7 +403,7 @@ public sealed class EnemyGroup
             wayFinders.Add(box, ways);
         }
 
-        ways.SetGoal(hero.Middle);
+        ways.SetGoal(hero.Center);
         Vector2 middle = feet + new Vector2(0f, settings.Box.TilesHigh / 2f);
         return ways.CountTilesLeft(middle - new Vector2(0f, box.TilesHigh / 2f)) != WayFinder.NoWay;
     }
@@ -531,7 +531,7 @@ public sealed class EnemyGroup
     {
         if (enemy.Settings.Leaves is EnemyLeaves leaves && random.NextBool(leaves.Chance))
         {
-            things.Drop(leaves.Thing, file.GetThing(leaves.Thing), enemy.Fighter.Middle);
+            things.Drop(leaves.Thing, file.GetThing(leaves.Thing), enemy.Fighter.Center);
         }
 
         if (enemy.Settings.SplitsInto is EnemySplit split)
@@ -584,7 +584,7 @@ public sealed class EnemyGroup
         }
 
         int left = Math.Min(call.Count, call.MostAlive - alive);
-        Vector2 middle = caller.Fighter.Middle;
+        Vector2 middle = caller.Fighter.Center;
         BoxSize box = file.GetEnemy(call.Enemy).Box;
         float besideBody = (MathF.Max(caller.Fighter.Body.X, caller.Fighter.Body.Y) + MathF.Max(box.TilesWide, box.TilesHigh)) / 2f;
 
@@ -652,7 +652,7 @@ public sealed class EnemyGroup
         if (enemy.SeesGoal)
         {
             enemy.NextFeet = goal.Feet;
-            fighter.TilesFromGoal = Lengths.Get(goal.Middle - fighter.Middle);
+            fighter.TilesFromGoal = Lengths.Get(goal.Center - fighter.Center);
         }
     }
 

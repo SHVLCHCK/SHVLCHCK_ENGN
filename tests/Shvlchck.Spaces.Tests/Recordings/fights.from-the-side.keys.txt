@@ -1,0 +1,11 @@
+# Shots, the sword and a jump over the red blocks, and then the player is hit from above.
+press arrow
+wait 40 steps
+press fireball
+wait 60 steps
+hold move-right for 60 steps
+press sword
+wait 30 steps
+hold move-right and jump for 30 steps
+hold move-right for 100 steps
+wait 200 steps

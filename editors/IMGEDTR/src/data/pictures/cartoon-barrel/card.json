@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon barrel",
+  "about": "A wooden barrel with a lid and two iron hoops.",
+  "kind": "thing",
+  "themes": ["village", "farm", "cellar"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 134, "height": 144 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

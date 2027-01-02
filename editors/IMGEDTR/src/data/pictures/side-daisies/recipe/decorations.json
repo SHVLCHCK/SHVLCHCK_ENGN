@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../schemas/from-the-side/decorations.schema.json",
+  "formatVersion": 1,
+  "seed": 4,
+  "decorations": {
+    "whole": {
+      "width": 20,
+      "height": 20,
+      "inGround": 4,
+      "hangs": false,
+      "tilesWide": 1,
+      "tilesHigh": 1,
+      "hasLine": false,
+      "layers": [
+        { "material": "stem", "shape": "line", "tone": "middle", "thickness": 1, "points": [[-4.5, -4], [-4.5, 9]] },
+        { "material": "stem", "shape": "line", "tone": "dark", "thickness": 1, "points": [[3.5, -4], [3.5, 5]] },
+        {
+          "material": "petal",
+          "shape": "pixels",
+          "tone": "middle",
+          "points": [[-6, 11], [-4, 11], [-5, 12], [-5, 10], [2, 7], [4, 7], [3, 8], [3, 6]]
+        },
+        { "material": "petal", "shape": "pixels", "tone": "dark", "points": [[-6, 10], [-4, 10], [2, 6], [4, 6]] },
+        { "material": "petal", "shape": "pixels", "tone": "light", "points": [[-6, 12], [-4, 12], [2, 8], [4, 8]] },
+        { "material": "pollen", "shape": "pixels", "tone": "middle", "points": [[-5, 11], [3, 7]] }
+      ]
+    }
+  }
+}

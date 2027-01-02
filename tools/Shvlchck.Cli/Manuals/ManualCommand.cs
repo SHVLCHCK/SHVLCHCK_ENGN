@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Cli.Setup;
 using Shvlchck.Manuals;
 
@@ -19,6 +19,9 @@ internal sealed class ManualCommand(TextWriter output, TextWriter errors)
         {
             string folder = Path.Combine(Path.GetDirectoryName(manual.Folder)!, ManualBook.PagesFolderName);
             IReadOnlyList<WebPage> pages = ManualBook.CreatePages(manual, workplace, folder, notes);
+
+            // The start page links only to manuals with this folder, so a new one needs it first.
+            Directory.CreateDirectory(folder);
             string? startPage = File.Exists(Path.Combine(workplace.EngineFolder, StartPage.TextsPath)) && workplace.OutsideGameFolder is null
                 ? StartPage.Create(workplace.EngineFolder)
                 : null;

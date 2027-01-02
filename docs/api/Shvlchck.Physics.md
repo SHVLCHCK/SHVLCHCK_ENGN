@@ -54,9 +54,11 @@ The scalar setters reject out-of-range or nonfinite numbers with `ArgumentOutOfR
 | `void Add(Body body)` | Adds an object to the rigid body simulation. |
 | `void Add(Area area)` | Adds a region that observes balls. |
 | `LineHit? LookAlong(Vector3 start, Vector3 direction, float distance)` | Finds the nearest front-facing surface within `distance` units. Includes moving and fixed surfaces. Starts at `start` and normalizes `direction`. Balls and bodies are ignored. Returns null for a miss. Nonfinite start or direction and zero direction throw `ArgumentException`. Nonpositive or nonfinite distance throws `ArgumentOutOfRangeException`. |
-| `void Step(float seconds)` | Advances time and refreshes contacts and area events. Pass the same positive duration each step. A nonpositive or nonfinite duration throws `ArgumentOutOfRangeException`. |
+| `void Step(float stepSeconds)` | Advances time and refreshes contacts and area events. Pass the same positive duration each step. A nonpositive or nonfinite duration throws `ArgumentOutOfRangeException`. |
 
 All `Add` overloads throw `ArgumentNullException` for null and `ArgumentException` if the object was already added to the same world. The ball and rigid body simulations have separate collision pairs.
+
+*Not compiled.*
 
 ```csharp
 PhysicsWorld world = new() { Gravity = new Vector3(0f, -20f, 0f) };
@@ -85,6 +87,8 @@ Construct `Ball(float radius, float highestSpeed)` and add it to a world. Radius
 Nonfinite vectors supplied to the setters or placement throw `ArgumentException`. Setting velocity can exceed the limit until the world steps.
 
 [Ball example in the guide](../man/AI-Guide.md#a-ball-on-a-floor-with-a-slope)
+
+*Not compiled.*
 
 ```csharp
 Ball ball = new(radius: 0.5f, highestSpeed: 30f);
@@ -118,6 +122,8 @@ Null shape or bars throw `ArgumentNullException`. Missing collision spheres or n
 
 [Body example in the guide](../man/AI-Guide.md#a-body-and-a-look-along-a-line)
 
+*Not compiled.*
+
 ```csharp
 Body body = new(shape, highestSpeed: 20f);
 body.PlaceAt(position, Quaternion.Identity);
@@ -139,6 +145,8 @@ Create it with an initializer for the `Body` constructor. Required fields have n
 | `IReadOnlyList<BodyBar> Bars` | Optional bars for body collisions. Defaults to an empty list, which uses spheres instead. |
 | `float Roughness` | Nonnegative finite multiplier on fixed-surface friction. Defaults to 1. |
 | `float Springiness` | Multiplier on fixed-surface bounciness, from 0 to 1. Defaults to 1. |
+
+*Not compiled.*
 
 ```csharp
 BodyShape shape = new()
@@ -171,6 +179,8 @@ Create an empty builder with `SurfaceBuilder()`. Add triangles counterclockwise 
 
 `Surface Build(float kickSpeed = 0f)` returns a surface from the triangles collected so far. Kick speed is a nonnegative finite bumper speed in world units per second. A positive value pushes a striking ball away, and zero uses normal bounce. Invalid kick speed throws `ArgumentOutOfRangeException`. Building leaves the collected triangles in the builder.
 
+*Not compiled.*
+
 ```csharp
 SurfaceBuilder builder = new();
 builder.AddTriangle(new Vector3(-5f, 0f, 0f), new Vector3(0f, 0f, 5f), new Vector3(5f, 0f, 0f), material);
@@ -195,6 +205,8 @@ Create a material with an initializer or read it from game data. All three init-
 | `float RollingResistance` | Slows rolling and determines the slope on which a ball can stay put. The file range is 0 to 1. The builder accepts any finite nonnegative value. |
 | `float Bounciness` | The share of speed retained when bouncing, from 0 to 1. |
 
+*Not compiled.*
+
 ```csharp
 SurfaceMaterial material = new() { Friction = 0.6f, RollingResistance = 0.05f, Bounciness = 0.1f };
 ```
@@ -216,6 +228,8 @@ Construct `MovingSurface(Surface shape, Vector3 position)` and add it to one wor
 
 [Platform example in the guide](../man/AI-Guide.md#pushes-a-moving-platform-and-an-area)
 
+*Not compiled.*
+
 ```csharp
 MovingSurface platform = new(shape, position);
 world.Add(platform);
@@ -230,6 +244,8 @@ world.Step(stepSeconds);
 Construct `Area(Vector3 corner, Vector3 oppositeCorner)` using two opposite corners in world units, and add it to the world. The axes of the box follow the world axes. The constructor arranges the bounds independently along each axis. Nonfinite corners throw `ArgumentException`. The center of a ball counts as inside even on a boundary.
 
 `IReadOnlyList<Ball> BallsInside { get; }` is the live list of balls inside after the most recent step, in entry order. An actual move can report both entry and exit in one step. A teleport is evaluated at the new position when the world steps.
+
+*Not compiled.*
 
 ```csharp
 Area goal = new(lowerCorner, upperCorner);
@@ -260,6 +276,8 @@ Get it from `Ball.Contacts` or `Body.Contacts`. The constructor and deconstructi
 | `Ball? OtherBall` | Other ball, or null. |
 | `Body? OtherBody = null` | Other body, or null. The constructor defaults it to null. |
 
+*Not compiled.*
+
 ```csharp
 bool touchedFloor = ball.Contacts.Any(contact => contact.Surface == floor);
 ```
@@ -278,6 +296,8 @@ Get a nullable result from `PhysicsWorld.LookAlong`. The constructor and deconst
 | `SurfaceMaterial Material` | Material of the hit triangle. |
 | `Surface Surface` | Geometry hit by the query. |
 | `MovingSurface? MovingSurface` | Platform carrying the geometry, or null for fixed geometry. |
+
+*Not compiled.*
 
 ```csharp
 LineHit? ground = world.LookAlong(position, -Vector3.UnitY, distance: 5f);

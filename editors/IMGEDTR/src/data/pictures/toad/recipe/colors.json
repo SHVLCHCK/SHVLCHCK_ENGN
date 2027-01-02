@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "toadSkin": { "line": "#17263a", "dark": "#33527a", "middle": "#4d78a6", "light": "#82afd2" },
+    "toadSpot": { "line": "#1d2a55", "dark": "#3d3f86", "middle": "#6660b4", "light": "#9a93dc" },
+    "toadThroat": { "line": "#6d5a2a", "dark": "#c0a552", "middle": "#e8d684", "light": "#fbf2b8" },
+    "toadEye": { "line": "#6a4a10", "dark": "#d2a02c", "middle": "#ffd84f", "light": "#fff0a0" },
+    "toadMouth": { "line": "#180a1c", "dark": "#5b2a66", "middle": "#7c3a86", "light": "#a45aae" }
+  }
+}

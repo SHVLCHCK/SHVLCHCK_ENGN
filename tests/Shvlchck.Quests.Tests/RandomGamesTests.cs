@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -16,14 +16,14 @@ public sealed class RandomGamesTests
     public void TheCheckSaysCorrectlyWhetherAGameCanBeFinished()
     {
         using TemporaryFolder folder = new();
-        QuestRules quests = LoadQuests(folder);
+        QuestsFile quests = LoadQuests(folder);
         int passed = 0;
         int stuck = 0;
 
         for (int seed = 0; seed < Games; seed++)
         {
             SmallGame game = SmallGame.Create(new Random(seed));
-            FindsRules finds = LoadFinds(folder, game);
+            FindsFile finds = LoadFinds(folder, game);
             FindsCheckResult result = Check(finds, quests, game);
             (bool doesEveryOrderFinish, HashSet<string> everOpened) = TryEveryOrder(finds, quests, game);
             bool isAllRight = doesEveryOrderFinish && game.Openables.All(everOpened.Contains);
@@ -46,14 +46,14 @@ public sealed class RandomGamesTests
     {
         using TemporaryFolder folder = new();
         using TemporaryFolder playerFolder = new();
-        QuestRules quests = LoadQuests(folder);
+        QuestsFile quests = LoadQuests(folder);
         SaveSlots slots = new(PlayerFiles.InFolder(playerFolder.FullPath), count: 1);
 
         for (int seed = 0; seed < 100; seed++)
         {
             Random random = new(seed);
             SmallGame game = SmallGame.Create(random);
-            FindsRules finds = LoadFinds(folder, game);
+            FindsFile finds = LoadFinds(folder, game);
             SmallGame.Player player = new(finds, quests, game, new GameMemory());
 
             while (player.FindOpenable() is { Count: > 0 } openable)
@@ -75,19 +75,19 @@ public sealed class RandomGamesTests
         }
     }
 
-    private static QuestRules LoadQuests(TemporaryFolder folder)
+    private static QuestsFile LoadQuests(TemporaryFolder folder)
     {
         File.WriteAllText(folder.PathTo("quests.json"), SmallGame.QuestsContents);
-        return QuestRules.Load(GameData.OpenFolder(folder.FullPath), "quests.json");
+        return QuestsFile.Load(GameData.OpenFolder(folder.FullPath), "quests.json");
     }
 
-    private static FindsRules LoadFinds(TemporaryFolder folder, SmallGame game)
+    private static FindsFile LoadFinds(TemporaryFolder folder, SmallGame game)
     {
         File.WriteAllText(folder.PathTo("finds.json"), game.WriteFinds());
-        return FindsRules.Load(GameData.OpenFolder(folder.FullPath), "finds.json");
+        return FindsFile.Load(GameData.OpenFolder(folder.FullPath), "finds.json");
     }
 
-    private static FindsCheckResult Check(FindsRules finds, QuestRules quests, SmallGame game)
+    private static FindsCheckResult Check(FindsFile finds, QuestsFile quests, SmallGame game)
     {
         return FindsCheck.Walk(finds, new FindsWorld(game.CreateAreas(), new MarkInArea("room-0", "arrival"))
         {
@@ -98,7 +98,7 @@ public sealed class RandomGamesTests
 
     /// <summary>Plays every order in which things can be opened.</summary>
     private static (bool DoesEveryOrderFinish, HashSet<string> EverOpened) TryEveryOrder(
-        FindsRules finds, QuestRules quests, SmallGame game)
+        FindsFile finds, QuestsFile quests, SmallGame game)
     {
         HashSet<string> seen = [];
         HashSet<string> everOpened = [];

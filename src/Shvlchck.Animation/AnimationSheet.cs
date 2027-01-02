@@ -1,5 +1,6 @@
-// 261230_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -32,6 +33,12 @@ public sealed class AnimationSheet
     /// games never need this.
     /// </summary>
     public Image Picture { get; }
+
+    /// <summary>Gets how many pixels of the picture are as wide as one unit of the world.</summary>
+    public float PixelsPerUnit => Entry.PixelsPerUnit;
+
+    /// <summary>Gets the point in every frame that stands on the place in the world, such as between the feet, in pixels from its top left corner.</summary>
+    public Vector2 Origin => new(Entry.Frame.OriginX, Entry.Frame.OriginY);
 
     internal static DataFormat<AnimationSheetEntry> Format { get; } = new(
         "animations", version: 1, "The animations of one picture.", AnimationJson.Default.AnimationSheetEntry);
@@ -68,6 +75,19 @@ public sealed class AnimationSheet
                 ? new AnimationSheet(entry, picture)
                 : throw new ShvlchckException(AnimationErrorCodes.WrongAnimations, $"{fileName}: {mistake}");
         });
+    }
+
+    /// <summary>Gives the part of <see cref="Picture"/> that is one frame.</summary>
+    /// <param name="cell">The place of the frame, such as <see cref="AnimationPlayer.Cell"/>. 0 is at the top left, and they go on row by row.</param>
+    /// <returns>The part, in pixels.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the picture has no such place.</exception>
+    public PixelRegion GetFrame(int cell)
+    {
+        FrameEntry frame = Entry.Frame;
+        int columns = Picture.Width / frame.Width;
+        ArgumentOutOfRangeException.ThrowIfNegative(cell);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell, columns * (Picture.Height / frame.Height));
+        return new PixelRegion(cell % columns * frame.Width, cell / columns * frame.Height, frame.Width, frame.Height);
     }
 
     /// <summary>Says whether there is an animation with a name.</summary>

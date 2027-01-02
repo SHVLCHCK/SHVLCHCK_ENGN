@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Fights;
@@ -71,6 +71,15 @@ public sealed record MovesFile
         return Moves.TryGetValue(name, out IReadOnlyList<MovePart>? parts)
             ? parts
             : throw new ArgumentException($"There is no move '{name}'. The moves are {ListNames(Moves.Keys)}.", nameof(name));
+    }
+
+    /// <summary>Says how long a move takes, from its first part to the end of its last one.</summary>
+    /// <param name="name">The name of the move.</param>
+    /// <returns>The time in seconds.</returns>
+    /// <exception cref="ArgumentException">Thrown when there is no such move. The message lists those that there are.</exception>
+    public float GetSeconds(string name)
+    {
+        return GetMove(name).Sum(part => part.Seconds);
     }
 
     /// <summary>Finds a move that only works in a fight that is seen from the side, or gives null.</summary>

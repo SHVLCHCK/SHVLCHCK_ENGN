@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.1, "tilesPerSecond": 2.5 },
+  "things": { "heart": { "fliesWithinTiles": 1.5, "tilesPerSecond": 8, "seconds": 15 } },
+  "enemies": {
+    "rat": {
+      "health": 2,
+      "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+      "goes": { "kind": "walk", "tilesPerSecond": 3, "secondsToFullSpeed": 0.1 },
+      "waitsAtTiles": 2,
+      "attacks": [{ "move": "leap", "withinTiles": 2.1 }],
+      "secondsBetweenAttacks": { "least": 0.4, "most": 1.2 },
+      "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+      "beatenSeconds": 0.4,
+      "leaves": { "thing": "heart", "chance": 1 }
+    },
+    "toad": {
+      "health": 2,
+      "box": { "tilesWide": 0.75, "tilesHigh": 0.45 },
+      "goes": { "kind": "walk", "tilesPerSecond": 1.8, "secondsToFullSpeed": 0.15 },
+      "waitsAtTiles": 4,
+      "attacks": [{ "move": "spit", "withinTiles": 6 }],
+      "secondsBetweenAttacks": { "least": 1, "most": 2 },
+      "whenHit": { "dazedSeconds": 0.5, "stopsMove": true },
+      "beatenSeconds": 0.4
+    },
+    "old-boar": {
+      "box": { "tilesWide": 0.95, "tilesHigh": 0.6 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2, "secondsToFullSpeed": 0.25 },
+      "waitsAtTiles": 4,
+      "whenHit": { "dazedSeconds": 0, "stopsMove": false },
+      "beatenSeconds": 1,
+      "stages": [
+        { "health": 4, "moves": ["charge"], "secondsBetweenMoves": 1.6 },
+        { "health": 5, "moves": ["charge"], "secondsBetweenMoves": 1, "tempo": 1.25 }
+      ]
+    }
+  }
+}

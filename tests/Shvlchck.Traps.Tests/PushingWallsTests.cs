@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.TileMaps;
@@ -8,14 +8,14 @@ namespace Shvlchck.Traps.Tests;
 /// <summary>The walls alone, in a plain room of 16 by 6 tiles.</summary>
 public sealed class PushingWallsTests
 {
-    private const float SecondsPerStep = 1f / 60f;
+    private const int StepsPerSecond = 60;
 
     private static readonly PushingWallSettings Settings = new() { WarnSeconds = 0.5f, Tiles = 3, TilesPerSecond = 2f, StaysSeconds = 1f, TilesPerSecondBack = 3f };
 
     [Fact]
     public void AWallWarnsComesStaysAndGoesBack()
     {
-        PushingWalls walls = new(Settings, CreateMap(), SecondsPerStep);
+        PushingWalls walls = new(Settings, CreateMap(), StepsPerSecond);
         Assert.True(walls.Begin(walls.Left));
         Assert.False(walls.Begin(walls.Left));
 
@@ -23,7 +23,7 @@ public sealed class PushingWallsTests
 
         for (int step = 0; step < 600; step++)
         {
-            seconds[walls.Left.Phase] = seconds.GetValueOrDefault(walls.Left.Phase) + SecondsPerStep;
+            seconds[walls.Left.Phase] = seconds.GetValueOrDefault(walls.Left.Phase) + (1f / StepsPerSecond);
             Assert.True(walls.Left.Phase != PushingWallPhase.Warns || walls.Left.Front == 0f, "A wall moved while it still warned.");
             walls.Step();
             walls.Settle(hasRoom: true);
@@ -41,7 +41,7 @@ public sealed class PushingWallsTests
     public void TheMapClosesOnlyWhatAWallCoversAndOpensItAgain()
     {
         TileMap map = CreateMap();
-        PushingWalls walls = new(Settings, map, SecondsPerStep);
+        PushingWalls walls = new(Settings, map, StepsPerSecond);
         walls.Begin(walls.Right);
 
         for (int step = 0; step < 600; step++)
@@ -61,7 +61,7 @@ public sealed class PushingWallsTests
     [Fact]
     public void WhoeverIsInTheWayIsPushedInFrontOfTheWall()
     {
-        PushingWalls walls = new(Settings, CreateMap(), SecondsPerStep);
+        PushingWalls walls = new(Settings, CreateMap(), StepsPerSecond);
         walls.Begin(walls.Left);
         walls.Begin(walls.Right);
         float left = 1.4f;
@@ -84,7 +84,7 @@ public sealed class PushingWallsTests
     [Fact]
     public void AWallWaitsWhileSomebodyHasNoRoom()
     {
-        PushingWalls walls = new(Settings, CreateMap(), SecondsPerStep);
+        PushingWalls walls = new(Settings, CreateMap(), StepsPerSecond);
         walls.Begin(walls.Left);
 
         for (int step = 0; step < 300; step++)
@@ -99,7 +99,7 @@ public sealed class PushingWallsTests
     [Fact]
     public void NobodySeesThroughAWall()
     {
-        PushingWalls walls = new(Settings, CreateMap(), SecondsPerStep);
+        PushingWalls walls = new(Settings, CreateMap(), StepsPerSecond);
         Assert.True(walls.IsLineFree(new Vector2(1.2f, 2f), new Vector2(9f, 2f)));
         walls.Begin(walls.Left);
 
@@ -116,7 +116,7 @@ public sealed class PushingWallsTests
     [Fact]
     public void AFightThatEndsSendsTheWallsBack()
     {
-        PushingWalls walls = new(Settings, CreateMap(), SecondsPerStep);
+        PushingWalls walls = new(Settings, CreateMap(), StepsPerSecond);
         walls.Begin(walls.Left);
 
         for (int step = 0; step < 90; step++)

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
@@ -34,7 +34,7 @@ public sealed class MissingPictureTests
         using HeadlessGame<ShelfProgram> shelf = HeadlessGame.Start(start => new ShelfProgram(start, services), data: data);
         shelf.Play("wait 1 step");
 
-        Assert.Null(shelf.Game.Cartridges.Cartridges[1].Picture);
+        Assert.Null(shelf.Game.Cartridges.Cartridges[2].Picture);
         Assert.True(shelf.Game.Screen.GiveKeyboardTo("Starter"));
         shelf.Play("press key enter\nwait 1 step");
         Assert.Equal(ShelfPage.NewGame, shelf.Game.Page);

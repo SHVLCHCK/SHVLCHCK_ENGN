@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon heroine",
+  "about": "Our heroine with all movements for fights in 3D rooms. She has five hats, five pairs of boots, a shovel, a pickaxe and two trowels.",
+  "kind": "person",
+  "themes": ["village", "burrow", "fight"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 93, "height": 204 },
+  "game": "ActionRoguelite",
+  "isReserved": true,
+  "recipe": "cartoonFigure",
+  "showsWith": ["own-boots", "shovel"]
+}

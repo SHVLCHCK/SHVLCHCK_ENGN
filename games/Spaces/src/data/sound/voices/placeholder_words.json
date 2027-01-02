@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../../schemas/pronunciations.schema.json",
+  "formatVersion": 1,
+  "pronunciations": {
+    "forgets": "F ER0 G EH1 T S",
+    "full": "F UH1 L",
+    "go": "G OW1",
+    "here": "H IH1 R",
+    "hill": "H IH1 L",
+    "home": "H OW1 M",
+    "i": "AA1 IY",
+    "is": "IH1 Z",
+    "listen": "L IH1 S AH0 N",
+    "my": "M AA1 IY",
+    "nobody": "N OW1 B AA0 D IY0",
+    "please": "P L IY1 Z",
+    "say": "S EH1 IY",
+    "the": "DH AH0",
+    "this": "DH IH1 S",
+    "was": "W AH1 Z",
+    "water": "W AA1 T ER0",
+    "well": "W EH1 L",
+    "when": "W EH1 N",
+    "words": "W ER1 D Z"
+  }
+}

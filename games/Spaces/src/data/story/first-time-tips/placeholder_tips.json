@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../../schemas/tips.schema.json",
+  "formatVersion": 1,
+  "secondsToStay": 12,
+  "secondsBetween": 1,
+  "tips": [
+    { "name": "danger", "text": "Red ground is dangerous. Go around it." },
+    { "name": "door", "text": "A brown block is a door. Open it with {use}." },
+    { "name": "thing", "text": "A yellow block is something to take. Take it with {use}." },
+    { "name": "walk", "text": "Walk with {move-up}, {move-left}, {move-down} and {move-right}." },
+    { "name": "slowly", "text": "Hold {walk-slowly} to walk slowly." }
+  ]
+}

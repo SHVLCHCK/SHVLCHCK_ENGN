@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/red-house/red-house.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 196, "height": 190, "below": 8, "tilesWide": 5, "tilesDeep": 3, "isFlat": false }
+  }
+}

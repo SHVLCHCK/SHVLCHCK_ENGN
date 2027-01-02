@@ -6,7 +6,7 @@ description: Guides changes to the physics library, such as how balls and bodies
   SHVLCHCK Physics Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261227
+  Last updated: 270101
 -->
 
 # SHVLCHCK Physics Agent
@@ -17,12 +17,12 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Physics` and `tests/Shvlchck.Physics.Tests`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. A game that only uses the physics needs [the guide](../../docs/man/AI-Guide.md#physics) and not this file.
 
-The marble game proved this library, and [What step 13 settled](../../docs/dev/Engine-Design.md#what-step-13-settled) and [What step 14 settled](../../docs/dev/Engine-Design.md#what-step-14-settled) have the reasons behind its design. Read both before changing how something moves. The racing game added bodies and the look along a line, and [What step 47 settled](../../docs/dev/Engine-Design.md#what-step-47-settled) has the reasons for those. Races added bodies that push each other, and [What step 49 settled](../../docs/dev/Engine-Design.md#what-step-49-settled) has the reasons.
+The marble game proved this library. The racing game added bodies, the look along a line, and bodies that push each other. [Physics](../../docs/dev/systems/Physics.md) has the decisions that hold, with their reasons, and what is still weak. Read it before changing how something moves.
 
 ## Boundaries
 
 - The library depends on `Shvlchck.Core` and on nothing else. It never draws, plays a sound, reads a file, asks for the time or knows a game.
-- Only `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Floating` depend on it, and it knows none of them. A game names it in its own project, so that other games do not carry it.
+- Only `Shvlchck.Cars`, `Shvlchck.ChaseCameras`, `Shvlchck.Floating`, `Shvlchck.Races` and `Shvlchck.RaceViews` depend on it, and it knows none of them. A game names it in its own project, so that other games do not carry it.
 - It knows balls, bodies made of balls and bars, surfaces made of triangles, surfaces that a game moves, areas, and looking along a line. Wheels, engines and steering are in `Shvlchck.Cars`, which only pushes a body, and have [rules of their own](SHVLCHCK-Driving.agent.md). Add another shape or ability only when a game needs it, and ask the user first, because each one touches everything else.
 - Turning game data into surfaces stays in the game.
 
@@ -63,7 +63,7 @@ Keep these true. Each one has tests.
 1. Name the game that needs the change, and check that the game cannot do it with what is there.
 2. Keep a copy of `artifacts/recorded-runs` from before the change.
 3. Write the tests first, with the smallest world that shows the behavior. `Lab`, `CrateLab` and `Ground` in the tests make one in a few lines.
-4. Run the physics tests, then those of the marble game and of Roadworks, then all.
+4. Run the physics tests, then `tests/Shvlchck.Spaces.Tests` with its recorded runs, then all.
 5. Compare the recorded runs, and measure the time of a step in a release build when the calculation changed.
 6. Bring the guide with its tested examples, the manual and [the known issues](../../docs/KNOWN-ISSUES.md#physics) up to date. Record ideas from other projects in `docs/dev/Inspiration.md`.
 7. Report what changed for games, the measurements, and what only the user can judge.

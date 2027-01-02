@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -97,8 +97,8 @@ public sealed class StoryMapsTests
         StoryCheck.ThrowIfWrong(
             new WalkArea(AreaFile, map),
             "start",
-            FindsRules.Load(data, "finds.json"),
-            QuestRules.Load(data, "quests.json"),
+            FindsFile.Load(data, "finds.json"),
+            QuestsFile.Load(data, "quests.json"),
             [new StoryPerson("baker", map.Marks.Single(mark => mark.Name == "baker"), CreateConversation())],
             factsOfPlaces,
             findSentenceMistake);

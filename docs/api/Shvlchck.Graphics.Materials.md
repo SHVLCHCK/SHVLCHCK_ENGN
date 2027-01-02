@@ -65,7 +65,7 @@ Create with `new BreakPattern()`.
 | `BreakMaterial Material { get; }` | Gets what it is made of. |
 | `Vector2 Hit { get; }` | Gets the place of the hit, seen from the middle of the thing. |
 | `Vector2 Size { get; }` | Gets the width and height of the thing. |
-| `void Break(BreakMaterial material, Vector2 size, Vector2 hit, float chance, int mostPieces = 24)` | Works out new pieces. The same numbers always give the same ones. `material` — What the thing is made of. `size` — Its width and height, in units of the world. `hit` — Where it was hit, seen from its middle. The pieces of glass are smallest there. `chance` — A number from 0 to 1 that makes these pieces different from others. `mostPieces` — How many pieces there are at most, from 2 to `MostPieces`. `ArgumentException` — Thrown when one of the numbers is not possible. |
+| `void Break(BreakMaterial material, Vector2 size, Vector2 hit, float seed, int mostPieces = 24)` | Works out new pieces. The same numbers always give the same ones. `material` — What the thing is made of. `size` — Its width and height, in units of the world. `hit` — Where it was hit, seen from its middle. The pieces of glass are smallest there. `seed` — A number from 0 to 1 that makes these pieces different from others. `mostPieces` — How many pieces there are at most, from 2 to `MostPieces`. `ArgumentException` — Thrown when one of the numbers is not possible. `ArgumentOutOfRangeException` if `mostPieces` is outside 2 to 32. |
 | `Vector2 GetCenter(int piece)` | Gives the middle of a piece, seen from the middle of the thing. The piece turns around it. |
 | `float GetArea(int piece)` | Gives how large a piece is, in square units of the world. An empty piece has 0. |
 
@@ -79,7 +79,7 @@ The solid pieces of a mesh that breaks. All of them together, before they move, 
 
 | Member | Behavior |
 | --- | --- |
-| `BrokenMesh(GraphicsDevice device, MeshData whole, BreakMaterial material, Vector3 hit, Color insideColor, float chance = 0f, int mostPieces = 18)` | Cuts a mesh into pieces. `device` — The connection to the graphics card. `whole` — The mesh, which must be closed and without dents, such as a box or a ball. `material` — What it is made of. `hit` — Where it was hit, seen from its center. The pieces of glass are smallest there. `insideColor` — The color of the inside, by which the texture is multiplied. `chance` — A number from 0 to 1 that makes these pieces different from others. `mostPieces` — How many pieces there are at most, from 2 to `BreakPattern.MostPieces`. `ArgumentException` — Thrown when one of the numbers is not possible, or the mesh is not closed. `ShvlchckException` — Thrown when the graphics card cannot take the pieces. Passing null for `device` or `whole` throws `ArgumentNullException`. |
+| `BrokenMesh(GraphicsDevice device, MeshData whole, BreakMaterial material, Vector3 hit, Color insideColor, float seed = 0f, int mostPieces = 18)` | Cuts a mesh into pieces. `device` — The connection to the graphics card. `whole` — The mesh, which must be closed and without dents, such as a box or a ball. `material` — What it is made of. `hit` — Where it was hit, seen from its center. The pieces of glass are smallest there. `insideColor` — The color of the inside, by which the texture is multiplied. `seed` — A number from 0 to 1 that makes these pieces different from others. `mostPieces` — How many pieces there are at most, from 2 to `BreakPattern.MostPieces`. `ArgumentException` — Thrown when one of the numbers is not possible, or the mesh is not closed. `ShvlchckException` — Thrown when the graphics card cannot take the pieces. Passing null for `device` or `whole` throws `ArgumentNullException`. `ArgumentOutOfRangeException` if `mostPieces` is outside 2 to 32. |
 | `int Count { get; }` | Gets how many pieces there are. |
 | `BreakMaterial Material { get; }` | Gets what it is made of. |
 | `Mesh GetMesh(int piece)` | Gives the mesh of a piece, whose center is the middle of the piece. |
@@ -125,6 +125,8 @@ Construct with `CopiedMesh(Mesh Mesh, Texture Texture, MeshCopies Copies)`. The 
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 frame.Draw(new CopiedMesh(trunk!, white!, trunks!) { Wind = wind.Wind, Sway = tree });
 ```
@@ -156,7 +158,7 @@ Construct with `Guise(GuiseForm Form)`. The arguments are init-only properties a
 | `float Char { get; init; }` | Gets how dark the thing gets before it goes, from 0 to 1 for black as coal. |
 | `Lamp? Lamp { get; init; }` | Gets the lamp in whose light the thing is seen, for `GuiseForm.InLight`. It lights nothing. Draw it too for that. |
 | `float Seconds { get; init; }` | Gets how much time went by, in seconds. What moves in a guise moves with it. |
-| `float Chance { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
+| `float Seed { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
 | `PaintingLook Look { get; init; }` | Gets how it is drawn. The outline makes no difference. On a pixelated texture, it has the pixels of that one. |
 
 ## GuiseForm
@@ -403,7 +405,7 @@ Construct with `PatternPainting(MixedPattern Pattern, Vector2 Size)`. The argume
 | `float Halo { get; init; }` | Gets how strong the soft light around it is, from 0 for none to 1. It needs `WorldEffects` or `BrightLight`. |
 | `float LightCover { get; init; } = 0.5f` | Gets how much light covers what is behind it, from 0 for not at all, as real light, to 1 for fully. |
 | `float Seconds { get; init; }` | Gets how much time went by, in seconds. The pattern moves with it. |
-| `float Chance { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
+| `float Seed { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
 | `float GroundGlow { get; init; }` | Gets how far from the ground and other solid things its edge glows, in units of the world, or 0 for no such glow. With a flat camera, it also needs `GroundHeight`. |
 | `float? GroundHeight { get; init; }` | Gets how high the ground is, or null when there is none. Below it, nothing is painted. Only a flat camera needs it. |
 | `float Softness { get; init; }` | Gets how far something solid must be behind it so that it is seen fully, in units of the world. So it fades where it meets the ground. 0 lets the ground cut it off. It needs a perspective camera. |
@@ -461,7 +463,7 @@ Construct with `SilhouettePattern(MixedPattern Pattern)`. The arguments are init
 | `Color HotColor { get; init; } = Color.White` | Gets the color where the pattern is brightest. |
 | `float Heat { get; init; } = 1f` | Gets how much it gives light by itself, from 0 for the light of the world to 1. In a world with depth, all of the shape gets the same light, without shadows. |
 | `float Seconds { get; init; }` | Gets how much time went by, in seconds. The pattern moves with it. |
-| `float Chance { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
+| `float Seed { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
 | `Vector3? Center { get; init; }` | Gets the middle of the whole figure, or null for that of the sprite or mesh. Give all sprites of a figure the same, so that the pattern goes on from one to the next and grows over all of them together. |
 | `float Reach { get; init; } = 0.75f` | Gets how far it is from the middle of the figure to its top, in units of the world. The pattern grows over this way. |
 | `PaintingLook Look { get; init; }` | Gets how it is drawn. The outline makes no difference. On a pixelated texture, the pattern has the pixels of that one. |

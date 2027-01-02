@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Graphics.Rendering;
 
@@ -88,21 +88,21 @@ public sealed class Wind
     }
 
     /// <summary>Goes on by one step of the game. The gusts travel as far as the wind blows on average in this time.</summary>
-    /// <param name="seconds">How long the step is.</param>
+    /// <param name="stepSeconds">How long the step is.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the time is not an ordinary number of at least 0.</exception>
-    public void Step(float seconds)
+    public void Step(float stepSeconds)
     {
-        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
+        NumberCheck.ThrowIfBelowZero(stepSeconds, nameof(stepSeconds));
         before = Current;
         Vector2 velocity = FindAverage();
         now = before with
         {
             Velocity = velocity,
             Gusts = Gusts,
-            CarriedX = before.CarriedX + ((double)velocity.X * seconds),
-            CarriedZ = before.CarriedZ + ((double)velocity.Y * seconds),
-            Way = before.Way + ((double)Speed * seconds),
-            Flutter = before.Flutter + ((CalmFlutter + (FlutterForSpeed * Speed)) * seconds),
+            CarriedX = before.CarriedX + ((double)velocity.X * stepSeconds),
+            CarriedZ = before.CarriedZ + ((double)velocity.Y * stepSeconds),
+            Way = before.Way + ((double)Speed * stepSeconds),
+            Flutter = before.Flutter + ((CalmFlutter + (FlutterForSpeed * Speed)) * stepSeconds),
         };
         hasStepped = true;
     }

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using System.Text.Json.Serialization;
@@ -39,9 +39,7 @@ internal sealed class BearGame : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
         painter = new MenuPainter(style, Font.Load(data, style.Font, devices.Graphics), devices.Graphics);
 
         GameMusicNames names = new() { Moods = ["bearNear"], Tunes = ["arrived"] };

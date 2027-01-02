@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Stump",
+  "about": "What is left of a tree after somebody cut it down.",
+  "kind": "thing",
+  "themes": ["forest", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 44, "height": 40 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

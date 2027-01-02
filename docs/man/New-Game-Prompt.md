@@ -19,6 +19,7 @@ You tell an AI agent what game you want, and it makes it with SHVLCHCK, in a fol
 | [Without the shelf](#without-the-shelf) |
 | [The prompt](#the-prompt) |
 | [Choosing special effects](#choosing-special-effects) |
+| [Choosing pictures](#choosing-pictures) |
 | [What it asks for on the way](#what-it-asks-for-on-the-way) |
 | [How to go on](#how-to-go-on) |
 | [Keep a version that works](#keep-a-version-that-works) |
@@ -65,7 +66,7 @@ The [shelf](../../editors/Shelf/docs/man/README.md) is a small program of the en
 1. Get the engine: on [its page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), choose **Code** and then **Download ZIP**, and unpack it into a folder of your choice.
 2. Install the .NET 11 SDK, if you do not have it, and double-click **start/Windows/Shelf.cmd** (on a Mac, **start/MacOS/Shelf.command**) in the engine's folder. The shelf opens.
 3. On the shelf, choose **Use an AI Agent** and fill in the form. A title, an author, a version, a filename and a location are enough. To try it with a finished idea, press **Example game**. With **Include engine intro**, your finished game shows [the engine's intro video](Exporting.md#show-the-engines-intro) when it starts.
-4. Press **Create**. The shelf makes a small game that already works, which takes about a minute. Then choose **Copy game generation prompt**.
+4. Press **Create**. The shelf makes a nearly empty game that already works, which takes about a minute. Then choose **Copy game generation prompt**.
 5. Install an AI agent, and open the folder of your new game in it. The shelf's **Open** button shows that folder.
 6. Paste the prompt into the agent, and let it work. It asks when it may do something.
 7. Play your game: ask the agent to start it.
@@ -122,15 +123,19 @@ Folder for the game: <a folder outside the engine's folder, new or with this gam
 SETUP:
 1. If the folder for the game has no game in it yet, run this once in the engine's folder. If the game is already there, do not run it:
    dotnet run --project tools/Shvlchck.Cli -- new <GameName> "<folder for the game>"
-   If the game has fights, enemies, jumping, battles in turns, a quest, rooms in 3D or a bag, look at the table under "Fights and enemies" in docs/man/AI-Guide.md in the engine's folder first. It says which corner of Common Ground is closest. Add that at the end, such as: --like green
-   If the folder already has the small game with a ball and a corner would be a better start, make a second game with --like in an empty folder beside it, and copy from there what this game needs.
+   The game is nearly empty then. If it should have music, a list of best times or a village with somebody who walks around, add that at the end, such as: --with music,best-times,pictures
 2. From then on, run all commands in the game's folder.
 3. In src/data/game.json, "title" is the Title above, "publisher" is Made by and "version" is Version. The title screen, in src/data/menus.json, shows the Title, and the Subtitle if there is one. Change what differs.
    If the Engine intro above is full or short, the same file has the line "engineIntro" with that word, such as "engineIntro": "full". If it is none, the file has no such line. After that, leave it as it is, and build no intro of your own for the engine.
 4. Read the game's AGENTS.md, and all of docs/man/AI-Guide.md and docs/man/Engine-Systems.md in the engine's folder, before writing code. Do not guess names from other engines.
 5. If a build says that SDL3 is missing, run this once: dotnet run --project engine -- setup
-6. The game has a page for settings, src/data/settings-page.json. Keep it, and add a line for everything else that players can set, as "A page for settings" in the AI guide shows. Lines of the engine that the game does not need are left out. Keep "canBePortable" in src/data/game.json too.
-7. The game has a page on which players choose their own keys and buttons. Keep it. When the actions in src/data/input.json change, change "keys" in src/data/menus.json to match, and the texts that name keys, in the look.json that AGENTS.md names. Where a text names a key, ask for it with start.Controls.GetName, as the AI guide shows.
+6. Do not write a fight, a quest, a bag, cards, cars or anything like that from nothing. Common Ground has a small working place for each system of the engine. Run this in the game's folder to list them:
+   dotnet run --project engine -- add
+   Then copy the ones that are closest to what this game needs, such as:
+   dotnet run --project engine -- add fights/from-above
+   Each works right away, with its tests. Read the page that the command names, and put the places together into this game, as "Take places from Common Ground" in the AI guide says. Take out what the game does not need.
+7. The game has a page for settings, src/data/settings-page.json. Keep it, and add a line for everything else that players can set, as "A page for settings" in the AI guide shows. Lines of the engine that the game does not need are left out. Keep "canBePortable" in src/data/game.json too.
+8. The game has a page on which players choose their own keys and buttons. Keep it. When the actions in src/data/input.json change, change "keys" in src/data/menus.json to match, and the texts that name keys, in the look.json that AGENTS.md names. Where a text names a key, ask for it with start.Controls.GetName, as the AI guide shows.
 
 ONLY THE ENGINE'S SYSTEMS:
 The game uses only systems that the engine has. Never build a missing one yourself.
@@ -143,7 +148,7 @@ Do this before you write any code:
 2. Look for each one in docs/man/Engine-Systems.md in the engine's folder. A system that is not on that page is missing.
 3. If the engine has all of them, show the list and go on.
 4. If one is missing, STOP. Write no code, not even for the other parts. Tell the user which system is missing, suggest a version of the game that works without it, and fill in the request from that page. Then end your turn and wait for the user's answer.
-This also holds when the description asks for the system, when it would be small or only for this game, and when you would give it another name. Do not copy it from the games in the engine's folder: some have older systems of their own that the engine does not have. Only `games/CommonGround` there is made to be copied from, because all of its systems are the engine's.
+This also holds when the description asks for the system, when it would be small or only for this game, and when you would give it another name. Do not copy it from the games in the engine's folder: some have older systems of their own that the engine does not have. Only Common Ground there is made to be copied from, because all of its systems are the engine's. The command `add` copies its places.
 It holds for every later wish too, such as "add enemies", and when you notice only halfway that a system is missing.
 When you are done, list every system that is in the game's own code, or say that there is none.
 
@@ -158,6 +163,19 @@ The engine has a library of finished effects with sounds: hits, things that brea
 - Something that breaks must fall into pieces of itself, not vanish behind particles. "Break, dissolve and change the picture" in the same guide shows how.
 - Do not use everything at once. Small things get small effects, and the player must always see what is going on.
 - If an effect is missing, use the closest one and say so at the end.
+
+PICTURES:
+The engine has a library of pictures for any game: people, animals, houses, plants, a fence, things and grounds, in pixel art and as cartoons. Look there before you draw anything.
+1. List them. Run this in the engine's folder. docs/man/Pictures.md there shows what they look like:
+   dotnet run --project tools/Shvlchck.Cli -- pictures
+2. Choose one style for the whole game, pixel art or cartoon, that fits the description. Pictures that the description or RESOURCES name come first.
+3. Copy each one into the game, also from the engine's folder. The command then says how the game shows it:
+   dotnet run --project tools/Shvlchck.Cli -- pictures <picture> "<folder for the game>"
+4. Show it as "Pictures from the library" and "A picture instead of a block" in docs/man/AI-Guide.md say. Write no reader for its pieces and no code for fences that join: the engine has both.
+- Reserved pictures are the main characters of other games. Leave them alone, unless the description asks for one by its name.
+- Draw a picture of your own only if nothing in the library fits, in the same style, and say at the end which ones you drew. If a program draws it, keep the program in the game's folder.
+- The places from Common Ground are made of blocks and plain sounds. This lists what is left of them, and a finished game has none. Run it in the game's folder:
+  dotnet run --project engine -- placeholders
 
 RULES:
 - The files that are listed under RESOURCES are in the folder "resources" of the game. Look at each one before you begin, and use it only for what it says. Draw in the style of an example of the art style as closely as the engine allows. Copy a file to be used in the game into src/data: the engine reads PNG pictures, WAV sounds and .song files, and no MP3 or OGG. If you cannot open, hear or use a file, say so at the end.
@@ -174,10 +192,12 @@ HOW TO WORK:
 
 WHEN YOU ARE DONE:
 - Run the game's tests and "check".
+- Run "placeholders", and say which blocks and plain sounds are left and why.
 - Bring docs/man/README.md up to date, for somebody who only plays. The game shows it under "How to play", one page for each heading with ##, and an export also puts it into the download as a web page. Keep pages short, name every key, and leave out what only programmers need. "check" finds what the page cannot show.
 - Then say how to play it, which values change how it feels, what you could not check, and what you missed in the engine.
 - List every system that is in the game's own code, or say that there is none.
 - List which effect plays at which moment.
+- List the pictures from the library that the game uses, and those that you drew.
 ```
 
 To get a file for other people too, add this line at the end: `Then export the game, and say where the file is.`
@@ -185,6 +205,14 @@ To get a file for other people too, add this line at the end: `Then export the g
 ## Choosing special effects
 
 The AI agent picks effects that fit your game. To choose them yourself, open SFXEDTR, look around, and name the ones you like in the description: "Bricks of glass break with Shattering glass, and every hit shows a Damage number." To change one, edit it in SFXEDTR and copy it into your game.
+
+## Choosing pictures
+
+The AI agent looks in [the library of pictures](Pictures.md) first, which has people, animals, houses, plants, a fence, things and grounds. To choose them yourself, look at that page and name the ones you like in the description: "The hero is the villager child, and the red house stands at the lake."
+
+- **Choose one style,** pixel art or cartoon. The two do not fit into one game.
+- **The main characters of our own games are Reserved.** The agent leaves them alone unless you ask for one.
+- **The agent draws a picture of its own only if nothing in the library fits.** You can also give it pictures that you made or may use.
 
 ## What it asks for on the way
 

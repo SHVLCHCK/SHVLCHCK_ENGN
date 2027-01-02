@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -21,7 +21,7 @@ public sealed class SoftSpot(GraphicsDevice graphics)
     private const float DarknessHalfway = 0.62f;
 
     private readonly Mesh mesh = graphics.CreateMesh(CreateShape());
-    private readonly Texture white = graphics.CreateTexture(CreateWhite());
+    private readonly Texture white = graphics.White;
 
     /// <summary>Draws the spot.</summary>
     /// <param name="frame">The frame.</param>
@@ -84,12 +84,5 @@ public sealed class SoftSpot(GraphicsDevice graphics)
     private static MeshVertex CreateCorner(Vector2 place, float darkness)
     {
         return new MeshVertex(new Vector3(place.X, 0f, place.Y), Vector2.Zero, Color.White with { Alpha = darkness });
-    }
-
-    private static Image CreateWhite()
-    {
-        Image image = new(1, 1);
-        image.SetPixel(0, 0, Color.White);
-        return image;
     }
 }

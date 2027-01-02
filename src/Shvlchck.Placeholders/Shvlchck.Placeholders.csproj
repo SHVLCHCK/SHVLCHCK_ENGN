@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Audio/Shvlchck.Audio.csproj" />
+    <ProjectReference Include="../Shvlchck.Cards/Shvlchck.Cards.csproj" />
+    <ProjectReference Include="../Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
+    <ProjectReference Include="../Shvlchck.Cars/Shvlchck.Cars.csproj" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
+    <ProjectReference Include="../Shvlchck.Fights/Shvlchck.Fights.csproj" />
+    <ProjectReference Include="../Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
+    <ProjectReference Include="../Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../Shvlchck.MapRooms/Shvlchck.MapRooms.csproj" />
+    <ProjectReference Include="../Shvlchck.Physics/Shvlchck.Physics.csproj" />
+    <ProjectReference Include="../Shvlchck.Roads/Shvlchck.Roads.csproj" />
+    <ProjectReference Include="../Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+    <ProjectReference Include="../Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
+  </ItemGroup>
+
+</Project>

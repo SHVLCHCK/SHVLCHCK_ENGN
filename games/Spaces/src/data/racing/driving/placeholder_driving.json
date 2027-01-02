@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../schemas/driving.schema.json",
+  "formatVersion": 1,
+  "gravity": 15,
+  "smallSteps": 4,
+  "road": {
+    "surface": "road",
+    "edgeSurface": "edge",
+    "groundSurface": "ground",
+    "points": [
+      { "name": "start", "x": 0, "z": 20, "height": 0, "width": 11 },
+      { "name": "up", "x": 0, "z": -70, "height": 0, "width": 11, "radius": 30 },
+      { "name": "top", "x": 75, "z": -110, "height": 7, "width": 11, "radius": 28 },
+      { "name": "narrow", "x": 130, "z": -50, "height": 7, "width": 9, "radius": 22 },
+      { "name": "inside", "x": 75, "z": -15, "height": 3, "width": 10, "radius": 18 },
+      { "name": "down", "x": 120, "z": 45, "height": 0, "width": 11, "radius": 20 },
+      { "name": "home", "x": 0, "z": 75, "height": 0, "width": 12, "radius": 25 }
+    ],
+    "stretches": [
+      { "from": "top", "to": "narrow", "leftWall": true },
+      { "from": "down", "to": "home", "surface": "sand" }
+    ],
+    "hills": [
+      { "x": -70, "z": -50, "radius": 50, "height": 14 },
+      { "x": 190, "z": 0, "radius": 50, "height": 10 }
+    ],
+    "buildings": [
+      { "height": 7, "surface": "block", "outline": [{ "x": 20, "z": 0 }, { "x": 20, "z": -20 }, { "x": 38, "z": -20 }, { "x": 38, "z": 0 }] },
+      { "height": 11, "surface": "block", "outline": [{ "x": -32, "z": 30 }, { "x": -32, "z": 16 }, { "x": -18, "z": 16 }, { "x": -18, "z": 30 }] }
+    ]
+  },
+  "building": {
+    "pieceLength": 2,
+    "edgeWidth": 1,
+    "leastInnerRadius": 4,
+    "leastGap": 6,
+    "steepestSlope": 0.25,
+    "wallHeight": 0.9,
+    "wallThickness": 0.4,
+    "wallSurface": "wall",
+    "wallDepth": 3,
+    "fieldSize": 8,
+    "landMargin": 40,
+    "hillDistance": 30,
+    "fenceHeight": 2,
+    "fenceSurface": "wall"
+  },
+  "surfaces": {
+    "road": { "color": "#3a4358", "feel": { "friction": 1, "rollingResistance": 0.01, "bounciness": 0.1 } },
+    "sand": { "color": "#a08a5c", "feel": { "friction": 0.6, "rollingResistance": 0.06, "bounciness": 0.1 } },
+    "edge": { "color": "#c9d1e6", "feel": { "friction": 0.9, "rollingResistance": 0.02, "bounciness": 0.1 } },
+    "ground": { "color": "#5f7f6a", "feel": { "friction": 0.55, "rollingResistance": 0.12, "bounciness": 0.1 } },
+    "wall": { "color": "#93a0c0", "feel": { "friction": 0.3, "rollingResistance": 0, "bounciness": 0.3 } },
+    "block": { "color": "#56617d", "feel": { "friction": 0.3, "rollingResistance": 0, "bounciness": 0.3 } }
+  },
+  "darkPieces": 0.45,
+  "wheels": "#10141f",
+  "camera": {
+    "distance": 6.5,
+    "distancePerSpeed": 0.05,
+    "height": 2.4,
+    "lookAbove": 1,
+    "degreesOfView": 60,
+    "secondsToTurn": 0.2,
+    "secondsToRise": 0.15,
+    "lookAlongWay": 0.4
+  },
+  "hitSound": "sounds/placeholder_hit.wav",
+  "softestHit": 2,
+  "topText": "{speed} km/h, gear {gear}",
+  "besideText": "{speed} km/h, gear {gear}. Beside the road, the wheels hold less.",
+  "helpText": "Drive: {move-up}.  Brake and back: {move-down}.  Steer: {move-left} and {move-right}.  Back onto the road: {use}.  Map: {back-to-map}.  Pause: {pause}."
+}

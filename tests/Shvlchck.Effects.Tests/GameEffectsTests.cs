@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Text;
 using Shvlchck.Core;
@@ -53,7 +53,7 @@ public sealed class GameEffectsTests : IDisposable
 
         Assert.Equal(EffectCopy.Same, game.Compare(effect, ReadSound));
         Assert.Equal(SoundBytes, File.ReadAllBytes(Path.Combine(game.DataFolder, "sounds/bang.wav")));
-        Assert.Equal("Test", Effect.Read(GameData.OpenFolder(game.DataFolder), "effects/test.json").Name);
+        Assert.Equal("Test", Effect.Load(GameData.OpenFolder(game.DataFolder), "effects/test.json").Name);
     }
 
     [Fact]

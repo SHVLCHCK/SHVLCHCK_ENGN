@@ -1,0 +1,170 @@
+{
+  "$schema": "../../../schemas/a-race.schema.json",
+  "formatVersion": 1,
+  "gravity": 15,
+  "track": { "startPoint": "start", "startMeters": 65, "checkpoints": 8, "checkpointReach": 5, "wrongWaySpeed": 3, "wrongWaySeconds": 1 },
+  "road": {
+    "surface": "road",
+    "edgeSurface": "edge",
+    "groundSurface": "ground",
+    "points": [
+      { "name": "start", "x": -130, "z": 70, "height": 0, "width": 13, "radius": 30 },
+      { "name": "long", "x": -130, "z": -95, "height": 0, "width": 13, "radius": 40 },
+      { "name": "top", "x": -30, "z": -140, "height": 6, "width": 12, "radius": 40 },
+      { "name": "dip", "x": 45, "z": -70, "height": 2, "width": 12, "radius": 35 },
+      { "name": "far", "x": 145, "z": -120, "height": 7, "width": 12, "radius": 32 },
+      { "name": "east", "x": 170, "z": 25, "height": 3, "width": 12, "radius": 32 },
+      { "name": "inside", "x": 70, "z": 10, "height": 1, "width": 12, "radius": 26 },
+      { "name": "home", "x": 20, "z": 95, "height": 0, "width": 13, "radius": 40 }
+    ],
+    "stretches": [
+      { "from": "far", "to": "east", "leftWall": true },
+      { "from": "inside", "to": "home", "surface": "sand" }
+    ],
+    "hills": [
+      { "x": -50, "z": -20, "radius": 60, "height": 9 },
+      { "x": 90, "z": -190, "radius": 60, "height": 12 }
+    ],
+    "buildings": [
+      { "height": 7, "surface": "block", "outline": [{ "x": -165, "z": 20 }, { "x": -165, "z": -10 }, { "x": -150, "z": -10 }, { "x": -150, "z": 20 }] }
+    ]
+  },
+  "building": {
+    "pieceLength": 2,
+    "edgeWidth": 1,
+    "leastInnerRadius": 4,
+    "leastGap": 6,
+    "steepestSlope": 0.25,
+    "wallHeight": 0.9,
+    "wallThickness": 0.4,
+    "wallSurface": "wall",
+    "wallDepth": 3,
+    "fieldSize": 8,
+    "landMargin": 40,
+    "hillDistance": 30,
+    "fenceHeight": 2,
+    "fenceSurface": "wall"
+  },
+  "surfaces": {
+    "road": { "color": "#3a4358", "feel": { "friction": 1, "rollingResistance": 0.01, "bounciness": 0.1 } },
+    "sand": { "color": "#a08a5c", "feel": { "friction": 0.75, "rollingResistance": 0.04, "bounciness": 0.1 } },
+    "edge": { "color": "#c9d1e6", "feel": { "friction": 0.9, "rollingResistance": 0.02, "bounciness": 0.1 } },
+    "ground": { "color": "#5f7f6a", "feel": { "friction": 0.55, "rollingResistance": 0.12, "bounciness": 0.1 } },
+    "wall": { "color": "#93a0c0", "feel": { "friction": 0.3, "rollingResistance": 0, "bounciness": 0.3 } },
+    "block": { "color": "#56617d", "feel": { "friction": 0.3, "rollingResistance": 0, "bounciness": 0.3 } }
+  },
+  "darkPieces": 0.45,
+  "roadside": {
+    "seed": 5,
+    "leastSolidGap": 3,
+    "kinds": {
+      "post": { "width": 0.25, "height": 1 },
+      "sign": { "width": 2.4, "height": 1.6, "depth": 0.15 },
+      "tree": { "width": 1.6, "height": 6, "sizeVariation": 0.3, "solid": { "width": 1.6, "surface": "block" } },
+      "bush": { "width": 2, "height": 0.9, "sizeVariation": 0.3 }
+    },
+    "cornerSigns": { "kind": "sign", "mostRadius": 35, "count": 3, "gap": 9, "distance": 4 },
+    "rows": [
+      { "kinds": ["post"], "side": "both", "gap": 16, "distance": 0.8 },
+      { "kinds": ["tree"], "side": "left", "from": "start", "to": "long", "gap": 14, "distance": 9 }
+    ],
+    "groups": [
+      { "kinds": ["tree", "tree", "bush"], "count": 160, "nearest": 9, "farthest": 60, "together": 6, "spread": 16 },
+      { "kinds": ["bush"], "count": 60, "nearest": 3, "farthest": 30 }
+    ]
+  },
+  "thingColors": { "post": "#ffffff", "sign": "#f2c14e", "tree": "#3d5f4c", "bush": "#4b6e58" },
+  "wheels": "#10141f",
+  "camera": {
+    "distance": 6.5,
+    "distancePerSpeed": 0.05,
+    "height": 2.4,
+    "lookAbove": 1,
+    "degreesOfView": 60,
+    "secondsToTurn": 0.2,
+    "secondsToRise": 0.15,
+    "lookAlongWay": 0.4
+  },
+  "map": {
+    "size": 190,
+    "margin": 60,
+    "roadWidth": 6,
+    "edgeWidth": 3,
+    "dotSize": 11,
+    "playerDotSize": 15,
+    "road": "#e6e9f2",
+    "edge": "#10141fc0",
+    "startLine": "#f2c14e",
+    "playerRing": "#ffffff"
+  },
+  "dial": {
+    "radius": 88,
+    "margin": 60,
+    "speedPerMeter": 3.6,
+    "unit": "km/h",
+    "gearText": "Gear {gear}",
+    "reverseText": "Reverse",
+    "mostSpeed": 160,
+    "markStep": 20,
+    "highSpeed": 130,
+    "numberHeight": 52,
+    "smallHeight": 22,
+    "face": "#10141fb0",
+    "marks": "#dfe4f0",
+    "highMarks": "#ff8a5c",
+    "needle": "#ffd257",
+    "text": "#ffffff"
+  },
+  "signs": {
+    "placeText": "Place {place} of {cars}",
+    "lapText": "Lap {lap} of {laps}",
+    "timeText": "{time}",
+    "startText": "Go",
+    "lapDoneText": "Lap {time}",
+    "wrongWayText": "Wrong way",
+    "missedText": "You missed a part of the road. Go back onto it.",
+    "messageSeconds": 2,
+    "margin": 60,
+    "lineHeight": 36,
+    "messageHeight": 52,
+    "countdownHeight": 150,
+    "messageTop": 110,
+    "text": "#ffffff",
+    "message": "#ffd257",
+    "shadow": "#10141fc0"
+  },
+  "resultsPage": {
+    "heading": "Place {place} of {cars}",
+    "headingTop": 30,
+    "nameTop": 160,
+    "listTop": 230,
+    "visibleLines": 5,
+    "rowHeight": 52,
+    "rowWidth": 820,
+    "placeWidth": 90,
+    "messageTop": 506,
+    "buttonTop": 590,
+    "newColor": "#ffd257",
+    "texts": {
+      "place": "{place}.",
+      "empty": "There is no time yet.",
+      "back": "Race again",
+      "goOn": "Race again",
+      "newBest": "{value} is the best time so far!",
+      "newPlace": "{value} is number {place} in the list.",
+      "noPlace": "{value} was not fast enough for the list this time."
+    }
+  },
+  "thisRaceName": "This race",
+  "bestRacesName": "Best races",
+  "bestLapsName": "Best laps",
+  "noTimeText": "Not at the finish",
+  "newTimeText": "New",
+  "countSound": "sounds/placeholder_menu-move.wav",
+  "lapSound": "sounds/placeholder_open.wav",
+  "hitSound": "sounds/placeholder_hit.wav",
+  "softestHit": 2,
+  "topText": "Win the race. The red cars are {level}, and get better after each victory.",
+  "helpText": "Drive: {move-up}.  Brake: {move-down}.  Steer: {move-left} and {move-right}.  Onto the road: {use}.  Map: {back-to-map}.  Pause: {pause}.",
+  "finishedText": "You are at the finish, and the others still drive. See the times: {use}."
+}

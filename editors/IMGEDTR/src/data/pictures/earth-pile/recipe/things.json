@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 44,
+      "height": 44,
+      "below": 6,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [1, 7, 19, 7],
+      "layers": [
+        { "material": "looseEarth", "shape": "balls", "points": [[0, 13, 18, 11], [-9, 19, 9, 8], [8, 20, 10, 9], [-1, 27, 9, 7]] },
+        {
+          "material": "looseEarth",
+          "shape": "balls",
+          "points": [[-13, 8, 5, 4], [12, 9, 5, 4], [2, 6, 6, 4], [-4, 29, 4, 3], [9, 24, 4, 3]],
+          "tone": "light"
+        },
+        { "material": "looseEarth", "shape": "balls", "points": [[-6, 14, 3, 2], [5, 17, 3, 2], [-11, 20, 2, 2], [1, 22, 2, 2]], "tone": "dark" },
+        { "material": "stone", "shape": "balls", "points": [[11, 13, 3, 2.5], [-3, 8, 2.5, 2]] },
+        { "material": "root", "shape": "line", "points": [[-2, 25], [4, 31], [9, 30]], "thickness": 2 }
+      ]
+    }
+  }
+}

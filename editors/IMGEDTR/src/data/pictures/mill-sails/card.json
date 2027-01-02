@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Mill sails",
+  "about": "The four sails of a windmill.",
+  "kind": "thing",
+  "themes": ["farm"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 112, "height": 100 },
+  "game": "TurnedEarth",
+  "recipe": "things"
+}

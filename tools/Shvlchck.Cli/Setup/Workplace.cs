@@ -1,5 +1,7 @@
-// 261226_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
+using Shvlchck.PictureLibrary;
+
 namespace Shvlchck.Cli.Setup;
 
 /// <summary>Where the engine is, and where commands may save what they make.</summary>
@@ -13,9 +15,9 @@ internal sealed record Workplace(string EngineFolder, string? OutsideGameFolder)
 {
     /// <summary>The file in the folder of such a game that holds the path of the engine's folder, and nothing else.</summary>
     /// <remarks>The game's Directory.Build.props and tests/Shared/SavedSchema.cs use the same name.</remarks>
-    public const string EngineFolderFileName = "engine-folder.txt";
+    public const string EngineFolderFileName = GameSources.EngineFolderFileName;
 
-    private const string SolutionFileName = "Shvlchck.slnx";
+    private const string SolutionFileName = GameSources.SolutionFileName;
 
     /// <summary>The folder whose <c>artifacts</c> folder gets everything that commands make.</summary>
     public string WorkFolder => OutsideGameFolder ?? EngineFolder;
@@ -27,7 +29,7 @@ internal sealed record Workplace(string EngineFolder, string? OutsideGameFolder)
     {
         for (DirectoryInfo? folder = new(startingFolder); folder is not null; folder = folder.Parent)
         {
-            if (IsEngine(folder.FullName))
+            if (GameSources.IsEngine(folder.FullName))
             {
                 return new Workplace(folder.FullName, OutsideGameFolder: null);
             }
@@ -36,7 +38,7 @@ internal sealed record Workplace(string EngineFolder, string? OutsideGameFolder)
 
             if (File.Exists(engineFolderFile))
             {
-                return new Workplace(ReadEngineFolder(engineFolderFile, folder.FullName), folder.FullName);
+                return new Workplace(ReadEngineFolder(engineFolderFile), folder.FullName);
             }
         }
 
@@ -45,18 +47,12 @@ internal sealed record Workplace(string EngineFolder, string? OutsideGameFolder)
                 + "be in the engine's repository, or in a folder that the new command made.");
     }
 
-    private static bool IsEngine(string folder)
-    {
-        return File.Exists(Path.Combine(folder, SolutionFileName));
-    }
-
-    /// <summary>A path that is not a whole one starts at the game's folder.</summary>
-    private static string ReadEngineFolder(string engineFolderFile, string gameFolder)
+    private static string ReadEngineFolder(string engineFolderFile)
     {
         string writtenPath = File.ReadAllText(engineFolderFile).Trim();
-        string engineFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(writtenPath, gameFolder));
+        string engineFolder = GameSources.ReadEngineFolder(engineFolderFile);
 
-        return writtenPath.Length > 0 && IsEngine(engineFolder)
+        return writtenPath.Length > 0 && GameSources.IsEngine(engineFolder)
             ? engineFolder
             : throw new SetupException(
                 $"The engine is not in the folder '{writtenPath}'. Write the path of the engine's folder, the one with "

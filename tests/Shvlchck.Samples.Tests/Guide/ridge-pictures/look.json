@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "background": [{ "speed": 0.2, "picture": "pictures/far-hills/far-hills.png" }],
+  "hero": {
+    "figure": {
+      "animations": "pictures/smith/smith.json",
+      "tilesUp": 0.1,
+      "poses": {
+        "stand": "stand-right", "walk": "walk-right", "run": "walk-right", "attack": "strike-right", "dazed": "hit-right",
+        "beaten": "leave-right"
+      }
+    },
+    "runsFrom": 4,
+    "secondsOfBlink": 0.07,
+    "opacityOfBlink": 0.45
+  },
+  "enemies": {
+    "beetle": { "animations": "pictures/side-beetle/side-beetle.json", "poses": { "walk": "walk", "turn": "turn", "beaten": "squashed" } }
+  },
+  "attacks": {
+    "warning": "#ff5a14e0",
+    "warningEdge": "#fff6d8",
+    "pixelsPerTile": 32,
+    "shots": { "stone": { "edge": "#3a3a40", "middle": "#9a9aa4", "tilesUp": 0 } }
+  }
+}

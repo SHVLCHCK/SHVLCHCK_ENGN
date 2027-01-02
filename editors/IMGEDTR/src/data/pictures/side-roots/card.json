@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Roots from the side",
+  "about": "Thin roots that hang from the ceiling.",
+  "kind": "plant",
+  "themes": ["burrow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 24, "height": 28 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.TileMaps;
@@ -105,12 +105,12 @@ public sealed class PushingWalls
     /// <summary>Prepares the walls. Both are still at rest.</summary>
     /// <param name="settings">How they move.</param>
     /// <param name="map">The room. Its first and last column are walls, and <see cref="FindMistake"/> says whether the rest is right.</param>
-    /// <param name="secondsPerStep">How long one step is.</param>
-    public PushingWalls(PushingWallSettings settings, TileMap map, float secondsPerStep)
+    /// <param name="stepsPerSecond">How many steps the game makes in a second.</param>
+    public PushingWalls(PushingWallSettings settings, TileMap map, int stepsPerSecond)
     {
         this.settings = settings;
         this.map = map;
-        this.secondsPerStep = secondsPerStep;
+        secondsPerStep = 1f / stepsPerSecond;
     }
 
     /// <summary>Gets the wall at the left.</summary>

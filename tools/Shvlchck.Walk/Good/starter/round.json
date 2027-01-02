@@ -1,0 +1,69 @@
+[
+  {
+    "action": "move-right",
+    "control": "Left stick right",
+    "state": {
+      "screen": "playing",
+      "note": "nothing",
+      "secondsLeft": "18.35",
+      "position.x": "6.5",
+      "position.y": "0",
+      "bumps": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Left stick up",
+    "state": {
+      "screen": "playing",
+      "note": "nothing",
+      "secondsLeft": "16.77",
+      "position.x": "6.5",
+      "position.y": "3.5",
+      "bumps": "2",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left stick left",
+    "state": {
+      "screen": "playing",
+      "note": "nothing",
+      "secondsLeft": "15.18",
+      "position.x": "-4",
+      "position.y": "3.5",
+      "bumps": "2",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "Start button",
+    "state": {
+      "screen": "paused",
+      "selectedMenuItem": "continue",
+      "note": "nothing",
+      "secondsLeft": "14.85",
+      "position.x": "-4",
+      "position.y": "3.5",
+      "bumps": "2",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "wait until the time is up",
+    "control": "",
+    "state": {
+      "screen": "result",
+      "selectedMenuItem": "play",
+      "note": "Bumps into the edge: 2",
+      "secondsLeft": "0",
+      "position.x": "-4",
+      "position.y": "3.5",
+      "bumps": "2",
+      "playerFileProblem": "none"
+    }
+  }
+]

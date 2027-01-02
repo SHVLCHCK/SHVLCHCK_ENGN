@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "shadow": { "line": "#0f0c1455", "dark": "#0f0c1455", "middle": "#0f0c1455", "light": "#0f0c1455" },
+    "wood": { "line": "#2e1a14", "dark": "#5d3d2a", "middle": "#83593b", "light": "#aa7d55" },
+    "straw": { "line": "#6b4a1c", "dark": "#a97a32", "middle": "#d2a34c", "light": "#efcd7e" }
+  }
+}

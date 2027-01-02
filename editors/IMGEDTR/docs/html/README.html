@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/README.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>IMGEDTR</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<p>❰ <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/README.md">Back to the editors</a></p>
+<header>
+<p><img src="../../img/IMGEDTR-Cartridge.png" alt="IMGEDTR" width="346" height="461"></p>
+</header>
+<p>IMGEDTR is the Image Editor. It shows every picture of our library. Look here for people, animals, houses, plants, fences and walls, things and ground. The <strong>Reserved</strong> tab holds six pictures of characters from our stories. You don't have to be able to draw or to program.</p>
+<div class="table"><table>
+<tr><th>Page</th><th>What you do there</th></tr>
+<tr><td><a href="Find-a-Picture.html">Find a picture</a></td><td>Search, choose kinds, and look at one picture large</td></tr>
+<tr><td><a href="Copy-into-a-Game.html">Copy it into a game</a></td><td>Put a picture into your game, also in the place of a stand-in</td></tr>
+<tr><td><a href="Change-Colors.html">Change its colors</a></td><td>Give a house a blue roof, and save it as a new picture</td></tr>
+<tr><td><a href="Try-on-a-Map.html">Try it on a map</a></td><td>Draw with a fence, a wall or a ground on a small map</td></tr>
+<tr><td><a href="Add-Your-Own.html">Add a picture of your own</a></td><td>Drag a PNG file onto the window</td></tr>
+<tr><td><a href="Sort-New-Pictures.html">Sort new pictures</a></td><td>Say whether a new picture stays</td></tr>
+</table></div>
+<h2 id="start-it">Start it</h2>
+<p><strong>From the engine's source.</strong> You need the engine's folder and the <a href="https://dotnet.microsoft.com/download/dotnet/11.0">.NET 11 SDK</a>. There are three ways:</p>
+<ul>
+<li>On <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/Shelf/docs/man/README.md">the shelf</a>, click the cartridge.
+</li>
+<li>Double-click <code>start/Windows/IMGEDTR.cmd</code> in the engine's folder, or <code>start/MacOS/IMGEDTR.command</code> on a Mac.
+</li>
+<li>In the Command Prompt, go to the engine's folder. If this is your first start, <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/README.md#what-you-need">get SDL3</a> there first. Then type:
+</li>
+</ul>
+<pre><code>dotnet run --project editors/IMGEDTR/src</code></pre>
+<p><strong>As a download for Windows.</strong> Get <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/IMGEDTR.zip">IMGEDTR.zip</a>, unpack it into a folder of its own, and double-click <code>IMGEDTR.exe</code>. Nothing has to be installed. It needs 64-bit Windows 10 or newer, and a graphics card with Direct3D 12. The program is not signed, so Windows can <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/Exporting.md#what-players-see-on-windows">warn you or block it</a>. There is no download for Macs.</p>
+<h2 id="what-works-only-from-the-source">What works only from the source</h2>
+<p>The download has the library packed inside the program, and cannot change it. Where something needs the source, a sentence says so in the place of the button.</p>
+<div class="table"><table>
+<tr><th></th><th>Source</th><th>Download</th></tr>
+<tr><td>Search, and look at pictures</td><td>yes</td><td>yes</td></tr>
+<tr><td>Copy into a game, and take the place of a stand-in</td><td>yes</td><td>yes</td></tr>
+<tr><td>Try fences, walls and ground on a map</td><td>yes</td><td>yes</td></tr>
+<tr><td>Look at other colors</td><td>yes</td><td>yes</td></tr>
+<tr><td>Save other colors as a new picture</td><td>yes</td><td>no</td></tr>
+<tr><td>Add a picture of your own</td><td>yes</td><td>no</td></tr>
+<tr><td>Say whether a new picture stays</td><td>yes</td><td>no</td></tr>
+<tr><td>Copy with a command, and open the folder of a picture</td><td>yes</td><td>no</td></tr>
+</table></div>
+<h2 id="keys">Keys</h2>
+<div class="table"><table>
+<tr><th>Key</th><th>What it does</th></tr>
+<tr><td>Tab, Shift and Tab</td><td>Go to the next or the previous control. A blue frame shows where you are</td></tr>
+<tr><td>Arrow keys</td><td>Go to the control beside this one, or move in a list</td></tr>
+<tr><td>Enter, space bar</td><td>Press a button or choose a card</td></tr>
+<tr><td>Escape</td><td>Closes an open choice</td></tr>
+<tr><td>Arrow keys, space bar and Delete on the map</td><td>Choose a tile, draw there, and take away</td></tr>
+<tr><td>Ctrl and Z</td><td>Takes back the last change of a color or on the map</td></tr>
+<tr><td>Ctrl and Y, or Ctrl, Shift and Z</td><td>Does it again</td></tr>
+<tr><td>F1</td><td>Opens this manual at the page about what is on the screen, and closes it again</td></tr>
+</table></div>
+<p><strong>Size</strong> at the top makes all texts and controls larger or smaller.</p>
+<hr>
+<p>❰ <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/README.md">Back to the editors</a></p>
+</main>
+</body>
+</html>

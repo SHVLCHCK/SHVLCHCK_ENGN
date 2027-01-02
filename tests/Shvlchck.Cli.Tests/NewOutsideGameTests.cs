@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261226_documentation
 using System.Globalization;
 using System.Text.Json.Nodes;
@@ -29,8 +29,8 @@ public sealed partial class NewOutsideGameTests : IDisposable
             ".editorconfig",
             "global.json",
             "schemas",
-            "games/prototypes/Starter",
-            "tests/Shvlchck.Starter.Tests",
+            "games/Blank",
+            "tests/Shvlchck.Blank.Tests",
             "tools/Shvlchck.Cli/New/OutsideGame");
     }
 
@@ -67,10 +67,9 @@ public sealed partial class NewOutsideGameTests : IDisposable
         Create();
 
         string[] files = [.. Directory.GetFiles(GameFolder, "*", SearchOption.AllDirectories)];
-        Assert.DoesNotContain(files, file => Path.GetRelativePath(GameFolder, file).Contains("Starter", StringComparison.Ordinal));
+        Assert.DoesNotContain(files, file => Path.GetRelativePath(GameFolder, file).Contains("Blank", StringComparison.Ordinal));
         Assert.DoesNotContain(files, file => file.EndsWith(".template", StringComparison.Ordinal));
-        Assert.All(files.Where(IsText), file =>
-            Assert.DoesNotContain("starter", File.ReadAllText(file), StringComparison.OrdinalIgnoreCase));
+        Assert.All(files.Where(IsText), file => Assert.DoesNotMatch("Blank|Only with the", File.ReadAllText(file)));
         Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "AGENTS.md")));
         Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "docs", "man", "README.md")));
     }

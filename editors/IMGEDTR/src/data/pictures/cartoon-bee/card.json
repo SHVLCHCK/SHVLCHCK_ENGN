@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon bee",
+  "about": "A bee that looks angry and hovers with beating wings.",
+  "kind": "animal",
+  "themes": ["meadow", "farm", "fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 144, "height": 157 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonMotions",
+  "shows": "fly"
+}

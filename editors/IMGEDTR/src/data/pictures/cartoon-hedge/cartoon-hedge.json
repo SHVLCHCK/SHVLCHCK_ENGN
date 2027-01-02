@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/cartoon-hedge/cartoon-hedge.png",
+  "pixelsPerTile": 96,
+  "pieces": {
+    "alone": { "x": 8, "y": 8, "width": 120, "height": 130, "below": 0 },
+    "up": { "x": 144, "y": 8, "width": 124, "height": 145, "below": 0 },
+    "right": { "x": 284, "y": 8, "width": 96, "height": 130, "below": 0 },
+    "up-right": { "x": 396, "y": 8, "width": 96, "height": 145, "below": 0 },
+    "down": { "x": 508, "y": 8, "width": 122, "height": 143, "below": 13 },
+    "up-down": { "x": 646, "y": 8, "width": 124, "height": 158, "below": 13 },
+    "right-down": { "x": 786, "y": 8, "width": 96, "height": 143, "below": 13 },
+    "up-right-down": { "x": 898, "y": 8, "width": 96, "height": 158, "below": 13 },
+    "left": { "x": 8, "y": 182, "width": 120, "height": 130, "below": 0 },
+    "up-left": { "x": 144, "y": 182, "width": 124, "height": 145, "below": 0 },
+    "right-left": { "x": 284, "y": 182, "width": 96, "height": 130, "below": 0 },
+    "up-right-left": { "x": 396, "y": 182, "width": 96, "height": 145, "below": 0 },
+    "down-left": { "x": 508, "y": 182, "width": 122, "height": 143, "below": 13 },
+    "up-down-left": { "x": 646, "y": 182, "width": 124, "height": 158, "below": 13 },
+    "right-down-left": { "x": 786, "y": 182, "width": 96, "height": 143, "below": 13 },
+    "up-right-down-left": { "x": 898, "y": 182, "width": 96, "height": 158, "below": 13 }
+  }
+}

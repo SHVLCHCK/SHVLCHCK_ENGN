@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "burrowFloor": { "line": "#57525f", "dark": "#7d7886", "middle": "#898491", "light": "#97929e" },
+    "sand": { "line": "#8f8465", "dark": "#c2b48f", "middle": "#d2c5a0", "light": "#dfd4b3" },
+    "slab": { "line": "#686472", "dark": "#9d9aa5", "middle": "#afacb6", "light": "#c2c0c8" },
+    "water": { "line": "#1f4c70", "dark": "#38759f", "middle": "#4286b0", "light": "#9fd3e2" },
+    "bank": { "line": "#33261f", "dark": "#5e4735", "middle": "#7c6047", "light": "#a08362" },
+    "earthTop": { "line": "#1a1319", "dark": "#271d24", "middle": "#2e2329", "light": "#46363f" },
+    "earthFront": { "line": "#2a1d20", "dark": "#4b3532", "middle": "#61463e", "light": "#7d5d4f" },
+    "stone": { "line": "#38373f", "dark": "#5f6069", "middle": "#83858c", "light": "#aeb0b2" },
+    "root": { "line": "#2b1d1c", "dark": "#5a4235", "middle": "#80624b", "light": "#a18162" },
+    "fieldEarth": { "line": "#5a3f22", "dark": "#8a6a3c", "middle": "#9d7c49", "light": "#b3925c" },
+    "sprout": { "line": "#3d5a1e", "dark": "#64862c", "middle": "#93ad3c", "light": "#d8cf6a" },
+    "gravel": { "line": "#5c5a50", "dark": "#8e8b7e", "middle": "#a9a698", "light": "#c6c3b6" },
+    "denEarth": { "line": "#3f2a1c", "dark": "#6b4a30", "middle": "#785439", "light": "#876245" },
+    "denClod": { "line": "#4f3422", "dark": "#6b4a30", "middle": "#8a6242", "light": "#a2785a" },
+    "ditchEarth": { "line": "#1d120b", "dark": "#2c1c11", "middle": "#372417", "light": "#4a3220" },
+    "ditchSide": { "line": "#3a2413", "dark": "#6a4322", "middle": "#8a5a2f", "light": "#ab7a47" }
+  }
+}

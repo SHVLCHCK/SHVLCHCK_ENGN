@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Text;
 using System.Text.Json;
@@ -33,18 +33,18 @@ public sealed class RoomRecipeTests
     [MemberData(nameof(Rooms))]
     public void EveryRoomEchoesDifferentlyAtBothEndsOfEachControl(string name)
     {
-        RoomSettings usual = RoomReader.Read(data, name);
+        SoundRoomSettings usual = SoundRooms.Load(data, name);
         float[] echo = Play(new SoundRoom(usual));
         Assert.True(Recording.FindDecibels(echo) > -75f);
 
-        AssertBothEndsDiffer(name, file => Play(new SoundRoom(RoomReader.Create(file.Room!))));
+        AssertBothEndsDiffer(name, file => Play(new SoundRoom(SoundRooms.Create(file.Room!))));
     }
 
     [Theory]
     [MemberData(nameof(Filters))]
     public void EveryFilterSoundsDifferentAtBothEndsOfEachControl(string name)
     {
-        Assert.NotEqual(new SoundFilter(), FilterReader.Read(data, name));
+        Assert.NotEqual(new SoundFilter(), SoundFilters.Load(data, name));
 
         AssertBothEndsDiffer(name, file => Play(filter: FilterMaker.Create(file.Filter!)));
     }
@@ -52,9 +52,9 @@ public sealed class RoomRecipeTests
     [Fact]
     public void AWrongFileSaysWhatIsMissing()
     {
-        ShvlchckException room = Assert.Throws<ShvlchckException>(() => RoomReader.Read(data, Filters.First().Data));
-        ShvlchckException filter = Assert.Throws<ShvlchckException>(() => FilterReader.Read(data, Rooms.First().Data));
-        ShvlchckException sound = Assert.Throws<ShvlchckException>(() => SoundRecipe.Read(data, Rooms.First().Data));
+        ShvlchckException room = Assert.Throws<ShvlchckException>(() => SoundRooms.Load(data, Filters.First().Data));
+        ShvlchckException filter = Assert.Throws<ShvlchckException>(() => SoundFilters.Load(data, Rooms.First().Data));
+        ShvlchckException sound = Assert.Throws<ShvlchckException>(() => SoundRecipe.Load(data, Rooms.First().Data));
 
         Assert.Contains("This effect has no room", room.Message);
         Assert.Contains("This effect has no filter", filter.Message);

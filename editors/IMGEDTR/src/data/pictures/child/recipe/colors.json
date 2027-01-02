@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "ink": { "line": "#0f0c14", "dark": "#0f0c14", "middle": "#0f0c14", "light": "#0f0c14" },
+    "skin": { "line": "#6e3527", "dark": "#b56f52", "middle": "#e3a583", "light": "#f8cfae" },
+    "shoe": { "line": "#1a1110", "dark": "#3a2620", "middle": "#5a3c2e", "light": "#805a44" },
+    "fairHair": { "line": "#6a4312", "dark": "#b07a2c", "middle": "#dba846", "light": "#f5d27a" },
+    "redCloth": { "line": "#541416", "dark": "#94262a", "middle": "#cb3f3c", "light": "#ec7466" },
+    "greenCloth": { "line": "#123420", "dark": "#1f6438", "middle": "#2f924c", "light": "#66c06c" },
+    "yellowCloth": { "line": "#6f4a0c", "dark": "#c08a1c", "middle": "#ecba36", "light": "#ffe07c" },
+    "brownCloth": { "line": "#2a1a12", "dark": "#543726", "middle": "#7b543a", "light": "#a47754" }
+  }
+}

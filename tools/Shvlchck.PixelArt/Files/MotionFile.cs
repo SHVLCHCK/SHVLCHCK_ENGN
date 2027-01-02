@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261226_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -6,7 +6,7 @@ using Shvlchck.Core;
 namespace Shvlchck.PixelArt.Files;
 
 /// <summary>The contents of a file in <c>motions/</c>: a few key poses, from which the program makes every picture from every side.</summary>
-internal sealed record MotionFile : IMotionTiming
+internal sealed record MotionFile : IKeyedMotion
 {
     public const string Folder = "motions/";
 
@@ -78,6 +78,8 @@ internal sealed record MotionFile : IMotionTiming
         "Key poses that count instead when she is seen from the front or from behind. A value that is named here follows only these "
             + "key poses then, and between the sides the two mix. Steps toward the viewer look too long without this.")]
     public IReadOnlyList<KeyPose>? KeysFromFront { get; init; }
+
+    IReadOnlyList<IReadOnlyList<IKeyPose>> IKeyedMotion.KeyLists => KeysFromFront is null ? [Keys] : [Keys, KeysFromFront];
 }
 
 /// <summary>When the blade leaves a streak behind it.</summary>
@@ -102,7 +104,7 @@ internal enum Sides
 }
 
 /// <summary>How the person stands at one moment. Only what is named changes. All sizes are in pixels, and all angles in degrees.</summary>
-internal sealed record KeyPose
+internal sealed record KeyPose : IKeyPose
 {
     [DataValue(
         "The picture. Pictures count from 0. A key pose can also be before the first picture or after the last one. The movement has "
@@ -113,6 +115,8 @@ internal sealed record KeyPose
 
     [DataValue("Takes everything from a picture of another movement, so that the two fit together. The other values here change it.")]
     public CopiedPose? Copy { get; init; }
+
+    string? IKeyPose.CopiedMotion => Copy?.Motion;
 
     [DataValue("The middle of the hips. X is forward from the middle between the feet, Y up from the ground, and 'side' to her right.")]
     public Place? Hips { get; init; }

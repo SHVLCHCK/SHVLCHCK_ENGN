@@ -1,12 +1,12 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Menus;
 
-/// <summary>Writes texts at the top or the bottom of the screen, with the keys in them that the player has now. Dispose it to free its pictures.</summary>
+/// <summary>Writes texts at the top or the bottom of the screen, with the keys in them that the player has now. Dispose it to free its font.</summary>
 public sealed class ScreenText : IDisposable
 {
     /// <summary>The layer on the screen for texts and other signs. The menus are on layer 0 and above.</summary>
@@ -21,15 +21,27 @@ public sealed class ScreenText : IDisposable
     private readonly Font font;
     private readonly SpriteSheet square;
 
-    /// <summary>Loads the font.</summary>
+    private ScreenText(ScreenTextFile look, Font font, ChosenControls controls, ControlsScreen keys, SettingsKeeper settings, GraphicsDevice graphics)
+    {
+        this.look = look;
+        this.font = font;
+        this.controls = controls;
+        this.keys = keys;
+        this.settings = settings;
+        square = new SpriteSheet(graphics.White, pixelsPerUnit: 1f);
+    }
+
+    /// <summary>Loads the look and the font.</summary>
     /// <param name="data">The game's data.</param>
     /// <param name="fileName">The file with the look, such as <c>screen-text.json</c>.</param>
     /// <param name="controls">The keys and buttons that the player has chosen.</param>
     /// <param name="keys">The page with the actions, which knows all their names.</param>
     /// <param name="settings">The player's settings, for the size of the texts.</param>
     /// <param name="graphics">The graphics card.</param>
+    /// <returns>What writes the texts.</returns>
     /// <exception cref="ShvlchckException">Thrown when the file or the font is missing or has a mistake.</exception>
-    public ScreenText(GameData data, string fileName, ChosenControls controls, ControlsScreen keys, SettingsKeeper settings, GraphicsDevice graphics)
+    public static ScreenText Load(
+        GameData data, string fileName, ChosenControls controls, ControlsScreen keys, SettingsKeeper settings, GraphicsDevice graphics)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(controls);
@@ -37,14 +49,8 @@ public sealed class ScreenText : IDisposable
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(graphics);
 
-        look = data.Read(fileName, ScreenTextFile.Format);
-        this.controls = controls;
-        this.keys = keys;
-        this.settings = settings;
-        font = Font.Load(data, look.Font, graphics);
-        Image white = new(1, 1);
-        white.SetPixel(0, 0, Color.White);
-        square = new SpriteSheet(graphics.CreateTexture(white), pixelsPerUnit: 1f);
+        ScreenTextFile look = data.Read(fileName, ScreenTextFile.Format);
+        return new ScreenText(look, Font.Load(data, look.Font, graphics), controls, keys, settings, graphics);
     }
 
     /// <summary>
@@ -97,10 +103,9 @@ public sealed class ScreenText : IDisposable
         frame.DrawOnScreen(text with { Position = top });
     }
 
-    /// <summary>Frees the pictures.</summary>
+    /// <summary>Frees the font.</summary>
     public void Dispose()
     {
         font.Dispose();
-        square.Texture.Dispose();
     }
 }

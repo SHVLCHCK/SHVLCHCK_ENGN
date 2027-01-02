@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261230_documentation
 using System.Net;
 using Shvlchck.Cli.Data;
@@ -7,11 +7,14 @@ using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Figures;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
+using Shvlchck.Cli.Pictures;
+using Shvlchck.Cli.Places;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
+using Shvlchck.Cli.StandIns;
 using Shvlchck.Cli.Videos;
 
 namespace Shvlchck.Cli.Tests;
@@ -48,6 +51,7 @@ public sealed class CommandLineTests : IDisposable
         Assert.Contains("shaders", output.ToString());
         Assert.Contains("sounds <program>", output.ToString());
         Assert.Contains("song <file>", output.ToString());
+        Assert.Contains("compose <file>", output.ToString());
         Assert.Empty(errors.ToString());
     }
 
@@ -66,19 +70,28 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The setup command takes no arguments.", "setup", "now")]
     [InlineData("The new command takes the game's name", "new")]
     [InlineData("The new command takes the game's name", "new", "Space", "Rocks", "Here")]
-    [InlineData("With --like and the name of a corner", "new", "SpaceRocks", "--like")]
-    [InlineData("With --like and the name of a corner", "new", "SpaceRocks", "C:/Games/Rocks", "--like")]
+    [InlineData("With --with and the names of extras", "new", "SpaceRocks", "--like", "green")]
+    [InlineData("The new command takes the game's name", "new", "SpaceRocks", "--with")]
+    [InlineData("The add command takes the name of a place", "add", "fights/from-above", "a", "b")]
+    [InlineData("The add command takes the name of a place", "add", "fights/from-above", "--now")]
+    [InlineData("The placeholders command takes the game's folder", "placeholders", "a", "b")]
+    [InlineData("The swap command takes the name of a placeholder", "swap")]
+    [InlineData("The swap command takes the name of a placeholder", "swap", "placeholder_sword")]
+    [InlineData("The swap command takes the name of a placeholder", "swap", "placeholder_sword", "smith", "--now")]
     [InlineData("The run command takes the program's folder first", "run")]
     [InlineData("The run command takes the program's folder first", "run", "--steps", "5")]
     [InlineData("The check command takes one argument", "check")]
-    [InlineData("The pack command takes one argument", "pack", "games/prototypes/Window", "now")]
+    [InlineData("The pack command takes one argument", "pack", "games/Starter", "now")]
     [InlineData("The export command takes the program's folder", "export")]
     [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
-    [InlineData("The export command takes the program's folder", "export", "games/prototypes/Window", "now")]
+    [InlineData("The export command takes the program's folder", "export", "games/Starter", "now")]
     [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds")]
     [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds", "a.json", "a.wav", "5", "now")]
     [InlineData("The song command takes the song's project file", "song")]
     [InlineData("The song command takes the song's project file", "song", "a.json", "a.wav", "now")]
+    [InlineData("The compose command takes the song's file first", "compose")]
+    [InlineData("The compose command takes the song's file first", "compose", "--seed", "5")]
+    [InlineData("The pictures command does not know", "pictures", "now")]
     [InlineData("The manual command takes the folder that holds docs/man", "manual")]
     [InlineData("The manual command takes the folder that holds docs/man", "manual", ".", "a.html", "now")]
     public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)
@@ -150,6 +163,8 @@ public sealed class CommandLineTests : IDisposable
         return new CommandLine(
             new SetupCommand(new Sdl3Installer(new VerifiedDownloader(new HttpClient(downloads))), output, errors),
             new NewCommand(output, errors),
+            new AddCommand(output, errors),
+            new StandInsCommand(output, errors),
             new RunCommand(new FakePrograms((_, _) => ""), output, errors),
             new CheckCommand(output, errors),
             new PackCommand(output, errors),
@@ -159,7 +174,9 @@ public sealed class CommandLineTests : IDisposable
             new SoundsCommand(output, errors),
             new FiguresCommand(output, errors),
             new SongCommand(output, errors),
+            new ComposeCommand(output, errors),
             new EffectsCommand(output, errors),
+            new PicturesCommand(output, errors),
             new ManualCommand(output, errors),
             output,
             errors);

@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
@@ -44,8 +44,8 @@ public sealed partial class AgentGuideTests
 
         string prompt = guide.Fill(Values);
 
-        // The one blank that stays is filled in by the agent itself, once for each effect that it copies.
-        Assert.Equal(["<effect>"], Blanks().Matches(prompt).Select(blank => blank.Value));
+        // The agent fills in the two blanks that stay, once for each effect and picture that it copies.
+        Assert.Equal(["<effect>", "<picture>"], Blanks().Matches(prompt).Select(blank => blank.Value));
         Assert.Contains("THE GAME: " + AgentGuide.NotDescribed + "\n\nTitle: Star Catch\nMade by: Zoë\nVersion: 1.0.0.0\nEngine intro: none\n", prompt);
         Assert.Contains("Name: StarCatch\n", prompt);
         Assert.Contains("Folder of the engine: C:\\SHVLCHCK\n", prompt);
@@ -73,6 +73,7 @@ public sealed partial class AgentGuideTests
             prompt[prompt.IndexOf("\nSETUP:\n", StringComparison.Ordinal)..]);
         Assert.Contains("\nSPECIAL EFFECTS:\n", prompt);
         Assert.Contains("-- effects <effect> \"D:\\my games\\StarCatch\"", prompt);
+        Assert.Contains("-- pictures <picture> \"D:\\my games\\StarCatch\"", prompt);
     }
 
     [Fact]

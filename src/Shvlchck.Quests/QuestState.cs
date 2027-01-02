@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 namespace Shvlchck.Quests;
 
@@ -26,7 +26,7 @@ public enum QuestStatus
 public sealed record QuestState(string Id, string Name, QuestStatus Status, string Says);
 
 /// <summary>What happened to a quest.</summary>
-public enum QuestNewsKind
+public enum QuestEventKind
 {
     /// <summary>It began, and <see cref="QuestState.Says"/> says what to do.</summary>
     Began,
@@ -44,4 +44,4 @@ public enum QuestNewsKind
 /// <summary>Something new about a quest, so that a game can show a line, or play a sound or a tune.</summary>
 /// <param name="Kind">What happened.</param>
 /// <param name="Quest">The quest as it is now.</param>
-public sealed record QuestNews(QuestNewsKind Kind, QuestState Quest);
+public sealed record QuestEvent(QuestEventKind Kind, QuestState Quest);

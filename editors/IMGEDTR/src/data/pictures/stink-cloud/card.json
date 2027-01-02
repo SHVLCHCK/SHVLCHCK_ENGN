@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Stink cloud",
+  "about": "A green cloud that drifts.",
+  "kind": "thing",
+  "themes": ["burrow", "fight"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 128, "height": 120 },
+  "game": "DeepSett",
+  "recipe": "figure",
+  "shows": "drift-down"
+}

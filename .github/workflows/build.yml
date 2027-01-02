@@ -31,7 +31,7 @@ jobs:
         run: dotnet test
 
       # Tests write these files with every digit, so that two runs can be compared.
-      - name: Keep the exact recorded runs of MarbleRun
+      - name: Keep the exact recorded runs of Common Ground
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
@@ -41,10 +41,10 @@ jobs:
           retention-days: 14
 
       # Runs even when a test fails, because one push should show every problem.
-      - name: Export Breakout
+      - name: Export Starter
         id: export
         if: ${{ !cancelled() }}
-        run: dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
+        run: dotnet run --project tools/Shvlchck.Cli -- export games/Starter
 
       # The names of the shaders inside a program can be read in its file. A Windows game has no use for those of a Mac.
       # The program has the title of the game as its name, which can change, so it is found by its ending.
@@ -52,19 +52,18 @@ jobs:
         if: ${{ !cancelled() && steps.export.outcome == 'success' }}
         run: |
           $folder = "$env:RUNNER_TEMP/contents"
-          Expand-Archive games/prototypes/Breakout/release/Breakout.zip $folder
+          Expand-Archive games/Starter/release/Starter.zip $folder
           $programs = @(Get-ChildItem $folder -Filter *.exe)
           if ($programs.Count -ne 1) { throw "The zip has $($programs.Count) programs instead of one." }
           $program = [System.Text.Encoding]::Latin1.GetString([System.IO.File]::ReadAllBytes($programs[0].FullName))
           if (-not $program.Contains("Shaders/Sprite.vert.dxil")) { throw "The game lacks its shaders." }
           if ($program.Contains("Shaders/Sprite.vert.msl")) { throw "The game has the shaders of a Mac." }
 
-      # The repository already has a zip with this name, so after a failed export the old one would be kept by mistake.
       - name: Keep the exported game
         if: ${{ !cancelled() && steps.export.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
-          path: games/prototypes/Breakout/release/Breakout.zip
+          path: games/Starter/release/Starter.zip
           archive: false
           if-no-files-found: error
 
@@ -74,7 +73,7 @@ jobs:
         continue-on-error: true
         run: |
           $folder = "$env:RUNNER_TEMP/player"
-          Expand-Archive games/prototypes/Breakout/release/Breakout.zip $folder
+          Expand-Archive games/Starter/release/Starter.zip $folder
           $programs = @(Get-ChildItem $folder -Filter *.exe)
           if ($programs.Count -ne 1) { throw "The zip has $($programs.Count) programs instead of one." }
           $game = Start-Process $programs[0].FullName -WorkingDirectory $folder -PassThru -RedirectStandardError start-errors.txt

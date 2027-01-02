@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../../schemas/animations.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/side-spikes/side-spikes.png",
+  "pixelsPerUnit": 32,
+  "frame": { "width": 64, "height": 80, "originX": 32, "originY": 74 },
+  "animations": {
+    "still": {
+      "framesPerSecond": 1,
+      "repeats": true,
+      "moments": [],
+      "cells": [0]
+    }
+  }
+}

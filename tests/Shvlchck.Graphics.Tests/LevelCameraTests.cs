@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -97,5 +97,17 @@ public sealed class LevelCameraTests
     private static LevelCamera Create(Camera view, Vector2 levelSize, LevelCameraSettings settings)
     {
         return new LevelCamera(settings, view, levelSize, Start, StepsPerSecond);
+    }
+
+    /// <summary>A data file says how much of a map is visible, and the camera shows that.</summary>
+    [Fact]
+    public void TheSettingsOfADataFileMakeTheCamera()
+    {
+        LevelViewSettings view = new() { TilesWide = 30f, TilesHigh = 9f, Camera = Settings };
+
+        Camera camera = view.CreateCamera(LevelSize, Start, StepsPerSecond).GetCamera(1f, Screen);
+
+        Assert.Equal((9f, 30f), (camera.ViewHeight, camera.MinimumViewWidth));
+        Assert.Equal(new Vector3(50f, 21f, 0f), camera.Target);
     }
 }

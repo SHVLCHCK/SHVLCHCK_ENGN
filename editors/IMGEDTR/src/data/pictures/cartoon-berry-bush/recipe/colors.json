@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "leaves": { "dark": "#3a6b32", "middle": "#579a3e", "light": "#90c552" },
+    "berries": { "dark": "#4653a8", "middle": "#6f83dd", "light": "#a9bcf7" }
+  }
+}

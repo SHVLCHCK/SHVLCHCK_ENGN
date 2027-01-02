@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The tests of the walk that need no window. The walk itself runs only when somebody starts it. -->
+  <ItemGroup>
+    <ProjectReference Include="../../tools/Shvlchck.Walk/Shvlchck.Walk.csproj" />
+  </ItemGroup>
+
+</Project>

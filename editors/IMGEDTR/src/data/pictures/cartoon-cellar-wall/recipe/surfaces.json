@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../schemas/cartoon/surfaces.schema.json",
+  "formatVersion": 1,
+  "size": 256,
+  "earth": {},
+  "walls": {
+    "cellar-wall": {
+      "seed": 15,
+      "rows": 6,
+      "stonesInARow": 3,
+      "gap": 0.12,
+      "gapColor": "#1c2630",
+      "stones": ["#54646e", "#5e6f78", "#4b5a66", "#667880", "#576a64"],
+      "edges": 0.3
+    }
+  },
+  "panels": {}
+}

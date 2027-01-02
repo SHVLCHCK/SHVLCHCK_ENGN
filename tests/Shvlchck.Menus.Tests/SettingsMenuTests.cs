@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -135,7 +135,7 @@ public sealed class SettingsMenuTests : IDisposable
         Press("menu-right");
         menu.Select("textSpeed");
         Press("menu-left");
-        Assert.Equal((VoicesSetting.OnlyMurmurs, ReadingSpeed.Slow), (settings.Current.Voices, settings.Current.TextSpeed));
+        Assert.Equal((VoiceMode.OnlyMurmurs, ReadingSpeed.Slow), (settings.Current.Voices, settings.Current.TextSpeed));
     }
 
     [Fact]

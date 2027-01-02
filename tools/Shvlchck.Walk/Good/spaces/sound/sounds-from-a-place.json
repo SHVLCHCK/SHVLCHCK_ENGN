@@ -1,0 +1,90 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "sound/sounds-from-a-place",
+      "selectedPlace": "sound/sounds-from-a-place",
+      "selectedState": "built",
+      "topText": "You are in the yard. The door is open. It rains.",
+      "player.x": "19.5",
+      "player.y": "7",
+      "isInHall": "false",
+      "isDoorOpen": "true",
+      "isRaining": "true",
+      "bee.x": "19.9",
+      "bee.y": "4.47",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "sound/sounds-from-a-place",
+      "selectedPlace": "sound/sounds-from-a-place",
+      "selectedState": "built",
+      "topText": "You are in the yard. The door is closed. It rains.",
+      "player.x": "19.5",
+      "player.y": "7",
+      "isInHall": "false",
+      "isDoorOpen": "false",
+      "isRaining": "true",
+      "bee.x": "19.86",
+      "bee.y": "4.13",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "C",
+    "state": {
+      "screen": "playing",
+      "space": "sound/sounds-from-a-place",
+      "selectedPlace": "sound/sounds-from-a-place",
+      "selectedState": "built",
+      "topText": "You are in the yard. The door is closed. It does not rain.",
+      "player.x": "19.5",
+      "player.y": "7",
+      "isInHall": "false",
+      "isDoorOpen": "false",
+      "isRaining": "false",
+      "bee.x": "19.55",
+      "bee.y": "3.41",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "sound/sounds-from-a-place",
+      "selectedPlace": "sound/sounds-from-a-place",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "You are in the yard. The door is closed. It does not rain.",
+      "player.x": "19.5",
+      "player.y": "7",
+      "isInHall": "false",
+      "isDoorOpen": "false",
+      "isRaining": "false",
+      "bee.x": "19.27",
+      "bee.y": "3.59",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "sound/sounds-from-a-place",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

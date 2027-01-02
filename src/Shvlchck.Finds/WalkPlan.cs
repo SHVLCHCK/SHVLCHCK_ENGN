@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.TileMaps;
 
@@ -10,13 +10,13 @@ internal sealed class WalkPlan
     private const string ChestsGroup = "chests";
     private const string DoorsGroup = "doors";
 
-    private readonly FindsRules rules;
+    private readonly FindsFile rules;
     private readonly FindsWorld world;
     private readonly TileMap[] maps;
     private readonly string?[][,] blockers;
     private readonly (int Area, int Column, int Row)[][,] exits;
 
-    private WalkPlan(FindsRules rules, FindsWorld world)
+    private WalkPlan(FindsFile rules, FindsWorld world)
     {
         this.rules = rules;
         this.world = world;
@@ -38,7 +38,7 @@ internal sealed class WalkPlan
     /// <summary>The ground, or null when there is no place to begin.</summary>
     public WalkGround? Ground { get; private set; }
 
-    public static WalkPlan Create(FindsRules rules, FindsWorld world)
+    public static WalkPlan Create(FindsFile rules, FindsWorld world)
     {
         WalkPlan plan = new(rules, world);
         plan.AddChestsAndDoors(ChestsGroup, rules.Chests);
@@ -51,7 +51,7 @@ internal sealed class WalkPlan
 
     public bool IsOpenDoor(WalkState state, string name)
     {
-        return rules.Doors.ContainsKey(name) && state.Facts.Contains(FindsRules.GetOpenedFact(name));
+        return rules.Doors.ContainsKey(name) && state.Facts.Contains(FindsFile.GetOpenedFact(name));
     }
 
     private static (int Area, int Column, int Row)[,] CreateNoExits(TileMap map)
@@ -122,7 +122,7 @@ internal sealed class WalkPlan
             NeedsThing = entry.NeedsThing,
             UsesItUp = entry.UsesItUp == true,
             Holds = chest?.Holds ?? Deed.NoThings,
-            SetsFacts = [FindsRules.GetOpenedFact(name), .. chest?.Sets ?? []],
+            SetsFacts = [FindsFile.GetOpenedFact(name), .. chest?.Sets ?? []],
             Area = area,
             Tiles = [.. tiles.Select(tile => (tile.Column, tile.Row))],
         };

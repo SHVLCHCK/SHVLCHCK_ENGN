@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../schemas/game.schema.json",
+  "formatVersion": 1,
+  "id": "imgedtr",
+  "title": "IMGEDTR",
+  "publisher": "Shovelchick",
+  "version": "1.0.0",
+  "icon": "art/icon.png",
+  "window": { "width": 1280, "height": 720 },
+  "windowGrowsWithDisplay": true,
+  "stepsPerSecond": 60,
+  "showsManual": true
+}

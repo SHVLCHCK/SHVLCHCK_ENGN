@@ -1,0 +1,73 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "story/large-people",
+      "selectedPlace": "story/large-people",
+      "selectedState": "built",
+      "topText": "Go on: {use}.  Back to the last choice: {take-back}.  Map: {back-to-map}.",
+      "isOver": "false",
+      "facts": "",
+      "stage": ": blue",
+      "who": "Blue block",
+      "lines[0].text": "Is s",
+      "lines[1].text": "",
+      "lines[2].text": "",
+      "isWaitingForButton": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "story/large-people",
+      "selectedPlace": "story/large-people",
+      "selectedState": "built",
+      "topText": "Go on: {use}.  Back to the last choice: {take-back}.  Map: {back-to-map}.",
+      "isOver": "false",
+      "facts": "",
+      "stage": ": blue",
+      "who": "Blue block",
+      "lines[0].text": "Is somebody here?",
+      "lines[1].text": "",
+      "lines[2].text": "",
+      "isWaitingForButton": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "take-back",
+    "control": "Backspace",
+    "state": {
+      "screen": "playing",
+      "space": "story/large-people",
+      "selectedPlace": "story/large-people",
+      "selectedState": "built",
+      "topText": "Go on: {use}.  Back to the last choice: {take-back}.  Map: {back-to-map}.",
+      "isOver": "false",
+      "facts": "",
+      "stage": ": blue",
+      "who": "Blue block",
+      "lines[0].text": "Is somebody here?",
+      "lines[1].text": "",
+      "lines[2].text": "",
+      "isWaitingForButton": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "story/large-people",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

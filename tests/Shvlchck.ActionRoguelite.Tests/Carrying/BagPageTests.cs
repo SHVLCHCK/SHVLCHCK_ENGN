@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using System.Text.Json;
@@ -165,7 +165,7 @@ public sealed class BagPageTests
         using HeadlessGame<ActionRogueliteGame> game = OpenInVillage(size);
         InventoryPage page = game.Game.Flow.BagPage!.Page;
         Assert.Equal(12 + 40 + 5, page.Places.Count);
-        Assert.All(page.Places, place => Assert.Equal(place, page.FindPlace(page.GetMiddle(place, size), size)));
+        Assert.All(page.Places, place => Assert.Equal(place, page.FindPlace(page.GetCenter(place, size), size)));
         Choose(game, new SquarePlace(Belongings.Chest, 39));
         Choose(game, new SquarePlace(Belongings.Worn, 0));
         Choose(game, new SquarePlace(Belongings.Bag, 11));
@@ -449,7 +449,7 @@ public sealed class BagPageTests
 
         for (int press = 0; press < 200 && getNow() != goal; press++)
         {
-            Vector2 way = getNow() is SquarePlace now ? page.GetMiddle(goal, windowSize) - page.GetMiddle(now, windowSize) : Vector2.UnitX;
+            Vector2 way = getNow() is SquarePlace now ? page.GetCenter(goal, windowSize) - page.GetCenter(now, windowSize) : Vector2.UnitX;
             string[] keys =
             [
                 .. new[] { ("menu-right", Vector2.UnitX), ("menu-left", -Vector2.UnitX), ("menu-down", Vector2.UnitY), ("menu-up", -Vector2.UnitY) }
@@ -465,7 +465,7 @@ public sealed class BagPageTests
 
     private static string MoveTo(HeadlessGame<ActionRogueliteGame> game, ScreenSize size, SquarePlace place)
     {
-        return MoveTo(game.Game.Flow.BagPage!.Page.GetMiddle(place, size));
+        return MoveTo(game.Game.Flow.BagPage!.Page.GetCenter(place, size));
     }
 
     private static string MoveTo(Vector2 place)
@@ -480,7 +480,7 @@ public sealed class BagPageTests
 
     private static void Press(HeadlessGame<ActionRogueliteGame> game, ScreenSize size, InventoryCommand command)
     {
-        game.Play($"{MoveTo(game.Game.Flow.BagPage!.Page.GetMiddle(command, size))}\npress menu-click\nwait 2 steps");
+        game.Play($"{MoveTo(game.Game.Flow.BagPage!.Page.GetCenter(command, size))}\npress menu-click\nwait 2 steps");
     }
 
     private static void Drag(HeadlessGame<ActionRogueliteGame> game, ScreenSize size, SquarePlace from, SquarePlace to)

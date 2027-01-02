@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Grids;
 
@@ -57,13 +57,13 @@ public sealed class BattleTurns
 
     /// <summary>Goes on by one step.</summary>
     /// <param name="input">What the player does.</param>
-    /// <param name="seconds">How long the step is.</param>
+    /// <param name="stepSeconds">How long the step is.</param>
     /// <param name="isShowing">Whether the picture still shows what happened before. Then nothing new happens.</param>
-    public void Step(in BattleChooserInput input, float seconds, bool isShowing)
+    public void Step(in BattleChooserInput input, float stepSeconds, bool isShowing)
     {
         if (isShowing || AreOver)
         {
-            Point(input, seconds);
+            Point(input, stepSeconds);
 
             if (isShowing && Battle.End == BattleEnd.None && !Chooser.IsTurn)
             {
@@ -78,11 +78,11 @@ public sealed class BattleTurns
 
         if (waiting.Count == 0 && Chooser.IsTurn)
         {
-            AddAll(Chooser.Step(input, seconds));
+            AddAll(Chooser.Step(input, stepSeconds));
         }
         else
         {
-            Point(input, seconds);
+            Point(input, stepSeconds);
             Think();
         }
 
@@ -94,11 +94,11 @@ public sealed class BattleTurns
 
     /// <summary>Only moves what is pointed at, such as while the player chooses a level. A button counts only when it is seen what it does.</summary>
     /// <param name="input">What the player does.</param>
-    /// <param name="seconds">How long the step is.</param>
-    public void Point(in BattleChooserInput input, float seconds)
+    /// <param name="stepSeconds">How long the step is.</param>
+    public void Point(in BattleChooserInput input, float stepSeconds)
     {
         Events = [];
-        Chooser.Step(new BattleChooserInput { Pointer = input.Pointer }, seconds);
+        Chooser.Step(new BattleChooserInput { Pointer = input.Pointer }, stepSeconds);
     }
 
     private void Think()

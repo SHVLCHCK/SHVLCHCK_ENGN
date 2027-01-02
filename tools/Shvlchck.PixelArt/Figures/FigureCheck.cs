@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261226_documentation
 using Shvlchck.PixelArt.Files;
 
@@ -109,30 +109,8 @@ internal sealed class FigureCheck(FigureFile file, ColorsFile colors)
 
     private static string? FindMistake(FigureTrack track, FigureMotion motion)
     {
-        if (track.Keys is null == track.Like is null)
-        {
-            return "It needs either 'keys' or 'like', and not both.";
-        }
-
-        if (track.Like is string like && (!motion.Moves.TryGetValue(like, out FigureTrack? other) || other.Keys is null))
-        {
-            return $"It moves like '{like}', which has no keys of its own in this movement.";
-        }
-
-        if (track.FramesLater is not null && !motion.Repeats)
-        {
-            return "'framesLater' works only in a movement that repeats.";
-        }
-
-        if (track.Keys is null)
-        {
-            return null;
-        }
-
-        return track.Keys.Count == 0 ? "It has no keys. Add at least one, or remove the part."
-            : track.Keys.Zip(track.Keys.Skip(1)).Any(pair => pair.Second.At <= pair.First.At) ? "Its keys must be in their order."
-            : track.Keys.Any(key => key.Move is { Count: not 3 }) ? "'move' needs three numbers: forward, up and to its right."
-            : null;
+        return FigureTrackCheck.FindMistake(track, motion.Moves, motion.Repeats)
+            ?? (track.Keys?.Any(key => key.Move is { Count: not 3 }) == true ? "'move' needs three numbers: forward, up and to its right." : null);
     }
 
     private string ListParts()

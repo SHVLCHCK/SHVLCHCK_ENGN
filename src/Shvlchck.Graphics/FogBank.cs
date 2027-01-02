@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -30,7 +30,7 @@ public readonly record struct FogBank(Vector4 Area, Color Color)
     public float Seconds { get; init; }
 
     /// <summary>Gets a number from 0 to 1 that makes this one look different from others.</summary>
-    public float Chance { get; init; }
+    public float Seed { get; init; }
 
     /// <summary>Gets how it is drawn. The outline makes no difference.</summary>
     public PaintingLook Look { get; init; }
@@ -51,7 +51,7 @@ public readonly record struct FogBank(Vector4 Area, Color Color)
         NumberCheck.ThrowIfNotPart(SoftTop, nameof(SoftTop));
         NumberCheck.ThrowIfNotFinite(Carried, nameof(Carried));
         NumberCheck.ThrowIfNotFinite(Seconds, nameof(Seconds));
-        NumberCheck.ThrowIfNotFinite(Chance, nameof(Chance));
+        NumberCheck.ThrowIfNotFinite(Seed, nameof(Seed));
         NumberCheck.ThrowIfNotFinite(Depth, nameof(Depth));
         Look.ThrowIfImpossible();
     }

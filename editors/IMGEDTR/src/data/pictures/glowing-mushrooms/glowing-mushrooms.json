@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/glowing-mushrooms/glowing-mushrooms.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 44, "height": 44, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false }
+  }
+}

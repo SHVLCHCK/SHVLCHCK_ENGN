@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.TileMaps;
@@ -152,7 +152,7 @@ public sealed class ChestsAndDoors
             if (tiles.Length > 0)
             {
                 all.Add(new ChestOrDoor(name, isDoor, entry, tiles));
-                openedFacts[name] = FindsRules.GetOpenedFact(name);
+                openedFacts[name] = FindsFile.GetOpenedFact(name);
             }
         }
     }

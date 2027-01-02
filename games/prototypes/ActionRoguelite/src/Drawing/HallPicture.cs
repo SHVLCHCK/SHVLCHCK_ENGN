@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.TrapViews;
 using Shvlchck.Traps;
@@ -92,13 +92,13 @@ internal sealed class HallPicture
         nextStage = Read(look.Effects.NextStage);
         beaten = Read(look.Effects.Won);
         clodFalls = Read(look.Effects.ClodFalls);
-        wallComes = SoundRecipe.Read(data, look.Sounds.WallComes);
-        wallStops = SoundRecipe.Read(data, look.Sounds.WallStops);
+        wallComes = SoundRecipe.Load(data, look.Sounds.WallComes);
+        wallStops = SoundRecipe.Load(data, look.Sounds.WallStops);
         won = Sound.Load(data, look.Sounds.Won);
 
         Effect Read(string fileName)
         {
-            Effect effect = Effect.Read(data, fileName, ArtStyle.Cartoon);
+            Effect effect = Effect.Load(data, fileName, ArtStyle.Cartoon);
             player.Prepare(effect);
             return effect;
         }
@@ -268,7 +268,7 @@ internal sealed class HallPicture
             }
             else if (count++ < MostClodsShown)
             {
-                _ = player.Start(clodFalls, RoomShapes.ToWorld(enemy.Fighter.Middle));
+                _ = player.Start(clodFalls, RoomShapes.ToWorld(enemy.Fighter.Center));
             }
         }
     }

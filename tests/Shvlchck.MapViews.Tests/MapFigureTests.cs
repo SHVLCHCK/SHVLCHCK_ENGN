@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -78,6 +78,6 @@ public sealed class MapFigureTests
     {
         using TemporaryFolder folder = new();
         SmallFigure.Write(folder.FullPath, "hit");
-        return new MapFigureAnimations(GameData.OpenFolder(folder.FullPath), ["figure.json"], movements);
+        return MapFigureAnimations.Load(GameData.OpenFolder(folder.FullPath), ["figure.json"], movements);
     }
 }

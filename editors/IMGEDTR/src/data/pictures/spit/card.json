@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Spit",
+  "about": "A drop of purple spit that flies.",
+  "kind": "thing",
+  "themes": ["fight"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 44, "height": 44 },
+  "game": "TurnedEarth",
+  "recipe": "figure",
+  "shows": "fly-right"
+}

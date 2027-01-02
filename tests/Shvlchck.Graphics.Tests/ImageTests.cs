@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -33,8 +33,8 @@ public sealed class ImageTests
     [Theory]
     [InlineData(0, 1)]
     [InlineData(1, 0)]
-    [InlineData(Image.MaximumSize + 1, 1)]
-    [InlineData(1, Image.MaximumSize + 1)]
+    [InlineData(Image.LargestSize + 1, 1)]
+    [InlineData(1, Image.LargestSize + 1)]
     public void ImpossibleSizesAreRejected(int width, int height)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Image(width, height));

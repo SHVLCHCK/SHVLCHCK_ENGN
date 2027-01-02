@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../schemas/from-above/grounds.schema.json",
+  "formatVersion": 1,
+  "seed": 7,
+  "patterns": {
+    "meadow": {
+      "material": "meadow",
+      "darkSpots": 0.16,
+      "lightSpots": 0.12,
+      "spotSize": 32,
+      "stamps": [
+        { "material": "meadow", "count": 9, "rows": ["l...l.", ".l.l.l", ".lLlL."] },
+        { "material": "meadow", "count": 12, "rows": ["l.l", ".l."] },
+        { "material": "petal", "otherMaterial": "pollen", "count": 3, "rows": [".m.", "m3m", ".d."] }
+      ],
+      "seed": 907
+    },
+    "village-path": {
+      "material": "sand",
+      "darkSpots": 0.14,
+      "lightSpots": 0.18,
+      "spotSize": 16,
+      "stamps": [{ "material": "sand", "count": 12, "rows": [".LL.", "LmmL", "dddd"] }, { "material": "sand", "count": 14, "rows": ["Ld"] }],
+      "edge": { "inset": 2, "unevenness": 3, "roundness": 11, "rim": 1, "isRaised": false },
+      "seed": 1107
+    },
+    "soft-ground": {
+      "material": "looseEarth",
+      "darkSpots": 0,
+      "lightSpots": 0,
+      "spotSize": 16,
+      "cells": { "material": "looseEarth", "width": 8, "height": 8, "visible": 0.94, "gap": 0.8, "gapTone": "dark", "roundness": 0.85 },
+      "stamps": [],
+      "edge": { "inset": 1, "unevenness": 3, "roundness": 12, "rim": 2, "isRaised": true },
+      "seed": 1007
+    },
+    "water": {
+      "material": "water",
+      "darkSpots": 0.3,
+      "lightSpots": 0,
+      "spotSize": 32,
+      "stamps": [],
+      "edge": { "inset": 0, "unevenness": 3, "roundness": 13, "rim": 1, "isRaised": false, "bank": { "material": "bank", "height": 7 } },
+      "shimmer": { "pictures": 8, "count": 26, "length": 12 },
+      "seed": 1407
+    },
+    "wall-top": {
+      "material": "wallTop",
+      "darkSpots": 0,
+      "lightSpots": 0,
+      "spotSize": 16,
+      "cells": { "material": "wallTop", "width": 16, "height": 16, "visible": 1, "gap": 0.9, "gapTone": "dark", "roundness": 0.3 },
+      "stamps": [],
+      "seed": 1307
+    },
+    "wall-front": {
+      "material": "wallFront",
+      "darkSpots": 0,
+      "lightSpots": 0,
+      "spotSize": 16,
+      "cells": { "material": "wallFront", "width": 16, "height": 8, "visible": 1, "gap": 1, "gapTone": "line", "roundness": 0.7 },
+      "stamps": [],
+      "seed": 1207
+    }
+  },
+  "places": {
+    "village": {
+      "ground": "meadow",
+      "marks": { "path": "village-path", "soft-ground": "soft-ground", "water": "water" },
+      "wall": { "top": "wall-top", "front": "wall-front", "roundness": 5, "unevenness": 1 }
+    }
+  }
+}

@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -62,15 +62,15 @@ public sealed class EffectSurface
 
     /// <summary>Reads a material from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/gold.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/gold.json</c>.</param>
     /// <returns>The material.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no material.
     /// </exception>
-    public static EffectSurface Read(GameData data, string name)
+    public static EffectSurface Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Material is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectSurface(file);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
+        return file.Material is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectSurface(file);
     }
 
     /// <summary>Lets time go by, which moves lava. Everything else stays as it is.</summary>

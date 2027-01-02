@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Shvlchck.Core;
@@ -12,28 +12,34 @@ using Shvlchck.TileMaps;
 
 namespace Shvlchck.Samples.Tests.Guide;
 
-/// <summary>A hero who runs, jumps and throws at a beetle, seen from the side. Everybody is drawn as a box.</summary>
-internal sealed class RidgeGame : Game
+/// <summary>
+/// A hero who runs, jumps and throws at a beetle, seen from the side. Everybody is drawn as a box, or with pictures of the library when the game has a
+/// <c>look.json</c>.
+/// </summary>
+internal sealed class RidgeGame : Game, IDisposable
 {
     private const int StepsPerSecond = 60;
     private readonly RidgeFile file;
     private readonly TileMap map;
-    private readonly PlatformerFeel feel;
+    private readonly PlatformerSettings feel;
     private readonly MovesFile moves;
     private readonly EnemiesFile kinds;
     private readonly RandomNumbers random;
+    private readonly GameData data;
     private Fight fight;
     private EnemyGroup enemies;
     private PlatformerCharacter character;
     private Fighter hero;
     private SpriteSheet? white;
+    private RidgePicture? picture;
 
     public RidgeGame(GameStart start)
     {
         random = start.Random;
+        data = start.Data;
         file = start.Data.Read(RidgeFile.FileName, RidgeFile.Format);
         map = TileMap.Load(start.Data, RidgeFile.FileName, file.Map, "map");
-        feel = PlatformerFeel.Load(start.Data, "feel.json", StepsPerSecond);
+        feel = PlatformerSettings.Load(start.Data, "feel.json", StepsPerSecond);
         moves = MovesFile.Load(start.Data, "moves.json");
         kinds = EnemiesFile.Load(start.Data, "enemies.json", moves);
         BeginFight();
@@ -47,7 +53,7 @@ internal sealed class RidgeGame : Game
 
         Vector2 feet = map.Marks.Single(mark => mark.Name == "hero").BottomCenter;
         character = new PlatformerCharacter(map, feel, feet, StepsPerSecond);
-        hero = fight.Add(FightSide.Players, file.Hero, moves, new Vector2(feel.Size.TilesWide, feel.Size.TilesHigh), feet, "hero");
+        hero = fight.Add(FightSide.Players, file.Hero, moves, new Vector2(feel.Box.TilesWide, feel.Box.TilesHigh), feet, "hero");
         hero.TurnTo(Vector2.UnitX);
 
         foreach (TileMark mark in map.Marks.Where(mark => mark.Name != "hero"))
@@ -58,9 +64,17 @@ internal sealed class RidgeGame : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
+
+        if (data.FileNames.Contains(RidgeLook.FileName))
+        {
+            picture = new RidgePicture(data, map, moves, devices.Graphics, StepsPerSecond);
+        }
+    }
+
+    public void Dispose()
+    {
+        picture?.Dispose();
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -89,17 +103,19 @@ internal sealed class RidgeGame : Game
         if (hero.IsGone)
         {
             BeginFight();
+            picture?.Restart();
             return;
         }
 
         MoveHero(wish);
         enemies.Step(hero);
         fight.EndStep();
+        picture?.Step(hero, character, enemies);
 
         if (hero.BounceTilesHigh > 0f)
         {
             // The hero jumped on somebody in this step, and goes up again.
-            character.Throw(hero.BounceTilesHigh, character.Speed.X);
+            character.Throw(hero.BounceTilesHigh, character.Velocity.X);
         }
     }
 
@@ -121,12 +137,20 @@ internal sealed class RidgeGame : Game
 
     protected override void Draw(Frame frame)
     {
-        frame.UseCamera(new Camera
+        Camera view = new()
         {
             ViewHeight = map.Rows,
             MinimumViewWidth = map.Columns,
             Target = new Vector3(map.Columns / 2f, map.Rows / 2f, 0f),
-        });
+        };
+        frame.UseCamera(view);
+
+        if (picture is not null)
+        {
+            picture.Draw(frame, view, fight, hero, enemies);
+            return;
+        }
+
         frame.Clear(new Color(0.65f, 0.85f, 0.95f));
 
         for (int row = 0; row < map.Rows; row++)

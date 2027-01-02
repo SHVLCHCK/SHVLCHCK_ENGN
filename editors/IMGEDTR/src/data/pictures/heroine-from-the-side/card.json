@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Heroine from the side",
+  "about": "Our heroine with her shovel, for games with running and jumping. She looks to the right.",
+  "kind": "person",
+  "themes": ["meadow", "burrow", "fight"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 80, "height": 90 },
+  "game": "Spadework",
+  "isReserved": true,
+  "recipe": "sidePerson",
+  "shows": "stand"
+}

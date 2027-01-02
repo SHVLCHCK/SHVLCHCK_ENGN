@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 
@@ -163,9 +163,9 @@ public sealed class WarningTests
         foreach (Fighter target in targets)
         {
             bool isHit = target.Health < target.MostHealth;
-            bool canBeHit = areas.Exists(area => Holds(area, target.Middle, slack: 2f * Small));
-            bool mustBeHit = areas.Exists(area => Holds(area, target.Middle, slack: -edge));
-            Assert.True(isHit ? canBeHit : !mustBeHit, $"{parts[^1]} at {target.Middle}: hit {isHit}, warned {areas[0]}");
+            bool canBeHit = areas.Exists(area => Holds(area, target.Center, slack: 2f * Small));
+            bool mustBeHit = areas.Exists(area => Holds(area, target.Center, slack: -edge));
+            Assert.True(isHit ? canBeHit : !mustBeHit, $"{parts[^1]} at {target.Center}: hit {isHit}, warned {areas[0]}");
         }
 
         return targets.Count(target => target.Health < target.MostHealth);

@@ -1,5 +1,5 @@
-// 261230_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Text;
 using System.Text.RegularExpressions;
 using Shvlchck.Manuals;
@@ -82,7 +82,10 @@ internal static partial class StartPage
         body.Append("</ul>\n");
     }
 
-    /// <summary>An editor whose only page is one of the large links at the top needs no part of its own.</summary>
+    /// <summary>
+    /// An editor whose only page is one of the large links at the top needs no part of its own. One that is still being built has a manual but no
+    /// web pages yet, so no link could lead to it.
+    /// </summary>
     private static void WriteEditors(StringBuilder body, string engineFolder, StartPageTexts texts)
     {
         string editors = Path.Combine(engineFolder, "editors");
@@ -96,7 +99,7 @@ internal static partial class StartPage
         {
             string program = $"editors/{name}";
 
-            if (!Manual.Exists(Manual.FindFolder(Path.Combine(engineFolder, program))))
+            if (!Manual.Exists(Manual.FindFolder(Path.Combine(engineFolder, program))) || !HasWebPages(engineFolder, program))
             {
                 continue;
             }
@@ -108,6 +111,11 @@ internal static partial class StartPage
                 WriteEditor(body, engineFolder, texts, name, manual);
             }
         }
+    }
+
+    private static bool HasWebPages(string engineFolder, string program)
+    {
+        return Directory.Exists(Path.Combine(engineFolder, program, "docs", ManualBook.PagesFolderName));
     }
 
     private static void WriteEditor(StringBuilder body, string engineFolder, StartPageTexts texts, string name, Manual manual)

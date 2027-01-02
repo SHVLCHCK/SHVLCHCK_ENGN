@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -58,15 +58,15 @@ public sealed class EffectMarks
 
     /// <summary>Reads the marks from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/footprints-in-snow.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/footprints-in-snow.json</c>.</param>
     /// <returns>The marks.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or has no marks.
     /// </exception>
-    public static EffectMarks Read(GameData data, string name)
+    public static EffectMarks Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Marks is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectMarks(file);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
+        return file.Marks is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectMarks(file);
     }
 
     /// <summary>Tells a memory how long these marks stay, and how deep and how high they are at most.</summary>

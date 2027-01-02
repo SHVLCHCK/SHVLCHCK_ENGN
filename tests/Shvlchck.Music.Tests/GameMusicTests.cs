@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Audio;
@@ -221,14 +221,14 @@ public sealed class GameMusicTests : IDisposable
     public void ASongEndsAndBeginsAgain()
     {
         GameMusic music = Load(TwoSongs);
-        music.BeginAgain();
+        music.Restart();
         music.Step("forest");
         Assert.False(music.IsEnding);
 
         music.End();
         Assert.True(music.IsEnding);
         Assert.Equal(SongSection.Outro, music.Player!.NextSection);
-        music.BeginAgain();
+        music.Restart();
         Assert.False(music.IsEnding);
         Assert.Equal(SongSection.Intro, music.Player.NextSection);
     }

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -37,7 +37,7 @@ public readonly record struct ChangeLook(ChangeForm Form)
     public int Count { get; init; }
 
     /// <summary>Gets a number from 0 to 1 that makes this change different from others.</summary>
-    public float Chance { get; init; }
+    public float Seed { get; init; }
 
     internal void ThrowIfImpossible()
     {
@@ -51,6 +51,6 @@ public readonly record struct ChangeLook(ChangeForm Form)
         NumberCheck.ThrowIfNotDirection(new Vector3(Side, 0f), nameof(Side));
         NumberCheck.ThrowIfNotPart(EdgeWidth, nameof(EdgeWidth));
         NumberCheck.ThrowIfOutside(Count, 0f, 64f, nameof(Count));
-        NumberCheck.ThrowIfNotPart(Chance, nameof(Chance));
+        NumberCheck.ThrowIfNotPart(Seed, nameof(Seed));
     }
 }

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -31,7 +31,7 @@ public sealed class FightSounds
     /// <param name="look">The files of the sounds.</param>
     /// <param name="mixer">What plays them.</param>
     /// <exception cref="ShvlchckException">Thrown when a sound is missing.</exception>
-    public FightSounds(GameData data, FightSoundsLook look, SoundMixer mixer)
+    public FightSounds(GameData data, FightSoundSettings look, SoundMixer mixer)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(look);

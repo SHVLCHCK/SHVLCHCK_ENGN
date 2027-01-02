@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Log",
+  "about": "A log that lies on the ground, with leaves on top.",
+  "kind": "thing",
+  "themes": ["forest"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 76, "height": 38 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

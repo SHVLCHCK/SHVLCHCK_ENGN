@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Graphics.Rendering;
 
@@ -54,17 +54,17 @@ public sealed class GroundMemory
         Dents = new DentLayer(area);
         Grass = new TroddenLayer(area);
         Air = new StirredLayer(area);
-        area.MoveTo(Middle);
+        area.MoveTo(Center);
     }
 
-    /// <summary>Gets how far the marks reach to each side of <see cref="Middle"/>. They fade away over the last part of it.</summary>
+    /// <summary>Gets how far the marks reach to each side of <see cref="Center"/>. They fade away over the last part of it.</summary>
     public float Reach { get; }
 
     /// <summary>Gets how large a cell is.</summary>
     public float CellSize { get; }
 
     /// <summary>Gets the X and Z of the place around which it remembers.</summary>
-    public Vector2 Middle { get; private set; }
+    public Vector2 Center { get; private set; }
 
     /// <summary>Gets or sets how deep something can be pressed down at most, such as how deep the snow is, in units of the world.</summary>
     /// <remarks>Pressing the same place again makes it no deeper than the deepest press, and never deeper than this.</remarks>
@@ -147,7 +147,7 @@ public sealed class GroundMemory
     public void Follow(Vector2 place)
     {
         NumberCheck.ThrowIfNotFinite(place, nameof(place));
-        Middle = place;
+        Center = place;
 
         if (!area.MoveTo(place))
         {

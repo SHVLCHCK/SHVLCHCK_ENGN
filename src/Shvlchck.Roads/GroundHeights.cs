@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261226_documentation
 namespace Shvlchck.Roads;
 
@@ -17,9 +17,9 @@ internal sealed class GroundHeights(RoadLine line, IReadOnlyList<GroundHill> hil
 
         foreach (RoadPlace part in line.Places)
         {
-            double square = Math.Max(GetSquare(part.Middle.X - place.X, part.Middle.Z - place.Z), 1.0);
+            double square = Math.Max(GetSquare(part.Center.X - place.X, part.Center.Z - place.Z), 1.0);
             double share = 1.0 / (square * square);
-            heights += part.Middle.Y * share;
+            heights += part.Center.Y * share;
             shares += share;
         }
 
@@ -33,7 +33,7 @@ internal sealed class GroundHeights(RoadLine line, IReadOnlyList<GroundHill> hil
 
         foreach (RoadPlace part in line.Places)
         {
-            double distance = Math.Sqrt(GetSquare(part.Middle.X - place.X, part.Middle.Z - place.Z));
+            double distance = Math.Sqrt(GetSquare(part.Center.X - place.X, part.Center.Z - place.Z));
             shortest = Math.Min(shortest, distance - part.HalfWidth - edgeWidth);
         }
 

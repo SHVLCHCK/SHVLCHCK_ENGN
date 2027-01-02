@@ -1,13 +1,13 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Effects;
 
 /// <summary>An effect made of parts, ready to be played by an <see cref="EffectPlayer"/>. Load it once, and start it as often as needed.</summary>
 /// <remarks>
-/// The other families do not play. Read them with <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
-/// <see cref="EffectBrightLight.Read"/>, <see cref="EffectBlur.Read"/>, <see cref="EffectScreen.Read"/> or <see cref="EffectChange.Read"/>.
+/// The other families do not play. Read them with <see cref="EffectMood.Load"/>, <see cref="EffectSky.Load"/>,
+/// <see cref="EffectBrightLight.Load"/>, <see cref="EffectBlur.Load"/>, <see cref="EffectScreen.Load"/> or <see cref="EffectChange.Load"/>.
 /// </remarks>
 public sealed class Effect
 {
@@ -64,17 +64,17 @@ public sealed class Effect
 
     /// <summary>Reads an effect from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/heavy-hit.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/heavy-hit.json</c>.</param>
     /// <param name="style">The style in which it is drawn, or null for the usual values of the one that it was made for.</param>
     /// <returns>The effect.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing or has mistakes, or when it belongs to another family, such as a mood. The message says what to do.
     /// </exception>
-    public static Effect Read(GameData data, string name, ArtStyle? style = null)
+    public static Effect Load(GameData data, string fileName, ArtStyle? style = null)
     {
-        EffectFile file = EffectReader.Read(data, name, style?.Name);
+        EffectFile file = EffectReader.Read(data, fileName, style?.Name);
         return file.Parts is null
-            ? throw EffectFamilies.CreateError(data, name, file)
+            ? throw EffectFamilies.CreateError(data, fileName, file)
             : new Effect(file, style ?? ArtStyle.Get(file.Style));
     }
 }
@@ -89,7 +89,7 @@ internal static class EffectFamilies
         {
             string other = needed == EffectWorld.Flat ? "a world with depth" : "a flat view";
             throw new ShvlchckException(
-                Core.Data.DataErrorCodes.MistakeInFile, $"{data.Describe(name)}: This is {family} for {other}. Read it with {otherReader}.Read.");
+                Core.Data.DataErrorCodes.MistakeInFile, $"{data.Describe(name)}: This is {family} for {other}. Load it with {otherReader}.Load.");
         }
     }
 
@@ -110,12 +110,12 @@ internal static class EffectFamilies
             { Slime: not null } => ("slime", nameof(EffectSlime)),
             { Jelly: not null } => ("jelly", nameof(EffectJelly)),
             { Wind: not null, Parts: null } => ("a wind", nameof(EffectWind)),
-            { Room: not null } => ("a room for sounds", "RoomReader"),
-            { Filter: not null, Sound: null } => ("a filter for sounds", "FilterReader"),
+            { Room: not null } => ("a room for sounds", "SoundRooms"),
+            { Filter: not null, Sound: null } => ("a filter for sounds", "SoundFilters"),
             { IsOnlyHeard: true } => ("a sound", "SoundRecipe"),
             _ => ("an effect made of parts", nameof(Effect)),
         };
         return new ShvlchckException(
-            Core.Data.DataErrorCodes.MistakeInFile, $"{data.Describe(name)}: This is {family}. Read it with {reader}.Read.");
+            Core.Data.DataErrorCodes.MistakeInFile, $"{data.Describe(name)}: This is {family}. Load it with {reader}.Load.");
     }
 }

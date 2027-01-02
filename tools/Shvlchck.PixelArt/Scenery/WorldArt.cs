@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 using Shvlchck.PixelArt.Files;
@@ -81,7 +81,7 @@ internal sealed record GroundSheet(Image Picture, IReadOnlyDictionary<string, Pl
         int GetSeed(string name)
         {
             const int SeedsForEach = 100;
-            return file.Seed + (Array.IndexOf(names, name) * SeedsForEach);
+            return file.Patterns[name].Seed ?? (file.Seed + (Array.IndexOf(names, name) * SeedsForEach));
         }
     }
 

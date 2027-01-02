@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Flowers",
+  "about": "A few small red and purple flowers. They lie flat, so people walk over them.",
+  "kind": "plant",
+  "themes": ["meadow", "village"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 32, "height": 32 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

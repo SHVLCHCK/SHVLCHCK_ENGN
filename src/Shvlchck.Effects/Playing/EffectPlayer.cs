@@ -1,5 +1,5 @@
-// 261230_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -141,7 +141,7 @@ public sealed class EffectPlayer
     /// <summary>Starts an effect.</summary>
     /// <param name="effect">The effect.</param>
     /// <param name="place">Where it is. In <see cref="ParticleView.FromAbove"/>, <see cref="ParticleCloud.GetPlace"/> makes it.</param>
-    /// <param name="chance">The number for chance, or null for another one each time.</param>
+    /// <param name="seed">The number for chance, or null for another one each time.</param>
     /// <returns>
     /// The playing effect, to move or end it. When all places are taken, it gets that of a less important one, however far that is, or else of
     /// an equally important one that is at least half over. An effect without an end keeps its place. The returned one is not playing when
@@ -153,7 +153,7 @@ public sealed class EffectPlayer
     /// <exception cref="InvalidOperationException">
     /// Thrown when the effect has words, and <see cref="WordFont"/> is not set.
     /// </exception>
-    public PlayingEffect Start(Effect effect, Vector3 place, int? chance = null)
+    public PlayingEffect Start(Effect effect, Vector3 place, int? seed = null)
     {
         ArgumentNullException.ThrowIfNull(effect);
         NumberCheck.ThrowIfNotFinite(place, nameof(place));
@@ -173,36 +173,36 @@ public sealed class EffectPlayer
         }
 
         PlayingSlot slot = state.Slots[index];
-        slot.Begin(effect, place, chance ?? nextChance++);
+        slot.Begin(effect, place, seed ?? nextChance++);
         EffectCount++;
         return new PlayingEffect(this, index, slot.Number);
     }
 
     /// <summary>Moves everything on. Call it once in every step in which the game goes on.</summary>
-    /// <param name="seconds">The length of the step.</param>
-    public void Step(float seconds)
+    /// <param name="stepSeconds">The length of the step.</param>
+    public void Step(float stepSeconds)
     {
-        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
+        NumberCheck.ThrowIfBelowZero(stepSeconds, nameof(stepSeconds));
         wishCount = 0;
         stepCount++;
-        flashes.Step(seconds);
-        state.Marks.Step(seconds);
-        state.Words.Step(seconds);
+        flashes.Step(stepSeconds);
+        state.Marks.Step(stepSeconds);
+        state.Words.Step(stepSeconds);
 
         for (int index = 0; index < state.Slots.Length; index++)
         {
-            state.Slots[index].GoOn(seconds);
-            state.Slots[index].Figure?.BeginStep(stepCount, seconds);
+            state.Slots[index].GoOn(stepSeconds);
+            state.Slots[index].Figure?.BeginStep(stepCount, stepSeconds);
             StepOwnRibbons(index);
         }
 
-        state.Things.KeepOnly(moveThing, seconds);
+        state.Things.KeepOnly(moveThing, stepSeconds);
         StepMoments();
         EffectCount = 0;
 
         for (int index = 0; index < state.Slots.Length; index++)
         {
-            StepEffect(index, seconds);
+            StepEffect(index, stepSeconds);
         }
     }
 

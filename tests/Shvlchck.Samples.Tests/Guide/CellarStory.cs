@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using System.Text.Json.Serialization;
@@ -31,8 +31,8 @@ internal sealed class CellarStory
 
     public CellarStory(GameData data, GameMemory memory)
     {
-        FindsRules finds = FindsRules.Load(data, "finds.json");
-        QuestRules quests = QuestRules.Load(data, "quests.json");
+        FindsFile finds = FindsFile.Load(data, "finds.json");
+        QuestsFile quests = QuestsFile.Load(data, "quests.json");
         Map = TileMap.Load(data, FileName, data.Read(FileName, CellarFile.Format).Map);
         CheckInThought(finds, quests, Map.Copy());
 
@@ -69,19 +69,19 @@ internal sealed class CellarStory
     }
 
     /// <summary>Lets gifts and quests follow the facts. Call it once in each step.</summary>
-    public IReadOnlyList<QuestNews> Step()
+    public IReadOnlyList<QuestEvent> Step()
     {
         _ = Carried.FollowFacts();
         return Quests.Step();
     }
 
     /// <summary>A key behind its own door, or a step that can never be done, is a mistake with its file and line.</summary>
-    private static void CheckInThought(FindsRules finds, QuestRules quests, TileMap map)
+    private static void CheckInThought(FindsFile finds, QuestsFile quests, TileMap map)
     {
         FindsWorld world = new([new WalkArea(FileName, map)], new MarkInArea(FileName, "start"))
         {
             Sources = [.. quests.ListFactRules().Select(rule => new FactSource(rule))],
-            Goals = [.. quests.Quests.Select(quest => QuestRules.GetFinishedFact(quest.Id))],
+            Goals = [.. quests.Quests.Select(quest => QuestsFile.GetFinishedFact(quest.Id))],
         };
         FindsCheckResult result = FindsCheck.Walk(finds, world);
         result.ThrowIfWrong();

@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Effects;
@@ -36,7 +36,7 @@ public sealed class EffectsCommandTests : IDisposable
     public void ACopyBringsItsSoundAndIsGoodData(string name)
     {
         string game = games.AddGame("First");
-        UseRealSchemas(game);
+        TemporaryGames.NameSchema(game);
 
         Assert.Equal(ExitCode.Success, Copy(name, game));
 
@@ -63,7 +63,7 @@ public sealed class EffectsCommandTests : IDisposable
     public void ThunderThatNeverEndsIsBadData()
     {
         string game = games.AddGame("First");
-        UseRealSchemas(game);
+        TemporaryGames.NameSchema(game);
         Assert.Equal(ExitCode.Success, Copy("thunderstorm", game));
         string thunder = Path.Combine(game, "src/data/effects/sounds/thunder-over-the-hills.json");
         Assert.Equal(ExitCode.Success, new CheckCommand(output, errors).Run(game));
@@ -124,7 +124,7 @@ public sealed class EffectsCommandTests : IDisposable
     public void CheckFindsWhatASchemaCannotSay()
     {
         string game = games.AddGame("First");
-        UseRealSchemas(game);
+        TemporaryGames.NameSchema(game);
         Copy("torch", game);
         string path = Path.Combine(game, "src/data/effects/torch.json");
         File.WriteAllText(path, File.ReadAllText(path).Replace("\"color\": \"hot\"", "\"color\": \"hott\""));
@@ -137,13 +137,5 @@ public sealed class EffectsCommandTests : IDisposable
     private int Copy(string name, string game)
     {
         return new EffectsCommand(output, errors).Copy(Engine, name, game, canReplace: false);
-    }
-
-    /// <summary>Lets game.json name its schema, as the check command wants it.</summary>
-    private void UseRealSchemas(string game)
-    {
-        File.Copy(Path.Combine(Engine, "schemas/game.schema.json"), Path.Combine(games.Folder, "schemas/game.schema.json"));
-        string path = Path.Combine(game, "src/data/game.json");
-        File.WriteAllText(path, File.ReadAllText(path).Replace("{ \"formatVersion\"", "{ \"$schema\": \"../../../../schemas/game.schema.json\", \"formatVersion\""));
     }
 }

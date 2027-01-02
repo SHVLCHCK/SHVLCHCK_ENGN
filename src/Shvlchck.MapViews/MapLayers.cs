@@ -1,5 +1,5 @@
 // 261230_code
-// 261230_documentation
+// 270101_documentation
 namespace Shvlchck.MapViews;
 
 /// <summary>
@@ -20,7 +20,7 @@ public static class MapLayers
     /// <summary>Plants and other things on that ground that only look nice.</summary>
     public const int SideThings = -10;
 
-    /// <summary>The ground of a map that is seen from above, with everything that lies flat on it.</summary>
+    /// <summary>The ground of a map that is seen from above. Everything that lies flat on it is one layer higher.</summary>
     public const int Ground = 0;
 
     /// <summary>What an attack will hit, and other signs on the ground, below everybody.</summary>

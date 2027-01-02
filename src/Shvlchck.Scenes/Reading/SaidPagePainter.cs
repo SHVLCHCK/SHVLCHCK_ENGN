@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -9,8 +9,7 @@ using Shvlchck.Menus;
 namespace Shvlchck.Scenes;
 
 /// <summary>Draws a <see cref="SaidPage"/> on the screen, over everything else.</summary>
-/// <remarks>It stays ready until the game ends. Dispose it only when the game makes another one, such as after the player chose larger words.</remarks>
-public sealed class SaidPagePainter : IDisposable
+public sealed class SaidPagePainter
 {
     private readonly SaidPageStyle style;
     private readonly ConversationStyle box;
@@ -41,13 +40,6 @@ public sealed class SaidPagePainter : IDisposable
         texts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
         list = new ScrollingListPainter(style.List, font, graphics);
-    }
-
-    /// <summary>Frees what it needs on the graphics card. The font stays.</summary>
-    public void Dispose()
-    {
-        list.Dispose();
-        boxes.Dispose();
     }
 
     /// <summary>Draws the page.</summary>

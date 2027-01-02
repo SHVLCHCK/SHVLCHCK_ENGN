@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -16,11 +16,11 @@ namespace Shvlchck.Editors.SFXEDTR;
 /// <param name="hasSounds">Whether it has the effects that are only heard. An effect says itself what it is, so no list has to be kept.</param>
 internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, EditorFile file, bool hasSounds)
 {
-    /// <summary>The height of the two lines below a picture, in units.</summary>
-    private const float CardTextHeight = 56f;
-
-    private const float CardPadding = 8f;
     private const float ThemeLineHeight = 26f;
+
+    /// <summary>The frame around the list of themes.</summary>
+    private const float ThemesPadding = 8f;
+
     private const float FavoriteMarkSize = 10f;
 
     /// <summary>"Everything" and one theme. Then there is nothing to choose.</summary>
@@ -170,7 +170,7 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
         if (!hasSounds || themeNames.Length > NamesWithOneTheme)
         {
             screen.Heading("Themes");
-            isChanged = screen.List("themes", themeNames, ref theme, (themeNames.Length * ThemeLineHeight) + CardPadding);
+            isChanged = screen.List("themes", themeNames, ref theme, (themeNames.Length * ThemeLineHeight) + ThemesPadding);
         }
 
         if (hasSounds)
@@ -247,35 +247,30 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
 
     private ShelfEffect? ShowCards(ToolScreen screen)
     {
-        float spacing = screen.Style.Sizes.Spacing;
-        float free = screen.GetFreeWidth();
-        int columns = Math.Max(1, (int)((free + spacing) / (file.LeastCardWidth + spacing)));
-        float width = MathF.Max(1f, MathF.Floor((free - (spacing * (columns - 1))) / columns));
-        float pictureHeight = (width - (2f * CardPadding)) * file.CardPictureHeight / file.CardPictureWidth;
+        CardSizes sizes = screen.MeasureCards(file.LeastCardWidth, file.CardPictureHeight / (float)file.CardPictureWidth);
         ShelfEffect? opened = null;
         Hovered = null;
 
         for (int index = 0; index < Cards.Count; index++)
         {
-            if (index % columns != 0)
-            {
-                screen.SameLine();
-            }
-
             EffectCard card = Cards[index];
 
             // Cards of two themes can have the same name.
             screen.BeginNames((int)card.Cover.File.Theme);
-            OwnControl control = screen.AddOwnControl(card.Group, width, MathF.Max(0f, pictureHeight) + CardTextHeight + (2f * CardPadding));
+            ShownCard shown = screen.Card(card.Group, card.CountText, index, sizes);
             screen.EndNames();
-            PaintCard(screen, card, control);
 
-            if (control.IsHovered || control.HasFocus)
+            if (shown.IsVisible)
+            {
+                PaintPicture(screen, card, shown);
+            }
+
+            if (shown.Control.IsHovered || shown.Control.HasFocus)
             {
                 Hovered = card.Cover;
             }
 
-            if (control.WasClicked)
+            if (shown.Control.WasClicked)
             {
                 opened = card.Cover;
             }
@@ -284,29 +279,20 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
         return opened;
     }
 
-    private void PaintCard(ToolScreen screen, EffectCard card, OwnControl control)
+    private void PaintPicture(ToolScreen screen, EffectCard card, in ShownCard shown)
     {
-        PanelColors colors = screen.Style.Colors;
-        screen.PaintBox(control.Area, control.IsHeld ? colors.Pressed : control.IsHovered ? colors.Hovered : colors.Button, hasRoundCorners: true);
-        ScreenArea inner = control.Area.Shrink(CardPadding * screen.Scale);
-
-        if (inner.IsEmpty)
+        ScreenArea place = shown.Picture;
+        screen.PaintSprite(new Sprite(pictures.GetPicture(card.Cover))
         {
-            return;
-        }
-
-        SpriteSheet picture = pictures.GetPicture(card.Cover);
-        Vector2 size = new(inner.Width, inner.Width * file.CardPictureHeight / file.CardPictureWidth);
-        Vector2 corner = new(inner.Left, inner.Top);
-        screen.PaintSprite(new Sprite(picture) { Position = new Vector3(corner + (size / 2f), 0f), Size = size });
-        Vector2 textPlace = corner + new Vector2(0f, size.Y + (CardPadding * screen.Scale));
-        screen.PaintText(card.Group, textPlace);
-        screen.PaintText(card.CountText, textPlace + new Vector2(0f, CardTextHeight / 2f * screen.Scale), colors.FaintText);
+            Position = new Vector3(place.Center, 0f),
+            Size = new Vector2(place.Width, place.Height),
+        });
 
         if (card.Versions.Any(version => library.Memory.Favorites.Contains(version.Name)))
         {
             float mark = FavoriteMarkSize * screen.Scale;
-            screen.PaintBox(new ScreenArea(inner.Right - mark, textPlace.Y + (mark / 2f), mark, mark), file.FavoriteColor, hasRoundCorners: true);
+            screen.PaintBox(
+                new ScreenArea(shown.Texts.Right - mark, shown.Texts.Top + (mark / 2f), mark, mark), file.FavoriteColor, hasRoundCorners: true);
         }
     }
 

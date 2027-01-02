@@ -1,5 +1,5 @@
-// 261228_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 
 namespace Shvlchck.Physics;
@@ -185,14 +185,14 @@ public sealed class PhysicsWorld
     }
 
     /// <summary>Lets time pass.</summary>
-    /// <param name="seconds">How much. Give the same time in every step, such as <c>StepTime.StepSeconds</c>.</param>
-    public void Step(float seconds)
+    /// <param name="stepSeconds">How much. Give the same time in every step, such as <c>StepTime.StepSeconds</c>.</param>
+    public void Step(float stepSeconds)
     {
-        NumberCheck.ThrowIfNotAboveZero(seconds, nameof(seconds));
-        BeginStep(seconds);
+        NumberCheck.ThrowIfNotAboveZero(stepSeconds, nameof(stepSeconds));
+        BeginStep(stepSeconds);
         PreciseVector gravity = PreciseVector.From(Gravity);
-        int moveCount = mover.CountMoves(gravity, seconds);
-        MoveRules rules = new(gravity, (double)seconds / moveCount, moveCount, SlowestBounce, BallFriction, BallBounciness);
+        int moveCount = mover.CountMoves(gravity, stepSeconds);
+        MoveRules rules = new(gravity, (double)stepSeconds / moveCount, moveCount, SlowestBounce, BallFriction, BallBounciness);
 
         for (int move = 0; move < moveCount; move++)
         {
@@ -206,7 +206,7 @@ public sealed class PhysicsWorld
             surface.FinishStep(moveCount);
         }
 
-        bodyMover.Step(new BodyRules(gravity, seconds, SlowestBounce, BodyFriction, BodyBounciness));
+        bodyMover.Step(new BodyRules(gravity, stepSeconds, SlowestBounce, BodyFriction, BodyBounciness));
     }
 
     /// <summary>Something that is in the world twice would be moved twice in each step.</summary>

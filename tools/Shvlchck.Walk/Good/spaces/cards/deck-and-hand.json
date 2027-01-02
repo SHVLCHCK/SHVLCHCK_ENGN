@@ -1,0 +1,139 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "cards/deck-and-hand",
+      "selectedPlace": "cards/deck-and-hand",
+      "selectedState": "built",
+      "topText": "A card fits on one of the same color or with the same number.",
+      "deck": "23",
+      "hand": "green-3, yellow-7, yellow-6, yellow-8, red-8",
+      "otherHand": "5",
+      "places": "blue-2, yellow-2, green-8",
+      "carried": "nothing",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "cards/deck-and-hand",
+      "selectedPlace": "cards/deck-and-hand",
+      "selectedState": "built",
+      "topText": "A card fits on one of the same color or with the same number.",
+      "deck": "23",
+      "hand": "green-3, yellow-7, yellow-6, yellow-8, red-8",
+      "otherHand": "5",
+      "places": "blue-2, yellow-2, green-8",
+      "carried": "nothing",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "cards/deck-and-hand",
+      "selectedPlace": "cards/deck-and-hand",
+      "selectedState": "built",
+      "topText": "A card fits on one of the same color or with the same number.",
+      "deck": "23",
+      "hand": "green-3, yellow-7, yellow-6, yellow-8, red-8",
+      "otherHand": "5",
+      "places": "blue-2, yellow-2, green-8",
+      "carried": "nothing",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "choose",
+    "control": "Left mouse button",
+    "state": {
+      "screen": "playing",
+      "space": "cards/deck-and-hand",
+      "selectedPlace": "cards/deck-and-hand",
+      "selectedState": "built",
+      "topText": "A card fits on one of the same color or with the same number.",
+      "deck": "23",
+      "hand": "green-3, yellow-7, yellow-6, yellow-8, red-8",
+      "otherHand": "5",
+      "places": "blue-2, yellow-2, green-8",
+      "carried": "nothing",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "card-draw",
+    "control": "F",
+    "state": {
+      "screen": "playing",
+      "space": "cards/deck-and-hand",
+      "selectedPlace": "cards/deck-and-hand",
+      "selectedState": "built",
+      "topText": "A card fits on one of the same color or with the same number.",
+      "deck": "22",
+      "hand": "green-3, yellow-7, yellow-6, yellow-8, red-8, blue-4",
+      "otherHand": "5",
+      "places": "blue-2, yellow-2, green-8",
+      "carried": "nothing",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "card-deal",
+    "control": "G",
+    "state": {
+      "screen": "playing",
+      "space": "cards/deck-and-hand",
+      "selectedPlace": "cards/deck-and-hand",
+      "selectedState": "built",
+      "topText": "A card fits on one of the same color or with the same number.",
+      "deck": "36",
+      "hand": "",
+      "otherHand": "0",
+      "places": "-, -, -",
+      "carried": "nothing",
+      "isCalm": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "C",
+    "state": {
+      "screen": "playing",
+      "space": "cards/deck-and-hand",
+      "selectedPlace": "cards/deck-and-hand",
+      "selectedState": "built",
+      "topText": "A card fits on one of the same color or with the same number.",
+      "deck": "36",
+      "hand": "",
+      "otherHand": "0",
+      "places": "-, -, -",
+      "carried": "nothing",
+      "isCalm": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "cards/deck-and-hand",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

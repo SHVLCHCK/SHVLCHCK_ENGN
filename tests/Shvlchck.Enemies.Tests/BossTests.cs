@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using System.Text.Json;
 using Shvlchck.Fights;
@@ -13,7 +13,8 @@ public sealed class BossTests
 {
     private const int StepsPerSecond = TrialArena.StepsPerSecond;
 
-    private static readonly string BadgerOfDeepSett = Path.Combine(AppContext.BaseDirectory, "DeepSett", "badger.json");
+    /// <summary>The numbers that the game Deep Sett itself had. Players know the badger with these.</summary>
+    private static readonly string BadgerOfDeepSett = Path.Combine(AppContext.BaseDirectory, "Trials", "deep-sett-badger.json");
 
     [Fact]
     public void ABossBeginsEachStageWithItsRoarAndThenDoesItsMovesInOrder()
@@ -28,7 +29,7 @@ public sealed class BossTests
         Assert.Equal(["roar", "dig-and-stink", "charge", "dig-and-stink"], WatchMoves(arena, count: 4));
     }
 
-    /// <summary>The engine has one tempo for each stage, and Deep Sett has a number for everything. Both must feel the same.</summary>
+    /// <summary>The engine has one tempo for each stage, and Deep Sett had a number for everything. Both must feel the same.</summary>
     [Fact]
     public void TheBadgerOfTheTrialHasTheTimesOfDeepSett()
     {
@@ -326,7 +327,7 @@ public sealed class BossTests
     {
         for (int step = 0; step < seconds * StepsPerSecond; step++)
         {
-            Vector2 way = boss.Fighter.Middle - arena.Hero.Middle;
+            Vector2 way = boss.Fighter.Center - arena.Hero.Center;
             arena.Step(new HeroWish(way.Length() > 0.01f ? Vector2.Normalize(way) : Vector2.UnitX, "swing"));
         }
     }

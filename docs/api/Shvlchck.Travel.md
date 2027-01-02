@@ -30,6 +30,8 @@ Read this record as a value in an area’s exit dictionary or construct it with 
 | `string LeadsTo { get; init; }` | Destination path relative to game data, such as `areas/forest.json`. Game data expects the `.json` extension. |
 | `string Place { get; init; }` | Name of an arrival point in that area. |
 
+*Not compiled.*
+
 ```csharp
 AreaExit exit = new() { LeadsTo = "areas/forest.json", Place = "gate" };
 ```
@@ -50,6 +52,8 @@ Create one when an exit is entered. Advance it once per game step until it is ov
 | `float Cover { get; }` | Opacity of the cover, from 0 for clear to 1 for covered with valid timings. Starts at 0. |
 | `void Step()` | Advances the counter by one. |
 
+*Not compiled.*
+
 ```csharp
 AreaJourney journey = new(exit, fade, stepsPerSecond);
 // In each update while travelling.
@@ -66,6 +70,8 @@ if (journey.IsTimeToChangeArea)
 
 Create one per area for `ExitCheck`. The constructor is `AreaLinks(string FileName, IReadOnlyDictionary<string, AreaExit> Exits, IReadOnlyCollection<string> Places)`. Its arguments become init-only properties of the same names. `FileName` is the area path relative to game data. `Exits` maps exit names to destinations and `Places` contains the arrival names. The constructor stores the supplied values. The generated `Deconstruct` returns those three values in constructor order.
 
+*Not compiled.*
+
 ```csharp
 AreaLinks links = new("areas/village.json", exits, arrivalNames);
 ```
@@ -80,6 +86,8 @@ Use this static class at startup to catch bad destinations before they are neede
 
 The method throws `ArgumentNullException` for null arguments and `ArgumentException` for an empty path or duplicate area file names. An exit with an unknown destination file or arrival name gives `ShvlchckException` with code `SHV10001` and the reported locations. Reading the files for those locations can also propagate data and file read errors.
 
+*Not compiled.*
+
 ```csharp
 ExitCheck.ThrowIfWrong(data, areas);
 ```
@@ -91,6 +99,8 @@ ExitCheck.ThrowIfWrong(data, areas);
 Create one on arrival in an area and recreate it when the player is placed somewhere else. The constructor `ExitWatcher(IReadOnlyDictionary<string, AreaExit> exits, string? markAtStart)` takes exits keyed by tile mark and the initial mark, or `null` for an unmarked tile. A tile mark is a name attached to a tile. Null exits throw `ArgumentNullException`.
 
 `AreaExit? Step(string? mark)` remembers the current tile mark. It returns the corresponding exit only when the mark changes to a non-null key in the exit dictionary. Otherwise it returns `null`. Consecutive tiles with the same mark count as one entry.
+
+*Not compiled.*
 
 ```csharp
 ExitWatcher watcher = new(exits, arrivalMark);

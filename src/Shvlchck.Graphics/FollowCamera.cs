@@ -1,5 +1,5 @@
-// 261226_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics;
@@ -52,15 +52,15 @@ public sealed class FollowCamera
 
     /// <summary>Moves the camera a part of the way to where something is now. Call it once in each step.</summary>
     /// <param name="place">Where it is.</param>
-    /// <param name="seconds">How much time has passed.</param>
-    public void Follow(Vector3 place, float seconds)
+    /// <param name="stepSeconds">How much time has passed.</param>
+    public void Follow(Vector3 place, float stepSeconds)
     {
         NumberCheck.ThrowIfNotFinite(place, nameof(place));
-        NumberCheck.ThrowIfNotAboveZero(seconds, nameof(seconds));
+        NumberCheck.ThrowIfNotAboveZero(stepSeconds, nameof(stepSeconds));
         previousTarget = Target;
         Vector3 way = place - Target;
-        float level = GetShare(settings.SecondsBehind, seconds);
-        float upright = GetShare(settings.SecondsBehindInHeight, seconds);
+        float level = GetShare(settings.SecondsBehind, stepSeconds);
+        float upright = GetShare(settings.SecondsBehindInHeight, stepSeconds);
         Target += way * new Vector3(level, upright, level);
     }
 

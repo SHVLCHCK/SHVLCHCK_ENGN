@@ -1,9 +1,9 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
+using Shvlchck.CartoonArt;
+using Shvlchck.CartoonArt.Textures;
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
-using Shvlchck.Games.ActionRoguelite.Art.Textures;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.ActionRoguelite.Art;
@@ -85,9 +85,7 @@ internal static class GameArt
     /// <param name="textFiles">The folder <c>art</c> of the game.</param>
     public static Image DrawIcon(GameData textFiles)
     {
-        CartoonColorsFile colors = textFiles.Read(CartoonColorsFile.FileName, CartoonColorsFile.Format);
-        CartoonFigure figure = CartoonFigure.Load(textFiles, "icon.json", colors);
-        Image drawn = DrawThing(figure.File, figure.Pieces.Values.Single());
+        Image drawn = CartoonThings.Draw(textFiles, "icon.json").Values.Single();
         Image icon = new(IconSize, IconSize);
         float left = (drawn.Width - (IconSize / IconTimesLarger)) / 2f;
         float top = (drawn.Height - (IconSize / IconTimesLarger)) / 2f;
@@ -136,17 +134,9 @@ internal static class GameArt
     /// <param name="textFiles">The folder <c>art</c> of the game.</param>
     public static IReadOnlyDictionary<string, Image> DrawThings(GameData textFiles)
     {
-        CartoonColorsFile colors = textFiles.Read(CartoonColorsFile.FileName, CartoonColorsFile.Format);
         return ThingsFileNames
-            .Select(name => CartoonFigure.Load(textFiles, name, colors))
-            .SelectMany(things => things.Pieces.Select(piece => (Name: piece.Key, Image: DrawThing(things.File, piece.Value))))
-            .ToDictionary(thing => thing.Name, thing => thing.Image);
-    }
-
-    private static Image DrawThing(CartoonFigureFile file, CartoonPiece piece)
-    {
-        (CartoonPicture inside, CartoonPicture line) = new CartoonPainter(file, piece, piece.Entry.Around[0], piece.Entry.Above[0]).Draw();
-        return line.Cover(inside).Image;
+            .SelectMany(name => CartoonThings.Draw(textFiles, name))
+            .ToDictionary(thing => thing.Key, thing => thing.Value);
     }
 
     /// <summary>Draws all pieces of one figure from all sides.</summary>
@@ -162,25 +152,7 @@ internal static class GameArt
     /// <param name="textFiles">The folder <c>art</c> of the game.</param>
     public static IReadOnlyDictionary<string, Image> DrawSurfaces(GameData textFiles)
     {
-        SurfacesFile file = textFiles.Read(SurfacesFile.FileName, SurfacesFile.Format);
-        Dictionary<string, Image> pictures = [];
-
-        foreach ((string name, EarthSurface earth) in file.Earth)
-        {
-            pictures.Add(name, SurfacePainter.Draw(earth, file.Size));
-        }
-
-        foreach ((string name, WallSurface wall) in file.Walls)
-        {
-            pictures.Add(name, SurfacePainter.Draw(wall, file.Size));
-        }
-
-        foreach ((string name, PanelSurface panel) in file.Panels)
-        {
-            pictures.Add(name, SurfacePainter.Draw(panel, file.Size));
-        }
-
-        return pictures;
+        return SurfacePainter.DrawAll(textFiles.Read(SurfacesFile.FileName, SurfacesFile.Format));
     }
 
     /// <summary>Gives the text of the file that belongs to a picture.</summary>

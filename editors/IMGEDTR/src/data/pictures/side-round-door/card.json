@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Round door from the side",
+  "about": "A round door for the end of a level, closed and while it opens.",
+  "kind": "thing",
+  "themes": ["burrow", "meadow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 64, "height": 80 },
+  "game": "Spadework",
+  "recipe": "sideFigure",
+  "shows": "closed"
+}

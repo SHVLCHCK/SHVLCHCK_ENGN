@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Battles;
@@ -28,10 +28,10 @@ public sealed class BattleWordsTests
     {
         Battle battle = TestBattle.Draw("Sr.");
         BattleChooser chooser = new(battle, Pointing);
-        chooser.Step(default, seconds: 0.1f);
+        chooser.Step(default, stepSeconds: 0.1f);
         Assert.StartsWith("SMITH: hammer.", words.WriteChoice(battle, chooser, doneCount: 0), StringComparison.Ordinal);
 
-        chooser.Step(new BattleChooserInput { Pointer = new GridPointerInput { MousePlace = new Vector2(1.5f, 0.5f), IsMouseUsed = true } }, seconds: 0.1f);
+        chooser.Step(new BattleChooserInput { Pointer = new GridPointerInput { MousePlace = new Vector2(1.5f, 0.5f), IsMouseUsed = true } }, stepSeconds: 0.1f);
 
         Assert.Equal("SMITH: hammer.  RAT loses 2. RAT is out.\nHelp.", words.WriteChoice(battle, chooser, doneCount: 0));
     }

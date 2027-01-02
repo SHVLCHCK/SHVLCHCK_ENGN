@@ -23,7 +23,7 @@ This library plays sound effects, voices and music. It loads WAV files, plays so
 | [LiveMusic](#livemusic) | Supplies music made during playback. |
 | [LiveSound](#livesound) | Supplies a sound made during playback. |
 | [LiveEffect](#liveeffect) | An effect that is made while it plays, in stereo, instead of being read from a WAV file. |
-| [RoomSettings](#roomsettings) | What a room sounds like, for data files. |
+| [SoundRoomSettings](#soundroomsettings) | What a room sounds like, for data files. |
 | [SoundDoor](#sounddoor) | A doorway, a window or any other opening through which sounds get from one room to another one. |
 | [SoundFilter](#soundfilter) | What changes the tones of a sound on its way, such as a wall, water or an old radio. |
 | [SoundPlace](#soundplace) | Where a sound comes from, and how far it is heard. |
@@ -90,6 +90,8 @@ Example for `Update`. Use a mixer and sound saved during `Load`.
 | `SoundSpace Space { get; }` | Gets where sounds with a place are heard, with a listener, rooms and doors. It is made when a game asks for it the first time, which is best while the game loads. |
 | `PlayingSound PlayEffect(LiveEffect effect, float volume = 1f, float pan = 0f, SoundEcho? echo = null)` | Plays an effect that is made while it plays, such as one that `Shvlchck.SoundMaking` makes. Keep what this returns for an effect that goes on, because only that can stop it. Such an effect fades in within a hundredth of a second. `effect` — What makes the sound. It must not be playing already. `volume` — How loud it is, from 0 for silent to 1 for as loud as it was made. `pan` — Where it is, from -1 for only left to 1 for only right. `echo` — The echo of the place where it is, or null for none. Returns the playing effect. `ArgumentNullException` — Thrown when there is no effect. `ArgumentOutOfRangeException` — Thrown when one of the numbers is outside its limits. `InvalidOperationException` — Thrown when `MostLiveEffects` that go on are playing already, or `MostEchoes` other echoes are heard. |
 
+*Not compiled.*
+
 ```csharp
 if (hasBumped)
 {
@@ -107,19 +109,21 @@ A reusable sound in memory. Get one from `Load` or `FromSamples` and keep it for
 | --- | --- |
 | `float Seconds { get; }` | Duration in seconds at normal pitch. |
 
-### `static Sound Load(GameData data, string name)`
+### `static Sound Load(GameData data, string fileName)`
 
-Reads a WAV from `data`, the game's data, and returns it as a `Sound`. Give `name` as the exact path relative to the data folder, such as `sounds/hit.wav`.
+Reads a WAV from `data`, the game's data, and returns it as a `Sound`. Give `fileName` as the exact path relative to the data folder, such as `sounds/hit.wav`.
 
 The file can have one or two channels and 1,000 to 384,000 samples per second per channel. It can use 8-, 16-, 24- or 32-bit integer samples, or 32-bit floating-point samples. Compressed WAV formats are unsupported. If the WAV defines loops in its sampler metadata (`smpl`), the reader uses the first loop. It must play forward and stay within the sound.
 
-Throws `ArgumentNullException` if `data` or `name` is null. A missing file or a damaged pack can throw `ShvlchckException` from game data. A WAV the reader rejects throws `ShvlchckException` with code `SHV5001`. File access errors such as `IOException` or `UnauthorizedAccessException` can also propagate from game data.
+Throws `ArgumentNullException` if `data` or `fileName` is null. A missing file or a damaged pack can throw `ShvlchckException` from game data. A WAV the reader rejects throws `ShvlchckException` with code `SHV5001`. File access errors such as `IOException` or `UnauthorizedAccessException` can also propagate from game data.
 
 ### `static Sound FromSamples(string name, ReadOnlySpan<float> samples, int samplesPerSecond, int channelCount = 1)`
 
 Makes a sound and returns it. Do this in `Load`. The method copies `samples`. The `name` identifies the sound in tests and messages. Give at least one sample per channel and the same count for each channel. Use amplitudes from −1 to 1. The method accepts any finite sample and copies it unchanged. For two channels, give left and right samples in turns. The default is one channel, played on both sides.
 
 Throws `ArgumentNullException` for a null name. Throws `ArgumentException` for an empty or whitespace-only name, missing or uneven channel samples, or any infinite or `NaN` sample. Throws `ArgumentOutOfRangeException` if `samplesPerSecond` is outside 1,000 to 192,000 or `channelCount` is outside 1 to 2.
+
+*Not compiled.*
 
 ```csharp
 Sound bumpSound = Sound.Load(data, "sounds/hit.wav");
@@ -141,6 +145,8 @@ A handle for a repeating effect. Get it from `SoundMixer.PlayLoop`. Keep it whil
 | `void Stop()` | Starts a fade-out of up to 0.01 seconds. Further calls do nothing. |
 
 The three settings start at the values passed to `PlayLoop`. Each setter throws `ArgumentOutOfRangeException` for an out-of-range value or `NaN`. The sound follows changes smoothly. After `Stop`, setters still validate and store their values on the handle. They no longer affect playback.
+
+*Not compiled.*
 
 ```csharp
 SoundLoop wheel = mixer.PlayLoop(spinSound, volume: 0f);
@@ -172,6 +178,8 @@ A value that refers to one effect or voice. Get it from `PlayEffect` or `PlayVoi
 | `void ChangeVolume(float volume)` | Changes how loud it is close by. It glides there. When it is over, this does nothing. `volume` — From 0 for silent to 1 for as loud as it was made. `ArgumentOutOfRangeException` — Thrown when the volume is not from 0 to 1. `InvalidOperationException` — Thrown when it was played without a `SoundPlace`. |
 | `void ChangePitch(float pitch)` | Changes how fast and high it is played, such as for a motor. When it is over, this does nothing. `pitch` — From `SoundMixer.LowestPitch` to `SoundMixer.HighestPitch`, where 1 is normal. `ArgumentOutOfRangeException` — Thrown when the pitch is outside its limits. `InvalidOperationException` — Thrown when it was played without a `SoundPlace`. |
 
+*Not compiled.*
+
 ```csharp
 PlayingSound rumble = mixer.PlayEffect(rumbleSound);
 rumble.Stop(fadeSeconds: 0.2f);
@@ -189,6 +197,8 @@ An echo shared by sounds in one place. Make one during `Load` for each place and
 | `EchoSettings Settings { get; set; }` | Gets the requested settings and replaces them when set. You can set them during playback. Changing the size fades the old echo down and clears it before the new size takes effect. |
 
 The constructor and setter throw `ArgumentNullException` for null settings and `ArgumentOutOfRangeException` for a setting outside the ranges below or `NaN`.
+
+*Not compiled.*
 
 ```csharp
 EchoSettings caveSettings = new() { Size = 9f, Strength = 0.45f, Seconds = 1.8f };
@@ -223,6 +233,8 @@ When several voices request a dip, the mixer uses the lowest requested music vol
 | `required float SecondsHeld { get; init; }` | Time before the music starts to rise after speech, from 0 to 10 seconds. |
 | `required float SecondsUp { get; init; }` | Time to return to usual volume, from 0 to 10 seconds. |
 
+*Not compiled.*
+
 ```csharp
 MusicDip quietMusic = new()
 {
@@ -244,6 +256,8 @@ A record for a sound file and its volume. Use it as the type of a property in ga
 | `required string File { get; init; }` | Path to a `.wav` file from the game data folder. |
 | `required float Volume { get; init; }` | Playback volume from 0 to 1. |
 
+*Not compiled.*
+
 ```csharp
 SoundEntry hit = new() { File = "sounds/hit.wav", Volume = 0.8f };
 Sound hitSound = Sound.Load(data, hit.File);
@@ -262,6 +276,8 @@ The abstract base for music made during playback. A game gets one from an engine
 
 Example using `Shvlchck.Music`.
 
+*Not compiled.*
+
 ```csharp
 LiveMusic song = new SongPlayer(Song.Load(data, "songs/test1.song"));
 mixer.PlayMusic(song);
@@ -278,6 +294,8 @@ The abstract base for a sound made during playback. There is no public construct
 | `string Name { get; }` | Name used for the sound, such as the name of the speaker. |
 
 Example using `Shvlchck.Voices`.
+
+*Not compiled.*
 
 ```csharp
 VoiceBank voices = VoiceBank.Load(data, "voices/voices.json");
@@ -297,13 +315,13 @@ The engine supplies these. Games cannot construct or derive one. Use [SoundMaker
 | --- | --- |
 | `string Name { get; }` | Gets what it is called, such as the file that describes it. |
 
-## RoomSettings
+## SoundRoomSettings
 
-[Source](../../src/Shvlchck.Audio/Rooms/RoomSettings.cs) · [AI guide](../man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms)
+[Source](../../src/Shvlchck.Audio/Rooms/SoundRoomSettings.cs) · [AI guide](../man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms)
 
 What a room sounds like, for data files. `SoundRoom` uses it. How long its echo lasts is not in it, because that follows from the size and the walls, as in a real room.
 
-Use `new RoomSettings { … }` and set all required properties.
+Use `new SoundRoomSettings { … }` and set all required properties.
 
 | Member | Behavior |
 | --- | --- |
@@ -328,6 +346,8 @@ Get one from `SoundSpace.AddDoor`.
 | `float Openness { get; set; }` | Gets or sets how far it is open, from 0 for closed to 1. Through a closed door a sound is still heard, but quiet and dull. A door that swings can set it in every step. `ArgumentOutOfRangeException` — Thrown when the value is not from 0 to 1. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 door = mixer.Space.AddDoor(from: church, to: null, DoorPlace);
@@ -375,6 +395,8 @@ Use one of the constructors below for a point source. For sound all around the l
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 Fire = sounds.Start(fire, new SoundPlace(FirePlace, reach: 25f, church));
 ```
@@ -387,13 +409,15 @@ A room of a game, in which the listener and sounds can be. Outside is no room, s
 
 | Member | Behavior |
 | --- | --- |
-| `SoundRoom(RoomSettings settings)` | `settings` — What the room sounds like. `ArgumentNullException` — Thrown when there are no settings. `ArgumentOutOfRangeException` — Thrown when one of the numbers is outside the limits that a data file has. |
-| `RoomSettings Settings { get; set; }` | Gets or sets what the room sounds like. When it changes while it is heard, the old echo fades into the new one. `ArgumentNullException` — Thrown when it is set to nothing. `ArgumentOutOfRangeException` — Thrown when one of the numbers is outside the limits that a data file has. |
+| `SoundRoom(SoundRoomSettings settings)` | `settings` — What the room sounds like. `ArgumentNullException` — Thrown when there are no settings. `ArgumentOutOfRangeException` — Thrown when one of the numbers is outside the limits that a data file has. |
+| `SoundRoomSettings Settings { get; set; }` | Gets or sets what the room sounds like. When it changes while it is heard, the old echo fades into the new one. `ArgumentNullException` — Thrown when it is set to nothing. `ArgumentOutOfRangeException` — Thrown when one of the numbers is outside the limits that a data file has. |
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-church = new SoundRoom(RoomReader.Read(start.Data, "effects/sounds/church.json"));
+church = new SoundRoom(SoundRooms.Load(start.Data, "effects/sounds/church.json"));
 ```
 
 ## SoundSpace
@@ -429,8 +453,10 @@ The initial values of `MetersPerUnit`, `PitchOfMovement` and `Speed` are all 1. 
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-church = new SoundRoom(RoomReader.Read(start.Data, "effects/sounds/church.json"));
+church = new SoundRoom(SoundRooms.Load(start.Data, "effects/sounds/church.json"));
 door = mixer.Space.AddDoor(from: church, to: null, DoorPlace);
 ```
 

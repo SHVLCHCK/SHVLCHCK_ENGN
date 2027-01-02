@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <None Include="../Shvlchck.Races.Tests/Data/**" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../Shared/SettingsLimits.cs" Link="SettingsLimits.cs" />
+    <Compile Include="../Shvlchck.Races.Tests/RaceLab.cs" Link="RaceLab.cs" />
+    <Compile Include="../Shvlchck.Races.Tests/TestTrack.cs" Link="TestTrack.cs" />
+    <ProjectReference Include="../../src/Shvlchck.RaceViews/Shvlchck.RaceViews.csproj" />
+  </ItemGroup>
+
+</Project>

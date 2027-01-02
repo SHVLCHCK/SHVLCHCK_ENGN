@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Effects;
@@ -42,7 +42,6 @@ internal static class EditorPictures
         ManualPicture.Still("Scenes-Page", TakeScenesPage),
         ManualPicture.Still("Scenes", TakeScenes),
         ManualPicture.Still("Tour", TakeTour),
-        ManualPicture.Still("Try-the-Controls", TakeControls),
     ];
 
     private static ScreenArea BelowTabs => ScreenArea.FromSides(0f, 46f, 1280f, 720f);
@@ -62,7 +61,7 @@ internal static class EditorPictures
         studio.PutMouseAway();
         studio.PlayAgain(26);
         return studio.Look()
-            .Mark(new ScreenArea(15f, 8f, 425f, 30f))
+            .Mark(new ScreenArea(15f, 8f, 288f, 30f))
             .Mark(ScreenArea.FromSides(12f, 60f, 238f, 404f))
             .Mark(Sheet.Widen(studio.View, -6f))
             .Mark(play)
@@ -382,11 +381,5 @@ internal static class EditorPictures
         studio.Hand.Click("Play the tour");
         studio.Wait(200);
         return studio.Look().Cut(Studio.Window).Shrink(0.75f);
-    }
-
-    private static Pixels TakeControls(Studio studio)
-    {
-        studio.GoTo(EditorPage.Controls);
-        return studio.Look().Cut(BelowTabs).Shrink(0.75f);
     }
 }

@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core.Changes;
 using Shvlchck.Core.Data;
 using Shvlchck.Core.Portable;
@@ -350,22 +350,22 @@ public sealed class PlayerFiles
 
     /// <summary>Reads a file.</summary>
     /// <typeparam name="T">The type that holds the file's contents.</typeparam>
-    /// <param name="name">The file's name, such as "settings.json" or "saves/first.json".</param>
+    /// <param name="fileName">The file's name, such as "settings.json" or "saves/first.json".</param>
     /// <param name="format">What the file must look like.</param>
     /// <returns>The contents, or null when the file does not exist yet.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is damaged, was made by another version of the game or cannot be opened.
     /// </exception>
-    public T? Read<T>(string name, DataFormat<T> format)
+    public T? Read<T>(string fileName, DataFormat<T> format)
         where T : class
     {
         ArgumentNullException.ThrowIfNull(format);
-        string path = GetPath(name);
+        string path = GetPath(fileName);
 
         if (memory is not null)
         {
-            return memory.TryGetValue(name, out byte[]? contents)
-                ? format.Read(contents, name, otherFiles: null, DataErrorCodes.PlayerFileFailed)
+            return memory.TryGetValue(fileName, out byte[]? contents)
+                ? format.Read(contents, fileName, otherFiles: null, DataErrorCodes.PlayerFileFailed)
                 : null;
         }
 
@@ -390,26 +390,26 @@ public sealed class PlayerFiles
     /// If the old file cannot be read, it is kept next to the new one, with ".unreadable" after its name.
     /// </remarks>
     /// <typeparam name="T">The type that holds the file's contents.</typeparam>
-    /// <param name="name">The file's name, such as "settings.json" or "saves/first.json".</param>
+    /// <param name="fileName">The file's name, such as "settings.json" or "saves/first.json".</param>
     /// <param name="contents">What to write.</param>
     /// <param name="format">What the file must look like.</param>
     /// <exception cref="ShvlchckException">
     /// Thrown when the contents break a rule of the format, or when the file cannot be written.
     /// </exception>
-    public void Write<T>(string name, T contents, DataFormat<T> format)
+    public void Write<T>(string fileName, T contents, DataFormat<T> format)
         where T : class
     {
         ArgumentNullException.ThrowIfNull(contents);
         ArgumentNullException.ThrowIfNull(format);
-        string path = GetPath(name);
+        string path = GetPath(fileName);
         byte[] bytes = format.Write(contents);
 
         // Refuses contents that could not be read back, before anything on the disk changes.
-        format.Read(bytes, $"The new contents of {name}", otherFiles: null, DataErrorCodes.PlayerFileFailed);
+        format.Read(bytes, $"The new contents of {fileName}", otherFiles: null, DataErrorCodes.PlayerFileFailed);
 
         if (memory is not null)
         {
-            memory[name] = bytes;
+            memory[fileName] = bytes;
             return;
         }
 

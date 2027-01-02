@@ -1,0 +1,113 @@
+{
+  "$schema": "../../../../schemas/cartoon/map-things.schema.json",
+  "formatVersion": 1,
+  "row": {
+    "middle": ["post", "post-top"],
+    "right": ["rails-right", "board-right"],
+    "up": ["rails-up", "boards-up"],
+    "halfWidth": 4.4,
+    "height": 28,
+    "gates": {
+      "gate-shut": { "parts": ["gate-posts", "gate-tops", "gate-stubs", "gate-rails", "gate-boards", "gate-brace", "gate-hinges"] },
+      "gate-open": { "parts": ["gate-posts", "gate-tops", "gate-stubs", "open-boards"] },
+      "gate-side-shut": { "parts": ["side-posts", "side-tops", "side-stubs", "side-boards"], "isFromSide": true },
+      "gate-side-open": { "parts": ["side-posts", "side-tops", "side-stubs", "side-open-rails", "side-open-boards"], "isFromSide": true }
+    }
+  },
+  "parts": {
+    "post": { "color": "posts", "boxes": [{ "at": [0, 14, 0], "size": [3.4, 15, 3.4], "roundness": 1.2 }] },
+    "post-top": { "color": "posts", "lighter": 0.1, "boxes": [{ "at": [0, 30, 0], "size": [4.2, 1.9, 4.2], "roundness": 1.5 }] },
+    "rails-right": {
+      "color": "posts",
+      "boxes": [{ "at": [0, 9, 8], "size": [1.3, 1.8, 8], "roundness": 0.4 }, { "at": [0, 20, 8], "size": [1.3, 1.8, 8], "roundness": 0.4 }]
+    },
+    "board-right": {
+      "color": "boards",
+      "plates": [
+        { "seen": "fromTheFront", "corners": [[7, 2.5], [7, 23], [10, 27.5], [13, 23], [13, 2.5]], "from": 1.2, "to": 3.4, "roundness": 0.7 }
+      ]
+    },
+    "boards-up": {
+      "color": "boards",
+      "boxes": [{ "at": [-10, 14, 0], "size": [3.3, 12, 2.5], "roundness": 1 }],
+      "copies": { "rows": [{ "count": 2, "step": [-10, 0, 0] }], "haveLines": true }
+    },
+    "rails-up": {
+      "color": "posts",
+      "boxes": [{ "at": [-13, 9, 0], "size": [13, 1.8, 3.2], "roundness": 0.6 }, { "at": [-13, 20, 0], "size": [13, 1.8, 3.2], "roundness": 0.6 }]
+    },
+    "gate-posts": {
+      "color": "posts",
+      "boxes": [
+        { "at": [0, 16, -10.8], "size": [3.2, 17, 2.8], "roundness": 1.1 },
+        { "at": [0, 16, 10.8], "size": [3.2, 17, 2.8], "roundness": 1.1 }
+      ]
+    },
+    "gate-tops": {
+      "color": "posts",
+      "balls": [{ "at": [0, 34, -10.8], "size": [3.5, 3.1, 3.5] }, { "at": [0, 34, 10.8], "size": [3.5, 3.1, 3.5] }]
+    },
+    "gate-stubs": {
+      "color": "posts",
+      "boxes": [
+        { "at": [0, 9, -14], "size": [1.3, 1.8, 3], "roundness": 0.4 },
+        { "at": [0, 20, -14], "size": [1.3, 1.8, 3], "roundness": 0.4 },
+        { "at": [0, 9, 14], "size": [1.3, 1.8, 3], "roundness": 0.4 },
+        { "at": [0, 20, 14], "size": [1.3, 1.8, 3], "roundness": 0.4 }
+      ]
+    },
+    "gate-rails": {
+      "color": "posts",
+      "boxes": [{ "at": [0, 8, 0], "size": [1.2, 1.7, 8.4], "roundness": 0.4 }, { "at": [0, 19, 0], "size": [1.2, 1.7, 8.4], "roundness": 0.4 }]
+    },
+    "gate-boards": {
+      "color": "boards",
+      "boxes": [{ "at": [1.6, 13.4, -5.3], "size": [1, 10, 2.5], "roundness": 0.7 }],
+      "copies": { "rows": [{ "count": 3, "step": [0, 0, 5.3] }], "haveLines": true, "unevenLight": 0.1 }
+    },
+    "gate-brace": { "color": "posts", "sticks": [{ "points": [[3.2, 6, -5.6], [3.2, 21, 5.6]], "thickness": [1.3, 1.3] }] },
+    "gate-hinges": {
+      "color": "metal",
+      "boxes": [
+        { "at": [3.4, 19, -6.6], "size": [0.8, 1.1, 2.6], "roundness": 0.5 },
+        { "at": [3.4, 8, -6.6], "size": [0.8, 1.1, 2.6], "roundness": 0.5 }
+      ]
+    },
+    "open-boards": {
+      "color": "boards",
+      "boxes": [{ "at": [6.6, 13.4, -10.4], "size": [2.6, 10, 1.9], "roundness": 0.8 }],
+      "copies": { "rows": [{ "count": 3, "step": [5.4, 0, 0] }], "haveLines": true }
+    },
+    "side-posts": {
+      "color": "posts",
+      "boxes": [{ "at": [-18, 16, 0], "size": [3.2, 17, 2.8], "roundness": 1.1 }, { "at": [18, 12, 0], "size": [3.2, 13, 2.8], "roundness": 1.1 }]
+    },
+    "side-tops": { "color": "posts", "balls": [{ "at": [-18, 34, 0], "size": [3.5, 3.1, 3.5] }, { "at": [18, 26, 0], "size": [3.5, 3.1, 3.5] }] },
+    "side-stubs": {
+      "color": "posts",
+      "boxes": [
+        { "at": [-23, 9, 0], "size": [3.5, 1.8, 1.3], "roundness": 0.4 },
+        { "at": [-23, 20, 0], "size": [3.5, 1.8, 1.3], "roundness": 0.4 },
+        { "at": [23, 9, 0], "size": [3.5, 1.8, 1.3], "roundness": 0.4 },
+        { "at": [23, 20, 0], "size": [3.5, 1.8, 1.3], "roundness": 0.4 }
+      ]
+    },
+    "side-boards": {
+      "color": "boards",
+      "boxes": [{ "at": [-12, 13.4, 0], "size": [2.7, 10, 1.9], "roundness": 0.8 }],
+      "copies": { "rows": [{ "count": 5, "step": [6, 0, 0] }], "haveLines": true }
+    },
+    "side-open-rails": {
+      "color": "posts",
+      "boxes": [
+        { "at": [-18, 8, 11], "size": [1.2, 1.7, 9.6], "roundness": 0.4 },
+        { "at": [-18, 19, 11], "size": [1.2, 1.7, 9.6], "roundness": 0.4 }
+      ]
+    },
+    "side-open-boards": {
+      "color": "boards",
+      "boxes": [{ "at": [-16.4, 13.4, 5.6], "size": [1, 10, 2.5], "roundness": 0.7 }],
+      "copies": { "rows": [{ "count": 3, "step": [0, 0, 5.5] }], "haveLines": true, "unevenLight": 0.1 }
+    }
+  }
+}

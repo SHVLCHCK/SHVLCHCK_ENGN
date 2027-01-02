@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/speakers.schema.json",
+  "formatVersion": 1,
+  "speakers": [
+    {
+      "name": "Blue",
+      "voice": "blue",
+      "color": "#3f8cff",
+      "lines": [
+        "Hello! I am a block, and I can speak.",
+        "My mouth moves with every letter.",
+        "Try another feeling. Then I sound different."
+      ]
+    },
+    {
+      "name": "Green",
+      "voice": "green",
+      "color": "#5cc8a8",
+      "lines": [
+        "Good work takes time. So does a good voice.",
+        "I only murmur. You have to read what I say."
+      ]
+    },
+    {
+      "name": "Red",
+      "voice": "red",
+      "color": "#f0454c",
+      "lines": [
+        "This is my hill. Please go home.",
+        "I say words. Listen!"
+      ]
+    },
+    {
+      "name": "Yellow",
+      "voice": "yellow",
+      "color": "#f2c14e",
+      "lines": [
+        "I was here when the well was full.",
+        "Nobody forgets the water."
+      ]
+    }
+  ],
+  "tilesBetween": 3,
+  "tiles": 2,
+  "musicDip": { "volume": 0.4, "secondsDown": 0.2, "secondsHeld": 0.2, "secondsUp": 0.8 },
+  "topText": "{name}, {feeling}. Voices: {mode}.\n{words}",
+  "noFeelingText": "no feeling",
+  "wordsText": "words and murmurs",
+  "murmursText": "only murmurs",
+  "silentText": "silent",
+  "helpText": "Speak: {use}.  Who: {move-left} and {move-right}.  Feeling: {move-up} and {move-down}.  How: {change}.  Map: {back-to-map}."
+}

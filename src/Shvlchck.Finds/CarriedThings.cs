@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.SavedGames;
 
 namespace Shvlchck.Finds;
@@ -22,7 +22,7 @@ public sealed record ThingChange(string Name, ThingEntry Thing, int Count);
 /// </summary>
 /// <remarks>
 /// It lives in the <see cref="GameMemory"/> that is handed to it, as the numbers <c>carries-</c> and the name of the thing. The first time
-/// that a thing comes, the fact <see cref="FindsRules.GetFoundFact"/> is set, so a conversation or a quest can ask for it. It stays set.
+/// that a thing comes, the fact <see cref="FindsFile.GetFoundFact"/> is set, so a conversation or a quest can ask for it. It stays set.
 /// </remarks>
 public sealed class CarriedThings
 {
@@ -38,7 +38,7 @@ public sealed class CarriedThings
     /// <summary>Gets to what somebody carries in a memory. Nothing changes by this.</summary>
     /// <param name="rules">The things of the game.</param>
     /// <param name="memory">What the game remembers.</param>
-    public CarriedThings(FindsRules rules, GameMemory memory)
+    public CarriedThings(FindsFile rules, GameMemory memory)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(memory);
@@ -55,7 +55,7 @@ public sealed class CarriedThings
     public GameMemory Memory => memory;
 
     /// <summary>Gets the things of the game.</summary>
-    public FindsRules Rules { get; }
+    public FindsFile Rules { get; }
 
     /// <summary>Gives how many of a thing are carried.</summary>
     /// <param name="thing">Its name in the file.</param>
@@ -94,7 +94,7 @@ public sealed class CarriedThings
         }
 
         memory.SetNumber(CountPrefix + thing, after);
-        memory.AddFact(FindsRules.GetFoundFact(thing));
+        memory.AddFact(FindsFile.GetFoundFact(thing));
         return after - before;
     }
 

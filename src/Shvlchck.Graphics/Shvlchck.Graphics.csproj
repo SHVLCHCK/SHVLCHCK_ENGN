@@ -32,6 +32,11 @@
     <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Videos.Tests" />
     <InternalsVisibleTo Include="SFXEDTR.Manual" />
+    <InternalsVisibleTo Include="IMGEDTR.Art" />
+    <InternalsVisibleTo Include="IMGEDTR.Manual" />
+    <!-- A test that plays like a person, in tools/Shvlchck.Walk. -->
+    <InternalsVisibleTo Include="Shvlchck.Walk" />
+    <InternalsVisibleTo Include="Shvlchck.Walk.Tests" />
   </ItemGroup>
 
 </Project>

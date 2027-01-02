@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../schemas/from-the-side/figure.schema.json",
+  "formatVersion": 1,
+  "frame": { "width": 64, "height": 80, "feetX": 32, "feetY": 74 },
+  "parts": [
+    {
+      "name": "spikes",
+      "x": 0,
+      "y": 0,
+      "layers": [
+        { "material": "iron", "tone": "dark", "shape": "area", "points": [[-15, 0], [-11.5, 13], [-8, 0]] },
+        { "material": "iron", "tone": "dark", "shape": "area", "points": [[-7.5, 0], [-4, 16], [-0.5, 0]] },
+        { "material": "iron", "tone": "dark", "shape": "area", "points": [[0.5, 0], [4, 14], [7.5, 0]] },
+        { "material": "iron", "tone": "dark", "shape": "area", "points": [[8, 0], [11.5, 16], [15, 0]] },
+        { "material": "iron", "tone": "middle", "shape": "area", "points": [[-13, 0], [-11.5, 13], [-8, 0]] },
+        { "material": "iron", "tone": "middle", "shape": "area", "points": [[-5.5, 0], [-4, 16], [-0.5, 0]] },
+        { "material": "iron", "tone": "middle", "shape": "area", "points": [[2.5, 0], [4, 14], [7.5, 0]] },
+        { "material": "iron", "tone": "middle", "shape": "area", "points": [[10, 0], [11.5, 16], [15, 0]] },
+        { "material": "iron", "tone": "light", "shape": "line", "thickness": 1.1, "points": [[-11.2, 11], [-9.6, 3]] },
+        { "material": "iron", "tone": "light", "shape": "line", "thickness": 1.1, "points": [[-3.7, 14], [-2.1, 3]] },
+        { "material": "iron", "tone": "light", "shape": "line", "thickness": 1.1, "points": [[4.3, 12], [5.9, 3]] },
+        { "material": "iron", "tone": "light", "shape": "line", "thickness": 1.1, "points": [[11.8, 14], [13.4, 3]] }
+      ]
+    }
+  ],
+  "motions": { "still": { "frames": 1, "framesPerSecond": 1, "repeats": true, "moments": [], "shows": ["spikes"], "moves": {} } }
+}

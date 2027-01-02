@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "ink": { "line": "#0f0c14", "dark": "#0f0c14", "middle": "#0f0c14", "light": "#0f0c14" },
+    "skin": { "line": "#6e3527", "dark": "#b56f52", "middle": "#e3a583", "light": "#f8cfae" },
+    "shoe": { "line": "#1a1110", "dark": "#3a2620", "middle": "#5a3c2e", "light": "#805a44" },
+    "straw": { "line": "#6b4a1c", "dark": "#b0822f", "middle": "#deb354", "light": "#f8da8c" },
+    "brownHair": { "line": "#24140f", "dark": "#48291b", "middle": "#6d4229", "light": "#99643f" },
+    "creamCloth": { "line": "#6e5f48", "dark": "#bda988", "middle": "#e2d3b2", "light": "#f8efd8" },
+    "oliveCloth": { "line": "#26280f", "dark": "#4b4e22", "middle": "#6d7032", "light": "#929549" }
+  }
+}

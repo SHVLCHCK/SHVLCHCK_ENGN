@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../schemas/painted-places-tour.schema.json",
+  "formatVersion": 1,
+  "stops": [
+    { "place": "hill-by-day", "words": "A hill by day." },
+    { "place": "hill-in-the-evening", "words": "The same hill in the evening. Only the light and the sun have changed." },
+    { "place": "hill-at-night", "words": "The same hill at night. There is wood for a fire." },
+    { "place": "room", "words": "A room on a rainy day. This is another picture, so it gets dark in between." }
+  ],
+  "things": {
+    "sun": { "words": "The sun is a thing of its own, so it can go down.", "isFarAway": true },
+    "moon": { "words": "The moon shines, also where no lamp is.", "isFarAway": true },
+    "house-window": { "words": "Somebody is at home." },
+    "house-door": { "words": "", "leadsTo": "room" },
+    "room-door": { "words": "", "leadsTo": "hill-at-night" },
+    "wood": { "words": "The fire burns, and its light comes and goes.", "changes": "fire-burns" },
+    "fire": { "words": "The fire is out.", "changes": "fire-burns" },
+    "candle": { "words": "The candle burns, and its light falls on everything.", "changes": "candle-burns" },
+    "burning-candle": { "words": "The candle is out.", "changes": "candle-burns" }
+  },
+  "person": { "width": 50, "height": 95, "pixelsPerSecond": 140, "mostAside": 200, "reach": 25 },
+  "topText": "{words}",
+  "nearText": "{words}\nBeside you: {thing}.",
+  "helpText": "Walk: {move-left} and {move-right}.  Use what is beside you: {use}, or click it.  Next place: {change}.\nDarker: {next-attack}.  Calm movements: {walk-slowly}.  Map: {back-to-map}."
+}

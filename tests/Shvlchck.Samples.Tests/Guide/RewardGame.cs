@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -40,7 +40,7 @@ internal sealed class RewardGame(GameStart start) : Game
         white = new SpriteSheet(devices.Graphics.CreateTexture(new Image(8, 8)), pixelsPerUnit: 8f);
         effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
         mixer = devices.Mixer;
-        coin = Effect.Read(data, "effects/coin.json");
+        coin = Effect.Load(data, "effects/coin.json");
         effects.Prepare(coin);
 
         foreach (string name in new[] { "sounds/pick-up.wav", "sounds/coin-count.wav" })

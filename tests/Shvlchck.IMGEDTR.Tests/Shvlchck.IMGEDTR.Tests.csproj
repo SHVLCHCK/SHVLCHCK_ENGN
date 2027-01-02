@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shared/TemporaryFolderOfPlayer.cs" Link="TemporaryFolderOfPlayer.cs" />
+    <Compile Include="../Shvlchck.Cli.Tests/FolderPicture.cs" Link="FolderPicture.cs" />
+    <None Include="Pictures/*.png" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../editors/IMGEDTR/art/IMGEDTR.Art.csproj" />
+    <ProjectReference Include="../../editors/IMGEDTR/manual/IMGEDTR.Manual.csproj" />
+    <ProjectReference Include="../../editors/IMGEDTR/src/IMGEDTR.csproj" />
+    <!-- The button must give the same files as the commands. Their assembly has the shared code a second time, so it has a name of its own. -->
+    <ProjectReference Include="../../tools/Shvlchck.Cli/Shvlchck.Cli.csproj" Aliases="cli" />
+  </ItemGroup>
+
+</Project>

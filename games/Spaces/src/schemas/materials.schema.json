@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "materials",
+  "description": "A row of blocks that are made of different materials.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "camera": {
+      "description": "The camera, when it shows the first thing.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Where the camera is.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "Up.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "To the viewer.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "to": {
+          "description": "The place it looks at.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "Up.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "To the viewer.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "degreesOfView": {
+          "description": "How much it sees from top to bottom, in degrees.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 120
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "degreesOfView"
+      ],
+      "additionalProperties": false
+    },
+    "secondsForHalf": {
+      "description": "How many seconds the camera takes for half of the way to the next thing.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 5
+    },
+    "things": {
+      "description": "The things, from left to right.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "description": "The file with its material.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "light": {
+            "description": "The light it gives, such as lava. Left out, it gives none. A material that glows does not light other things by itself.",
+            "type": "object",
+            "properties": {
+              "color": {
+                "description": "Its color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "reach": {
+                "description": "How far it reaches.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 50
+              },
+              "strength": {
+                "description": "How strong it is.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "color",
+              "reach",
+              "strength"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "spaceBetween": {
+      "description": "How far it is from one thing to the next.",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 50
+    },
+    "size": {
+      "description": "How wide each thing is.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 20
+    },
+    "degreesPerSecond": {
+      "description": "How fast the things turn, in degrees each second.",
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360
+    },
+    "floor": {
+      "description": "The file with the material of the floor.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "blocks": {
+      "description": "The blocks behind and around the things. They are also what the things mirror.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "middle": {
+            "description": "The middle of the block.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "To the right.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "To the viewer.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "size": {
+            "description": "How wide, high and deep it is.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "To the right.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "To the viewer.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "color": {
+            "description": "Its color.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          }
+        },
+        "required": [
+          "middle",
+          "size",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "topText": {
+      "description": "The line at the top. {material} becomes the name of the material, and {wet} says whether it is wet.",
+      "type": "string"
+    },
+    "wetText": {
+      "description": "The words for a wet thing.",
+      "type": "string"
+    },
+    "dryText": {
+      "description": "The words for a dry thing.",
+      "type": "string"
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {use}, become keys.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "camera",
+    "secondsForHalf",
+    "things",
+    "spaceBetween",
+    "size",
+    "degreesPerSecond",
+    "floor",
+    "blocks",
+    "topText",
+    "wetText",
+    "dryText",
+    "helpText"
+  ],
+  "additionalProperties": false
+}

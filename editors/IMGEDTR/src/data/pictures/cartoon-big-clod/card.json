@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon big clod",
+  "about": "A large living clod of earth with arms, and its movements.",
+  "kind": "animal",
+  "themes": ["burrow", "fight"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 186, "height": 180 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonFigure",
+  "showsWith": ["calm"]
+}

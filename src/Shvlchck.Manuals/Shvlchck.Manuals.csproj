@@ -5,6 +5,7 @@
     <!-- The tool makes web pages with the same reader, checks manuals and packs them. -->
     <InternalsVisibleTo Include="Shvlchck.Cli" />
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Manuals.Tests" />
     <!-- These two draw the page, each with its own fonts and controls. Everything else about it is here. -->
     <InternalsVisibleTo Include="Shvlchck.Menus" />

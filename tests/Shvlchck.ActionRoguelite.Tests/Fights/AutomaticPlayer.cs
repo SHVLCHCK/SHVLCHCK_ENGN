@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -62,7 +62,7 @@ internal sealed class AutomaticPlayer(RandomNumbers? hesitation = null)
     {
         stepNumber++;
         SeeWarnings(visit);
-        Vector2 feet = visit.Heroine.Middle;
+        Vector2 feet = visit.Heroine.Center;
         int soonest = dangers.Where(danger => IsIn(danger.Area, feet)).Select(danger => danger.StepsLeft).DefaultIfEmpty(int.MaxValue).Min();
 
         if (soonest < int.MaxValue)
@@ -90,37 +90,37 @@ internal sealed class AutomaticPlayer(RandomNumbers? hesitation = null)
             return Attack(visit, landlord);
         }
 
-        Vector2 toBell = hall.Bell.Place - visit.Heroine.Middle;
+        Vector2 toBell = hall.Bell.Place - visit.Heroine.Center;
 
         if (hall.CanBeDazed && toBell.Length() < SwingDistance)
         {
             return Swing(toBell);
         }
 
-        if (FindNearest(visit, except: landlord) is Fighter clod && Vector2.Distance(clod.Middle, visit.Heroine.Middle) < SwingDistance)
+        if (FindNearest(visit, except: landlord) is Fighter clod && Vector2.Distance(clod.Center, visit.Heroine.Center) < SwingDistance)
         {
             return Attack(visit, clod);
         }
 
-        Vector2 fromLandlord = hall.Bell.Place - landlord.Middle;
+        Vector2 fromLandlord = hall.Bell.Place - landlord.Center;
         Vector2 behindBell = hall.Bell.Place + (fromLandlord.Length() < 0.1f ? -Vector2.UnitY : Vector2.Normalize(fromLandlord));
-        return Vector2.Distance(behindBell, visit.Heroine.Middle) < 0.3f ? default : new RoomWish(FindWay(visit, behindBell));
+        return Vector2.Distance(behindBell, visit.Heroine.Center) < 0.3f ? default : new RoomWish(FindWay(visit, behindBell));
     }
 
     private RoomWish Attack(RoomVisit visit, Fighter enemy)
     {
-        Vector2 way = enemy.Middle - visit.Heroine.Middle;
+        Vector2 way = enemy.Center - visit.Heroine.Center;
 
-        if (!visit.IsLineFree(visit.Heroine.Middle, enemy.Middle))
+        if (!visit.IsLineFree(visit.Heroine.Center, enemy.Center))
         {
-            return new RoomWish(FindWay(visit, enemy.Middle));
+            return new RoomWish(FindWay(visit, enemy.Center));
         }
 
         if (way.Length() > SwingDistance)
         {
             // Around a corner, any way that brings her nearer is good.
-            Vector2 next = Directions.MaxBy(direction => RateWay(visit, visit.Heroine.Middle, direction, 0.6f)
-                - Vector2.Distance(visit.Heroine.Middle + (direction * 0.6f), enemy.Middle));
+            Vector2 next = Directions.MaxBy(direction => RateWay(visit, visit.Heroine.Center, direction, 0.6f)
+                - Vector2.Distance(visit.Heroine.Center + (direction * 0.6f), enemy.Center));
             return new RoomWish(next);
         }
 
@@ -181,7 +181,7 @@ internal sealed class AutomaticPlayer(RandomNumbers? hesitation = null)
 
         foreach (Enemy enemy in visit.Enemies.All)
         {
-            rating -= Vector2.Distance(enemy.Fighter.Middle, to) < 1.2f ? 0.3f : 0f;
+            rating -= Vector2.Distance(enemy.Fighter.Center, to) < 1.2f ? 0.3f : 0f;
         }
 
         return rating;
@@ -219,7 +219,7 @@ internal sealed class AutomaticPlayer(RandomNumbers? hesitation = null)
 
         float GetDistance(Fighter fighter)
         {
-            return Vector2.Distance(fighter.Middle, visit.Heroine.Middle);
+            return Vector2.Distance(fighter.Center, visit.Heroine.Center);
         }
     }
 

@@ -1,0 +1,133 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "moving/from-above",
+      "selectedPlace": "moving/from-above",
+      "selectedState": "built",
+      "topText": "Walk around. The small block finds its way to you, also around walls.",
+      "player.x": "11.5",
+      "player.y": "5",
+      "follower.x": "10.53",
+      "follower.y": "4.1",
+      "tilesToPlayer": "2",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "moving/from-above",
+      "selectedPlace": "moving/from-above",
+      "selectedState": "built",
+      "topText": "Walk around. The small block finds its way to you, also around walls.",
+      "player.x": "11.5",
+      "player.y": "6.2",
+      "follower.x": "10.91",
+      "follower.y": "4.9",
+      "tilesToPlayer": "2",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "moving/from-above",
+      "selectedPlace": "moving/from-above",
+      "selectedState": "built",
+      "topText": "Walk around. The small block finds its way to you, also around walls.",
+      "player.x": "10.01",
+      "player.y": "6.2",
+      "follower.x": "10.94",
+      "follower.y": "4.99",
+      "tilesToPlayer": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "moving/from-above",
+      "selectedPlace": "moving/from-above",
+      "selectedState": "built",
+      "topText": "Walk around. The small block finds its way to you, also around walls.",
+      "player.x": "9.91",
+      "player.y": "4.71",
+      "follower.x": "10.84",
+      "follower.y": "5.12",
+      "tilesToPlayer": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "moving/from-above",
+      "selectedPlace": "moving/from-above",
+      "selectedState": "built",
+      "topText": "Walk around. The small block finds its way to you, also around walls.",
+      "player.x": "11.4",
+      "player.y": "4.61",
+      "follower.x": "10.84",
+      "follower.y": "5.12",
+      "tilesToPlayer": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "walk-slowly",
+    "control": "Left Shift",
+    "state": {
+      "screen": "playing",
+      "space": "moving/from-above",
+      "selectedPlace": "moving/from-above",
+      "selectedState": "built",
+      "topText": "Walk around. The small block finds its way to you, also around walls.",
+      "player.x": "12.88",
+      "player.y": "4.61",
+      "follower.x": "11.4",
+      "follower.y": "5.01",
+      "tilesToPlayer": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "moving/from-above",
+      "selectedPlace": "moving/from-above",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Walk around. The small block finds its way to you, also around walls.",
+      "player.x": "14.26",
+      "player.y": "4.61",
+      "follower.x": "12.93",
+      "follower.y": "4.86",
+      "tilesToPlayer": "2",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "moving/from-above",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

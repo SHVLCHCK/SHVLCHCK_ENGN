@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -78,9 +78,21 @@ internal sealed class WindowedGame(
     public void DrawFrame(float blend)
     {
         soundDevice?.Play();
+        FillFrame(blend);
+        renderer.Present(frame);
+    }
+
+    /// <summary>Draws the game the way the last step left it, and gives back the picture that the window shows. Only tests need it.</summary>
+    public Image DrawAndRead()
+    {
+        FillFrame(blend: 1f);
+        return renderer.PresentAndRead(frame);
+    }
+
+    private void FillFrame(float blend)
+    {
         frame.Begin(blend, WindowScreenSize.Read(window, artPixelsPerUnit));
         game.Draw(frame);
         frame.ThrowIfWrong();
-        renderer.Present(frame);
     }
 }

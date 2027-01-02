@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": {
+    "whole": {
+      "parts": ["item-candle-helmet-1", "item-candle-helmet-2", "item-candle-helmet-3", "item-candle-helmet-4", "item-candle-helmet-5"],
+      "around": [0],
+      "above": [0]
+    }
+  },
+  "parts": {
+    "item-candle-helmet-1": { "color": "gold", "lighter": -0.1, "balls": [{ "at": [0, 12, 0], "size": [13, 12, 14] }], "cuts": [{ "at": [0, -4, 0], "size": [20, 11, 22] }] },
+    "item-candle-helmet-2": { "color": "gold", "lighter": -0.5, "boxes": [{ "at": [2, 8, 0], "size": [13, 1.8, 18], "roundness": 1.6 }] },
+    "item-candle-helmet-3": { "color": "streak", "sticks": [{ "points": [[12, 21, 0], [12, 30, 0]], "thickness": [2.5, 2.5] }] },
+    "item-candle-helmet-4": { "color": "fire", "sticks": [{ "points": [[13, 32, 0], [13, 34.6, 0], [13, 39.6, 0]], "thickness": [1.8, 2.5, 0.3] }] },
+    "item-candle-helmet-5": { "color": "gold", "boxes": [{ "at": [13, 20, 0], "size": [1.4, 1.8, 5], "roundness": 1 }] }
+  }
+}

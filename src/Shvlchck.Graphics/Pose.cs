@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics;
@@ -37,13 +37,13 @@ public readonly record struct Pose(Vector3 Position, Quaternion Rotation, float 
     }
 
     /// <summary>Tilts a flat thing as if the air held it back while it moves: the side that goes first comes up.</summary>
-    /// <param name="speed">How fast it moves, in units each second, such as <see cref="SmoothedPose.Speed"/>. Up and down does not count.</param>
+    /// <param name="velocity">How fast it moves, in units each second, such as <see cref="SmoothedPose.Velocity"/>. Up and down does not count.</param>
     /// <param name="degreesOfOne">How far it tilts at a speed of 1.</param>
     /// <param name="mostDegrees">How far it tilts at most.</param>
     /// <returns>The tilted pose at the same place.</returns>
-    public Pose LeanBack(Vector3 speed, float degreesOfOne, float mostDegrees)
+    public Pose LeanBack(Vector3 velocity, float degreesOfOne, float mostDegrees)
     {
-        Vector3 along = speed with { Y = 0f };
+        Vector3 along = velocity with { Y = 0f };
         float length = along.Length();
         float degrees = MathF.Min(length * degreesOfOne, mostDegrees);
 

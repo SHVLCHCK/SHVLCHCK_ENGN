@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -57,7 +57,7 @@ public sealed record PlayerSettings
 
     /// <summary>Gets how voices speak, or null in a game without voices.</summary>
     [DataValue("Whether people say words and murmur, only murmur, or are not heard. It is wordsAndMurmurs if it is left out.")]
-    public VoicesSetting? Voices { get; init; }
+    public VoiceMode? Voices { get; init; }
 
     /// <summary>Gets whether effects are calm, or null in a game that does not ask.</summary>
     [DataValue(
@@ -94,7 +94,7 @@ public sealed record PlayerSettings
 
     /// <summary>Gets <see cref="Voices"/>, or the first way to speak when the game does not ask.</summary>
     [JsonIgnore]
-    public VoicesSetting VoicesOrFirst => Voices ?? VoicesSetting.WordsAndMurmurs;
+    public VoiceMode VoicesOrFirst => Voices ?? VoiceMode.WordsAndMurmurs;
 
     /// <summary>Gets <see cref="MusicVolume"/> in the form that the sound mixer's <c>MusicVolume</c> takes.</summary>
     [JsonIgnore]
@@ -172,7 +172,7 @@ public sealed record PlayerSettings
             state.Add("isSilentInBackground", isSilentInBackground);
         }
 
-        if (Voices is VoicesSetting voices)
+        if (Voices is VoiceMode voices)
         {
             state.Add("voices", voices);
         }

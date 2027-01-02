@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -73,7 +73,7 @@ public readonly record struct Guise(GuiseForm Form)
     public float Seconds { get; init; }
 
     /// <summary>Gets a number from 0 to 1 that makes this one look different from others.</summary>
-    public float Chance { get; init; }
+    public float Seed { get; init; }
 
     /// <summary>Gets how it is drawn. The outline makes no difference. On a pixelated texture, it has the pixels of that one.</summary>
     public PaintingLook Look { get; init; }
@@ -98,7 +98,7 @@ public readonly record struct Guise(GuiseForm Form)
         NumberCheck.ThrowIfNotPart(Halo, nameof(Halo));
         NumberCheck.ThrowIfNotPart(Char, nameof(Char));
         NumberCheck.ThrowIfNotFinite(Seconds, nameof(Seconds));
-        NumberCheck.ThrowIfNotFinite(Chance, nameof(Chance));
+        NumberCheck.ThrowIfNotFinite(Seed, nameof(Seed));
         Lamp?.ThrowIfImpossible();
 
         if (Form == GuiseForm.InLight && Lamp is null)

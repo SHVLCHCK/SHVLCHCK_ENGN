@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -7,10 +7,10 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
 /// <summary>Draws boxes and lines of one color on the screen. All places are in pixels.</summary>
-/// <param name="graphics">The graphics card, which keeps one white pixel.</param>
+/// <param name="graphics">The graphics card.</param>
 internal sealed class PlainShapes(GraphicsDevice graphics)
 {
-    private readonly SpriteSheet white = new(graphics.CreateTexture(CreateWhite()), 1f);
+    private readonly SpriteSheet white = new(graphics.White, 1f);
 
     /// <summary>Covers the whole screen.</summary>
     public void Cover(Frame frame, Color color)
@@ -36,12 +36,5 @@ internal sealed class PlainShapes(GraphicsDevice graphics)
             Rotation = MathF.Atan2(-way.Y, way.X),
             Tint = color,
         });
-    }
-
-    private static Image CreateWhite()
-    {
-        Image image = new(1, 1);
-        image.SetPixel(0, 0, Color.White);
-        return image;
     }
 }

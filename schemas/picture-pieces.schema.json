@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "picture-pieces",
+  "description": "Where the pieces of a picture are, each with its role. The library of pictures writes it.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture with all pieces.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "pixelsPerTile": {
+      "description": "How many pixels a tile of a map is wide and high. Left out, it does not belong on a map.",
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 256
+    },
+    "pieces": {
+      "description": "The pieces by their roles, such as 'shut' and 'open'. The only piece of a picture is 'whole'.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "description": "The pixels from the left side of the picture.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "y": {
+            "description": "The pixels from the top of the picture.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "width": {
+            "description": "The width of one version.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "description": "The height of one version.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "columns": {
+            "description": "How many versions stand side by side. In a ground from above they are the inside, the two edges and the two corners. Left out, there is one.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "rows": {
+            "description": "How many versions stand above each other. In a ground from above they are the pictures of its movement. Left out, there is one.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "gap": {
+            "description": "How many pixels are between two versions that stand side by side. Pictures that are drawn smooth need it, or a little of one shows in the other. Left out, there are none.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "left": {
+            "description": "Seen from the side: how far its left side is to the right of the left side of its tile.",
+            "type": "integer"
+          },
+          "top": {
+            "description": "Seen from the side: how far its upper side is above the lower side of the tile on which it stands or from which it hangs.",
+            "type": "integer"
+          },
+          "below": {
+            "description": "Seen from above: how many pixels of it are below the lower edge of its ground, such as a shadow.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "tilesWide": {
+            "description": "Seen from above: how many tiles of ground it covers from the left to the right.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "tilesDeep": {
+            "description": "Seen from above: how many tiles of ground it covers from the front to the back.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "isFlat": {
+            "description": "Seen from above: whether it lies flat on the ground, so that nobody is behind it.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "pieces"
+  ],
+  "additionalProperties": false
+}

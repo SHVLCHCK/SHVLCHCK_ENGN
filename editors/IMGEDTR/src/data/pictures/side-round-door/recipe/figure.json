@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../schemas/from-the-side/figure.schema.json",
+  "formatVersion": 1,
+  "frame": { "width": 64, "height": 80, "feetX": 32, "feetY": 74 },
+  "parts": [
+    {
+      "name": "gate-light",
+      "x": 0,
+      "y": 0,
+      "hasLine": false,
+      "layers": [
+        { "material": "glow", "tone": "dark", "shape": "area", "points": [[-15, 0], [15, 0], [15, 44], [9, 52], [-9, 52], [-15, 44]] },
+        { "material": "glow", "tone": "middle", "shape": "area", "points": [[-11, 0], [11, 0], [11, 40], [6, 47], [-6, 47], [-11, 40]] },
+        { "material": "glow", "tone": "light", "shape": "area", "points": [[-6, 0], [6, 0], [6, 34], [3, 40], [-3, 40], [-6, 34]] }
+      ]
+    },
+    {
+      "name": "gate-door",
+      "x": -15,
+      "y": 0,
+      "layers": [
+        { "material": "wood", "tone": "middle", "shape": "area", "points": [[0, 0], [30, 0], [30, 44], [24, 52], [6, 52], [0, 44]] },
+        { "material": "wood", "tone": "line", "shape": "line", "thickness": 1.1, "points": [[7.5, 0], [7.5, 52]] },
+        { "material": "wood", "tone": "line", "shape": "line", "thickness": 1.1, "points": [[15, 0], [15, 52]] },
+        { "material": "wood", "tone": "line", "shape": "line", "thickness": 1.1, "points": [[22.5, 0], [22.5, 52]] },
+        { "material": "wood", "tone": "light", "shape": "line", "thickness": 1.1, "points": [[9.5, 2], [9.5, 50]] },
+        { "material": "wood", "tone": "light", "shape": "line", "thickness": 1.1, "points": [[17, 2], [17, 50]] },
+        { "material": "wood", "tone": "light", "shape": "line", "thickness": 1.1, "points": [[24.5, 2], [24.5, 48]] },
+        { "material": "iron", "tone": "dark", "shape": "line", "thickness": 3, "points": [[0, 11], [30, 11]] },
+        { "material": "iron", "tone": "dark", "shape": "line", "thickness": 3, "points": [[0, 37], [30, 37]] },
+        { "material": "iron", "tone": "light", "shape": "line", "thickness": 1, "points": [[1, 12], [29, 12]] },
+        { "material": "iron", "tone": "light", "shape": "line", "thickness": 1, "points": [[1, 38], [29, 38]] },
+        { "material": "gold", "shape": "round", "points": [[26, 24], [2.4, 2.4]] }
+      ]
+    },
+    {
+      "name": "gate-frame",
+      "x": 0,
+      "y": 0,
+      "layers": [
+        {
+          "material": "iron",
+          "tone": "middle",
+          "shape": "line",
+          "thickness": 6,
+          "points": [[-17, 0], [-17, 45], [-10, 54], [10, 54], [17, 45], [17, 0]]
+        },
+        {
+          "material": "iron",
+          "tone": "light",
+          "shape": "line",
+          "thickness": 1.4,
+          "points": [[-16, 47], [-9.5, 55.5], [9.5, 55.5], [18, 45], [18, 1]]
+        },
+        { "material": "iron", "tone": "dark", "shape": "line", "thickness": 1.6, "points": [[-19, 0], [-19, 44]] },
+        { "material": "iron", "tone": "line", "shape": "line", "thickness": 1, "points": [[-20, 15], [-14, 15]] },
+        { "material": "iron", "tone": "line", "shape": "line", "thickness": 1, "points": [[-20, 31], [-14, 31]] },
+        { "material": "iron", "tone": "line", "shape": "line", "thickness": 1, "points": [[14, 15], [20, 15]] },
+        { "material": "iron", "tone": "line", "shape": "line", "thickness": 1, "points": [[14, 31], [20, 31]] },
+        { "material": "iron", "tone": "line", "shape": "line", "thickness": 1, "points": [[0, 51], [0, 57]] },
+        { "material": "leaf", "tone": "middle", "shape": "area", "points": [[-20, 48], [-14, 52], [-12, 58], [-18, 57]] },
+        { "material": "leaf", "tone": "light", "shape": "area", "points": [[-16, 52], [-13, 55], [-13, 58], [-16, 56]] },
+        { "material": "leaf", "tone": "middle", "shape": "area", "points": [[12, 56], [17, 51], [20, 53], [17, 58]] }
+      ]
+    }
+  ],
+  "motions": {
+    "closed": { "frames": 1, "framesPerSecond": 1, "repeats": true, "moments": [], "shows": ["gate-door", "gate-frame"], "moves": {} },
+    "opening": {
+      "frames": 40,
+      "framesPerSecond": 60,
+      "repeats": false,
+      "moments": [{ "name": "open", "frame": 30 }],
+      "shows": ["gate-light", "gate-door", "gate-frame"],
+      "moves": { "gate-door": { "keys": [{ "at": 0, "wide": 1 }, { "at": 30, "wide": 0.12 }, { "at": 39, "wide": 0.17 }] } }
+    }
+  }
+}

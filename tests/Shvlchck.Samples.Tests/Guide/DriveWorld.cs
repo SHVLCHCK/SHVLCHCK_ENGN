@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Cars;
@@ -97,7 +97,7 @@ internal sealed class DriveWorld
     private void PutCarOnRoad(float distance)
     {
         RoadPlace place = Land.Line.GetPlace(distance);
-        Car.StandAt(new StandingPlace(place.Middle, Land.Line.GetRotation(distance)));
+        Car.StandAt(new StandingPlace(place.Center, Land.Line.GetRotation(distance)));
     }
 
     private Surface BuildSurface(IEnumerable<LandTriangle> triangles)

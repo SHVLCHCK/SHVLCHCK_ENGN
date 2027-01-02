@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using Shvlchck.Effects;
 using Shvlchck.Engine;
@@ -53,7 +53,7 @@ public sealed class BlastGameTests
         ArtStyle smooth = ArtStyle.PixelArt with { PicturesPerSecond = null };
 
         using GuideGameData folder = new("blast-game");
-        Assert.Equal(24f, Effect.Read(folder.Data, "effects/heavy-hit.json", faster).Style.PicturesPerSecond);
-        Assert.Null(Effect.Read(folder.Data, "effects/heavy-hit.json", smooth).Style.PicturesPerSecond);
+        Assert.Equal(24f, Effect.Load(folder.Data, "effects/heavy-hit.json", faster).Style.PicturesPerSecond);
+        Assert.Null(Effect.Load(folder.Data, "effects/heavy-hit.json", smooth).Style.PicturesPerSecond);
     }
 }

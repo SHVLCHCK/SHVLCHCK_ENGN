@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -145,7 +145,7 @@ public sealed class WeatherDrawingTests : DrawingTest
     private static Weather CreateHeavy(FallingKind kind, int chance = 0)
     {
         // All of it falls near enough that the picture of the roofs reaches there.
-        Weather weather = new() { Kind = kind, Amount = 1f, Reach = 10f, Chance = chance, SecondsToWet = 1f, SecondsToCover = 1f, Wind = new Wind { Speed = 3f } };
+        Weather weather = new() { Kind = kind, Amount = 1f, Reach = 10f, Seed = chance, SecondsToWet = 1f, SecondsToCover = 1f, Wind = new Wind { Speed = 3f } };
 
         for (int step = 0; step < 90; step++)
         {

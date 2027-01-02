@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -37,9 +37,7 @@ internal sealed class ForestGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         sprites = new SpriteSheet(devices.Graphics.CreateTexture(Image.Load(start.Data, "art/sprites.png")), pixelsPerUnit: 64f);
         ground = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(12f, 1f, 8f)));
         crate = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(1.5f)));

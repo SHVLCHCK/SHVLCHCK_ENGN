@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -90,7 +90,7 @@ internal struct PaintingInstance
         {
             BottomLeft = new Vector4(painting.Position - toRight - toTop, (float)painting.Pattern),
             BottomRight = new Vector4(painting.Position + toRight - toTop, painting.Pattern == PaintingPattern.Slice ? painting.Opening : painting.Seconds),
-            TopLeft = new Vector4(painting.Position - toRight + toTop, painting.Chance),
+            TopLeft = new Vector4(painting.Position - toRight + toTop, painting.Seed),
             TopRight = new Vector4(painting.Position + toRight + toTop, camera.Eye is null ? 0f : painting.Softness),
             Area = new Vector4(-reach, reach.X, reach.Y),
             Blocks = new Vector4(halfSize, look.PixelSize, look.ColorSteps),
@@ -127,7 +127,7 @@ internal struct PaintingInstance
         {
             BottomLeft = new Vector4(middle - toRight - toTop, (float)painting.Pattern),
             BottomRight = new Vector4(middle + toRight - toTop, painting.Pattern == PaintingPattern.Slice ? painting.Opening : painting.Seconds),
-            TopLeft = new Vector4(middle - toRight + toTop, painting.Chance),
+            TopLeft = new Vector4(middle - toRight + toTop, painting.Seed),
             TopRight = new Vector4(middle + toRight + toTop, painting.SurfaceReach),
             Area = new Vector4(Vector3.Normalize(painting.SurfaceDirection), painting.Rotation),
             Blocks = new Vector4(halfSize, look.PixelSize, look.ColorSteps),

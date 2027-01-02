@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "mouth": { "dark": "#5e2118", "middle": "#8c3a2c", "light": "#b85a48" },
+    "eye": { "dark": "#1b1016", "middle": "#4a2a22", "light": "#fffaf0" },
+    "streak": { "dark": "#a99fae", "middle": "#e6dfe6", "light": "#ffffff" },
+    "gold": { "dark": "#a8711d", "middle": "#efb53a", "light": "#ffe07d" },
+    "metal": { "dark": "#7788a3", "middle": "#b7c6da", "light": "#eef5ff" },
+    "wood": { "dark": "#6e4022", "middle": "#a86b38", "light": "#d09552" },
+    "mole": { "dark": "#2c2844", "middle": "#4a436b", "light": "#756b9a" },
+    "belly": { "dark": "#756b94", "middle": "#9d92be", "light": "#c6bce0" },
+    "snout": { "dark": "#c4636a", "middle": "#ee9396", "light": "#ffbdb8" },
+    "claw": { "dark": "#c9b48f", "middle": "#f1e2c0", "light": "#fffaea" },
+    "honey": { "dark": "#b06a12", "middle": "#f0a020", "light": "#ffd257" }
+  }
+}

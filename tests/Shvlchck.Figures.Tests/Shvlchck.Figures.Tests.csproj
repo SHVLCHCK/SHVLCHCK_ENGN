@@ -2,10 +2,7 @@
 
   <ItemGroup>
     <!-- The people of "Well, Spoken", because real pictures and faces show more than small ones made for a test. -->
-    <None Include="../../games/prototypes/WellSpoken/src/data/figures/*" Link="Data/figures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/prototypes/WellSpoken/src/data/art/*.png" Link="Data/art/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/prototypes/WellSpoken/src/data/faces.json" Link="Data/faces.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/prototypes/WellSpoken/src/data/movement.json" Link="Data/movement.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data/**/*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

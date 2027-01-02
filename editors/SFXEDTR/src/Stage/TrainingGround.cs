@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Animation;
@@ -72,7 +72,7 @@ internal sealed class TrainingGround
     {
         try
         {
-            return Effect.Read(data, name, style);
+            return Effect.Load(data, name, style);
         }
         catch (ShvlchckException)
         {

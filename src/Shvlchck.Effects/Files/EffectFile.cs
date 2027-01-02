@@ -1,5 +1,5 @@
 // 261229_code
-// 261229_documentation
+// 270101_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -7,11 +7,11 @@ namespace Shvlchck.Effects;
 
 /// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does. Only a wind and a weather can have parts too, and be together. Marks come with one of the others. A sound comes with any of them, or alone.</summary>
 /// <remarks>
-/// Read it with <see cref="Effect.Read"/>, <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
-/// <see cref="EffectBrightLight.Read"/>, <see cref="EffectBlur.Read"/>, <see cref="EffectScreen.Read"/>, <see cref="EffectChange.Read"/>,
-/// <see cref="EffectWater.Read"/>, <see cref="EffectSurface.Read"/>, <see cref="EffectWind.Read"/>,
-/// <see cref="EffectGrass.Read"/>, <see cref="EffectWeather.Read"/>, <see cref="EffectSideWater.Read"/>,
-/// <see cref="EffectFlatWeather.Read"/>, <see cref="EffectSlime.Read"/>, <see cref="EffectJelly.Read"/> or <see cref="EffectMarks.Read"/>, which also find mistakes that a schema cannot.
+/// Read it with <see cref="Effect.Load"/>, <see cref="EffectMood.Load"/>, <see cref="EffectSky.Load"/>,
+/// <see cref="EffectBrightLight.Load"/>, <see cref="EffectBlur.Load"/>, <see cref="EffectScreen.Load"/>, <see cref="EffectChange.Load"/>,
+/// <see cref="EffectWater.Load"/>, <see cref="EffectSurface.Load"/>, <see cref="EffectWind.Load"/>,
+/// <see cref="EffectGrass.Load"/>, <see cref="EffectWeather.Load"/>, <see cref="EffectSideWater.Load"/>,
+/// <see cref="EffectFlatWeather.Load"/>, <see cref="EffectSlime.Load"/>, <see cref="EffectJelly.Load"/> or <see cref="EffectMarks.Load"/>, which also find mistakes that a schema cannot.
 /// The library <c>Shvlchck.SoundMaking</c> reads its sound.
 /// </remarks>
 public sealed record EffectFile

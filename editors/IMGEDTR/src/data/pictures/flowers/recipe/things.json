@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 32,
+      "height": 32,
+      "below": 0,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": true,
+      "hasLine": false,
+      "layers": [
+        {
+          "material": "leaf",
+          "shape": "letters",
+          "points": [[-13, 26]],
+          "rows": ["m.m...........m.m", ".d.............d.", ".......m.m.......", "........d........"]
+        },
+        { "material": "poppy", "shape": "letters", "points": [[-14, 30]], "rows": [".L...", ".mmL.", "mddm.", ".mm.."] },
+        { "material": "blossom", "shape": "letters", "points": [[-2, 25]], "rows": [".Lm.", "mmmL", "mddm", ".mm."] },
+        { "material": "poppy", "shape": "letters", "points": [[4, 31]], "rows": ["..L.", ".mmL", "mddm", ".mm."] },
+        { "material": "leaf", "shape": "letters", "points": [[-9, 12]], "rows": ["m.m........m.m", ".d..........d."] },
+        { "material": "blossom", "shape": "letters", "points": [[-10, 16]], "rows": [".Lm.", "mmmL", "mddm", ".mm."] },
+        { "material": "poppy", "shape": "letters", "points": [[1, 16]], "rows": [".Lm.", "mmmL", "mddm", ".mm."] }
+      ]
+    }
+  }
+}

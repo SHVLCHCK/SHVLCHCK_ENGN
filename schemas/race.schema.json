@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "race",
+  "description": "The rules of a race and its computer drivers. One unit is one meter.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "rules": {
+      "description": "The rules of the race.",
+      "type": "object",
+      "properties": {
+        "laps": {
+          "description": "How many laps the race has.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "countdownSeconds": {
+          "description": "How many seconds the countdown takes.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "secondsAfterWinner": {
+          "description": "How many seconds the others have after the first car is at the finish. Then the race is over, also for a car that stands still. Left out, it goes on until all are at the finish.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "playerName": {
+          "description": "The name of the player in the order of the race.",
+          "type": "string"
+        },
+        "playerStartPlace": {
+          "description": "The place of the player at the start, where 1 is the first.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "startDistance": {
+          "description": "How far before the start line the first car stands.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "startGap": {
+          "description": "How far each car stands behind the one before it, from middle to middle.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "startSide": {
+          "description": "How far to the side of the middle of the road the cars stand. They take turns, and the first one is on the left.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "putBackGap": {
+          "description": "How far from every other car one is put back on the road. It goes farther back until there is room.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "fallDepth": {
+          "description": "How far below the lowest ground a car has fallen out of the world. Then it is put back.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "smallSteps": {
+          "description": "How many small steps the physics makes in each step of the game. More keep the springs calmer and take more time.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        }
+      },
+      "required": [
+        "laps",
+        "countdownSeconds",
+        "playerName",
+        "playerStartPlace",
+        "startDistance",
+        "startGap",
+        "startSide",
+        "putBackGap",
+        "fallDepth",
+        "smallSteps"
+      ],
+      "additionalProperties": false
+    },
+    "levels": {
+      "description": "How good the computer drivers are. The game chooses one of these levels for each race.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Its name, with which the game chooses it.",
+            "type": "string"
+          },
+          "cornering": {
+            "description": "How hard a driver lets the tires push to the side in a corner, in meters per second, each second, on a surface with the friction 1. More is faster, until the car slides off the road.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 100
+          },
+          "braking": {
+            "description": "How hard a driver brakes before a corner, in meters per second, each second, on a surface with the friction 1. More brakes later.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 100
+          },
+          "topSpeed": {
+            "description": "The highest speed of a driver, in meters per second.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "variation": {
+            "description": "How much faster or slower than usual a driver can be in each lap, as a part of the speed.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5
+          },
+          "startDelay": {
+            "description": "How many seconds a driver waits after the start.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "name",
+          "cornering",
+          "braking",
+          "topSpeed",
+          "variation",
+          "startDelay"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "drivers": {
+      "description": "The computer drivers. An empty list lets the player drive alone.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name in the order of the race.",
+            "type": "string"
+          },
+          "side": {
+            "description": "How far to the right of the middle of the road the driver likes to be. Below 0, it is to the left. Different numbers keep the drivers from driving in one row.",
+            "type": "number",
+            "minimum": -30,
+            "maximum": 30
+          },
+          "pace": {
+            "description": "How fast the driver is, compared with the level. 1 is as fast, and 1.02 is a little faster.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1.5
+          }
+        },
+        "required": [
+          "name",
+          "side",
+          "pace"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "habits": {
+      "description": "What all computer drivers have in common.",
+      "type": "object",
+      "properties": {
+        "lookAhead": {
+          "description": "How far ahead a driver looks when the car stands. The car steers toward that place.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "lookAheadSeconds": {
+          "description": "How much farther ahead a driver looks for each meter per second. More is calmer, and cuts corners.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "steeringStrength": {
+          "description": "How strongly a driver steers toward the place ahead.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "roadMargin": {
+          "description": "How far the middle of the car stays from the edge of the road.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "sideGap": {
+          "description": "How far to the side the middle of another car must be, so that there is room to pass it.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 30
+        },
+        "followGap": {
+          "description": "How far a driver stays behind a car that cannot be passed now, from middle to middle.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "avoidSeconds": {
+          "description": "How many seconds before it reaches a slower car a driver begins to go to another side.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "sideSpeed": {
+          "description": "How fast a driver goes to another side, in meters per second.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 50
+        },
+        "stuckSeconds": {
+          "description": "How many seconds a car stands at an obstacle before its driver backs up.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "backSeconds": {
+          "description": "How many seconds a driver backs up.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "giveUpSeconds": {
+          "description": "How many seconds a driver can go without getting ahead. Then the car is put back on the road.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "speedAfterFinish": {
+          "description": "How fast a driver goes after the finish, as a part of the usual speed.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "lookAhead",
+        "lookAheadSeconds",
+        "steeringStrength",
+        "roadMargin",
+        "sideGap",
+        "followGap",
+        "avoidSeconds",
+        "sideSpeed",
+        "stuckSeconds",
+        "backSeconds",
+        "giveUpSeconds",
+        "speedAfterFinish"
+      ],
+      "additionalProperties": false
+    },
+    "catchUp": {
+      "description": "Keeps the computer drivers closer to the player. Left out, the race is fair.",
+      "type": "object",
+      "properties": {
+        "fullDistance": {
+          "description": "How many meters ahead of the player or behind the change is complete. Closer, it is smaller.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "slower": {
+          "description": "How much slower a driver ahead of the player gets, as a part of the speed.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "faster": {
+          "description": "How much faster a driver behind the player gets, as a part of the speed.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        }
+      },
+      "required": [
+        "fullDistance",
+        "slower",
+        "faster"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "rules",
+    "levels",
+    "drivers",
+    "habits"
+  ],
+  "additionalProperties": false
+}

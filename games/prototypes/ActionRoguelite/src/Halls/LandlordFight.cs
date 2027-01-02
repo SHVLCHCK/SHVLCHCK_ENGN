@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Traps;
 using System.Numerics;
 using Shvlchck.Core;
@@ -51,17 +51,17 @@ internal sealed class LandlordFight
     /// <param name="map">The map of this visit, which the walls change.</param>
     /// <param name="heroine">The heroine.</param>
     /// <param name="holes">The holes that she digs.</param>
-    /// <param name="secondsPerStep">How long one step is.</param>
+    /// <param name="stepsPerSecond">How many steps the game plays in one second.</param>
     public LandlordFight(
-        Room room, HallFile settings, Fight fight, EnemyGroup enemies, TileMap map, Fighter heroine, DugHoles holes, float secondsPerStep)
+        Room room, HallFile settings, Fight fight, EnemyGroup enemies, TileMap map, Fighter heroine, DugHoles holes, int stepsPerSecond)
     {
         this.settings = settings;
         this.fight = fight;
         this.enemies = enemies;
         this.heroine = heroine;
         this.holes = holes;
-        Walls = new PushingWalls(settings.Walls, map, secondsPerStep);
-        Bell = new StruckBell(room.FindPlace(RoomKinds.BellMark)!.Value, settings.Bell, secondsPerStep);
+        Walls = new PushingWalls(settings.Walls, map, stepsPerSecond);
+        Bell = new StruckBell(room.FindPlace(RoomKinds.BellMark)!.Value, settings.Bell, stepsPerSecond);
         landlord = enemies.Add(LandlordName, room.FindPlace(LandlordName)!.Value);
     }
 
@@ -184,8 +184,8 @@ internal sealed class LandlordFight
         for (int brick = 0; brick < settings.Bricks; brick++)
         {
             (float sine, float cosine) = MathF.SinCos(brick * AngleBetweenBricks);
-            Vector2 place = landlord.Fighter.Middle + (new Vector2(cosine, sine) * (BetweenBricks * MathF.Sqrt(brick)));
-            _ = enemies.Drop(RoomVisit.Brick, Walls.IsLineFree(landlord.Fighter.Middle, place) ? place : landlord.Fighter.Middle);
+            Vector2 place = landlord.Fighter.Center + (new Vector2(cosine, sine) * (BetweenBricks * MathF.Sqrt(brick)));
+            _ = enemies.Drop(RoomVisit.Brick, Walls.IsLineFree(landlord.Fighter.Center, place) ? place : landlord.Fighter.Center);
         }
     }
 
@@ -224,7 +224,7 @@ internal sealed class LandlordFight
             }
             else if (part.Name == OneWall)
             {
-                bool isSheLeft = heroine.Middle.X - Walls.LeftEdge < Walls.RightEdge - heroine.Middle.X;
+                bool isSheLeft = heroine.Center.X - Walls.LeftEdge < Walls.RightEdge - heroine.Center.X;
                 (PushingWall nearer, PushingWall farther) = isSheLeft ? (Walls.Left, Walls.Right) : (Walls.Right, Walls.Left);
                 _ = Walls.Begin(nearer) || Walls.Begin(farther);
             }

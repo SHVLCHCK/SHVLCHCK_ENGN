@@ -4,14 +4,11 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Shvlchck.Games.ActionRoguelite.Art</RootNamespace>
-    <!-- It follows millions of lines of sight, so it is fast in debug builds and tests too. -->
-    <Optimize>true</Optimize>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
-    <!-- The files of figures and their joints are the same for both. -->
-    <ProjectReference Include="../src/ActionRoguelite.csproj" />
+    <ProjectReference Include="../../../../tools/Shvlchck.CartoonArt/Shvlchck.CartoonArt.csproj" />
     <InternalsVisibleTo Include="Shvlchck.ActionRoguelite.Tests" />
   </ItemGroup>
 

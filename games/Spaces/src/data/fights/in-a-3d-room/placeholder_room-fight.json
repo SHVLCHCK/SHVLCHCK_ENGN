@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../schemas/room-fight.schema.json",
+  "formatVersion": 1,
+  "player": {
+    "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "fighter": {
+    "health": 6,
+    "whenHit": { "dazedSeconds": 0.2, "stopsMove": true, "safeSeconds": 1 },
+    "beatenSeconds": 1,
+    "rememberSeconds": 0.2
+  },
+  "homes": { "kinds": ["red-block"], "secondsUntilNew": 8, "tilesFromHero": 6 },
+  "tilesHigh": 1,
+  "shotTilesUp": 0.5,
+  "signs": { "area": "#ff5a1440", "growing": "#ff5a1490", "line": "#ffb454", "lineWidth": 0.06, "hits": "#ffffc8" },
+  "topText": "The same fight with walls and light. Beaten: {beaten}",
+  "helpText": "Sword: {sword}.  Arrow: {arrow}.  Fireball: {fireball}.  Lightning: {lightning}.  Map: {back-to-map}.  Pause: {pause}.",
+  "sounds": {
+    "moves": {
+      "sword": "sounds/placeholder_sword.wav",
+      "lightning": "sounds/placeholder_lightning.wav",
+      "red-sword": "sounds/placeholder_warning.wav"
+    },
+    "enemyHit": "sounds/placeholder_hit.wav",
+    "enemyDrivenOff": "sounds/placeholder_beaten.wav",
+    "heroHit": "sounds/placeholder_hurt.wav",
+    "heroDrivenOff": "sounds/placeholder_beaten.wav",
+    "shotFired": "sounds/placeholder_shot.wav",
+    "shotSweptAway": "sounds/placeholder_hit.wav",
+    "pitchRange": 0.08
+  },
+  "explosionSound": "sounds/placeholder_explosion.wav",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "O": { "shape": "solid", "mark": "pillar" },
+      "E": { "shape": "empty", "mark": "red-block" }
+    },
+    "rows": [
+      "####################",
+      "#..................#",
+      "#..E............E..#",
+      "#..................#",
+      "#.....O......O.....#",
+      "#..................#",
+      "#........P.........#",
+      "#..................#",
+      "#.....O......O.....#",
+      "#..................#",
+      "#........E......E..#",
+      "#..................#",
+      "####################"
+    ]
+  }
+}

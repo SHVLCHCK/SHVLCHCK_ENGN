@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.TileMaps;
@@ -24,7 +24,7 @@ public sealed class WallThingsTests
         WallThing shelf = new() { Model = "shelf", At = WallThingPlace.BackWall, TilesWide = 2, Share = 1f };
 
         IReadOnlyList<PlacedWallThing> placed = WallThings.Place(
-            new TileMap(shapes), new HashSet<(int, int)>(), new HashSet<(int, int)> { (0, 2), (1, 2), (4, 2), (5, 2), (6, 2) }, [shelf], chance: 1);
+            new TileMap(shapes), new HashSet<(int, int)>(), new HashSet<(int, int)> { (0, 2), (1, 2), (4, 2), (5, 2), (6, 2) }, [shelf], seed: 1);
 
         PlacedWallThing only = Assert.Single(placed);
         Assert.Equal((new Vector2(3f, 2f), false), (only.Place, only.IsOnWall));
@@ -37,7 +37,7 @@ public sealed class WallThingsTests
         WallThing barrel = new() { Model = "barrel", At = WallThingPlace.BackWall, Share = 1f };
         WallThing pot = new() { Model = "pot", At = WallThingPlace.WallTop, Share = 1f };
 
-        IReadOnlyList<PlacedWallThing> placed = WallThings.Place(CreateMapWithBackWall(columns: 1), None, None, [barrel, pot], chance: 1);
+        IReadOnlyList<PlacedWallThing> placed = WallThings.Place(CreateMapWithBackWall(columns: 1), None, None, [barrel, pot], seed: 1);
 
         Assert.Equal([("barrel", new Vector2(0.5f, 2f), false), ("pot", new Vector2(0.5f, 2.5f), true)], placed.Select(thing => (thing.Thing.Model, thing.Place, thing.IsOnWall)));
     }
@@ -49,7 +49,7 @@ public sealed class WallThingsTests
         WallThing shield = new() { Model = "shield", At = WallThingPlace.Pillar, Share = 1f };
 
         IReadOnlyList<PlacedWallThing> placed = WallThings.Place(
-            CreateMapWithBackWall(columns: 2), new HashSet<(int, int)> { (1, 2) }, None, [barrel, shield], chance: 1);
+            CreateMapWithBackWall(columns: 2), new HashSet<(int, int)> { (1, 2) }, None, [barrel, shield], seed: 1);
 
         Assert.Equal([("barrel", 0), ("shield", 1)], placed.Select(thing => (thing.Thing.Model, thing.FirstColumn)));
     }
@@ -61,10 +61,10 @@ public sealed class WallThingsTests
         TileMap map = CreateMapWithBackWall(Columns);
         WallThing barrel = new() { Model = "barrel", At = WallThingPlace.BackWall, Share = 0.25f };
 
-        IReadOnlyList<PlacedWallThing> first = WallThings.Place(map, None, None, [barrel], chance: 1);
+        IReadOnlyList<PlacedWallThing> first = WallThings.Place(map, None, None, [barrel], seed: 1);
 
-        Assert.Equal(first, WallThings.Place(map, None, None, [barrel], chance: 1));
-        Assert.NotEqual(first, WallThings.Place(map, None, None, [barrel], chance: 2));
+        Assert.Equal(first, WallThings.Place(map, None, None, [barrel], seed: 1));
+        Assert.NotEqual(first, WallThings.Place(map, None, None, [barrel], seed: 2));
         Assert.InRange(first.Count, Columns * 0.15, Columns * 0.35);
     }
 

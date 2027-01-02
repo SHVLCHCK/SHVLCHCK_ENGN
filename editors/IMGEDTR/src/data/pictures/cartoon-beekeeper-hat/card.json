@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon beekeeper hat",
+  "about": "A yellow hat with a net against bees.",
+  "kind": "thing",
+  "themes": ["farm", "treasure"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 208, "height": 186 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

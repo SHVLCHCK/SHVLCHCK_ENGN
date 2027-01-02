@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 32,
+      "height": 32,
+      "below": 0,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": true,
+      "hasLine": false,
+      "layers": [
+        { "material": "leaf", "shape": "line", "points": [[0, 6], [-6, 16], [-13, 19]], "thickness": 3 },
+        { "material": "leaf", "shape": "line", "points": [[0, 6], [6, 16], [13, 18]], "thickness": 3, "tone": "dark" },
+        { "material": "leaf", "shape": "line", "points": [[0, 6], [-1, 18], [-4, 27]], "thickness": 3, "tone": "light" },
+        { "material": "leaf", "shape": "line", "points": [[0, 6], [4, 18], [7, 25]], "thickness": 3 },
+        { "material": "leaf", "shape": "line", "points": [[0, 6], [-9, 9], [-14, 8]], "thickness": 2, "tone": "dark" },
+        { "material": "leaf", "shape": "line", "points": [[0, 6], [9, 9], [14, 7]], "thickness": 2 }
+      ]
+    }
+  }
+}

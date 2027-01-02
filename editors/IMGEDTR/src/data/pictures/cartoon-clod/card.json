@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon clod",
+  "about": "A small living clod of earth with eyes, and its movements.",
+  "kind": "animal",
+  "themes": ["burrow", "fight"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 92, "height": 118 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonFigure",
+  "showsWith": ["calm"]
+}

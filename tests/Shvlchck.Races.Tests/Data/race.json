@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/race.schema.json",
+  "formatVersion": 1,
+  "rules": {
+    "laps": 1,
+    "countdownSeconds": 3,
+    "secondsAfterWinner": 60,
+    "playerName": "You",
+    "playerStartPlace": 4,
+    "startDistance": 12,
+    "startGap": 6,
+    "startSide": 1.9,
+    "putBackGap": 8,
+    "fallDepth": 20,
+    "smallSteps": 4
+  },
+  "levels": [
+    { "name": "easy", "cornering": 6.4, "braking": 5.5, "topSpeed": 38, "variation": 0.03, "startDelay": 0.4 },
+    { "name": "medium", "cornering": 7.4, "braking": 6.2, "topSpeed": 40, "variation": 0.02, "startDelay": 0.25 },
+    { "name": "hard", "cornering": 8.6, "braking": 7, "topSpeed": 42, "variation": 0.015, "startDelay": 0.1 }
+  ],
+  "drivers": [
+    { "name": "Red", "side": -0.8, "pace": 0.98 },
+    { "name": "Ruby", "side": 1.2, "pace": 1 },
+    { "name": "Rose", "side": -1.2, "pace": 1.02 }
+  ],
+  "habits": {
+    "lookAhead": 5,
+    "lookAheadSeconds": 0.4,
+    "steeringStrength": 3,
+    "roadMargin": 1.5,
+    "sideGap": 2.4,
+    "followGap": 7,
+    "avoidSeconds": 3,
+    "sideSpeed": 3,
+    "stuckSeconds": 1.2,
+    "backSeconds": 1.3,
+    "giveUpSeconds": 7,
+    "speedAfterFinish": 0.6
+  }
+}

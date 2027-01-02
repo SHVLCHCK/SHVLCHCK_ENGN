@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -35,26 +35,26 @@ public sealed class EffectFeel
     public bool IsFrozen { get; private set; }
 
     /// <summary>Goes on by one step, and begins what effects wished for in it.</summary>
-    /// <param name="seconds">The length of the step. With 0, everything stands still.</param>
+    /// <param name="stepSeconds">The length of the step. With 0, everything stands still.</param>
     /// <param name="wishes">The wishes of the last step of the effects.</param>
-    public void Step(float seconds, ReadOnlySpan<EffectWish> wishes)
+    public void Step(float stepSeconds, ReadOnlySpan<EffectWish> wishes)
     {
         // Half a step is left out or added, so that a freeze has always the same number of steps.
         const float Half = 0.5f;
-        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
-        frozenSeconds = MathF.Max(frozenSeconds - seconds, 0f);
-        shake.Step(seconds);
-        flash.Step(seconds);
+        NumberCheck.ThrowIfBelowZero(stepSeconds, nameof(stepSeconds));
+        frozenSeconds = MathF.Max(frozenSeconds - stepSeconds, 0f);
+        shake.Step(stepSeconds);
+        flash.Step(stepSeconds);
         previousZoomAge = zoomAge;
-        zoomAge = MathF.Min(zoomAge + seconds, zoom.Seconds);
-        blackAndWhiteLeft = MathF.Max(blackAndWhiteLeft - seconds, 0f);
+        zoomAge = MathF.Min(zoomAge + stepSeconds, zoom.Seconds);
+        blackAndWhiteLeft = MathF.Max(blackAndWhiteLeft - stepSeconds, 0f);
 
         foreach (ref readonly EffectWish wish in wishes)
         {
             Begin(wish);
         }
 
-        IsFrozen = CanFreeze && frozenSeconds > seconds * Half;
+        IsFrozen = CanFreeze && frozenSeconds > stepSeconds * Half;
     }
 
     /// <summary>Changes a picture. Call it after <see cref="Frame.UseCamera"/> and before <see cref="Frame.UseEffects"/>.</summary>

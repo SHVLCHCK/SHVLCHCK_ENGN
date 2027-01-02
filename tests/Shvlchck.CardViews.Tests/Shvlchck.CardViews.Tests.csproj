@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/SettingsLimits.cs" Link="SettingsLimits.cs" />
+    <Compile Include="../Shvlchck.Cards.Tests/TestTable.cs" Link="TestTable.cs" />
+    <ProjectReference Include="../../src/Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 
@@ -101,7 +101,7 @@ public sealed class Shot
             return;
         }
 
-        Vector2 way = Target.Middle - Place;
+        Vector2 way = Target.Center - Place;
         float length = AreaCheck.GetLength(way);
 
         if (length > 0f)

@@ -33,6 +33,14 @@ See also [water](Shvlchck.Graphics.Water.md), [weather and sky](Shvlchck.Graphic
 | [ScreenArea](#screenarea) | A rectangle on the screen, in pixels from the top left corner. |
 | [ScrollingBackground](#scrollingbackground) | Draws pictures behind a flat level that move more slowly than it does, so they seem to be far away. |
 | [BackgroundLayer](#backgroundlayer) | One picture of a `ScrollingBackground`. |
+| [LevelViewSettings](#levelviewsettings) | How much of a map the picture shows, and how it follows the player. |
+| [PicturePieces](#picturepieces) | A picture with several pieces on the graphics card, such as a chest that is shut or open, ready to draw by the role of each piece. |
+| [PicturePiecesFile](#picturepiecesfile) | Where the pieces are in a picture that has several, or that needs to know where it stands. |
+| [PicturePiece](#picturepiece) | One piece of a picture. |
+| [SoftSpot](#softspot) | A soft dark spot on the ground below somebody or something. |
+| [SpriteFigure](#spritefigure) | The person or animal that a `Sprite` is a part of, for figures whose arms and legs are sprites of their own. |
+| [StillCamera](#stillcamera) | A camera in 3D that always looks in the same direction, as a part of a data file. |
+| [WorldPlace](#worldplace) | A place or a size in a world in 3D, as a part of a data file. |
 
 ## Frame
 
@@ -97,6 +105,8 @@ Use the frame passed to your game’s draw callback or to the callback of `Drawn
 | `void Draw(in Grass grass, ReadOnlySpan<GrassPush> pushes = default)` | Draws grass. `grass` — The grass. `pushes` — What goes through it, at most `Grass.MostPushes`. The frame does not keep the list. `ArgumentException` — Thrown when something is missing, when there are too many pushes, or when one of the numbers is not possible. `ObjectDisposedException` — Thrown when the field was freed. `InvalidOperationException` — Thrown when the field belongs to another run of the game. |
 | `void Draw(in Flag flag)` | Draws a flag. `flag` — The flag. `ArgumentException` — Thrown when the texture is missing, or when one of the numbers is not possible. `ObjectDisposedException` — Thrown when the texture was freed. `InvalidOperationException` — Thrown when the texture belongs to another run of the game. |
 
+*Not compiled.*
+
 ```csharp
 frame.Clear(Color.Black);
 ```
@@ -116,9 +126,15 @@ Get it through `GameDevices.Graphics` when the game starts. The engine owns the 
 | `MeshCopies CreateMeshCopies(ReadOnlySpan<MeshCopy> copies)` | Keeps the places of many copies of a mesh, so that one command draws them all. Draw them with a `CopiedMesh`. `copies` — Where they are and how each one looks, at most `MeshCopies.MostCopies`. The order makes no difference. Returns the copies. They stay on the graphics card until the game ends or their `MeshCopies.Dispose` frees them. `ArgumentException` — Thrown when there are too many, or when one of their numbers is not possible. |
 | `GrassField CreateGrassField(MeshData ground, GrassPlan plan)` | Puts grass on the ground. Draw it with a `Grass`. `ground` — The shape of the ground, in units of the world. Grass grows only on sides that face up. `plan` — How much grass grows where. The same plan on the same ground always gives the same blades. Returns the places of the blades. `ArgumentException` — Thrown when one of the numbers is not possible, or when there would be too many blades. `ShvlchckException` — Thrown when the memory of the graphics card is full. Passing null for `ground` or `plan` throws `ArgumentNullException`. |
 
+*Not compiled.*
+
 ```csharp
 using Texture texture = graphics.CreateTexture(image);
 ```
+
+| Member | What it does |
+| --- | --- |
+| `Texture White { get; }` | Gets a texture of one white pixel, for plain squares, boxes and everything else that has only the color of its tint. It belongs to the device, so never dispose it. |
 
 ## Image
 
@@ -130,16 +146,18 @@ Construct an empty image or use either PNG factory below. Each pixel coordinate 
 
 | Member | Behavior |
 | --- | --- |
-| `const int MaximumSize = 16384` | The largest width and height that an image can have, which is also the limit for textures. |
-| `Image(int width, int height)` | Creates a fully see-through picture. `width` — The width in pixels, from 1 to `MaximumSize`. `height` — The height in pixels, from 1 to `MaximumSize`. `ArgumentOutOfRangeException` — Thrown when the width or height is outside its limits. |
+| `const int LargestSize = 16384` | The largest width and height that an image can have, which is also the limit for textures. |
+| `Image(int width, int height)` | Creates a fully see-through picture. `width` — The width in pixels, from 1 to `LargestSize`. `height` — The height in pixels, from 1 to `LargestSize`. `ArgumentOutOfRangeException` — Thrown when the width or height is outside its limits. |
 | `int Width { get; }` | Gets the width in pixels. |
 | `int Height { get; }` | Gets the height in pixels. |
-| `static Image Load(GameData data, string name)` | Reads a PNG picture from the game's data. `data` — The game's data. `name` — The name of the PNG file, such as "art/ball.png". Returns the picture. `ShvlchckException` — Thrown when the file is missing, is damaged, is not a PNG picture, or is larger than `MaximumSize`. |
-| `static Image FromPng(ReadOnlySpan<byte> png, string name)` | Reads a PNG picture that is not in the game's data, such as one that a test compares a screenshot with. Every kind of PNG works. Pictures with 16 bits for each color are reduced to 8. Color profiles and gamma values inside the file are ignored, so save pictures as ordinary sRGB. `png` — The contents of the PNG file. `name` — The file's name, which error messages mention. Returns the picture. `ShvlchckException` — Thrown when the contents are damaged, are not a PNG picture, or are larger than `MaximumSize`. |
+| `static Image Load(GameData data, string fileName)` | Reads a PNG picture from the game's data. `data` — The game's data. `fileName` — The name of the PNG file, such as "art/ball.png". Returns the picture. `ShvlchckException` — Thrown when the file is missing, is damaged, is not a PNG picture, or is larger than `LargestSize`. |
+| `static Image FromPng(ReadOnlySpan<byte> png, string fileName)` | Reads a PNG picture that is not in the game's data, such as one that a test compares a screenshot with. Every kind of PNG works. Pictures with 16 bits for each color are reduced to 8. Color profiles and gamma values inside the file are ignored, so save pictures as ordinary sRGB. `png` — The contents of the PNG file. `fileName` — The file's name, which error messages mention. Returns the picture. `ShvlchckException` — Thrown when the contents are damaged, are not a PNG picture, or are larger than `LargestSize`. |
 | `byte[] ToPng()` | Turns the picture into the contents of a PNG file. Returns the contents of the PNG file. |
 | `void SavePng(string path)` | Saves the picture as a PNG file, replacing the file if it exists. `path` — Where to save it. The folder must exist. |
 | `Color GetPixel(int x, int y)` | Gets the color of one pixel. `x` — How many pixels from the left, starting at 0. `y` — How many pixels from the top, starting at 0. Returns the color. `ArgumentOutOfRangeException` — Thrown when the pixel is outside the picture. |
 | `void SetPixel(int x, int y, Color color)` | Changes the color of one pixel. `x` — How many pixels from the left, starting at 0. `y` — How many pixels from the top, starting at 0. `color` — The new color, which is rounded to 8 bits for each part. `ArgumentOutOfRangeException` — Thrown when the pixel is outside the picture. |
+
+*Not compiled.*
 
 ```csharp
 Image image = new(2, 2);
@@ -183,10 +201,12 @@ Construct it with the game’s graphics device. The dimensions are 1 through 16,
 
 | Member | Behavior |
 | --- | --- |
-| `DrawnPicture(GraphicsDevice device, int width, int height, TextureFilter filter = TextureFilter.Smooth)` | Makes a black picture. It stays on the graphics card until the game ends or `Dispose` frees it. `device` — The connection to the graphics card. `width` — The width in pixels, from 1 to `Image.MaximumSize`. `height` — The height in pixels, from 1 to `Image.MaximumSize`. `filter` — How the picture looks when it is drawn larger, smaller or turned. `ArgumentOutOfRangeException` — Thrown when the width or height is outside its limits. `ShvlchckException` — Thrown when the graphics card cannot take the picture, for example because its memory is full. |
+| `DrawnPicture(GraphicsDevice device, int width, int height, TextureFilter filter = TextureFilter.Smooth)` | Makes a black picture. It stays on the graphics card until the game ends or `Dispose` frees it. `device` — The connection to the graphics card. `width` — The width in pixels, from 1 to `Image.LargestSize`. `height` — The height in pixels, from 1 to `Image.LargestSize`. `filter` — How the picture looks when it is drawn larger, smaller or turned. `ArgumentOutOfRangeException` — Thrown when the width or height is outside its limits. `ShvlchckException` — Thrown when the graphics card cannot take the picture, for example because its memory is full. |
 | `Texture Texture { get; }` | Gets the picture. Give it to a `SpriteSheet` or a `MeshInstance`. |
 | `void Draw(Action<Frame> draw, float blend = 1f)` | Draws the picture again. Call it while the game draws, and before or after the window's picture was filled. What is drawn on the window in this step shows the new picture. It cannot be used while it is being drawn itself. `draw` — Fills the picture, just like `Game.Draw` fills the one of the window. Keep it in a field, so that it makes no garbage. `blend` — What `Frame.Blend` says: how far the drawn moment is between the last two steps. `InvalidOperationException` — Thrown when the picture is drawn on itself. `ShvlchckException` — Thrown when the graphics card fails. |
 | `void Dispose()` | Frees the memory that the picture takes on the graphics card. It cannot be drawn or used after this. |
+
+*Not compiled.*
 
 ```csharp
 using DrawnPicture picture = new(graphics, 64, 64);
@@ -204,6 +224,8 @@ A texture with one or more sprites on it, and the scale at which they are drawn.
 | `SpriteSheet(Texture texture, float pixelsPerUnit)` | Creates a sheet. `texture` — The texture with the sprites on it. `pixelsPerUnit` — How many pixels of the texture are as wide as one unit of the world. `ArgumentOutOfRangeException` — Thrown when `pixelsPerUnit` is not an ordinary number above 0. |
 | `Texture Texture { get; }` | Gets the texture with the sprites on it. |
 | `float PixelsPerUnit { get; }` | Gets how many pixels of the texture are as wide as one unit of the world. |
+
+*Not compiled.*
 
 ```csharp
 SpriteSheet sheet = new(texture, 32f);
@@ -233,9 +255,16 @@ Construct with `Sprite(SpriteSheet Sheet)`.
 | `Glow Glow { get; init; }` | Gets how the sprite shines by itself in a dark world. It counts only for pictures with `WorldEffects` and for lit sprites. |
 | `int Layer { get; init; }` | Gets the draw layer. A higher layer always covers a lower one, whatever their positions are. |
 
+*Not compiled.*
+
 ```csharp
 frame.Draw(new Sprite(sheet) { Position = new Vector3(2f, 1f, 0f) });
 ```
+
+| Member | What it does |
+| --- | --- |
+| `SpriteFigure? PartOf { get; init; }` | Gets the figure that the sprite is a part of, such as the person whose arm it is, or null for a whole thing. It is only for the world and not for the screen. |
+| `static Sprite CreateStanding(SpriteSheet sheet, Vector3 foot, float height, Camera camera, ScreenSize screen, PixelRegion? region = null)` | Creates a lit sprite that stands on the ground like something drawn from the side, such as a chest or a tree. It is as high on the picture as it was drawn, also when the camera looks down at a slant. Draw a `SoftSpot` at the same place first, so that it does not seem to float. Change more with `with`, such as its tint. A person with a picture for each direction is a `PersonLook`, and one whose parts move is a `JointedFigure`. `sheet` — The picture. Its lower edge stands on the ground. `foot` — The point on the ground where it stands. `height` — How high it is, in units of the world. Its width follows from the picture. `camera` — The camera of the frame. `screen` — The size of the picture, such as `Frame.ScreenSize`. `region` — The part of the picture to draw, such as a piece of `PicturePieces`, or null for all of it. `ArgumentException` — Thrown when the screen has no size, or a part of the place is not an ordinary number. **Returns** The sprite. `ArgumentNullException` if `sheet` is null. `ArgumentNullException` if `camera` is null. |
 
 ## SpriteFacing
 
@@ -278,6 +307,8 @@ Create it with a `new PicturePart { ... }` initializer and set all required prop
 | `required int Height { get; init; }` | Gets the height in pixels. |
 | `PixelRegion Pixels { get; }` | Gets the rectangle in the form that `Sprite.Region` takes. |
 
+In data files, `X` and `Y` range from 0 to `Image.LargestSize`. Width and height range from 1 to that same limit.
+
 ## Text
 
 [Source](../../src/Shvlchck.Graphics/Text.cs) · [AI guide](../man/AI-Guide.md#buttons-sliders-and-text-fields)
@@ -303,6 +334,8 @@ Construct with `Text(Font Font, string Content)`.
 | `int Layer { get; init; }` | Gets the draw layer. A higher layer always covers a lower one, whatever their positions are. |
 | `Vector2 Measure()` | Finds out how large the text is when it is drawn, with all its lines. Returns the width of the longest line, and the height of all lines together. `ArgumentException` — Thrown when the font or content is missing, or a size is not an ordinary number above 0. `ShvlchckException` — Thrown when the font does not have one of the characters. |
 | `IReadOnlyList<string> SplitIntoLines()` | Gives the lines as they are drawn, such as for a text that appears bit by bit without a word that jumps to the next line. Returns the lines from top to bottom, without the line breaks and the spaces where a line was wrapped. There is always at least one. `ArgumentException` — Thrown when the font or content is missing, or a size is not an ordinary number above 0. `ShvlchckException` — Thrown when the font does not have one of the characters. |
+
+*Not compiled.*
 
 ```csharp
 frame.DrawOnScreen(new Text(font, "Ready") { LineHeight = 20f, Position = new Vector3(16f, 16f, 0f) });
@@ -330,11 +363,13 @@ Load it once for reuse and dispose it when it is no longer needed. Loading with 
 
 | Member | Behavior |
 | --- | --- |
-| `static Font Load(GameData data, string name, GraphicsDevice? graphics)` | Reads a font from the game's data. `data` — The game's data. `name` — The name of the font's JSON file, such as "fonts/plain.json". `graphics` — The graphics card, or null for a font that can only measure, such as in a test. Returns the font. `ShvlchckException` — Thrown when a file is missing or wrong, or a character is not inside the picture. |
-| `static Font LoadTrueType(GameData data, string name, int lineHeight, GraphicsDevice? graphics)` | Reads a TrueType font from the game's data, and paints its characters for one size. Draw its texts with exactly this line height, at whole pixels, and they are as sharp as possible. It has the letters of all European languages, as far as the file has them, but no Chinese, Japanese or Korean ones. A character that it does not have is drawn as an empty box and is no mistake, because players can type anything. `data` — The game's data. `name` — The name of the font's file, such as "fonts/roboto-regular.ttf". `lineHeight` — The height of a line in pixels, from 4 to 400. The letters are smaller. `graphics` — The graphics card, or null for a font that can only measure, such as in a test. Returns the font. `ArgumentOutOfRangeException` — Thrown when the line height is outside its limits. `ShvlchckException` — Thrown when the file is missing or damaged, or is another kind of font. |
+| `static Font Load(GameData data, string fileName, GraphicsDevice? graphics)` | Reads a font from the game's data. `data` — The game's data. `fileName` — The name of the font's JSON file, such as "fonts/plain.json". `graphics` — The graphics card, or null for a font that can only measure, such as in a test. Returns the font. `ShvlchckException` — Thrown when a file is missing or wrong, or a character is not inside the picture. |
+| `static Font LoadTrueType(GameData data, string fileName, int lineHeight, GraphicsDevice? graphics)` | Reads a TrueType font from the game's data, and paints its characters for one size. Draw its texts with exactly this line height, at whole pixels, and they are as sharp as possible. It has the letters of all European languages, as far as the file has them, but no Chinese, Japanese or Korean ones. A character that it does not have is drawn as an empty box and is no mistake, because players can type anything. `data` — The game's data. `fileName` — The name of the font's file, such as "fonts/roboto-regular.ttf". `lineHeight` — The height of a line in pixels, from 4 to 400. The letters are smaller. `graphics` — The graphics card, or null for a font that can only measure, such as in a test. Returns the font. `ArgumentOutOfRangeException` — Thrown when the line height is outside its limits. `ShvlchckException` — Thrown when the file is missing or damaged, or is another kind of font. |
 | `void Dispose()` | Frees the picture on the graphics card. The font can no longer draw after this, but still measure. Only a program that changes the size of its fonts needs this. The engine frees all others when the game ends. |
 | `float MeasureWidth(ReadOnlySpan<char> content, float lineHeight)` | Finds out how wide a part of a line is, without making a new text for it. `content` — The characters, without line breaks. `lineHeight` — The line height that the text is drawn with. Returns the width. `ShvlchckException` — Thrown when the font does not have one of the characters. |
 | `bool CanDraw(string content)` | Finds out whether the font has all the characters of a text. `content` — The text. True when each one has a picture of its own. A TrueType font can draw all others too, as empty boxes. `ArgumentNullException` — Thrown when `content` is null. |
+
+*Not compiled.*
 
 ```csharp
 using Font font = Font.LoadTrueType(data, "menu.ttf", 24, graphics);
@@ -365,6 +400,8 @@ Construct with `ScreenArea(float Left, float Top, float Width, float Height)`.
 | `ScreenArea Intersect(ScreenArea other)` | Finds what two rectangles have in common. `other` — The other rectangle. Returns the common part. It is empty when there is none. |
 | `ScreenArea Shrink(float distance)` | Makes the rectangle smaller on every side, or larger with a number below 0. `distance` — How far each side moves inward. Returns the new rectangle. It is never smaller than nothing. |
 
+*Not compiled.*
+
 ```csharp
 ScreenArea clip = new(10f, 10f, 100f, 40f);
 bool inside = clip.Contains(new Vector2(20f, 30f));
@@ -385,6 +422,8 @@ Construct it with at least one layer and a positive, finite pixel scale. It owns
 | `void Draw(Frame frame, Camera camera, int layer)` | Draws all pictures. `frame` — The frame, which has begun. `camera` — The flat camera of the frame, such as that of a `LevelCamera`. `layer` — The `Sprite.Layer` for them. Use one that is lower than those of everything else. `ArgumentNullException` — Thrown when `frame` is null. `ArgumentNullException` — Thrown when `camera` is null. |
 | `void Dispose()` | Frees the pictures on the graphics card. |
 
+*Not compiled.*
+
 ```csharp
 background.Draw(frame, camera, layer: -10);
 ```
@@ -399,3 +438,171 @@ Construct with `BackgroundLayer(Image Picture, float Speed)`.
 
 - `Picture` — The picture. It is repeated from one side of the level to the other, so its two sides must fit together.
 - `Speed` — How fast it moves when the view moves, compared to the level. With 0 it stands still, as if it were very far away, and with 1 it moves like the level itself.
+
+## LevelViewSettings
+
+[Source](../../src/Shvlchck.Graphics/LevelViewSettings.cs) · [AI guide](../man/AI-Guide.md#draw)
+
+`sealed record LevelViewSettings`
+
+How much of a map the picture shows, and how it follows the player. It is a part of the data file of a place in a game.
+
+Create it with `new LevelViewSettings { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `required float TilesWide { get; init; }` | Gets how many tiles the picture is wide at least. In a data file, minimum `5`, maximum `200`. |
+| `required float TilesHigh { get; init; }` | Gets how many tiles the picture is high. In a data file, minimum `5`, maximum `200`. |
+| `required LevelCameraSettings Camera { get; init; }` | Gets how the view follows the player. |
+| `LevelCamera CreateCamera(Vector2 mapSize, Vector2 feet, int stepsPerSecond)` | Makes the camera that follows somebody. `mapSize` — How many tiles the map is wide and high. `feet` — Where the player is at first: the middle of the lower side. `stepsPerSecond` — How many steps make one second, which is `stepsPerSecond` in `game.json`. **Returns** The camera, which already shows the player. |
+
+## PicturePieces
+
+[Source](../../src/Shvlchck.Graphics/PicturePieces.cs) · [AI guide](../man/AI-Guide.md#pictures-from-the-library)
+
+`sealed class PicturePieces : IDisposable`
+
+A picture with several pieces on the graphics card, such as a chest that is shut or open, ready to draw by the role of each piece. Dispose it to free the picture. A map draws such pieces by itself when its `ground.json` names them. This is for everything else.
+
+Load it with `PicturePieces.Load`. Dispose it when you finish using it.
+
+| Member | What it does |
+| --- | --- |
+| `PicturePiecesFile File { get; }` | Gets what the file says about each piece, such as how many tiles of ground it covers. |
+| `SpriteSheet Sheet { get; }` | Gets the picture for `Sprite`. One unit of the world is one tile of a map, or one pixel when it does not belong on a map. |
+| `static PicturePieces Load(GameData data, string fileName, GraphicsDevice graphics, TextureFilter filter = TextureFilter.Pixelated)` | Loads the file with the pieces, and copies its picture to the graphics card. Do this once, such as in `Load`. `data` — The game's data. `fileName` — The file with the pieces, such as `pictures/cartoon-chest/cartoon-chest.json`. `graphics` — The graphics card. `filter` — How the picture looks when it is drawn larger. Pixel art needs the usual value, and a cartoon `TextureFilter.Smooth`. `ShvlchckException` — Thrown when a file is missing or has a mistake, or a piece is outside of its picture. **Returns** The pieces. `ArgumentNullException` if `data` is null. `ArgumentNullException` if `graphics` is null. |
+| `PixelRegion GetRegion(string? role = null, int column = 0, int row = 0)` | Gives the part of the picture with a piece, for `Sprite.Region`. `role` — The role of the piece, such as `open`. A picture with a single piece needs none. `column` — Which version to take when several stand side by side, from 0. `row` — Which version to take when several stand above each other, from 0. `ShvlchckException` — Thrown when the picture has no such piece. The message lists those it has. `ArgumentOutOfRangeException` — Thrown when the piece has no such version. |
+| `void Dispose()` | Frees the picture on the graphics card. |
+
+Given `GameData data, GraphicsDevice graphics, string fileName`.
+
+```csharp
+using var pieces = PicturePieces.Load(data, fileName, graphics);
+```
+
+## PicturePiecesFile
+
+[Source](../../src/Shvlchck.Graphics/Pieces/PicturePiecesFile.cs) · [AI guide](../man/AI-Guide.md#pictures-from-the-library)
+
+`sealed record PicturePiecesFile`
+
+Where the pieces are in a picture that has several, or that needs to know where it stands. It has the name of the picture. The format is `schemas/picture-pieces.schema.json`. Draw them with `PicturePieces`, or name the file in the `ground.json` of a map.
+
+Create it with `new PicturePiecesFile { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `const string Whole = "whole"` | The role of a piece that is the whole picture. |
+| `static DataFormat<PicturePiecesFile> Format { get; }` | Gets the format, for reading the file and making its schema. Format version 1. |
+| `required string Picture { get; init; }` | Gets the picture with all pieces. |
+| `int? PixelsPerTile { get; init; }` | Gets how many pixels a tile of a map is wide and high, or null when it does not belong on a map. Left out, it does not belong on a map. In a data file, minimum `4`, maximum `256`. |
+| `required IReadOnlyDictionary<string, PicturePiece> Pieces { get; init; }` | Gets the pieces by their roles. |
+| `PicturePiece GetPiece(string fileName, string? role = null)` | Finds a piece. `fileName` — The name of this file, for the message. `role` — Its role. Without one it is `Whole`, or the only piece there is. `ShvlchckException` — Thrown when the picture has no such piece, or several and no role was given. |
+| `string Write(string schema)` | Writes the file. Each piece is on one line, so that a person can read it. `schema` — The path from the file to its schema. |
+
+## PicturePiece
+
+[Source](../../src/Shvlchck.Graphics/Pieces/PicturePiecesFile.cs) · [AI guide](../man/AI-Guide.md#pictures-from-the-library)
+
+`sealed record PicturePiece`
+
+One piece of a picture.
+
+Create it with `new PicturePiece { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `required int X { get; init; }` | Gets how far it is from the left side of the picture. In a data file, minimum `0`. |
+| `required int Y { get; init; }` | Gets how far it is from the top of the picture. In a data file, minimum `0`. |
+| `required int Width { get; init; }` | Gets its width. In a data file, minimum `1`. |
+| `required int Height { get; init; }` | Gets its height. In a data file, minimum `1`. |
+| `int? Columns { get; init; }` | Gets how many versions stand side by side. Left out, there is one. In a data file, minimum `1`. |
+| `int? Rows { get; init; }` | Gets how many versions stand above each other. Left out, there is one. In a data file, minimum `1`. |
+| `int? Gap { get; init; }` | Gets how many pixels are between two versions that stand side by side. Left out, there are none. In a data file, minimum `0`. |
+| `int? Left { get; init; }` | Gets how far its left side is from the left side of its tile, seen from the side. |
+| `int? Top { get; init; }` | Gets how far its upper side is above the lower side of its tile, seen from the side. |
+| `int? Below { get; init; }` | Gets how much of it is below its ground, seen from above. In a data file, minimum `0`. |
+| `int? TilesWide { get; init; }` | Gets how many tiles it covers from the left to the right, seen from above. In a data file, minimum `1`. |
+| `int? TilesDeep { get; init; }` | Gets how many tiles it covers from the front to the back, seen from above. In a data file, minimum `1`. |
+| `bool? IsFlat { get; init; }` | Gets whether it lies flat on the ground, seen from above. |
+
+## SoftSpot
+
+[Source](../../src/Shvlchck.Graphics/SoftSpot.cs) · [AI guide](../man/AI-Guide.md#draw)
+
+`sealed class SoftSpot(GraphicsDevice graphics)`
+
+A soft dark spot on the ground below somebody or something. Lamps throw no shadows, so without it a figure would seem to float where only lamps shine. `graphics` — The graphics card, which keeps the shape.
+
+Pass the arguments shown above.
+
+| Member | What it does |
+| --- | --- |
+| `void Draw(Frame frame, Vector3 feet, Vector2 size, float darkness, Vector3 away)` | Draws the spot. `frame` — The frame. `feet` — Where the figure stands. `size` — How wide the spot is from left to right, and from front to back. `darkness` — How dark its middle is, from 0 to 1. `away` — The direction on the ground that goes away from the viewer. `ArgumentOutOfRangeException` if `darkness` is negative. `ArgumentOutOfRangeException` if `darkness` exceeds `1f`. |
+| `void Draw(Frame frame, Vector3 feet, Vector2 size, Color color, Vector3 away)` | Draws the spot in any color, such as for water on the ground. `frame` — The frame. `feet` — The middle of the spot on the ground. `size` — How wide the spot is from left to right, and from front to back. `color` — The color of its middle. It gets clearer to the edge. `away` — The direction on the ground that goes away from the viewer. `ArgumentNullException` if `frame` is null. |
+
+Given `SoftSpot spot, Frame frame, Vector3 feet, Vector3 away`.
+
+```csharp
+spot.Draw(frame, feet, new Vector2(1.2f, 0.6f), 0.4f, away);
+```
+
+## SpriteFigure
+
+[Source](../../src/Shvlchck.Graphics/SpriteFigure.cs) · [AI guide](../man/AI-Guide.md#draw)
+
+`readonly record struct SpriteFigure(Vector3 StandsAt, float Width)`
+
+The person or animal that a `Sprite` is a part of, for figures whose arms and legs are sprites of their own. Give the same one to all parts. The parts then count as one thing. They cover each other in the order in which the game draws them, and two people who stand close together never mix their arms and legs. Their shadow is that of the whole figure, and no part throws a shadow on another. `StandsAt` — Where the whole figure stands, in the world. This place decides what is in front of what. `Width` — About how wide the whole figure is with everything that it holds, in units of the world.
+
+Pass the arguments shown above. They are also properties and can be read back in order with `Deconstruct`.
+
+| Member | What it does |
+| --- | --- |
+| `float Stretch { get; init; } = 1f` | Gets how many times as high the picture of each part becomes, after the part was turned. It is for upright figures that a camera sees from above: use `Camera.GetUprightStretch` here, and for how high the parts are above the ground. A larger `Sprite.Size` does the same only for a sprite that is not turned. |
+
+Given `Vector3 feet`.
+
+```csharp
+var figure = new SpriteFigure(feet, 1f);
+```
+
+## StillCamera
+
+[Source](../../src/Shvlchck.Graphics/StillCamera.cs) · [AI guide](../man/AI-Guide.md#draw)
+
+`sealed record StillCamera`
+
+A camera in 3D that always looks in the same direction, as a part of a data file.
+
+Create it with `new StillCamera { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `required WorldPlace From { get; init; }` | Gets where the camera is. |
+| `required WorldPlace To { get; init; }` | Gets the place it looks at. |
+| `required float DegreesOfView { get; init; }` | Gets how much it sees from top to bottom, in degrees. In a data file, minimum `10`, maximum `120`. |
+| `Camera Create(Vector3 moved = default)` | `moved` — How far the camera has moved with what it shows. |
+
+Given `StillCamera settings`.
+
+```csharp
+Camera camera = settings.Create();
+```
+
+## WorldPlace
+
+[Source](../../src/Shvlchck.Graphics/WorldPlace.cs) · [AI guide](../man/AI-Guide.md#draw)
+
+`sealed record WorldPlace`
+
+A place or a size in a world in 3D, as a part of a data file.
+
+Create it with `new WorldPlace { … }` and set all required properties.
+
+| Member | What it does |
+| --- | --- |
+| `required float X { get; init; }` | Gets how far it goes to the right. In a data file, minimum `-1000`, maximum `1000`. |
+| `required float Y { get; init; }` | Gets how far it goes up. In a data file, minimum `-1000`, maximum `1000`. |
+| `required float Z { get; init; }` | Gets how far it goes to the viewer. In a data file, minimum `-1000`, maximum `1000`. |
+| `Vector3 ToVector()` | Gives the same place as a vector. **Returns** The vector. |

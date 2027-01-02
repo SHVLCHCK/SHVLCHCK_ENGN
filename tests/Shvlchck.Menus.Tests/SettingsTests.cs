@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261226_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Cli.Tests;
@@ -96,7 +96,7 @@ public sealed class SettingsTests : IDisposable
             VibrationStrength = 40,
             MainVolume = 90,
             IsSilentInBackground = true,
-            Voices = VoicesSetting.OnlyMurmurs,
+            Voices = VoiceMode.OnlyMurmurs,
             IsCalm = true,
             TextSize = ReadingSize.Large,
             TextSpeed = ReadingSpeed.AtOnce,
@@ -134,7 +134,7 @@ public sealed class SettingsTests : IDisposable
     {
         Assert.Equal(1f, Changed.MainLoudness);
         Assert.Equal(0.25f, (Changed with { MainVolume = 50 }).MainLoudness);
-        Assert.Equal(VoicesSetting.WordsAndMurmurs, Changed.VoicesOrFirst);
+        Assert.Equal(VoiceMode.WordsAndMurmurs, Changed.VoicesOrFirst);
     }
 
     [Fact]
@@ -243,7 +243,7 @@ public sealed class SettingsTests : IDisposable
         {
             TextSize = ReadingSize.Largest,
             TextSpeed = ReadingSpeed.AtOnce,
-            Voices = VoicesSetting.Silent,
+            Voices = VoiceMode.Silent,
         };
         SettingsScreen page = TestSettingsPage.WithLines(
             TestSettingsPage.Line("Text size", SettingsLineKind.TextSize, "normal", "large"),
@@ -253,7 +253,7 @@ public sealed class SettingsTests : IDisposable
         SettingsKeeper keeper = Keep(saved, newPlayer, page);
 
         Assert.Equal(
-            (ReadingSize.Large, ReadingSpeed.Normal, VoicesSetting.WordsAndMurmurs),
+            (ReadingSize.Large, ReadingSpeed.Normal, VoiceMode.WordsAndMurmurs),
             (keeper.Current.TextSize, keeper.Current.TextSpeed!.Value, keeper.Current.Voices!.Value));
     }
 

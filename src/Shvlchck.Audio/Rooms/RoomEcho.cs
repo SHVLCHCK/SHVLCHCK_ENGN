@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 namespace Shvlchck.Audio;
 
@@ -24,7 +24,7 @@ internal sealed class RoomEcho
     private static readonly int[] Roughness = [113, 337, 557];
 
     private readonly RoomWay[] ways =
-        [.. Enumerable.Range(0, WayCount).Select(index => new RoomWay(CountSamples(FindWay(index, RoomSettings.LargestSize, RoomSettings.LongestLength)) + 1))];
+        [.. Enumerable.Range(0, WayCount).Select(index => new RoomWay(CountSamples(FindWay(index, SoundRoomSettings.LargestSize, SoundRoomSettings.LongestLength)) + 1))];
 
     private readonly RoughWall[] walls = [.. Roughness.Select(_ => new RoughWall(Roughness[^1] * 2))];
 
@@ -34,7 +34,7 @@ internal sealed class RoomEcho
     public int LongestWay { get; private set; }
 
     /// <summary>Forgets the old room and becomes another one.</summary>
-    public void Begin(RoomSettings settings)
+    public void Begin(SoundRoomSettings settings)
     {
         RoomAcoustics acoustics = RoomAcoustics.Create(settings);
         float powerLeft = 0f;

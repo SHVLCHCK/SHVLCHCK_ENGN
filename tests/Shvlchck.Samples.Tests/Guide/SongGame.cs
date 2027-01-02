@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -18,9 +18,7 @@ internal sealed class SongGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
 
         player = new SongPlayer(Song.Load(start.Data, "songs/test1.song"));
         devices.Mixer.PlayMusic(player);

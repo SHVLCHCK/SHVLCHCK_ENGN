@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -7,6 +7,7 @@ using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.FightViews;
 using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
 namespace Shvlchck.Graphics.Tests;
@@ -29,7 +30,7 @@ public sealed class FightSignsDrawingTests(GraphicsCard graphicsCard) : DrawingT
     public void AHeartThatIsLostHasAnotherColor()
     {
         using TemporaryFolder folder = new();
-        using HeartsPicture hearts = new(WriteHearts(folder, """["##", "##"]"""), "hearts.json", Device);
+        using HeartsPicture hearts = HeartsPicture.Load(WriteHearts(folder, """["##", "##"]"""), "hearts.json", Device);
         hearts.Draw(Frame, left: 2, most: 3);
         Image picture = Draw();
 
@@ -46,7 +47,7 @@ public sealed class FightSignsDrawingTests(GraphicsCard graphicsCard) : DrawingT
     {
         using TemporaryFolder folder = new();
         GameData data = WriteHearts(folder, rows);
-        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => new HeartsPicture(data, "hearts.json", Device));
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => HeartsPicture.Load(data, "hearts.json", Device));
         Assert.Contains("SHV28001", mistake.Message, StringComparison.Ordinal);
     }
 
@@ -58,10 +59,8 @@ public sealed class FightSignsDrawingTests(GraphicsCard graphicsCard) : DrawingT
     public void AHeartOnTheGroundOfA3DWorldIsHiddenByAWall(bool is3D, bool hasWall, bool isSeen)
     {
         using TemporaryFolder folder = new();
-        using HeartsPicture hearts = new(WriteHearts(folder, """["##", "##"]"""), "hearts.json", Device)
-        {
-            ToWorld = is3D ? place => new Vector3(place.X, 0f, -place.Y) : null,
-        };
+        using HeartsPicture hearts = HeartsPicture.Load(WriteHearts(folder, """["##", "##"]"""), "hearts.json", Device);
+        hearts.ToWorld = is3D ? place => new Vector3(place.X, 0f, -place.Y) : null;
         using Mesh wall = Device.CreateMesh(MeshData.CreateBox(new Vector3(2f, 2f, 0.2f)));
         EnemyGroup enemies = new(new Fight(StepsPerSecond), WithHearts, map: null, new RandomNumbers(1), StepsPerSecond);
         enemies.Drop("heart", Vector2.Zero);
@@ -87,7 +86,7 @@ public sealed class FightSignsDrawingTests(GraphicsCard graphicsCard) : DrawingT
               "panel": "#00000000"
             }
             """);
-        using BossBar bar = new(GameData.OpenFolder(folder.FullPath), "boss-bar.json", Device);
+        BossBar bar = BossBar.Load(GameData.OpenFolder(folder.FullPath), "boss-bar.json", Device);
         Fight fight = new(StepsPerSecond);
         EnemyGroup enemies = new(fight, BossFile, map: null, new RandomNumbers(1), StepsPerSecond);
         Fighter hero = fight.Add(FightSide.Players, HeroSettings, HeroMoves, new Vector2(0.6f, 0.4f), Vector2.Zero);
@@ -134,7 +133,7 @@ public sealed class FightSignsDrawingTests(GraphicsCard graphicsCard) : DrawingT
 
     private static EnemiesFile WithHearts { get; } = BossFile with
     {
-        Things = new Dictionary<string, ThingSettings> { ["heart"] = new() { FliesWithinTiles = 1f, TilesPerSecond = 1f } },
+        Things = new Dictionary<string, DroppedThingSettings> { ["heart"] = new() { FliesWithinTiles = 1f, TilesPerSecond = 1f } },
     };
 
     private static FighterSettings HeroSettings { get; } = new() { Health = 5, WhenHit = new WhenHit { DazedSeconds = 0.2f, StopsMove = true }, BeatenSeconds = 1f };

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -138,7 +138,7 @@ public sealed class EffectSounds
     {
         if (!recipes.TryGetValue(name, out SoundRecipe? recipe))
         {
-            recipe = SoundRecipe.Read(data, name);
+            recipe = SoundRecipe.Load(data, name);
             recipes.Add(name, recipe);
         }
 

@@ -16,17 +16,17 @@ You can try some of the game [demos](games/README.md) built with the engine. You
 
 Use a Windows x64 computer with Direct3D 12 graphics, the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), and an internet connection for initial setup and dependency restore. The repository specifies SDK 11.0.100 in [global.json](global.json).
 
-Clone or download the repository and open a terminal in the directory containing `Shvlchck.slnx`. The first command installs and verifies SDL3. The second launches Fixin', the game formerly called Breakout.
+Clone or download the repository and open a terminal in the directory containing `Shvlchck.slnx`. The first command installs and verifies SDL3. The second starts Common Ground, a map with a small space for each part of the engine.
 
 ```powershell
 dotnet run --project tools/Shvlchck.Cli -- setup
-dotnet run --project games/prototypes/Breakout/src
+dotnet run --project games/Spaces/src
 ```
 
-For a small rendering example, [MixedScene](games/prototypes/MixedScene/src) draws sprites and a rotating 3D crate in the same scene.
+For a small game to read, see [Starter](games/Starter/src). It has a title screen, a ball to steer until the time is up, and a menu. The `new` command makes a nearly empty game, and [`add`](docs/man/Command-Line.md#add) copies parts of Common Ground into it.
 
 ```powershell
-dotnet run --project games/prototypes/MixedScene/src
+dotnet run --project games/Starter/src
 ```
 
 ## Make your own game
@@ -41,7 +41,7 @@ dotnet run --project src
 
 To let an AI model make the whole game, give it [this prompt](docs/man/New-Game-Prompt.md).
 
-[Starter’s entry point](games/prototypes/Starter/src/Program.cs) shows how a game hands control to the engine. The game supplies its own resource loading, rules, drawing, and state reports.
+[Starter’s entry point](games/Starter/src/Program.cs) shows how a game hands control to the engine. The game supplies its own resource loading, rules, drawing, and state reports.
 
 ```csharp
 using Shvlchck.Engine;
@@ -98,14 +98,14 @@ dotnet test
 | --- | --- |
 | [src/](src/) | Engine runtime, including its platform, graphics, audio, and optional libraries |
 | [tools/](tools/) | Command-line tools for working with the engine and its games |
-| [games/](games/) | Games. Ours, the prototypes, are in [games/prototypes/](games/prototypes/) |
+| [games/](games/) | Games: Common Ground, Starter, the nearly empty game that `new` copies, and our newest, in [games/prototypes/](games/prototypes/). The older ones are in [an archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) |
 | [editors/](editors/) | Programs for making things that games use, such as [SFXEDTR](editors/SFXEDTR/docs/man/README.md) with its library of special effects |
 | [tests/](tests/) | Engine, CLI, and game tests |
 | [schemas/](schemas/) | Shared JSON schemas |
 | [docs/](docs/) | Manuals, engine design, and release documentation |
 
 - **Build a game** · [Manual](docs/man/README.md) · [CLI reference](docs/man/Command-Line.md) · [AI guide](docs/man/AI-Guide.md) · [Prompt for a new game](docs/man/New-Game-Prompt.md)
-- **Work on the engine** · [Development guide](docs/dev/DEVELOPMENT.md) · [Engine design](docs/dev/Engine-Design.md) · [How we add a game](docs/dev/Adding-a-Game.md) · [Repository instructions](AGENTS.md)
+- **Work on the engine** · [Development guide](docs/dev/DEVELOPMENT.md) · [Engine design](docs/dev/Engine-Design.md) · [Plan](docs/dev/Plan.md) · [How we add a game](docs/dev/Adding-a-Game.md) · [Repository instructions](AGENTS.md)
 - **Follow development** · [Changelog](docs/CHANGELOG.md) · [Release notes](docs/rn/README.md) · [Roadmap](docs/ROADMAP.md)
 - **Get help** · [Known issues](docs/KNOWN-ISSUES.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [FAQ](docs/FAQ.md) · [Support](docs/SUPPORT.md)
 

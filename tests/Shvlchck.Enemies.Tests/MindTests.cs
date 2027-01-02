@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -112,7 +112,7 @@ public sealed class MindTests
             Fighter[] rats = [.. arena.Enemies.All.ToArray().Select(rat => rat.Fighter)];
             most = Math.Max(most, rats.Count(rat => rat.Part is WarnPart or DashPart));
             attacks += Count(arena, FightEventKind.MoveBegan);
-            distances += rats.Where(rat => rat.Move is null).Sum(rat => Vector2.Distance(rat.Middle, arena.Hero.Middle));
+            distances += rats.Where(rat => rat.Move is null).Sum(rat => Vector2.Distance(rat.Center, arena.Hero.Center));
             count += rats.Count(rat => rat.Move is null);
         });
 

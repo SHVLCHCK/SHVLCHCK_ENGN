@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -125,7 +125,7 @@ public sealed class SoundsInRoomsTests
     public void PlayingAndMovingMakeNoGarbage()
     {
         SoundRecipe step = SoundMakerTests.CreateRecipe(SoundKind.Step);
-        mixer.Space.ListenerRoom = new SoundRoom(new RoomSettings { Size = 10f, Hardness = 0.7f, Strength = 0.5f });
+        mixer.Space.ListenerRoom = new SoundRoom(new SoundRoomSettings { Size = 10f, Hardness = 0.7f, Strength = 0.5f });
         OngoingSound bee = maker.Start(SoundMakerTests.CreateRecipe(SoundKind.Buzz), new SoundPlace(Vector2.One, Reach));
         float[] output = new float[PartLength];
 

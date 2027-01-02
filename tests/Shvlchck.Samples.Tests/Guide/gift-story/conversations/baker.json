@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["baker-gave-a-cake"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "sets": ["baker-gave-a-cake"],
+      "lines": [{ "who": "Baker", "says": "Take this cake to the beekeeper in the garden." }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Baker", "says": "Is the beekeeper still hungry?" }],
+      "goTo": "end"
+    }
+  }
+}

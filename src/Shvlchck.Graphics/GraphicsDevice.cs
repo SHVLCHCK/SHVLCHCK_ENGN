@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -72,8 +72,11 @@ public sealed unsafe class GraphicsDevice : IDisposable
     /// <summary>The SDL device, or null after the device is disposed. A device that only pretends never has one.</summary>
     internal SdlGpuDevice* Handle { get; private set; }
 
-    /// <summary>A texture for things that have only the color of their material.</summary>
-    internal Texture White => white ??= CreateWhite();
+    /// <summary>
+    /// Gets a texture of one white pixel, for plain squares, boxes and everything else that has only the color of its tint. It belongs to the
+    /// device, so never dispose it.
+    /// </summary>
+    public Texture White => white ??= CreateWhite();
 
     /// <summary>How many textures and meshes the game has freed. A frame compares it to notice that one was freed too early.</summary>
     internal int FreedCount { get; private set; }
@@ -139,8 +142,8 @@ public sealed unsafe class GraphicsDevice : IDisposable
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(width, Image.MaximumSize);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(height, Image.MaximumSize);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(width, Image.LargestSize);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(height, Image.LargestSize);
         ObjectDisposedException.ThrowIf(isDisposed, this);
 
         if (!hasCard)

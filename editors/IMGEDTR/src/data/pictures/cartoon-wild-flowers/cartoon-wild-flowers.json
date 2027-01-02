@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/cartoon-wild-flowers/cartoon-wild-flowers.png",
+  "pixelsPerTile": 96,
+  "pieces": {
+    "whole": { "x": 8, "y": 8, "width": 152, "height": 124, "below": 0 }
+  }
+}

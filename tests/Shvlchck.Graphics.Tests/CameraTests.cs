@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -368,5 +368,32 @@ public sealed class CameraTests
     {
         Assert.NotNull(actual);
         Assert.InRange(Vector2.Distance(expected, actual.Value), 0f, PixelTolerance);
+    }
+
+    [Fact]
+    public void ACameraForAMapShowsAllOfIt()
+    {
+        Camera camera = Camera.CreateForMap(columns: 10f, rows: 6f, tilesAround: 2f);
+
+        Assert.Equal(new Vector3(5f, 3f, 0f), camera.Target);
+        Assert.Equal((10f, 11f), (camera.ViewHeight, camera.MinimumViewWidth));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Camera.CreateForMap(columns: 0f, rows: 6f, tilesAround: 2f));
+    }
+
+    [Fact]
+    public void ACameraFromADataFileLooksFromOnePlaceToTheOther()
+    {
+        StillCamera still = new()
+        {
+            From = new WorldPlace { X = 0f, Y = 3f, Z = 10f },
+            To = new WorldPlace { X = 0f, Y = 3f, Z = 0f },
+            DegreesOfView = 60f,
+        };
+
+        Camera camera = still.Create(moved: new Vector3(4f, 0f, 0f));
+
+        Assert.Equal(new Vector3(4f, 3f, 0f), camera.Target);
+        Assert.Equal(CameraView.Perspective, camera.View);
+        Assert.Equal(MathF.PI / 3f, camera.FieldOfView, 0.0001f);
     }
 }

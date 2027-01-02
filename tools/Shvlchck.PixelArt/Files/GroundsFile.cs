@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.PixelArt.Files;
@@ -72,6 +72,9 @@ internal sealed record GroundArt
 
     [DataValue("The lights that move on water. Left out, nothing moves.")]
     public ShimmerArt? Shimmer { get; init; }
+
+    [DataValue("A seed of its own, so that it looks the same in another file. Left out, it gets one from the seed of the file.", Minimum = 0, Maximum = 200000)]
+    public int? Seed { get; init; }
 }
 
 /// <summary>Uneven cells that fill an area, such as stones.</summary>

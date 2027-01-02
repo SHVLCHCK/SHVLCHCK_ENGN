@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Core;
 
 /// <summary>What went wrong with a player's files. The game goes on anyway.</summary>
@@ -43,15 +43,15 @@ public sealed class SafePlayerFiles
 
     /// <summary>Reads a file.</summary>
     /// <typeparam name="T">The type that holds the file's contents.</typeparam>
-    /// <param name="name">The file's name, such as "settings.json" or "saves/first.json".</param>
+    /// <param name="fileName">The file's name, such as "settings.json" or "saves/first.json".</param>
     /// <param name="format">What the file must look like.</param>
     /// <returns>The contents, or null when the file does not exist yet or cannot be read.</returns>
-    public T? Read<T>(string name, DataFormat<T> format)
+    public T? Read<T>(string fileName, DataFormat<T> format)
         where T : class
     {
         try
         {
-            return files.Read(name, format);
+            return files.Read(fileName, format);
         }
         catch (ShvlchckException exception)
         {
@@ -62,16 +62,16 @@ public sealed class SafePlayerFiles
 
     /// <summary>Writes a file, and replaces the one that was there.</summary>
     /// <typeparam name="T">The type that holds the file's contents.</typeparam>
-    /// <param name="name">The file's name, such as "settings.json" or "saves/first.json".</param>
+    /// <param name="fileName">The file's name, such as "settings.json" or "saves/first.json".</param>
     /// <param name="contents">What to write.</param>
     /// <param name="format">What the file must look like.</param>
     /// <returns>Whether it was written.</returns>
-    public bool Write<T>(string name, T contents, DataFormat<T> format)
+    public bool Write<T>(string fileName, T contents, DataFormat<T> format)
         where T : class
     {
         try
         {
-            files.Write(name, contents, format);
+            files.Write(fileName, contents, format);
             return true;
         }
         catch (ShvlchckException exception)

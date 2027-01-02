@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Heroine from above",
+  "about": "Our heroine with her shovel. She walks, runs, rolls, swings and digs. From 16 sides.",
+  "kind": "person",
+  "themes": ["village", "forest", "burrow", "fight"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 56, "height": 92 },
+  "game": "DeepSett",
+  "isReserved": true,
+  "recipe": "person",
+  "shows": "stand-down"
+}

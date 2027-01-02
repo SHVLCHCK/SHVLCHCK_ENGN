@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "roof": { "dark": "#8a2f2a", "middle": "#c04a38", "light": "#dd6c4c" },
+    "walls": { "dark": "#c9a97c", "middle": "#f2dfb4", "light": "#fff4d6" },
+    "wood": { "dark": "#53301f", "middle": "#7d4c2c", "light": "#a86f40" },
+    "paint": { "dark": "#2f5a55", "middle": "#3f8077", "light": "#5fa596" },
+    "stone": { "dark": "#6a6676", "middle": "#958fa0", "light": "#bfb9c6" },
+    "glass": { "dark": "#3d6c93", "middle": "#6fb0d2", "light": "#d6f2fa" },
+    "iron": { "dark": "#2b2d3d", "middle": "#4a4e63", "light": "#8d93a5" },
+    "knobs": { "dark": "#a8711d", "middle": "#efb53a", "light": "#ffe07d" },
+    "leaves": { "dark": "#2b6340", "middle": "#3f8f4a", "light": "#74bd55" },
+    "flowers": { "dark": "#b03a5b", "middle": "#ee6d8a", "light": "#ffb3bf" },
+    "inside": { "dark": "#1b1420", "middle": "#2a1f2b", "light": "#3b2c38" }
+  }
+}

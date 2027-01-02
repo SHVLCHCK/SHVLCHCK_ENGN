@@ -1,0 +1,35 @@
+{
+  "formatVersion": 1,
+  "track": { "startPoint": "valley", "startMeters": 70, "checkpoints": 10, "checkpointReach": 5, "wrongWaySpeed": 3, "wrongWaySeconds": 1 },
+  "road": {
+    "surface": "asphalt",
+    "edgeSurface": "curb",
+    "groundSurface": "grass",
+    "points": [
+      { "name": "valley", "x": 0, "z": 130, "height": 0, "width": 11, "radius": 45 },
+      { "name": "climb", "x": -20, "z": -80, "height": 8, "width": 11, "radius": 60 },
+      { "name": "shelf", "x": 90, "z": -180, "height": 19, "width": 11, "radius": 55 },
+      { "name": "lookout", "x": 50, "z": -320, "height": 27, "width": 12, "radius": 38 },
+      { "name": "ridge", "x": 200, "z": -380, "height": 33, "width": 12, "radius": 50 },
+      { "name": "drop", "x": 310, "z": -280, "height": 25, "width": 11, "radius": 48 },
+      { "name": "saddle", "x": 230, "z": -160, "height": 13, "width": 11, "radius": 50 },
+      { "name": "crest", "x": 330, "z": -50, "height": 19, "width": 11, "radius": 50 },
+      { "name": "quarry", "x": 270, "z": 80, "height": 7, "width": 11, "radius": 45 },
+      { "name": "ford", "x": 130, "z": 60, "height": -2, "width": 11, "radius": 60 }
+    ],
+    "stretches": [
+      { "from": "lookout", "to": "ridge", "leftWall": true },
+      { "from": "ridge", "to": "drop", "leftWall": true },
+      { "from": "quarry", "to": "ford", "surface": "gravel" }
+    ],
+    "hills": [
+      { "x": 170, "z": -270, "radius": 90, "height": 12 },
+      { "x": 130, "z": -60, "radius": 100, "height": 14 },
+      { "x": -90, "z": -230, "radius": 120, "height": 22 },
+      { "x": 410, "z": -150, "radius": 90, "height": 16 }
+    ],
+    "buildings": [
+      { "height": 9, "surface": "slate", "outline": [{ "x": 20, "z": -300 }, { "x": 28, "z": -292 }, { "x": 28, "z": -280 }, { "x": 20, "z": -272 }, { "x": 8, "z": -272 }, { "x": 0, "z": -280 }, { "x": 0, "z": -292 }, { "x": 8, "z": -300 }] }
+    ]
+  }
+}

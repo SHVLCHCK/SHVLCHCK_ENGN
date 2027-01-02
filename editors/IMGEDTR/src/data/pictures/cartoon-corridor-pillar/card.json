@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon corridor pillar",
+  "about": "Dark red boards, for pillars and doors.",
+  "kind": "ground",
+  "themes": ["indoors"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 256, "height": 256 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonSurface"
+}

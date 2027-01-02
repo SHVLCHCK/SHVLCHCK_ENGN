@@ -31,7 +31,7 @@ Before writing any code, list every system that the game needs and find each one
 
 Never build a missing system in the game, also not a small one, and also not when the description of the game asks for it. Never copy one from an older game. When the game is done, list every system that is in its own code. There should be none.
 
-**The one game to copy from is [Common Ground](../../games/CommonGround/README.md).** It shows how the systems on this page are used, and has none of its own, also none that draw. [A new game can start from one of its corners](AI-Guide.md#start-from-a-corner), and [this table](AI-Guide.md#fights-and-enemies) says which parts each kind of game needs.
+**The one game to copy from is [Common Ground](../../games/Spaces/docs/man/README.md).** It has a small space for each of the systems on this page, and none of its own, also none that draw. [The command `add`](Command-Line.md#add) copies a space into your game, where it works right away. [This table](AI-Guide.md#fights-and-enemies) says which parts each kind of game needs.
 
 ## A system or a rule of the game?
 
@@ -46,7 +46,7 @@ Ask this: **could another game use the same thing, with other names, numbers and
 | Which things stand on this map, and what the pictures look like | Drawing a map with things and people in the right order, and fences that join |
 | Reaching the flag wins the level | Quests: tasks that are given, followed and finished. Doors, keys and chests |
 | A gold coin counts ten points, a silver one five, and the best score is kept | Money and a shop to spend it in |
-| What one card does, how a piece moves on the board, or a paddle that follows the ball | Computer drivers, or battles between groups on a map in general |
+| What one card does, how a piece moves on the board, or a paddle that follows the ball | Computer drivers in general, or battles between groups on a map |
 | How fast one kind of enemy is, and what a hit does to it, in `enemies.json` | Enemies in general |
 
 Also part of the game: how it looks, its texts, its levels, and the few lines that connect parts of the engine, as the examples in [the guide](AI-Guide.md) do.
@@ -72,6 +72,7 @@ These change nothing: giving a system another name, building only a small part o
 | Sounds that come from a place, rooms with an echo, doors, and filters such as under water | `SoundMixer.Space` in `Shvlchck.Audio` | [Sounds that come from a place, and rooms](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) | Finding rooms, doors and walls in a level. The game says where they are |
 | Songs with states that the game can ask for | `Shvlchck.Music` | [Play a song](AI-Guide.md#play-a-song-of-the-soundtrack-editor) | Making a song. The Soundtrack Editor does that |
 | Music that follows the game: moods, short tunes, a song for each place, and the volume in menus | `GameMusic` in `Shvlchck.Music` | [Music that follows the game](AI-Guide.md#music-that-follows-the-game) | Finding out what happens in the game. The game says which moods are true |
+| Composing a song from a seed, before the game is built | `Shvlchck.Composing`, used by the command [compose](Command-Line.md#compose) | [The command](Command-Line.md#compose) | Composing while a game runs. Games cannot use this library |
 | Voices | `Shvlchck.Voices` | [Speak with a voice](AI-Guide.md#speak-with-a-voice) | Recorded or human voices |
 | Menus, lists that scroll | `Shvlchck.Menus` | [Menus](AI-Guide.md#menus) | Columns and pages |
 | A page for settings, with lines of the game's own, and a page for keys and buttons | `Shvlchck.Menus` | [A page for settings](AI-Guide.md#a-page-for-settings) · [Let players choose their keys](AI-Guide.md#let-players-choose-their-keys) | Graphics quality, the size of the window, the choice of a screen, and languages |
@@ -82,6 +83,8 @@ These change nothing: giving a system another name, building only a small part o
 | The engine's own intro video when a game starts, with skipping | `Shvlchck.Videos`, used by `Shvlchck.Engine`. One line in `game.json` turns it on | [Show the engine's intro](Exporting.md#show-the-engines-intro) | Playing a video of the game's own |
 | Buttons, sliders and text fields for editors and tools | `Shvlchck.Panels` | [Buttons, sliders and text fields](AI-Guide.md#buttons-sliders-and-text-fields) | [Limits](AI-Guide.md#what-the-controls-cannot-do), such as gamepads |
 | Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. `Shvlchck.Inventory` does |
+| Decks, hands and piles of cards, with shuffling and drawing, and what each side may see | `Shvlchck.Cards` | [Card games](AI-Guide.md#card-games) | [Limits](AI-Guide.md#what-the-parts-for-card-games-cannot-do), such as what a card does |
+| Showing cards, flat or on a table in 3D: dealing, turning over, moving softly, and finding the card below the mouse | `Shvlchck.CardViews` | [Show the cards](AI-Guide.md#show-the-cards) | The pictures of the cards |
 | Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do) |
 | A hero who runs, jumps, falls and drops through ledges, seen from the side | `Shvlchck.Platforming` | [Run and jump](AI-Guide.md#run-and-jump) | Ladders, swimming, jumping off walls |
 | Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and enemies](AI-Guide.md#fights-and-enemies) | Fights in which everybody waits for their turn: see `Shvlchck.Battles` |
@@ -94,7 +97,10 @@ These change nothing: giving a system another name, building only a small part o
 | A crowd that always has as many enemies as the player wants, and enemies who live at a place and come back | `Shvlchck.Enemies` | [A crowd, and enemies with a home](AI-Guide.md#a-crowd-and-enemies-with-a-home) | |
 | Pictures of heroes, enemies, attacks, hearts and the bar of a boss, from above and from the side, and the sounds of a fight | `Shvlchck.FightViews` | [Draw heroes, enemies and hearts](AI-Guide.md#draw-heroes-enemies-and-hearts) | The pictures themselves. The game brings them, or copies those of Common Ground |
 | The boxes of a fight above the picture, and warnings on the ground | `Shvlchck.FightViews` | [See the boxes of a fight](AI-Guide.md#see-the-boxes-of-a-fight) | |
-| Drawing a map seen from above: the ground, walls, things, fences that join by themselves, and everybody in the right order. The ground of a level seen from the side | `Shvlchck.MapViews` | [Draw a map seen from above](AI-Guide.md#draw-a-map-seen-from-above) | The pictures themselves |
+| Drawing a map seen from above: the ground, walls, things, fences that join by themselves, and everybody in the right order. The ground of a level seen from the side | `Shvlchck.MapViews` | [Draw a map seen from above](AI-Guide.md#draw-a-map-seen-from-above) | The pictures themselves. [The library](Pictures.md) has some |
+| 187 pictures for any game: people, animals, houses, plants, fences and walls, things and grounds, and a command that copies one into your game | `PicturePieces` in `Shvlchck.Graphics`, and `Shvlchck.MapViews` for maps | [Pictures from the library](AI-Guide.md#pictures-from-the-library) | Realistic pictures, and cartoons seen from above |
+| Somebody from the library who stands and walks on a map seen from above | `WalkingPicture` in `Shvlchck.MapViews` | [A picture instead of a block](AI-Guide.md#a-picture-instead-of-a-block) | Swings and hits. `Shvlchck.FightViews` shows those |
+| Blocks, lines, plain cards and plain worlds, until the game has pictures | `Shvlchck.Placeholders` | [Take places from Common Ground](AI-Guide.md#take-places-from-common-ground) | Looking finished. [`placeholders`](Command-Line.md#placeholders) lists where a game still uses them |
 | Rooms in 3D from a tile map, with pillars, pits, models and things along the walls | `Shvlchck.MapRooms` | [A room from a map](AI-Guide.md#a-room-from-a-map) | [Limits](AI-Guide.md#what-the-parts-for-rooms-in-3d-cannot-do), such as stairs |
 | People and animals of parts that move at their joints and look in every direction, and a command that makes plain ones from blocks | `Shvlchck.JointedFigures` | [Somebody with joints](AI-Guide.md#somebody-with-joints) | Figures as one mesh, and feet that find uneven ground |
 | Pictures that stand in a lit world, and soft shadows below them | `Sprite.CreateStanding` and `SoftSpot` in `Shvlchck.Graphics` | [Sprites that stand in a 3D world](AI-Guide.md#sprites-that-stand-in-a-3d-world) | |
@@ -112,10 +118,13 @@ These change nothing: giving a system another name, building only a small part o
 | Numbers that worn things and upgrades change, and upgrades to choose from | `Shvlchck.Numbers` | [Numbers that things and upgrades change](AI-Guide.md#numbers-that-things-and-upgrades-change) | The page with the choice, which the game draws. Experience |
 | Somebody to talk to on a map, and a check of a whole story with people, chests, doors and quests | `Shvlchck.StoryMaps` | [Check that the game can be finished](AI-Guide.md#check-that-the-game-can-be-finished) | Several maps in one check. `FindsCheck` can do that |
 | Lines above and below the game with the names of keys, and messages that stay for a while | `Shvlchck.Menus` | [Lines above and below the game](AI-Guide.md#lines-above-and-below-the-game) | |
+| Tips that each player sees only once, when they need them | `Shvlchck.Tips` | [Tips for the first time](AI-Guide.md#tips-for-the-first-time) | Finding out when a tip is needed. The game says it |
 | Saved games, and remembering facts and numbers | `Shvlchck.SavedGames` | [Save the game](AI-Guide.md#save-the-game) | It remembers what the game tells it. An inventory gives it its list |
 | Stories in scenes, with choices | `Shvlchck.Scenes` | [Stories](AI-Guide.md#stories-with-scenes-and-large-figures) | [Limits](AI-Guide.md#what-the-parts-for-stories-cannot-do) |
 | Large people with feelings | `Shvlchck.Figures` | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | The same limits |
+| Places that are painted in one piece, with a light, things to click on, lamps, rain and a soft way from one to the next | `Shvlchck.PaintedPlaces` | [Painted places](AI-Guide.md#painted-places) | The pictures themselves. Nobody finds a way through a picture by themselves |
 | Reach, sight and pointing on a grid, and the view over a map | `Shvlchck.Grids` | [Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as hexagons |
+| What each side sees now, has seen before or never saw, without giving a secret away | `SideView` in `Shvlchck.Grids` | [Remember what each side has seen](AI-Guide.md#remember-what-each-side-has-seen) | Where somebody was seen last, and lamps |
 | Battles in turns on a map: steps, blows, throws, charges, pushes, conditions, aims, and an opponent that plays by itself | `Shvlchck.Battles` | [Battles in turns](AI-Guide.md#battles-in-turns) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as chance and cover |
 | Showing a battle in turns: figures, marks on tiles, what an action would do, sentences and sounds | `Shvlchck.BattleViews` | [Show a battle](AI-Guide.md#show-a-battle) | The pictures themselves |
 | A computer opponent for games with turns | `Shvlchck.TurnPlanning` | [A computer opponent](AI-Guide.md#a-computer-opponent) | More than two sides, and good chess |
@@ -124,6 +133,10 @@ These change nothing: giving a system another name, building only a small part o
 | A camera behind a car or something else that turns | `Shvlchck.ChaseCameras` | [A camera behind the car](AI-Guide.md#a-camera-behind-the-car) | |
 | Things that float on water: crates, logs, boats and balls | `Shvlchck.Floating` | [Waves, rivers and things that float](AI-Guide.md#waves-rivers-and-things-that-float) | Boats that steer or fill with water, and people that swim |
 | Roads, the land beside them, and where on the road something is | `Shvlchck.Roads` | [A road from a few points](AI-Guide.md#a-road-from-a-few-points) | Crossings, bridges and tunnels |
+| Trees, signs, posts and other things beside a road, never on it or in the way of the view | `Shvlchck.Roadsides` | [Things beside the road](AI-Guide.md#things-beside-the-road) | How the things look. The game draws them |
+| Races against computer drivers, with a countdown, laps, places, overtaking, levels and a finish | `Shvlchck.Races` | [A race against computer drivers](AI-Guide.md#a-race-against-computer-drivers) | [Limits](AI-Guide.md#what-the-parts-for-cars-and-roads-cannot-do), such as more than one player |
+| A map of the track, a speed dial, and the place, lap, time and warnings on the screen | `Shvlchck.RaceViews` | [Show a race](AI-Guide.md#show-a-race) | Maps of anything but a road |
+| A clock with laps and checkpoints, for cars, balls and people who run, and beginning again at a flag | `Shvlchck.Courses` | [A clock with checkpoints for any game](AI-Guide.md#a-clock-with-checkpoints-for-any-game) | Finding out who touched a checkpoint. Counting lives is [a rule of the game](#a-system-or-a-rule-of-the-game) |
 
 ## Systems that are missing
 
@@ -134,20 +147,17 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Inventory`, `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
 | Experience, levels of a character and skills | Leveling up, skill trees, attributes | `Shvlchck.Numbers`, `Shvlchck.SavedGames` | Levels that get harder |
 | Crafting, building and farming | Recipes, base building, growing plants | `Shvlchck.Grids`, `Shvlchck.TileMaps` | Levels that are finished from the start |
-| Battles with chance, cover, hidden people, or more than two sides | Hit chances, fog of war, overwatch | `Shvlchck.Battles` | A battle in which everything can be foreseen |
+| Battles with chance, cover, hidden people, or more than two sides | Hit chances, fog of war in a battle, overwatch | `Shvlchck.Battles`. `SideView` in `Shvlchck.Grids` knows what each side has seen, but these battles do not use it | A battle in which everything can be foreseen |
 | A party of heroes, and battles in turns without a map | A row of heroes against a row of monsters, as in many role-playing games | `Shvlchck.Battles`, which needs a map | One hero, or a battle on a small map |
 | Fights in a street with depth, seen from the side | Beat 'em ups, walking up and down as well as left and right | `Shvlchck.Fights`, from above or from the side | A fight on a green, or on a hillside |
-| Hands and piles of cards | Card games, drawing, shuffling, decks | `Shvlchck.Dragging`, `Shvlchck.TurnPlanning` | A board game in which nothing is drawn |
-| Places that are painted in one piece | Hand-painted rooms to click on, point and click | `Shvlchck.TileMaps`, `Shvlchck.Scenes` | Places made of tiles, or a story in scenes |
-| Races against computer drivers | Opponents, places, laps, overtaking | `Shvlchck.Cars`, `Shvlchck.Roads` | Driving alone against the clock |
+| Cards with powers, and building a deck | Deck builders, trading cards, cards that change other cards | `Shvlchck.Cards`, `Shvlchck.Numbers` | A card game in which every card follows the same few rules |
 | 2D physics | Falling and stacked boxes, ropes, ragdolls | `Shvlchck.TileMaps`, `Shvlchck.Physics` for balls in 3D | Boxes that stop at walls, or balls in 3D |
 | Turning things that balls hit | Windmill blades, pinball flippers, rotating paddles | `MovingSurface` in `Shvlchck.Physics`, which only slides | A gate or a platform that slides in time. Blades that are only drawn |
 | Finding a way in a level seen from the side | Platformer AI | `Shvlchck.TileMaps` | Things that turn around at an edge |
-| Checkpoints and lives | Beginning again at a flag, three lives | `Shvlchck.SavedGames`. Counting lives is [a rule of the game](#a-system-or-a-rule-of-the-game) | Beginning a short level again |
 | Ladders, ropes and swimming | Climbing, swinging, diving | `Shvlchck.Platforming` | Ledges and slopes |
 | Several players | Networks, online play, split screen, two gamepads | `Shvlchck.Platform` | Players who take turns |
 
-Some of our games in `games/prototypes/` have such systems of their own, because [the engine grows through them](#the-engines-own-games). They are not part of the engine, so do not use or copy them. Deep Sett, Spadework and Turned Earth also have fights of their own, which are older than `Shvlchck.Fights`, `Shvlchck.Enemies` and `Shvlchck.Battles`.
+Some of our older games in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) have such systems of their own, because [the engine grew through them](#the-engines-own-games). They are not part of the engine, so do not use or copy them. Deep Sett, Spadework and Turned Earth also have fights of their own, which are older than `Shvlchck.Fights`, `Shvlchck.Enemies` and `Shvlchck.Battles`.
 
 ## Ask for a missing system
 
@@ -168,13 +178,13 @@ Engine version: <the version on the badge in the engine's README.md>
 
 ## A game that begins as a copy
 
-The best copy is made by [`new` with `--like`](Command-Line.md#start-from-a-corner-of-common-ground), from a corner of Common Ground. It has only the engine's systems.
+The best way is not to copy a whole game. Make a nearly empty one with [`new`](Command-Line.md#new), and copy the places of Common Ground that it needs with [`add`](Command-Line.md#add). All of them have only the engine's systems.
 
 The rule is the same for a game that somebody starts by copying another one from `games/`. A prototype that is copied to `games/<Name>` ends up one folder less deep, so every path in it that leads out of the game's folder needs one `../` less. A copy may keep what the copied game has, and you may change its rules, data, levels, texts and pictures. Do not add a system that the engine does not have, do not bring one over from another game, and do not grow one that came with the copy. In the list at the end, name the systems that came with the copy.
 
 ## The engine's own games
 
-There is one exception. The games with which we grow the engine build new systems first, and what proves itself moves into the engine later. This is only for a game with steps of its own in [the plan of the engine](../dev/Engine-Design.md#steps), which its owner has agreed to. [How we add a game](../dev/Adding-a-Game.md) describes that. When a system moves into the engine, Common Ground gets a corner that shows it in the same step.
+There is one exception. The games with which we grow the engine build new systems first, and what proves itself moves into the engine later. This is only for a game with steps of its own in [the plan of the engine](../dev/Plan.md#steps), which its owner has agreed to. [How we add a game](../dev/Adding-a-Game.md) describes that. When a system moves into the engine, Common Ground gets a space that shows it in the same step.
 
 A game in a folder of its own is never one of them. Neither is a game only because it is in `games/`, or because its description asks for something new.
 

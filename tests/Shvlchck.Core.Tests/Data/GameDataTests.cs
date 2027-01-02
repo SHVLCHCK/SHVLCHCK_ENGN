@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Text;
 using Shvlchck.Cli.Tests;
@@ -163,6 +163,19 @@ public sealed class GameDataTests : IDisposable
         using GameData data = Open(usePack: false);
 
         Assert.Equal(3, data.FileNames.Count);
+    }
+
+    [Fact]
+    public void FilesThatAreOnlyInMemoryAreReadLikeOthers()
+    {
+        Dictionary<string, byte[]> files = new() { ["levels/one.txt"] = Encoding.UTF8.GetBytes("first"), ["game.json"] = Encoding.UTF8.GetBytes("{") };
+
+        using GameData data = GameData.OpenFiles(files, "the editor");
+
+        Assert.Equal(["game.json", "levels/one.txt"], data.FileNames);
+        Assert.Equal("first", Encoding.UTF8.GetString(data.ReadBytes("levels/one.txt")));
+        Assert.Null(data.Folder);
+        Assert.Contains("game.json in the editor", Assert.Throws<ShvlchckException>(data.ReadGameFile).Message);
     }
 
     [Fact]

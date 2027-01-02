@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Earth pile",
+  "about": "A pile of loose earth with a few small stones.",
+  "kind": "thing",
+  "themes": ["burrow", "farm"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 44, "height": 44 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

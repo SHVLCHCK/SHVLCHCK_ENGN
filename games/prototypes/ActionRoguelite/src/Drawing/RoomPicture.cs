@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -117,7 +117,8 @@ internal sealed class RoomPicture
 
         signs = new AttackSigns(fightLook.Signs, RoomShapes.ToWorld);
         footprints = new Footprints(fightLook.Effects.Footprints, data);
-        hearts = new HeartsPicture(data, HeartsFileName, graphics) { ToWorld = place => RoomShapes.ToWorld(place) };
+        hearts = HeartsPicture.Load(data, HeartsFileName, graphics);
+        hearts.ToWorld = place => RoomShapes.ToWorld(place);
         effects = new EffectPlayer(graphics, ParticleView.Space, MostThings, MostEffects) { WordFont = words };
 
         // The rules stand still after a hit by themselves, so that a recorded fight always goes on in the same way.
@@ -135,7 +136,7 @@ internal sealed class RoomPicture
         show = new FightShow(fightLook, data, effects, devices.Mixer, heroine, enemies);
         hall = new HallPicture(hallLook, roomLook.FindTunnel(roomLook.Levels.Count, RoomKinds.Hall).Look, hallRoom, files.Hall, data, effects, enemies, shelf, devices, acoustics);
         visitShow = new VisitShow(nightLook.Effects, data, effects);
-        lastingEffects = roomLook.ListEffects().ToDictionary(name => name, name => Effect.Read(data, name));
+        lastingEffects = roomLook.ListEffects().ToDictionary(name => name, name => Effect.Load(data, name));
 
         foreach (Effect effect in lastingEffects.Values)
         {

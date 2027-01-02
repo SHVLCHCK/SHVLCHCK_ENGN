@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schemas/cartoon/motions.schema.json",
+  "formatVersion": 1,
+  "motions": {
+    "fly": {
+      "frames": 48,
+      "framesPerSecond": 60,
+      "repeats": true,
+      "swings": [
+        { "parts": ["near-wing"], "times": 6, "around": [2.5, 17, 0], "turned": [-120, 0, 0] },
+        { "parts": ["far-wing"], "times": 6, "around": [-2, 17, -2], "turned": [62, 0, 0] },
+        { "times": 1, "moved": [0, 1, 0] }
+      ]
+    }
+  }
+}

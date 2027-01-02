@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon hedge",
+  "about": "A thick green hedge with a few white blossoms and a piece for every way it can go on.",
+  "kind": "fence",
+  "themes": ["village", "meadow", "farm"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 124, "height": 158 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

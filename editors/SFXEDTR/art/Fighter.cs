@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Globalization;
 using System.Numerics;
@@ -32,7 +32,7 @@ internal static class Fighter
         using GameData texts = GameData.OpenFolder(textFolder);
         PuppetFile puppet = texts.Read(PuppetFile.FileName, PuppetFile.Format);
         ColorsFile colors = texts.Read(ColorsFile.FileName, ColorsFile.Format);
-        IReadOnlyDictionary<string, Motion> motions = MotionLibrary.Read(texts, [Name]);
+        IReadOnlyDictionary<string, Motion> motions = new MotionLibrary([Name]).Read(texts);
         JsonElement weapons = JsonDocument.Parse(texts.ReadBytes("weapons.json")).RootElement.GetProperty("weapons");
         View right = View.Four.First(view => view.Name == "right");
         FrameSize frame = puppet.Sheets[Name];

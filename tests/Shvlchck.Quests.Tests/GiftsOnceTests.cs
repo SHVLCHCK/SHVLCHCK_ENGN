@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Conversations;
@@ -37,7 +37,7 @@ public sealed class GiftsOnceTests
         File.WriteAllText(folder.PathTo("finds.json"), Finds);
         File.WriteAllText(folder.PathTo("talk.json"), Talk);
         GameData data = GameData.OpenFolder(folder.FullPath);
-        FindsRules rules = FindsRules.Load(data, "finds.json");
+        FindsFile rules = FindsFile.Load(data, "finds.json");
         ConversationFile talk = data.Read("talk.json", ConversationFile.Format);
         SaveSlots slots = new(PlayerFiles.InFolder(playerFolder.FullPath), count: 1);
         GameMemory memory = new();

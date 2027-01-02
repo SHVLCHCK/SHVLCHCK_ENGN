@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 namespace Shvlchck.Fights;
 
@@ -98,8 +98,8 @@ internal sealed class BodyContacts(Fight fight, FightGround ground, List<Pending
                     touch.Blow,
                     Move: null,
                     Thing: null,
-                    toucher.Middle,
-                    FightGround.FindDirection(toucher.Middle, target.Middle, otherwise: toucher.Aim)));
+                    toucher.Center,
+                    FightGround.FindDirection(toucher.Center, target.Center, otherwise: toucher.Aim)));
                 toucher.RestFromTouching((int)MathF.Round(SecondsBetweenTouches * stepsPerSecond));
             }
         }

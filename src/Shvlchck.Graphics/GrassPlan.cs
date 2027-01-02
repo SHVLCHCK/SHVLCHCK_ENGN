@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 
@@ -11,7 +11,7 @@ public sealed record GrassPlan
     public float BladesPerUnit { get; init; } = 200f;
 
     /// <summary>Gets the number that chooses all chances. The same number always gives the same meadow.</summary>
-    public int Chance { get; init; } = 1;
+    public int Seed { get; init; } = 1;
 
     /// <summary>Gets the steepest ground on which grass grows, in degrees. 0 is level, and 90 a wall.</summary>
     public float SteepestDegrees { get; init; } = 50f;

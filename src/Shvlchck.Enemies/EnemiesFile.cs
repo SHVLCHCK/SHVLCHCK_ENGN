@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -36,7 +36,7 @@ public sealed record EnemiesFile
     [DataValue(
         "The things that enemies leave with 'leaves', by names of your own, such as 'heart'. They lie there until the hero comes near. What they "
             + "do is a rule of the game. Leave it out when there are none.")]
-    public IReadOnlyDictionary<string, ThingSettings>? Things { get; init; }
+    public IReadOnlyDictionary<string, DroppedThingSettings>? Things { get; init; }
 
     /// <summary>Gets the moves of the enemies, or null when none of them attacks. <see cref="Load"/> sets it.</summary>
     [JsonIgnore]
@@ -84,7 +84,7 @@ public sealed record EnemiesFile
     }
 
     /// <summary>Gives the settings of a thing.</summary>
-    internal ThingSettings GetThing(string name)
+    internal DroppedThingSettings GetThing(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
 

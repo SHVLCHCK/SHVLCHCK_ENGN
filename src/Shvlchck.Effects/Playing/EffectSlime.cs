@@ -1,5 +1,5 @@
-// 261229_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -102,14 +102,14 @@ public sealed class EffectSlime
 
     /// <summary>Reads slime from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/green-slime-2d.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/green-slime-2d.json</c>.</param>
     /// <param name="style">How the game is drawn, or null for the style that the file was made for.</param>
     /// <returns>The slime, at the middle of the world.</returns>
     /// <exception cref="ShvlchckException">Thrown when the file is missing, has mistakes or is no slime.</exception>
-    public static EffectSlime Read(GameData data, string name, ArtStyle? style = null)
+    public static EffectSlime Load(GameData data, string fileName, ArtStyle? style = null)
     {
-        EffectFile file = EffectReader.Read(data, name, style?.Name);
-        return file.Slime is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectSlime(file, style ?? ArtStyle.Get(file.Style));
+        EffectFile file = EffectReader.Read(data, fileName, style?.Name);
+        return file.Slime is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectSlime(file, style ?? ArtStyle.Get(file.Style));
     }
 
     /// <summary>Begins where another slime is, so that a change of its look does not let it jump.</summary>

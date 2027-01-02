@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Blue house",
+  "about": "A small house with a blue roof, a chimney and flowers below its window.",
+  "kind": "house",
+  "themes": ["village", "farm"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 196, "height": 190 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

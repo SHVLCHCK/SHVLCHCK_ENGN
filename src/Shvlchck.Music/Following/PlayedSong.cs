@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 namespace Shvlchck.Music.Following;
 
@@ -35,7 +35,7 @@ internal sealed class PlayedSong(Song song, string firstState)
         Player.End();
     }
 
-    public void BeginAgain()
+    public void Restart()
     {
         IsEnding = false;
         Player.GoTo(SongSection.Intro);

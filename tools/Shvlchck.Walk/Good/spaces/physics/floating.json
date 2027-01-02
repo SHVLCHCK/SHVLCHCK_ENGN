@@ -1,0 +1,140 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "physics/floating",
+      "selectedPlace": "physics/floating",
+      "selectedState": "built",
+      "topText": "Yellow crates are light, brown ones heavier, and the dark red one is almost as heavy as water",
+      "boat.x": "-0.05",
+      "boat.y": "0.24",
+      "boat.z": "0.11",
+      "speed": "-0.14",
+      "waterAtBoat": "0.15",
+      "splashes": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "physics/floating",
+      "selectedPlace": "physics/floating",
+      "selectedState": "built",
+      "topText": "Yellow crates are light, brown ones heavier, and the dark red one is almost as heavy as water",
+      "boat.x": "-0.03",
+      "boat.y": "0.05",
+      "boat.z": "-0.47",
+      "speed": "2.62",
+      "waterAtBoat": "-0.16",
+      "splashes": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "physics/floating",
+      "selectedPlace": "physics/floating",
+      "selectedState": "built",
+      "topText": "Yellow crates are light, brown ones heavier, and the dark red one is almost as heavy as water",
+      "boat.x": "0.03",
+      "boat.y": "-0.33",
+      "boat.z": "-0.99",
+      "speed": "-0.48",
+      "waterAtBoat": "-0.28",
+      "splashes": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "physics/floating",
+      "selectedPlace": "physics/floating",
+      "selectedState": "built",
+      "topText": "Yellow crates are light, brown ones heavier, and the dark red one is almost as heavy as water",
+      "boat.x": "0.16",
+      "boat.y": "-0.01",
+      "boat.z": "-0.93",
+      "speed": "-0.08",
+      "waterAtBoat": "-0.09",
+      "splashes": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "physics/floating",
+      "selectedPlace": "physics/floating",
+      "selectedState": "built",
+      "topText": "Yellow crates are light, brown ones heavier, and the dark red one is almost as heavy as water",
+      "boat.x": "0.1",
+      "boat.y": "0.23",
+      "boat.z": "-0.83",
+      "speed": "-0.23",
+      "waterAtBoat": "0.18",
+      "splashes": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "physics/floating",
+      "selectedPlace": "physics/floating",
+      "selectedState": "built",
+      "topText": "Yellow crates are light, brown ones heavier, and the dark red one is almost as heavy as water",
+      "boat.x": "-0.01",
+      "boat.y": "0.31",
+      "boat.z": "-0.71",
+      "speed": "-0.34",
+      "waterAtBoat": "0.23",
+      "splashes": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "physics/floating",
+      "selectedPlace": "physics/floating",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Yellow crates are light, brown ones heavier, and the dark red one is almost as heavy as water",
+      "boat.x": "-0.06",
+      "boat.y": "0.17",
+      "boat.z": "-0.48",
+      "speed": "-0.19",
+      "waterAtBoat": "0.14",
+      "splashes": "2",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "physics/floating",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

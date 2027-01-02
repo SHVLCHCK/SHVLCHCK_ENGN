@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon bell",
+  "about": "A golden bell on a long rope.",
+  "kind": "thing",
+  "themes": ["village", "indoors"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 118, "height": 495 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

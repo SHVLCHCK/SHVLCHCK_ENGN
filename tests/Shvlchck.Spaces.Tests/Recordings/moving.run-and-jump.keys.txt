@@ -1,0 +1,15 @@
+# Over both slopes, onto a thin ledge from below, down through it, and up to the highest ledge.
+hold move-right for 110 steps
+press jump
+hold move-right for 50 steps
+hold jump for 30 steps
+wait 30 steps
+hold move-down for 30 steps
+hold move-left for 20 steps
+hold move-right and jump for 40 steps
+hold move-right for 60 steps
+hold move-right and jump for 25 steps
+hold move-right for 45 steps
+hold move-right and jump for 25 steps
+hold move-right for 60 steps
+hold move-left for 75 steps

@@ -1,0 +1,134 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "menus/saving-and-best-results",
+      "selectedPlace": "menus/saving-and-best-results",
+      "selectedState": "built",
+      "topText": "Take all yellow blocks. Left: 5. Time: 0:00.60",
+      "player.x": "9.5",
+      "player.y": "6",
+      "blocksLeft": "5",
+      "seconds": "0.6",
+      "problem": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "menus/saving-and-best-results",
+      "selectedPlace": "menus/saving-and-best-results",
+      "selectedState": "built",
+      "topText": "",
+      "player.x": "9.5",
+      "player.y": "6",
+      "blocksLeft": "5",
+      "seconds": "0.6",
+      "selectedMenuItem": "saveFirst",
+      "problem": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "W",
+    "state": {
+      "screen": "playing",
+      "space": "menus/saving-and-best-results",
+      "selectedPlace": "menus/saving-and-best-results",
+      "selectedState": "built",
+      "topText": "Take all yellow blocks. Left: 4. Time: 0:01.15",
+      "player.x": "9.5",
+      "player.y": "7.49",
+      "blocksLeft": "4",
+      "seconds": "1.15",
+      "problem": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "A",
+    "state": {
+      "screen": "playing",
+      "space": "menus/saving-and-best-results",
+      "selectedPlace": "menus/saving-and-best-results",
+      "selectedState": "built",
+      "topText": "Take all yellow blocks. Left: 4. Time: 0:01.75",
+      "player.x": "8.4",
+      "player.y": "7.59",
+      "blocksLeft": "4",
+      "seconds": "1.75",
+      "problem": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "S",
+    "state": {
+      "screen": "playing",
+      "space": "menus/saving-and-best-results",
+      "selectedPlace": "menus/saving-and-best-results",
+      "selectedState": "built",
+      "topText": "Take all yellow blocks. Left: 4. Time: 0:02.35",
+      "player.x": "8.4",
+      "player.y": "6.1",
+      "blocksLeft": "4",
+      "seconds": "2.35",
+      "problem": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "D",
+    "state": {
+      "screen": "playing",
+      "space": "menus/saving-and-best-results",
+      "selectedPlace": "menus/saving-and-best-results",
+      "selectedState": "built",
+      "topText": "Take all yellow blocks. Left: 4. Time: 0:02.95",
+      "player.x": "9.89",
+      "player.y": "6",
+      "blocksLeft": "4",
+      "seconds": "2.95",
+      "problem": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "menus/saving-and-best-results",
+      "selectedPlace": "menus/saving-and-best-results",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Take all yellow blocks. Left: 4. Time: 0:03.70",
+      "player.x": "9.99",
+      "player.y": "6",
+      "blocksLeft": "4",
+      "seconds": "3.7",
+      "problem": "none",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "menus/saving-and-best-results",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

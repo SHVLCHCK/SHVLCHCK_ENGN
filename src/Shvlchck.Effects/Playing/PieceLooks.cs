@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -37,9 +37,7 @@ internal sealed class PieceLooks
             isPixelArt ? TextureFilter.Pixelated : TextureFilter.Smooth,
             smallerCopies: isPixelArt ? 0 : 4);
         sheet = new SpriteSheet(texture, pixelsPerUnit: 1f);
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = graphics.CreateTexture(pixel);
+        white = graphics.White;
         meshes = [.. Enum.GetValues<PieceForm>().Where(form => form != PieceForm.Own).Select(form => graphics.CreateMesh(CreateMesh(form)))];
     }
 

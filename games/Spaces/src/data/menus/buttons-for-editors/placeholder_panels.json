@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../../schemas/panels.schema.json",
+  "formatVersion": 1,
+  "fonts": {
+    "normal": "menus/buttons-for-editors/fonts/placeholder_roboto-regular.ttf",
+    "bold": "menus/buttons-for-editors/fonts/placeholder_roboto-bold.ttf"
+  },
+  "sizes": {
+    "textHeight": 18,
+    "headingHeight": 23,
+    "controlHeight": 30,
+    "controlPadding": 12,
+    "spacing": 8,
+    "areaPadding": 14,
+    "cornerRadius": 4,
+    "lineWidth": 1,
+    "focusWidth": 2,
+    "borderWidth": 8,
+    "scrollBarWidth": 12,
+    "namePart": 0.36,
+    "numberWidth": 64,
+    "questionWidth": 440
+  },
+  "colors": {
+    "background": "#0d0d0f",
+    "popup": "#1b1b1f",
+    "shade": "#000000b0",
+    "line": "#5c5c66",
+    "text": "#f4f4f6",
+    "faintText": "#a0a0ab",
+    "button": "#26262b",
+    "field": "#17171b",
+    "hovered": "#3a3a42",
+    "pressed": "#4c4c57",
+    "on": "#ff9a3c",
+    "onText": "#14100c",
+    "focus": "#6cc8ff",
+    "marked": "#ff9a3c66",
+    "disabledStrength": 0.4
+  }
+}

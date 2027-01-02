@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Text.Json;
@@ -43,22 +43,22 @@ public sealed class EffectLibraryTests
 
         if (file.Wind is not null)
         {
-            Assert.Equal(file.Name, EffectWind.Read(data, name).Name);
+            Assert.Equal(file.Name, EffectWind.Load(data, name).Name);
         }
 
         if (file.Grass is not null)
         {
-            Assert.Equal(file.Name, EffectGrass.Read(data, name).Name);
+            Assert.Equal(file.Name, EffectGrass.Load(data, name).Name);
         }
 
         if (file.Weather is not null)
         {
-            Assert.Equal(file.Name, EffectWeather.Read(data, name).Name);
+            Assert.Equal(file.Name, EffectWeather.Load(data, name).Name);
         }
 
         if (file.Marks is not null)
         {
-            Assert.Equal(file.Name, EffectMarks.Read(data, name).Name);
+            Assert.Equal(file.Name, EffectMarks.Load(data, name).Name);
         }
 
         if (file.Parts is null && (file.Wind is not null || file.Grass is not null || file.Weather is not null))
@@ -68,55 +68,55 @@ public sealed class EffectLibraryTests
 
         if (file.Mood is not null)
         {
-            EffectMood.Read(data, name).Apply(new WorldEffects());
+            EffectMood.Load(data, name).Apply(new WorldEffects());
             return;
         }
 
         if (file.Sky is not null)
         {
-            Assert.Equal(file.Name, EffectSky.Read(data, name).Name);
+            Assert.Equal(file.Name, EffectSky.Load(data, name).Name);
             return;
         }
 
         if (file.BrightLight is not null)
         {
-            Assert.Equal(file.Name, EffectBrightLight.Read(data, name).Name);
+            Assert.Equal(file.Name, EffectBrightLight.Load(data, name).Name);
             return;
         }
 
         if (file.Blur is not null)
         {
-            Assert.Equal(file.Name, EffectBlur.Read(data, name).Name);
+            Assert.Equal(file.Name, EffectBlur.Load(data, name).Name);
             return;
         }
 
         if (file.Screen is not null)
         {
-            AssertChangesPicture(EffectScreen.Read(data, name));
+            AssertChangesPicture(EffectScreen.Load(data, name));
             return;
         }
 
         if (file.Change is not null)
         {
-            AssertEndsOnNewPicture(EffectChange.Read(data, name));
+            AssertEndsOnNewPicture(EffectChange.Load(data, name));
             return;
         }
 
         if (file.Water is not null)
         {
-            Assert.Equal(file.Name, EffectWater.Read(data, name).Name);
+            Assert.Equal(file.Name, EffectWater.Load(data, name).Name);
             return;
         }
 
         if (file.Material is not null)
         {
-            Assert.Equal(file.Name, EffectSurface.Read(data, name).Name);
+            Assert.Equal(file.Name, EffectSurface.Load(data, name).Name);
             return;
         }
 
         foreach (ArtStyleName style in Enum.GetValues<ArtStyleName>())
         {
-            Effect effect = Effect.Read(data, name, ArtStyle.Get(style));
+            Effect effect = Effect.Load(data, name, ArtStyle.Get(style));
 
             foreach (ParticleView view in Enum.GetValues<ParticleView>())
             {
@@ -190,10 +190,10 @@ public sealed class EffectLibraryTests
         {
             string read = file switch
             {
-                { Water: not null } => EffectSideWater.Read(data, name, style).Name,
-                { Weather: not null } => EffectFlatWeather.Read(data, name, style).Name,
-                { Slime: not null } => EffectSlime.Read(data, name, style).Name,
-                _ => EffectJelly.Read(data, name, style).Name,
+                { Water: not null } => EffectSideWater.Load(data, name, style).Name,
+                { Weather: not null } => EffectFlatWeather.Load(data, name, style).Name,
+                { Slime: not null } => EffectSlime.Load(data, name, style).Name,
+                _ => EffectJelly.Load(data, name, style).Name,
             };
             Assert.Equal(file.Name, read);
         }
@@ -269,7 +269,7 @@ public sealed class EffectLibraryTests
         FigureLook look = new();
         SpriteSheet figure = new(graphics.CreateTexture(new Image(1, 1)), pixelsPerUnit: 1f);
         Frame frame = new(graphics);
-        PlayingEffect playing = player.Start(effect, Vector3.Zero, chance: 1);
+        PlayingEffect playing = player.Start(effect, Vector3.Zero, seed: 1);
         playing.ShowOn(look);
         bool wasSeen = false;
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Glowing mushrooms",
+  "about": "Three large blue mushrooms that look as if they glow.",
+  "kind": "plant",
+  "themes": ["burrow", "cellar"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 44, "height": 44 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

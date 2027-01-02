@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -321,7 +321,7 @@ internal sealed class Variations(EffectLibrary library, Backdrops backdrops, Gra
         public SpriteSheet Fit(GraphicsDevice graphics, int width, int height)
         {
             const float MostStretch = 0.1f;
-            (int wantedWidth, int wantedHeight) = (Math.Clamp(width, 1, Image.MaximumSize), Math.Clamp(height, 1, Image.MaximumSize));
+            (int wantedWidth, int wantedHeight) = (Math.Clamp(width, 1, Image.LargestSize), Math.Clamp(height, 1, Image.LargestSize));
 
             if (sheet is null || Picture is null || IsFar(Picture.Texture.Width, wantedWidth) || IsFar(Picture.Texture.Height, wantedHeight))
             {

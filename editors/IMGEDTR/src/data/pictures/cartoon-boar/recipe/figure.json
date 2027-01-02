@@ -1,0 +1,121 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 2.4,
+  "degreesFromAbove": 14,
+  "lines": { "color": "#1a0f14", "outside": 3.2, "inside": 1.8, "depthForLine": 6 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 46,
+  "build": {
+    "joints": {
+      "right-front-foot": { "at": [10, 1.6, 5], "group": "legs" },
+      "left-front-foot": { "at": [10, 1.6, -5], "group": "legs" },
+      "right-back-foot": { "at": [-10, 1.6, 6], "group": "legs" },
+      "left-back-foot": { "at": [-10, 1.6, -6], "group": "legs" },
+      "body": { "at": [0, 16, 0], "group": "legs" },
+      "head": { "at": [14, 21, 0], "on": "body", "group": "upper" },
+      "tail": { "at": [-19, 20, 0], "on": "body", "swings": { "end": [-25, 21, 0], "swingsPerSecond": 3, "calm": 0.35, "mostDegrees": 40 } },
+      "tail-end": { "at": [-25, 21, 0], "on": "tail", "swings": { "end": [-28, 17, 0], "swingsPerSecond": 2.6, "calm": 0.3, "mostDegrees": 70 } }
+    },
+    "limbs": {
+      "right-front-leg": { "on": "body", "points": [[10, 13, 5], [8.6, 7, 5.4], [10, 1.6, 5]], "to": "right-front-foot" },
+      "left-front-leg": { "on": "body", "points": [[10, 13, -5], [8.6, 7, -5.4], [10, 1.6, -5]], "to": "left-front-foot" },
+      "right-back-leg": { "on": "body", "points": [[-9, 13, 6], [-6.4, 7, 6.4], [-10, 1.6, 6]], "to": "right-back-foot" },
+      "left-back-leg": { "on": "body", "points": [[-9, 13, -6], [-6.4, 7, -6.4], [-10, 1.6, -6]], "to": "left-back-foot" }
+    },
+    "parts": [
+      { "picture": "front-thigh", "limb": "left-front-leg", "bone": "upper", "isMirrored": true, "nearer": -3 },
+      { "picture": "front-thigh", "limb": "right-front-leg", "bone": "upper", "nearer": -3 },
+      { "picture": "front-shin", "limb": "left-front-leg", "bone": "lower", "isMirrored": true, "nearer": -3 },
+      { "picture": "front-shin", "limb": "right-front-leg", "bone": "lower", "nearer": -3 },
+      { "picture": "back-thigh", "limb": "left-back-leg", "bone": "upper", "isMirrored": true },
+      { "picture": "back-thigh", "limb": "right-back-leg", "bone": "upper" },
+      { "picture": "back-shin", "limb": "left-back-leg", "bone": "lower", "isMirrored": true },
+      { "picture": "back-shin", "limb": "right-back-leg", "bone": "lower" },
+      { "picture": "foot", "on": "left-front-foot", "isMirrored": true },
+      { "picture": "foot", "on": "right-front-foot" },
+      { "picture": "foot", "on": "left-back-foot", "isMirrored": true },
+      { "picture": "foot", "on": "right-back-foot" },
+      { "picture": "tail", "on": "tail" },
+      { "picture": "tail-end", "on": "tail-end" },
+      { "picture": "body", "on": "body" },
+      { "picture": "head", "on": "head", "nearer": 2 }
+    ]
+  },
+  "pictures": {
+    "front-thigh": { "parts": ["front-thigh"], "around": [0, 45, 90, 135, 180], "above": [-60, -20, 20, 60], "isLitFromFront": true, "openAt": [[8.6, 7, 5.4, 3.4]] },
+    "front-shin": { "parts": ["front-shin"], "around": [0, 45, 90, 135, 180], "above": [-60, -20, 20, 60], "isLitFromFront": true, "openAt": [[8.6, 7, 5.4, 3.4]] },
+    "back-thigh": {
+      "parts": ["back-thigh"],
+      "around": [0, 45, 90, 135, 180],
+      "above": [-60, -20, 20, 60],
+      "isLitFromFront": true,
+      "openAt": [[-9, 13, 6, 6], [-6.4, 7, 6.4, 3.6]]
+    },
+    "back-shin": { "parts": ["back-shin"], "around": [0, 45, 90, 135, 180], "above": [-60, -20, 20, 60], "isLitFromFront": true, "openAt": [[-6.4, 7, 6.4, 3.6]] },
+    "foot": { "parts": ["foot"], "around": [0, 45, 90, 135, 180], "above": [-20, 14, 50] },
+    "tail": { "parts": ["tail"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [-20, 14, 48], "openAt": [[-25, 21, 0, 1.8]] },
+    "tail-end": { "parts": ["tail-end"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [-20, 14, 48], "openAt": [[-25, 21, 0, 1.8]] },
+    "body": { "parts": ["body", "mane"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [14] },
+    "head": { "parts": ["head", "ear", "inner-ear", "eye", "brow", "nose", "tusk"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [14, 40] }
+  },
+  "parts": {
+    "front-thigh": { "color": "bristle", "isOnBothSides": true, "sticks": [{ "points": [[10, 13, 5], [8.6, 7, 5.4]], "thickness": [4.6, 3] }] },
+    "front-shin": { "color": "bristle", "isOnBothSides": true, "sticks": [{ "points": [[8.6, 7, 5.4], [10, 1.6, 5]], "thickness": [3, 2.3] }] },
+    "back-thigh": { "color": "bristle", "isOnBothSides": true, "sticks": [{ "points": [[-9, 13, 6], [-6.4, 7, 6.4]], "thickness": [6, 3.2] }] },
+    "back-shin": { "color": "bristle", "isOnBothSides": true, "sticks": [{ "points": [[-6.4, 7, 6.4], [-10, 1.6, 6]], "thickness": [3.2, 2.3] }] },
+    "foot": { "color": "leather", "isOnBothSides": true, "balls": [{ "at": [10.8, 1.6, 5], "size": [2.9, 1.8, 2.5] }] },
+    "tail": { "color": "bristle", "sticks": [{ "points": [[-19, 20, 0], [-25, 21, 0]], "thickness": [1.3, 1.1] }] },
+    "tail-end": { "color": "bristle", "lighter": -0.4, "sticks": [{ "points": [[-25, 21, 0], [-28, 17, 0]], "thickness": [1.1, 1.9] }] },
+    "body": { "color": "bristle", "blend": 7, "balls": [{ "at": [-7, 18, 0], "size": [13.5, 12, 13] }, { "at": [6, 20.4, 0], "size": [13, 14, 14.6] }] },
+    "head": {
+      "color": "bristle",
+      "blend": 5,
+      "lighter": 0.1,
+      "balls": [{ "at": [19, 20.4, 0], "size": [11, 11, 12] }],
+      "sticks": [{ "points": [[24, 17, 0], [33, 14.6, 0]], "thickness": [8, 6] }]
+    },
+    "eye": {
+      "color": "streak",
+      "lighter": 0.5,
+      "isOnBothSides": true,
+      "balls": [{ "at": [26.6, 24.2, 5.8], "size": [2.4, 2.6, 2.6] }],
+      "marks": [{ "color": "eye", "tone": "dark", "at": [23.7, 5.3], "size": [1.4, 1.2], "isOnBothSides": true }]
+    },
+    "brow": {
+      "color": "hair",
+      "isOnBothSides": true,
+      "sticks": [{ "points": [[24.6, 29.4, 10], [28, 27.4, 6], [29.6, 24.8, 2]], "thickness": [0.6, 1.5, 1.2] }]
+    },
+    "inner-ear": {
+      "color": "blush",
+      "isOnBothSides": true,
+      "joinedWith": "inner-ears",
+      "balls": [{ "at": [15.6, 31, 9], "size": [1.4, 3.6, 2.4], "turned": [0, -24, 0] }]
+    },
+    "ear": { "color": "bristle", "lighter": -0.2, "isOnBothSides": true, "balls": [{ "at": [14.4, 31, 9], "size": [2, 5.6, 4.2], "turned": [0, -24, 0] }] },
+    "nose": {
+      "color": "blush",
+      "lighter": -0.1,
+      "balls": [{ "at": [38.4, 14.8, 0], "size": [2, 4.8, 5.8] }],
+      "marks": [{ "color": "mouth", "tone": "dark", "at": [15, 2.1], "size": [1.8, 1.1], "isOnBothSides": true }]
+    },
+    "mane": {
+      "color": "hair",
+      "lighter": 0.4,
+      "blend": 1,
+      "sticks": [
+        { "points": [[17, 32, 0], [6, 34, 0], [-6, 30, 0], [-15, 25, 0]], "thickness": [3, 3.4, 3, 1.4] },
+        { "points": [[14, 34, 0], [12.4, 40.6, 0]], "thickness": [3, 0.5] },
+        { "points": [[6.6, 35, 0], [3.6, 41, 0]], "thickness": [3.2, 0.5] },
+        { "points": [[-1, 33, 0], [-5, 38, 0]], "thickness": [3, 0.5] },
+        { "points": [[-8, 29.6, 0], [-13, 33.4, 0]], "thickness": [2.6, 0.5] }
+      ]
+    },
+    "tusk": {
+      "color": "streak",
+      "isOnBothSides": true,
+      "sticks": [{ "points": [[31, 11, 5.6], [35.6, 11.4, 8.4], [37, 18.6, 9.4]], "thickness": [2, 1.8, 0.6] }]
+    }
+  }
+}

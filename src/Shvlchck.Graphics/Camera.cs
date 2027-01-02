@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -269,6 +269,24 @@ public sealed class Camera
         ThrowIfEmpty(screen);
         NumberCheck.ThrowIfNotFinite(position, nameof(position));
         return 1f / Math.Clamp(new CameraPose(this, screen).GetUprightShare(position), 1f / MostUprightStretch, 1f);
+    }
+
+    /// <summary>Makes a camera that stands still and shows a whole map, such as a board. One tile is one unit of the world.</summary>
+    /// <param name="columns">How many tiles the map is wide.</param>
+    /// <param name="rows">How many tiles it is high.</param>
+    /// <param name="tilesAround">How much room there is below the map and above it, in tiles.</param>
+    /// <returns>The camera.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the map has no size.</exception>
+    public static Camera CreateForMap(float columns, float rows, float tilesAround)
+    {
+        NumberCheck.ThrowIfNotAboveZero(columns, nameof(columns));
+        NumberCheck.ThrowIfNotAboveZero(rows, nameof(rows));
+        return new Camera
+        {
+            Target = new Vector3(columns / 2f, rows / 2f, 0f),
+            ViewHeight = rows + (2f * tilesAround),
+            MinimumViewWidth = columns + 1f,
+        };
     }
 
     /// <summary>Gives a place on the picture from -1 to 1, with Y pointing up.</summary>

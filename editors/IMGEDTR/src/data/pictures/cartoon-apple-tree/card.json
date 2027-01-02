@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon apple tree",
+  "about": "A leafy tree with a round crown, red apples and a short thick trunk.",
+  "kind": "plant",
+  "themes": ["village", "farm", "meadow"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 420, "height": 387 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

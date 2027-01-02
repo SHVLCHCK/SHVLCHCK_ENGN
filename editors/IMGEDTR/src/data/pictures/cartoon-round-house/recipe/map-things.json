@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../../schemas/cartoon/map-things.schema.json",
+  "formatVersion": 1,
+  "things": {
+    "whole": {
+      "parts": [
+        "walls", "base", "step", "door-frame", "door", "door-hinges", "door-knob", "left-window-frame", "left-window-glass", "right-window-frame",
+        "right-window-glass", "ivy", "roof", "straw-low", "straw-middle", "straw-high", "rope", "tuft"
+      ],
+      "tilesWide": 4,
+      "tilesDeep": 2
+    }
+  },
+  "parts": {
+    "walls": { "color": "walls", "drums": [{ "at": [0, 0, 0], "height": 54, "below": 43, "above": 41, "roundness": 1 }] },
+    "base": {
+      "color": "stone",
+      "balls": [{ "at": [42.5, 3.5, 0], "size": [3.4, 5, 6.2] }],
+      "copies": { "rows": [{ "count": 24, "turn": 15 }], "haveLines": true, "unevenLight": 0.25, "unevenPlace": [0.3, 0.8, 0.3] }
+    },
+    "step": { "color": "stone", "lighter": -0.1, "boxes": [{ "at": [51, 1.8, 0], "size": [6, 2, 14], "roundness": 1.6 }] },
+    "door-frame": {
+      "color": "wood",
+      "plates": [
+        {
+          "seen": "fromTheFront",
+          "corners": [
+            [-14, 1],
+            [-14, 28],
+            [-12.93, 32.78],
+            [-9.9, 36.84],
+            [-5.36, 39.55],
+            [0, 40.5],
+            [5.36, 39.55],
+            [9.9, 36.84],
+            [12.93, 32.78],
+            [14, 28],
+            [14, 1]
+          ],
+          "from": 39,
+          "to": 44.5,
+          "roundness": 1
+        }
+      ]
+    },
+    "door": {
+      "color": "paint",
+      "plates": [
+        {
+          "seen": "fromTheFront",
+          "corners": [
+            [-10.5, 2],
+            [-10.5, 28],
+            [-9.7, 31.44],
+            [-7.42, 34.36],
+            [-4.02, 36.31],
+            [0, 37],
+            [4.02, 36.31],
+            [7.42, 34.36],
+            [9.7, 31.44],
+            [10.5, 28],
+            [10.5, 2]
+          ],
+          "from": 41,
+          "to": 46,
+          "roundness": 0.6
+        }
+      ],
+      "marks": [
+        { "color": "paint", "tone": "dark", "line": [[2, -3.5], [37, -3.5]], "thickness": 0.4 },
+        { "color": "paint", "tone": "dark", "line": [[2, 3.5], [37, 3.5]], "thickness": 0.4 }
+      ]
+    },
+    "door-hinges": {
+      "color": "iron",
+      "boxes": [
+        { "at": [46.2, 10, -3.15], "size": [0.8, 1.4, 6.51], "roundness": 0.6 },
+        { "at": [46.2, 26, -3.15], "size": [0.8, 1.4, 6.51], "roundness": 0.6 }
+      ]
+    },
+    "door-knob": { "color": "knobs", "balls": [{ "at": [47.6, 17.4, 7.14], "size": [1.7, 1.7, 1.7] }] },
+    "left-window-frame": { "color": "wood", "drums": [{ "at": [30, 29, -26], "height": 6, "below": 8, "roundness": 1, "turned": [-90, 0, 0] }] },
+    "left-window-glass": {
+      "color": "glass",
+      "drums": [{ "at": [31, 29, -26], "height": 6, "below": 5.2, "roundness": 0.6, "turned": [-90, 0, 0] }],
+      "marks": [{ "color": "glass", "tone": "light", "line": [[26, -29], [32, -25.4]], "thickness": 1.2 }]
+    },
+    "right-window-frame": { "color": "wood", "drums": [{ "at": [30, 29, 26], "height": 6, "below": 8, "roundness": 1, "turned": [-90, 0, 0] }] },
+    "right-window-glass": {
+      "color": "glass",
+      "drums": [{ "at": [31, 29, 26], "height": 6, "below": 5.2, "roundness": 0.6, "turned": [-90, 0, 0] }],
+      "marks": [{ "color": "glass", "tone": "light", "line": [[26, 23], [32, 26.6]], "thickness": 1.2 }]
+    },
+    "ivy": {
+      "color": "leaves",
+      "blend": 1.5,
+      "balls": [
+        { "at": [34, 10, -29], "size": [3.4, 4.4, 4.4] },
+        { "at": [36, 17, -27.5], "size": [3, 4, 3.8] },
+        { "at": [32, 24, -35], "size": [3.4, 4, 3.4] },
+        { "at": [30, 32, -34], "size": [3, 3.8, 3.4] },
+        { "at": [32, 8, -35], "size": [3.4, 4.6, 4] }
+      ]
+    },
+    "roof": { "color": "straw", "lighter": -0.5, "drums": [{ "at": [0, 50, 0], "height": 56, "below": 53, "above": 5, "roundness": 2 }] },
+    "straw-low": {
+      "color": "straw",
+      "lighter": -0.28,
+      "sticks": [{ "points": [[38, 66, 0], [54, 49, 0]], "thickness": [3.74, 5.2] }],
+      "copies": { "rows": [{ "count": 34, "turn": 10.59 }], "haveLines": true, "unevenLight": 0.16, "unevenPlace": [0.5, 0.9, 0.3] }
+    },
+    "straw-middle": {
+      "color": "straw",
+      "lighter": -0.24,
+      "sticks": [{ "points": [[24, 82, 0], [39, 66, 0]], "thickness": [3.53, 4.9] }],
+      "copies": { "rows": [{ "count": 26, "turn": 13.85 }], "haveLines": true, "unevenLight": 0.16, "unevenPlace": [0.5, 0.9, 0.3] }
+    },
+    "straw-high": {
+      "color": "straw",
+      "lighter": -0.2,
+      "sticks": [{ "points": [[5, 103, 0], [24, 82, 0]], "thickness": [3.31, 4.6] }],
+      "copies": { "rows": [{ "count": 17, "turn": 21.18 }], "haveLines": true, "unevenLight": 0.16, "unevenPlace": [0.5, 0.9, 0.3] }
+    },
+    "rope": { "color": "rope", "drums": [{ "at": [0, 101, 0], "height": 5, "below": 10.5, "above": 8.6, "roundness": 2 }] },
+    "tuft": {
+      "color": "straw",
+      "lighter": -0.15,
+      "sticks": [{ "points": [[2, 103, 0], [6, 117, 0]], "thickness": [4, 2] }],
+      "copies": { "rows": [{ "count": 7, "turn": 51.43 }], "haveLines": true, "unevenLight": 0.15 }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../../schemas/finds.schema.json",
+  "formatVersion": 1,
+  "things": {
+    "key": { "name": "Key", "about": "It opens the door and the second chest." },
+    "treasure": { "name": "Treasure", "about": "The end of the quest." }
+  },
+  "chests": {
+    "first-chest": { "holds": { "key": 1 } },
+    "second-chest": { "needsThing": "key", "lockedSays": "The chest is locked.", "holds": { "treasure": 1 } }
+  },
+  "doors": {
+    "door": { "needsThing": "key", "lockedSays": "The door is locked. The key is in the first chest." }
+  }
+}

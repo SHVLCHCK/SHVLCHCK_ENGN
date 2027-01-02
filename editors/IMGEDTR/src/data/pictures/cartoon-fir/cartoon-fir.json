@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/cartoon-fir/cartoon-fir.png",
+  "pixelsPerTile": 96,
+  "pieces": {
+    "whole": { "x": 8, "y": 8, "width": 282, "height": 307, "below": 27 }
+  }
+}

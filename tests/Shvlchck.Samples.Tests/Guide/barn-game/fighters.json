@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../schemas/fighters.schema.json",
+  "formatVersion": 1,
+  "fighters": {
+    "smith": { "health": 6, "steps": 4, "actions": ["hammer", "brace"] },
+    "beekeeper": { "health": 4, "steps": 4, "actions": ["bees"] },
+    "rat": { "health": 2, "steps": 5, "actions": ["bite"] }
+  },
+  "actions": {
+    "hammer": { "way": "beside", "damage": 2, "pushTiles": 1, "damageWhenPushedAgainst": 1 },
+    "brace": { "way": "self", "condition": "braced" },
+    "bees": { "way": "throw", "reach": 5, "damage": 1 },
+    "bite": { "way": "beside", "damage": 1 }
+  },
+  "conditions": {
+    "braced": { "turns": 1, "moreDamageTaken": -1 }
+  }
+}

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Battles;
@@ -83,7 +83,7 @@ public sealed class BattleShowTests
     {
         using TemporaryFolder folder = new();
         SmallFigure.Write(folder.FullPath, "walk", "act", "hurt", "out");
-        MapFigureAnimations animations = new(GameData.OpenFolder(folder.FullPath), ["figure.json"], "stand", "walk", "act", "hurt", "out");
+        MapFigureAnimations animations = MapFigureAnimations.Load(GameData.OpenFolder(folder.FullPath), ["figure.json"], "stand", "walk", "act", "hurt", "out");
         return new BattleShow(
             battle,
             fighter => new ShownFighter(new MapFigureMotion(animations, ShownFighter.Stand, StepsPerSecond), TestLook.Look.Figures[fighter.Name]),

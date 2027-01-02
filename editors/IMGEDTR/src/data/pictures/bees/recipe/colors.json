@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "honey": { "line": "#7a4a0c", "dark": "#cf8a18", "middle": "#f8bb2c", "light": "#ffe17a" },
+    "white": { "line": "#8c8894", "dark": "#cfccd4", "middle": "#f4f2f2", "light": "#ffffff" },
+    "ink": { "line": "#0f0c14", "dark": "#0f0c14", "middle": "#0f0c14", "light": "#0f0c14" }
+  }
+}

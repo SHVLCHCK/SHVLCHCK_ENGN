@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/from-the-side/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": 0.35, "y": 0.72, "z": 0.6, "lightAbove": 0.86, "darkBelow": 0.38 },
+  "materials": { "iron": { "line": "#1a1a22", "dark": "#4a4f5e", "middle": "#838b9c", "light": "#d6dde6" } }
+}

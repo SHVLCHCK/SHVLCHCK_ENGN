@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What draws cartoon pictures: figures and things made of round shapes that are seen from any side, surfaces that repeat, such as walls
+       and floors, and flat shapes with smooth edges, which the icons of most programs are made of. No game needs it to run. -->
+  <PropertyGroup>
+    <!-- It follows millions of lines of sight, so it is fast in debug builds and tests too. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.JointedFigures/Shvlchck.JointedFigures.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+    <InternalsVisibleTo Include="ActionRoguelite.Art" />
+    <InternalsVisibleTo Include="SFXEDTR.Art" />
+    <InternalsVisibleTo Include="IMGEDTR.Art" />
+    <InternalsVisibleTo Include="Shvlchck.PictureLibrary" />
+    <InternalsVisibleTo Include="Shvlchck.ActionRoguelite.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../schemas/cartoon/surfaces.schema.json",
+  "formatVersion": 1,
+  "size": 256,
+  "earth": {},
+  "walls": {},
+  "panels": { "corridor-wall": { "woodShare": 0.36, "panels": 3, "wood": "#5a3440", "rail": "#8a5a4a", "paper": "#5b4a7c", "stripe": "#6a578e", "stripes": 8 } }
+}

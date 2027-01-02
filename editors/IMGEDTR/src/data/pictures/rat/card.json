@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Rat",
+  "about": "A large rat that warns, attacks, rests and gets beaten. From 16 sides.",
+  "kind": "animal",
+  "themes": ["burrow", "farm", "fight"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 72, "height": 84 },
+  "game": "DeepSett",
+  "recipe": "figure",
+  "shows": "stand-down"
+}

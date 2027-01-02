@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../schemas/cards.schema.json",
+  "formatVersion": 1,
+  "series": [
+    { "groups": ["red", "blue", "green", "yellow"], "lowestNumber": 1, "highestNumber": 13, "copies": 1 }
+  ],
+  "singles": [
+    { "name": "joker", "copies": 2 },
+    { "name": "shovel", "group": "red", "number": 20, "copies": 1 }
+  ]
+}

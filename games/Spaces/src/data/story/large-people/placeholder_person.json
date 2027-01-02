@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../../schemas/figure.schema.json",
+  "formatVersion": 1,
+  "picture": "story/large-people/placeholder_person.png",
+  "hipsY": 10,
+  "shouldersY": 32,
+  "neckY": 34,
+  "headHeight": 24,
+  "eyesY": 47,
+  "values": [
+    { "value": "headTurn", "from": -1, "to": 1, "count": 3 },
+    { "value": "lids", "from": 0, "to": 1, "count": 2 },
+    { "value": "mouthCurve", "from": -1, "to": 1, "count": 3 },
+    { "value": "mouthOpen", "from": 0, "to": 1, "count": 2 }
+  ],
+  "parts": [
+    {
+      "name": "body",
+      "follows": "body",
+      "cell": { "width": 28, "height": 34, "columns": 1, "firstRow": 0 },
+      "top": 34,
+      "lefts": [-14, -14, -14],
+      "values": ["headTurn"],
+      "cells": [0, 0, 0]
+    },
+    {
+      "name": "head",
+      "follows": "head",
+      "cell": { "width": 24, "height": 24, "columns": 1, "firstRow": 34 },
+      "top": 58,
+      "lefts": [-12, -12, -12],
+      "values": ["headTurn"],
+      "cells": [0, 0, 0]
+    },
+    {
+      "name": "eyes",
+      "follows": "face",
+      "cell": { "width": 14, "height": 5, "columns": 2, "firstRow": 58 },
+      "top": 49,
+      "lefts": [-11, -7, -3],
+      "values": ["headTurn", "lids"],
+      "cells": [0, 1, 0, 1, 0, 1]
+    },
+    {
+      "name": "mouth",
+      "follows": "face",
+      "cell": { "width": 8, "height": 6, "columns": 6, "firstRow": 63 },
+      "top": 42,
+      "lefts": [-8, -4, 0],
+      "values": ["headTurn", "mouthCurve", "mouthOpen"],
+      "cells": [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]
+    }
+  ]
+}

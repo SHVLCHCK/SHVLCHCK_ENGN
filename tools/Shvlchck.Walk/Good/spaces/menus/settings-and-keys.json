@@ -1,0 +1,94 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "menus/settings-and-keys",
+      "selectedPlace": "menus/settings-and-keys",
+      "selectedState": "built",
+      "topText": "Each setting changes something here. Only the keys count everywhere.",
+      "player.x": "9.5",
+      "player.y": "4",
+      "isShaking": "false",
+      "ownSettings.musicVolume": "60",
+      "ownSettings.effectsVolume": "80",
+      "ownSettings.isFullScreen": "false",
+      "ownSettings.color": "blue",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "menus/settings-and-keys",
+      "selectedPlace": "menus/settings-and-keys",
+      "selectedState": "built",
+      "topText": "",
+      "player.x": "9.5",
+      "player.y": "4",
+      "isShaking": "false",
+      "selectedMenuItem": "effectsVolume",
+      "question": "nothing",
+      "message": "You hear it when you hit the ground.",
+      "isPortable": "false",
+      "ownSettings.musicVolume": "60",
+      "ownSettings.effectsVolume": "80",
+      "ownSettings.isFullScreen": "false",
+      "ownSettings.color": "blue",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "C",
+    "state": {
+      "screen": "playing",
+      "space": "menus/settings-and-keys",
+      "selectedPlace": "menus/settings-and-keys",
+      "selectedState": "built",
+      "topText": "Each setting changes something here. Only the keys count everywhere.",
+      "player.x": "9.5",
+      "player.y": "4",
+      "isShaking": "true",
+      "ownSettings.musicVolume": "60",
+      "ownSettings.effectsVolume": "80",
+      "ownSettings.isFullScreen": "false",
+      "ownSettings.color": "blue",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "menus/settings-and-keys",
+      "selectedPlace": "menus/settings-and-keys",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Each setting changes something here. Only the keys count everywhere.",
+      "player.x": "9.5",
+      "player.y": "4",
+      "isShaking": "false",
+      "ownSettings.musicVolume": "60",
+      "ownSettings.effectsVolume": "80",
+      "ownSettings.isFullScreen": "false",
+      "ownSettings.color": "blue",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "menus/settings-and-keys",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

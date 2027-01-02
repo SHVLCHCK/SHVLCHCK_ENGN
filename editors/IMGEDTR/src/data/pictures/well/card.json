@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Well",
+  "about": "A round stone well with a small red roof and a bucket.",
+  "kind": "thing",
+  "themes": ["village", "farm"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 76, "height": 92 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

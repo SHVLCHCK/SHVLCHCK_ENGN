@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "mouth": { "dark": "#5e2118", "middle": "#8c3a2c", "light": "#b85a48" },
+    "eye": { "dark": "#1b1016", "middle": "#4a2a22", "light": "#fffaf0" },
+    "streak": { "dark": "#a99fae", "middle": "#e6dfe6", "light": "#ffffff" },
+    "earth": { "dark": "#7c4629", "middle": "#b1713f", "light": "#d79c5e" },
+    "stone": { "dark": "#5b4a45", "middle": "#8b7469", "light": "#b39c8c" },
+    "leaf": { "dark": "#4a8230", "middle": "#7fc046", "light": "#b6e66c" }
+  }
+}

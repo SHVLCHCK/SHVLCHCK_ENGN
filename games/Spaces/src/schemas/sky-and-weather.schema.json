@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sky-and-weather",
+  "description": "A meadow on which the day goes by and the weather changes.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "world": {
+      "description": "The meadow, and who walks on it.",
+      "type": "object",
+      "properties": {
+        "player": {
+          "description": "How the player walks.",
+          "type": "object",
+          "properties": {
+            "box": {
+              "description": "The box around the feet that walls stop. The picture is higher, so the head can cover what is behind.",
+              "type": "object",
+              "properties": {
+                "tilesWide": {
+                  "description": "How wide it is, in tiles.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 20
+                },
+                "tilesHigh": {
+                  "description": "How far it goes from the lower to the upper side on the picture, in tiles.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 20
+                }
+              },
+              "required": [
+                "tilesWide",
+                "tilesHigh"
+              ],
+              "additionalProperties": false
+            },
+            "tilesPerSecond": {
+              "description": "The speed, in tiles per second. It is the same in every direction.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "slowShare": {
+              "description": "How much of the speed is left while the player holds the key for walking slowly. 1 is all of it. A stick that is pushed only a little is slow without it.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 1
+            },
+            "secondsToFullSpeed": {
+              "description": "How long it takes to get from standing to the full speed. With 0 it happens at once.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "secondsToStop": {
+              "description": "How long it takes to stop from the full speed. With 0 it happens at once.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "secondsToTurn": {
+              "description": "How long it takes to get rid of the full speed when the player steers to the other side. With 0 it happens at once.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "cornerHelp": {
+              "description": "The help for getting around a corner that is only just in the way.",
+              "type": "object",
+              "properties": {
+                "tilesAside": {
+                  "description": "How far somebody goes aside for it by themselves, in tiles. 0 turns the help off.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "mostLean": {
+                  "description": "How far a stick may lean to the side while the player still walks straight, as a part of the way ahead. 0 is not at all, and 1 is a diagonal.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "tilesAside",
+                "mostLean"
+              ],
+              "additionalProperties": false
+            },
+            "leanToTurn": {
+              "description": "How much farther than to the side that is seen now the player must steer to another one before it is seen. 1 is no farther. More keeps the picture from flickering when a stick points diagonally.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "box",
+            "tilesPerSecond",
+            "slowShare",
+            "secondsToFullSpeed",
+            "secondsToStop",
+            "secondsToTurn",
+            "cornerHelp",
+            "leanToTurn"
+          ],
+          "additionalProperties": false
+        },
+        "tilesHigh": {
+          "description": "How high the block of the player is, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5
+        },
+        "camera": {
+          "description": "The camera, which follows the player.",
+          "type": "object",
+          "properties": {
+            "degreesDown": {
+              "description": "How steeply the camera looks down, in degrees. 90 looks straight down.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "degreesAround": {
+              "description": "How far the camera is turned around, in degrees. With 0 it looks at the far end. With 45 it stands to the right and looks diagonally across the world.",
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "distance": {
+              "description": "How far away the camera is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "degreesOfView": {
+              "description": "The angle between the bottom and the top of the picture, in degrees. More shows more, and makes depth look stronger.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 170
+            },
+            "secondsBehind": {
+              "description": "How slowly the camera follows. In this many seconds it makes up about two thirds of the way. 0 stays exactly on the target.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "secondsBehindInHeight": {
+              "description": "The same for the way up and down. More keeps the picture calm when the target bounces.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "degreesDown",
+            "degreesAround",
+            "distance",
+            "degreesOfView",
+            "secondsBehind",
+            "secondsBehindInHeight"
+          ],
+          "additionalProperties": false
+        },
+        "ground": {
+          "description": "The color of the ground.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "wall": {
+          "description": "The color of the walls.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "wallHeight": {
+          "description": "How high the walls are, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "player",
+        "tilesHigh",
+        "camera",
+        "ground",
+        "wall",
+        "wallHeight"
+      ],
+      "additionalProperties": false
+    },
+    "map": {
+      "description": "The map, seen from above.",
+      "type": "object",
+      "properties": {
+        "legend": {
+          "description": "What each character of the drawing in 'rows' is. A name here is one character that a US keyboard has, but not a space, a double quote or a backslash.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "The ground of the tile. A ledge holds only what comes from above. A slope is named after the way that it goes up. A steep one is one tile long. A gentle one is two tiles long, so its low half and its high half stand side by side.",
+                "enum": [
+                  "empty",
+                  "solid",
+                  "ledge",
+                  "steepUpRight",
+                  "steepUpLeft",
+                  "gentleUpRightLow",
+                  "gentleUpRightHigh",
+                  "gentleUpLeftLow",
+                  "gentleUpLeftHigh"
+                ]
+              },
+              "mark": {
+                "description": "A name for what is at the tile. The game decides which names it knows and what they mean. Leave it out for a tile that is only ground or empty.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "patternErrorMessage": "lowercase letters, digits and single hyphens, such as start"
+              }
+            },
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "description": "The map as a drawing made of text, with one text for each row of tiles, from the top to the bottom. Each character is a tile that 'legend' explains. All rows need the same number of characters.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "legend",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "weathers": {
+      "description": "The weathers, in the order in which the key goes through them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name that the player reads.",
+            "type": "string"
+          },
+          "file": {
+            "description": "The file with the weather, or nothing for a clear day.",
+            "type": "string",
+            "x-dataFile": ".json"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "secondsToChange": {
+      "description": "How many seconds a weather takes to come up or go away.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 60
+    },
+    "timesFaster": {
+      "description": "How many times faster the day goes by while the key is held.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "glare": {
+      "description": "How strongly very bright things glare, such as the sun.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "flag": {
+      "description": "The flag, which moves in the wind. It hangs at each mark 'flag'.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "How wide it is, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "height": {
+          "description": "How high it is, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "tilesUp": {
+          "description": "How high its upper edge is above the ground, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 50
+        },
+        "color": {
+          "description": "Its color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "tilesUp",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "footprints": {
+      "description": "The footprints, which are seen in snow.",
+      "type": "object",
+      "properties": {
+        "stepLength": {
+          "description": "How far it is from one to the next, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5
+        },
+        "aside": {
+          "description": "How far each foot is beside the middle, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "length": {
+          "description": "How long a foot is, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2
+        },
+        "depth": {
+          "description": "How deep it goes in.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "stepLength",
+        "aside",
+        "length",
+        "depth"
+      ],
+      "additionalProperties": false
+    },
+    "topText": {
+      "description": "The line at the top. {time} becomes the time of day, and {weather} the name of the weather.",
+      "type": "string"
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {use}, become keys.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "world",
+    "map",
+    "weathers",
+    "secondsToChange",
+    "timesFaster",
+    "glare",
+    "flag",
+    "footprints",
+    "topText",
+    "helpText"
+  ],
+  "additionalProperties": false
+}

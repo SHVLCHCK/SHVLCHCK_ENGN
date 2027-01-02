@@ -1,0 +1,147 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/quests-keys-and-chests",
+      "selectedPlace": "quests-and-things/quests-keys-and-chests",
+      "selectedState": "built",
+      "topText": "Quest: open the yellow chest. It has a key.",
+      "player.x": "7.5",
+      "player.y": "5",
+      "carries": "",
+      "message": "nothing",
+      "quests[0].id": "treasure",
+      "quests[0].status": "open",
+      "quests[0].says": "Quest: open the yellow chest. It has a key.",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Left stick up",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/quests-keys-and-chests",
+      "selectedPlace": "quests-and-things/quests-keys-and-chests",
+      "selectedState": "built",
+      "topText": "Quest: open the yellow chest. It has a key.",
+      "player.x": "7.5",
+      "player.y": "6.2",
+      "carries": "",
+      "message": "nothing",
+      "quests[0].id": "treasure",
+      "quests[0].status": "open",
+      "quests[0].says": "Quest: open the yellow chest. It has a key.",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left stick left",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/quests-keys-and-chests",
+      "selectedPlace": "quests-and-things/quests-keys-and-chests",
+      "selectedState": "built",
+      "topText": "Quest: open the yellow chest. It has a key.",
+      "player.x": "6.01",
+      "player.y": "6.2",
+      "carries": "",
+      "message": "nothing",
+      "quests[0].id": "treasure",
+      "quests[0].status": "open",
+      "quests[0].says": "Quest: open the yellow chest. It has a key.",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Left stick down",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/quests-keys-and-chests",
+      "selectedPlace": "quests-and-things/quests-keys-and-chests",
+      "selectedState": "built",
+      "topText": "Quest: open the yellow chest. It has a key.",
+      "player.x": "5.91",
+      "player.y": "4.71",
+      "carries": "",
+      "message": "nothing",
+      "quests[0].id": "treasure",
+      "quests[0].status": "open",
+      "quests[0].says": "Quest: open the yellow chest. It has a key.",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Left stick right",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/quests-keys-and-chests",
+      "selectedPlace": "quests-and-things/quests-keys-and-chests",
+      "selectedState": "built",
+      "topText": "Quest: open the yellow chest. It has a key.",
+      "player.x": "7.4",
+      "player.y": "4.61",
+      "carries": "",
+      "message": "nothing",
+      "quests[0].id": "treasure",
+      "quests[0].status": "open",
+      "quests[0].says": "Quest: open the yellow chest. It has a key.",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "A button",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/quests-keys-and-chests",
+      "selectedPlace": "quests-and-things/quests-keys-and-chests",
+      "selectedState": "built",
+      "topText": "Quest: open the yellow chest. It has a key.",
+      "player.x": "7.5",
+      "player.y": "4.61",
+      "carries": "",
+      "message": "nothing",
+      "quests[0].id": "treasure",
+      "quests[0].status": "open",
+      "quests[0].says": "Quest: open the yellow chest. It has a key.",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "Start button",
+    "state": {
+      "screen": "paused",
+      "space": "quests-and-things/quests-keys-and-chests",
+      "selectedPlace": "quests-and-things/quests-keys-and-chests",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Quest: open the yellow chest. It has a key.",
+      "player.x": "7.5",
+      "player.y": "4.61",
+      "carries": "",
+      "message": "nothing",
+      "quests[0].id": "treasure",
+      "quests[0].status": "open",
+      "quests[0].says": "Quest: open the yellow chest. It has a key.",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Back button",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "quests-and-things/quests-keys-and-chests",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

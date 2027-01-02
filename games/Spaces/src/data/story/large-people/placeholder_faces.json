@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/faces.schema.json",
+  "formatVersion": 1,
+  "usual": {
+    "lids": 1,
+    "eyeSmile": 0,
+    "browTilt": 0,
+    "browLift": 0,
+    "mouthCurve": 0,
+    "mouthWidth": 1,
+    "leftArm": 0,
+    "rightArm": 0,
+    "chin": 0,
+    "headTilt": 0,
+    "headForward": 0,
+    "lean": 0,
+    "shoulders": 0,
+    "attention": 1,
+    "lookUp": 0,
+    "breathHeight": 1,
+    "breathSeconds": 4
+  },
+  "feelings": {
+    "glad": { "mouthCurve": 1, "chin": 1, "headTilt": 2, "breathSeconds": 3 },
+    "sad": { "mouthCurve": -1, "lids": 0.6, "chin": -2, "headForward": 2, "shoulders": -2, "breathSeconds": 5 }
+  },
+  "people": { "green": { "feelings": { "glad": { "headTilt": 4 } } } }
+}

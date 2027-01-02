@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Soft snow",
+  "about": "Large flakes sway down slowly, and the land gets white.",
+  "theme": "weatherAndSky",
+  "group": "Rain and snow",
+  "tags": ["snow", "winter", "cold", "white", "quiet", "christmas"],
+  "views": ["3d"],
+  "spot": "meadow",
+  "style": "realistic",
+  "colors": { "flake": "#f4f7fc" },
+  "controls": [
+    { "name": "White world", "about": "From a green world to a white one.", "most": 1.25, "changes": ["weather.cover"] },
+    { "name": "Snow", "about": "How much falls.", "most": 2.2, "changes": ["weather.amount"] },
+    { "name": "Size", "about": "How large the flakes are.", "most": 2.5, "changes": ["weather.dropSize"] },
+    { "name": "Sway", "about": "How far they sway on their way down.", "most": 3, "changes": ["weather.sway"] }
+  ],
+  "wind": { "speed": 1, "degrees": 180, "gusts": 0.3, "gustSize": 16 },
+  "weather": {
+    "kind": "snow", "amount": 0.42, "color": "flake", "dropSize": 1.15, "sway": 1, "cover": 0.8, "secondsToChange": 12, "secondsToEnd": 20,
+    "clouds": 0.85, "darkness": 0.12, "haze": 0.55, "hazeHalf": 55
+  }
+}

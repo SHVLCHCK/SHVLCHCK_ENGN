@@ -5,6 +5,7 @@ using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
+using Shvlchck.Panels;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
@@ -40,6 +41,14 @@ internal sealed class EffectLibrary
         CanWrite = start.PlayerFiles.Folder.Length > 0;
         folder = CanWrite ? (start.IsExported ? null : start.Data.Folder) ?? start.PlayerFiles.Folder : null;
         Memory = ReadMemory();
+        GameList = new GameList<GameEffects>(
+            start.Data.Folder,
+            () => Memory.GameFolders,
+            folder => Remember(Memory with { GameFolders = [.. Memory.GameFolders, folder] }),
+            GameEffects.TryOpen,
+            GameEffects.Open,
+            game => game.DataFolder,
+            game => game.Title);
         ReadyParts = SFXEDTR.ReadyParts.Read(data);
         Reload();
     }
@@ -49,7 +58,10 @@ internal sealed class EffectLibrary
     /// <summary>What is wrong with files that cannot be shown.</summary>
     public IReadOnlyList<string> Problems { get; private set; } = [];
 
-    public IReadOnlyList<GameEffects> Games { get; private set; } = [];
+    public IReadOnlyList<GameEffects> Games => GameList.Games;
+
+    /// <summary>The same games, for the controls that choose one.</summary>
+    public GameList<GameEffects> GameList { get; }
 
     /// <summary>What a part can begin with.</summary>
     public IReadOnlyList<ReadyMadePart> ReadyParts { get; }
@@ -76,7 +88,7 @@ internal sealed class EffectLibrary
         Effects = shelf.Effects;
         SoundNames = [.. FindSoundNames()];
         Problems = shelf.DescribeProblems();
-        Games = FindGames();
+        GameList.Reload();
     }
 
     /// <summary>Gives the name of a sound that people read.</summary>
@@ -198,22 +210,6 @@ internal sealed class EffectLibrary
         return $"{EffectShelf.Folder}{EffectNames.GetFolder(theme)}/{fileName}";
     }
 
-    /// <summary>Remembers a game outside the engine's folder.</summary>
-    /// <exception cref="ShvlchckException">Thrown when there is no game that can use effects.</exception>
-    public GameEffects AddGame(string gameFolder)
-    {
-        GameEffects game = GameEffects.Open(gameFolder);
-
-        if (Games.FirstOrDefault(known => known.DataFolder == game.DataFolder) is GameEffects found)
-        {
-            return found;
-        }
-
-        Remember(Memory with { GameFolders = [.. Memory.GameFolders, game.DataFolder] });
-        Games = FindGames();
-        return Games.First(known => known.DataFolder == game.DataFolder);
-    }
-
     public void ToggleFavorite(string name)
     {
         IReadOnlyList<string> favorites = Memory.Favorites;
@@ -280,44 +276,6 @@ internal sealed class EffectLibrary
         }
 
         return found;
-    }
-
-    private IReadOnlyList<GameEffects> FindGames()
-    {
-        IEnumerable<string> inRepository = start.Data.Folder is string dataFolder && FindGamesFolder(dataFolder) is string gamesFolder
-            ? GameFolders(gamesFolder)
-            : [];
-        return
-        [
-            .. inRepository.Concat(Memory.GameFolders)
-                .Select(GameEffects.TryOpen)
-                .OfType<GameEffects>()
-                .OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase),
-        ];
-    }
-
-    /// <summary>Gets the folders that can be games: those in games, and those in games/prototypes, where our own are.</summary>
-    private static IEnumerable<string> GameFolders(string gamesFolder)
-    {
-        string prototypes = Path.Combine(gamesFolder, "prototypes");
-        IEnumerable<string> folders = Directory.EnumerateDirectories(gamesFolder);
-        return Directory.Exists(prototypes) ? folders.Concat(Directory.EnumerateDirectories(prototypes)) : folders;
-    }
-
-    /// <summary>Finds the games next to the editors, when the editor runs from the repository.</summary>
-    private static string? FindGamesFolder(string dataFolder)
-    {
-        for (DirectoryInfo? parent = Directory.GetParent(dataFolder); parent is not null; parent = parent.Parent)
-        {
-            string games = Path.Combine(parent.FullName, "games");
-
-            if (Directory.Exists(games) && Directory.Exists(Path.Combine(parent.FullName, "editors")))
-            {
-                return games;
-            }
-        }
-
-        return null;
     }
 
     private static string GetPath(string folder, string name)

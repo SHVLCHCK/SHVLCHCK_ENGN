@@ -58,6 +58,8 @@ Construct `StoryBook(PlayerFiles files, int count = 3, TextWriter? warnings = nu
 
 Slot indices run from 0 through `Count - 1`. Methods with a slot reject invalid indices with `ArgumentOutOfRangeException`.
 
+*Not compiled.*
+
 ```csharp
 StoryBook book = new(files);
 book.Save(0, progress.Position, progress.Scene.Title);
@@ -75,6 +77,8 @@ Construct `ReadLines(SafePlayerFiles files)` to read `read-lines.json` from play
 | `bool WasRead(string scene, ConversationPlace place)` | True if the line falls before the recorded first unread line of the given scene and part. Use a valid zero-based line. |
 | `void Remember(string scene, ConversationPlace place)` | Records this line and all earlier lines of the same part. |
 | `void Save()` | Writes if the memory changed. Call when the reader signals it is time to save. A failed write is reported by the file wrapper. An unchanged record is not retried. |
+
+*Not compiled.*
 
 ```csharp
 ReadLines read = new(files);
@@ -96,6 +100,8 @@ Construct `Chapters(SafePlayerFiles files)` to read `chapters.json`. Null files 
 
 A null scene key in `Find` or `HasReached` throws `ArgumentNullException`.
 
+*Not compiled.*
+
 ```csharp
 Chapters chapters = new(files);
 chapters.Remember(progress.Position, [progress.Scene.Name]);
@@ -116,6 +122,8 @@ Construct `SaidPage(IReadOnlyList<SaidLine> said, SaidPageStyle style, Conversat
 
 `IReadOnlyList<SaidLine> Said { get; }` is the history. `ScrollingList List { get; }` starts at the last line when there is one. `SaidLine? SaidAgain { get; }` is the last replay that started, or null. `void Step(in MenuInput input)` moves by lines or pages, selects with mouse input, and replays the chosen spoken line. It clamps keyboard navigation at the ends. The game pauses the scene reader while this page is open.
 
+*Not compiled.*
+
 ```csharp
 SaidPage history = new(progress.ListSaid(), style, box);
 history.Step(input);
@@ -125,7 +133,16 @@ history.Step(input);
 
 [Source](../../src/Shvlchck.Scenes/Reading/SaidPagePainter.cs) · [AI guide](../man/AI-Guide.md#stories-with-scenes-and-large-figures)
 
-Construct `SaidPagePainter(SaidPageStyle style, ConversationStyle box, IReadOnlyDictionary<string, SceneCastMember> cast, Font font, GraphicsDevice graphics)` during loading. The box style supplies wrapping and design width and height. The cast and font supply the visible speaker names. Null arguments throw `ArgumentNullException`. `void Draw(Frame frame, SaidPage page)` draws on the current frame. Null frame or page throws `ArgumentNullException`. `void Dispose()` releases painter resources. The supplied font stays with its owner.
+`sealed class SaidPagePainter`
+
+Draws a `SaidPage` on the screen, over everything else.
+
+Use the constructor below.
+
+| Member | What it does |
+| --- | --- |
+| `SaidPagePainter(SaidPageStyle style, ConversationStyle box, IReadOnlyDictionary<string, SceneCastMember> cast, Font font, GraphicsDevice graphics)` | Prepares for drawing. Call this while the game loads. `style` — How the page looks. `box` — How the box with the words looks. The page breaks every text into the same lines. `cast` — Everybody who can speak, for their names and colors. `font` — The font of the box. `graphics` — The graphics card. `ArgumentNullException` if `style` is null. `ArgumentNullException` if `box` is null. `ArgumentNullException` if `cast` is null. `ArgumentNullException` if `font` is null. `ArgumentNullException` if `graphics` is null. |
+| `void Draw(Frame frame, SaidPage page)` | Draws the page. `frame` — The picture to draw on. `page` — The page. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `page` is null. |
 
 ## SaidPageStyle
 
@@ -156,6 +173,8 @@ Read it from game data or initialize it for the page and painter. All properties
 
 Call `static StoryReport Explore(Story story, IEnumerable<IReadOnlyList<string>>? startingFacts = null)` with a valid story. It explores the ordinary start and each supplied extra set of starting facts. The default has no extra sets. The result contains diagnostic messages, reached endings and the number of situations tracked. Null story throws `ArgumentNullException`. The search can use substantial time for large stories.
 
+*Not compiled.*
+
 ```csharp
 StoryReport report = StoryExplorer.Explore(story);
 IReadOnlySet<string> endings = report.Endings;
@@ -174,6 +193,8 @@ Get this from `StoryExplorer.Explore`. Its constructor `StoryReport(IReadOnlyLis
 Call `static IReadOnlyList<StoryWay> ReadAll(Story story, StoryWaysSettings? settings = null)` to enumerate completed routes using the supplied options or defaults. Null story throws `ArgumentNullException`. An excessive number of routes or a return to a part without a higher fact count throws `InvalidOperationException`.
 
 `static int CountWords(string text)` counts nonempty runs separated by literal spaces. Other whitespace is not a separator in this method. Null throws `ArgumentNullException`.
+
+*Not compiled.*
 
 ```csharp
 IReadOnlyList<StoryWay> ways = StoryWays.ReadAll(story);

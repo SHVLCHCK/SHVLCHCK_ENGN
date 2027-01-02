@@ -42,10 +42,12 @@ Create one with a nonnegative capacity and a particle view. A zero-capacity clou
 | `static Vector2 GetGround(Vector3 place)` | Gives the place on the ground below a place in `ParticleView.FromAbove`. It decides what a particle is in front of. `place` — The place, such as `Particle.Position`. Returns the place on the ground, with Y pointing up the picture. |
 | `void Add(in Particle particle)` | Lets a particle fly. A full cloud does not take it. `particle` — The particle, checked also when the cloud is full. `ArgumentException` — Thrown when one of its numbers is not possible. |
 | `void Clear()` | Removes all at once, for example because the player is suddenly somewhere else. |
-| `void Step(float seconds)` | Moves all of them on, and removes those whose time is over. Call it once in every step in which the game goes on. When some of them burst, call `ParticleMaker.Step` instead. `seconds` — The length of the step. `ArgumentOutOfRangeException` — Thrown when the length is below 0 or not a number. |
+| `void Step(float stepSeconds)` | Moves all of them on, and removes those whose time is over. Call it once in every step in which the game goes on. When some of them burst, call `ParticleMaker.Step` instead. `stepSeconds` — The length of the step. `ArgumentOutOfRangeException` — Thrown when the length is below 0 or not a number. |
 | `void Draw(Frame frame, SpriteSheet sheet, float blend, int layer = 0)` | Draws all of them on one layer. `frame` — The picture. It already uses the camera. `sheet` — The picture file, such as one white pixel. `blend` — How far the drawn moment is between the last two steps, or 1 while everything stands still. `layer` — The layer. |
 | `Sprite CreateSprite(int index, SpriteSheet sheet, float blend)` | Gives the sprite of one particle, for a game that draws each by itself, such as between the people that stand in front of it and behind it. `index` — Which one of `Particles`. `sheet` — The picture file. `blend` — How far the drawn moment is between the last two steps, or 1 while everything stands still. Returns the sprite. |
 | `void UseWind(Wind newWind)` | Lets the wind of the world blow from now on, with its gusts. Each particle gets the wind of its own place. It takes only those with a `ParticleHabits.WindShare`. `newWind` — The wind. The game calls its `Wind.Step`, once in each step and before the cloud's. Passing null for `newWind` throws `ArgumentNullException`. |
+
+*Not compiled.*
 
 ```csharp
 cloud.Draw(frame, sheet, frame.Blend, layer: 1);
@@ -63,11 +65,13 @@ Construct it with the cloud it will fill. Null cloud, look, burst and stream arg
 | --- | --- |
 | `ParticleMaker(ParticleCloud cloud, int seed = 1)` | Gets ready to fill a cloud. `cloud` — The cloud. `seed` — What the random numbers follow from. The same calls give the same particles. |
 | `ParticleCloud Cloud { get; }` | Gets the cloud that it fills. |
-| `void Step(float seconds)` | Moves the cloud on, and lets those burst whose moment came. Call it instead of `ParticleCloud.Step`, once in every step in which the game goes on. `seconds` — The length of the step. |
+| `void Step(float stepSeconds)` | Moves the cloud on, and lets those burst whose moment came. Call it instead of `ParticleCloud.Step`, once in every step in which the game goes on. `stepSeconds` — The length of the step. |
 | `void AddBurst(ParticleBurst burst, Vector3 place, Vector3 push = default, ParticleHabits habits = default)` | Lets a whole burst begin. `burst` — What it looks like. `place` — Where it begins. In `ParticleView.FromAbove`, `ParticleCloud.GetPlace` makes it. `push` — A speed that all of them get in addition, such as to throw them somewhere. `habits` — What else they do, such as bounce. |
 | `void AddStream( ParticleStream stream, Vector3 place, float seconds, float share = 1f, Vector3 push = default, ParticleHabits habits = default)` | Lets a stream go on for one step. Call it in every step in which it flows. `stream` — What it looks like. `place` — Where it begins now. `seconds` — The length of the step. `share` — How much of the stream there is, from 0 for none to 1. More than 1 makes it denser. `push` — A speed that all of them get in addition. `habits` — What else they do, such as follow the wind. |
 | `int CountNew(ParticleStream stream, float seconds, float share = 1f)` | Decides how many particles of a stream begin in one step, for a game that gives each a place of its own with `Add`. Over time there are as many as the stream says. `stream` — The stream. `seconds` — The length of the step. `share` — How much of the stream there is: 0 for none, 1 for all of it, and more for more than it says. Returns how many begin. `ArgumentOutOfRangeException` — Thrown when the time or the share is below 0 or not a number. |
 | `void Add(ParticleLook look, Vector3 place, Vector3 push = default, ParticleHabits habits = default)` | Lets a single particle begin. `look` — What it looks like. `place` — Where it begins. `push` — A speed that it gets in addition. `habits` — What else it does, such as burst. |
+
+*Not compiled.*
 
 ```csharp
 maker.AddBurst(sparks, place);
@@ -109,6 +113,8 @@ Construct with `Particle(float Seconds)`. The arguments are also init-only prope
 | `float Age { get; }` | Gets for how long it has been there, in seconds. |
 | `float Share { get; }` | Gets how much of its time is over, from 0 to 1. |
 
+*Not compiled.*
+
 ```csharp
 cloud.Add(new Particle(0.4f) { Velocity = Vector3.UnitY });
 ```
@@ -133,6 +139,8 @@ Construct with `new ParticleHabits()`.
 | `ParticleBurst? Burst { get; init; }` | Gets what it bursts into, or null. `ParticleMaker.Step` does it. |
 | `float? BurstAfter { get; init; }` | Gets after how many seconds it bursts, or null for when its time is over. |
 | `float CircleWidening { get; init; }` | Gets how fast its circle gets wider while it circles, in units each second. Below 0, it gets narrower and ends at the axis. |
+
+*Not compiled.*
 
 ```csharp
 ParticleHabits burstsAtTheTop = new() { Burst = stars, WindShare = 0.5f };
@@ -183,6 +191,8 @@ Use a `new ParticleBurst { ... }` initializer in code and supply all required pr
 | --- | --- |
 | `required int Count { get; init; }` | Gets how many there are. File limits: minimum 0, maximum 1000. |
 
+*Not compiled.*
+
 ```csharp
 ParticleBurst sparks = new()
 {
@@ -204,6 +214,8 @@ Use a `new ParticleStream { ... }` initializer in code and supply all required p
 | Member | Behavior |
 | --- | --- |
 | `required float PerSecond { get; init; }` | Gets how many begin in one second. File limits: minimum 0, maximum 10000. |
+
+*Not compiled.*
 
 ```csharp
 maker.AddStream(stream, place, time.StepSeconds);

@@ -7,7 +7,7 @@ Before the formats of `fighters.json` and `battle.json` were fixed, these battle
 
 | File | Stands for | Can be played |
 |---|---|---|
-| `ready/mill` | The mill of Turned Earth, without its earth and its grain. The raiders were on trial with [the enemies](../../Shvlchck.Enemies.Tests/Trials/README.md) before | Yes, and a test compares it with Turned Earth |
+| `ready/mill` | The mill of Turned Earth, without its earth and its grain. The raiders were on trial with [the enemies](../../Shvlchck.Enemies.Tests/Trials/README.md) before | Yes. Until 27.1.0.11, a test compared it with Turned Earth itself |
 | `ready/squad` | A small squad against troopers, as in XCOM 2, without cover and without chance | Yes |
 | `ready/party.fighters` | A party of four and a boss, as in Final Fantasy III | The fighters can be read |
 | `waiting/party.battle` | The same party in two rows, without a map | No. It needs a battle without a grid, which waits for a game that wants one |

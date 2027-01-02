@@ -47,33 +47,31 @@ dotnet run --project engine -- export .
 For a game in the engine's `games/` folder, run this in the engine's folder:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
+dotnet run --project tools/Shvlchck.Cli -- export games/Starter
 ```
 
 The command first checks the game's data and its manual, and any problem stops it. It then packs the data, compiles the game and puts the data inside. The first export also downloads and builds SDL3, which can take a few minutes.
 
 | System | Result |
 |---|---|
-| Windows | `games/prototypes/Breakout/release/Breakout.zip` |
-| macOS | `games/prototypes/Breakout/release/Breakout-macOS.zip` |
+| Windows | `games/Starter/release/Starter.zip` |
+| macOS | `games/Starter/release/Starter-macOS.zip` |
 
 A game with a folder of its own has its zip in `release/` there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's `artifacts/`.
 
-A release folder that has no Mac zip yet has a `Where-is-the-MacOS-version.md` instead, which asks visitors to check back later. Delete it when you add the Mac zip.
-
-To keep the zip out of the game's folder, such as for GitHub's Releases page, add `--to` and another folder. Zips there are not a part of the repository:
+To put the zip somewhere else, such as into a folder with everything for one release, add `--to` and that folder:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release
 ```
 
-A new export replaces the zip for its system. Give players only this zip. The zips in `games/` are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. Newer games are on the Releases page instead. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
+A new export replaces the zip for its system. Give players only this zip. A game in a folder of its own keeps it in its `release/` folder. In the engine's repository, Git ignores it: the engine's downloads go on GitHub's Releases page, so that the repository does not grow with every new version. Our older games have theirs in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
 
 ## What is in the zip
 
 | File | What it is |
 |---|---|
-| `Fixin'.exe`, or `Fixin'.app` on a Mac | The game. It needs none of the other files |
+| `Starter.exe`, or `Starter.app` on a Mac | The game. It needs none of the other files |
 | `docs/manual.html` | The whole manual as one web page with its pictures inside. It opens in every browser, also without a connection |
 | `README.txt` | How to start the game, and where its saves and settings are. It is for somebody who only wants to play |
 
@@ -178,7 +176,7 @@ Results in lists of best scores are the same with and without changed files. Pla
 
 > **Careful:** Everything in the game's data can be read by players, also the end of the story. Never put a password or a key there.
 
-The finished games in `games/prototypes/` do not have this. To leave it out of a new game, remove `canBePortable`. The game can then not be portable either.
+Our older games do not have this. To leave it out of a new game, remove `canBePortable`. The game can then not be portable either.
 
 ## Show the engine's intro
 
@@ -199,7 +197,7 @@ On the shelf's page **Create a new game**, **Include engine intro** and **Use sh
 - **It plays at every start of an exported game,** before the title screen. Any key, mouse button or button of a gamepad skips it, and that press does nothing in the game.
 - **It follows the player's settings:** the main volume and the volume of the music, silence in the background, and full screen.
 - **It never keeps a game from starting.** When something is wrong with it, the game starts without it. If a game ends while the intro plays, because of a crash or because somebody stopped it, the intro stays out until the game has another `version`.
-- **While you make the game, it does not play.** To see it, start the game with `--intro`:
+- **While you make the game, it does not play.** To see it, save the line above in `src/data/game.json`, run [decoders](Command-Line.md#decoders) in the engine's folder, then run this in your game's folder. Without a length in the file, `--intro` asks you to choose one.
 
 ```sh
 dotnet run --project src -- --intro
@@ -213,7 +211,7 @@ The first export with the intro also downloads the two libraries that play it. [
 
 An exported game contains the engine, SDL3 and parts of .NET. With [the engine's intro](#show-the-engines-intro), it also contains dav1d and Opus. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.
 
-The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Fixin' has a **Licenses** line in its settings, and a game made with the `new` command has one on its title screen. The command cannot notice when a game leaves this out.
+The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. A game made with the `new` command has a **Licenses** line on its title screen. The command cannot notice when a game leaves this out.
 
 If your game uses pictures, sounds or fonts by other people, put each license into the game's data as `<name>-license.txt`, such as `fonts/roboto-license.txt`. The export command adds all of them to the texts. Whether a license allows what you do with it is still yours to find out.
 
@@ -243,14 +241,14 @@ A new version replaces the old file. It uses its own data at once, and the playe
 
 ## What players see on Windows
 
-The game is not signed, because a certificate costs money. This part comes from the documents of Microsoft and has not been tried with Fixin'.
+The game is not signed, because a certificate costs money. This part comes from the documents of Microsoft and has not been tried with one of our games.
 
 - **"Windows protected your PC"** can appear when the file was downloaded. The player clicks **More info**, then **Run anyway**. Windows can stop showing it once many people have downloaded the same file. Every new version is a new file and starts again. [Microsoft explains it here](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
 - **Smart App Control**, which is on for some Windows 11 computers, can block the game completely. It has no exception for a single program. [Microsoft's answers are here](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003). Do not ask players to turn off protection for your game.
 
 ## What players see on a Mac
 
-The game has only the free kind of signature that Apple Silicon requires, which does not say who made it. This part comes from Apple's documents and has not been tried with Fixin'.
+The game has only the free kind of signature that Apple Silicon requires, which does not say who made it. This part comes from Apple's documents and has not been tried with one of our games.
 
 1. The player opens the game. macOS refuses and says "Apple could not verify" that it is free of malware. The player closes the message.
 2. In **System Settings** they choose **Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after the attempt.

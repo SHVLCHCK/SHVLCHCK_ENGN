@@ -1,0 +1,67 @@
+[
+  {
+    "action": "open the settings",
+    "control": "",
+    "state": {
+      "screen": "settings",
+      "selectedMenuItem": "effectsVolume",
+      "question": "nothing",
+      "message": "nothing",
+      "isPortable": "false",
+      "note": "nothing",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "menu-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "settings",
+      "selectedMenuItem": "effectsVolume",
+      "question": "nothing",
+      "message": "nothing",
+      "isPortable": "false",
+      "note": "nothing",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "menu-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "settings",
+      "selectedMenuItem": "effectsVolume",
+      "question": "nothing",
+      "message": "nothing",
+      "isPortable": "false",
+      "note": "nothing",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "menu-back",
+    "control": "Escape",
+    "state": {
+      "screen": "title",
+      "selectedMenuItem": "settings",
+      "note": "Move around until the time is up",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  }
+]

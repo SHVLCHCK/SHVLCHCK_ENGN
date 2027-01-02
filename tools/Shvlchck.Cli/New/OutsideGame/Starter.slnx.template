@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="src/Starter.csproj" />
-  <Project Path="tests/Shvlchck.Starter.Tests.csproj" />
-</Solution>

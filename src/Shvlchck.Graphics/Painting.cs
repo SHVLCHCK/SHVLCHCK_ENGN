@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -79,7 +79,7 @@ public readonly record struct Painting(PaintingPattern Pattern, Vector2 Size)
     public float Seconds { get; init; }
 
     /// <summary>Gets a number from 0 to 1 that makes this one look different from others.</summary>
-    public float Chance { get; init; }
+    public float Seed { get; init; }
 
     /// <summary>
     /// Gets how far something solid must be behind it so that it is seen fully, in units of the world. So it fades where it meets the ground.
@@ -115,7 +115,7 @@ public readonly record struct Painting(PaintingPattern Pattern, Vector2 Size)
         NumberCheck.ThrowIfNotPart(Wear, nameof(Wear));
         NumberCheck.ThrowIfBelowZero(Detail, nameof(Detail));
         NumberCheck.ThrowIfNotFinite(Seconds, nameof(Seconds));
-        NumberCheck.ThrowIfNotFinite(Chance, nameof(Chance));
+        NumberCheck.ThrowIfNotFinite(Seed, nameof(Seed));
         NumberCheck.ThrowIfNotFinite(Opening, nameof(Opening));
         NumberCheck.ThrowIfBelowZero(Softness, nameof(Softness));
         NumberCheck.ThrowIfBelowZero(SurfaceReach, nameof(SurfaceReach));

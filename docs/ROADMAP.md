@@ -8,7 +8,7 @@
 
 </div>
 
-SHVLCHCK is built in steps, and each one ends with something to see. There are no dates. [The engine design](dev/Engine-Design.md) has the details of every step, and [known issues](KNOWN-ISSUES.md) lists what is missing or untested today.
+SHVLCHCK is built in steps, and each one ends with something to see. There are no dates. [The plan](dev/Plan.md) has the steps that come next, [the engine design](dev/Engine-Design.md) says what the engine has today, and [known issues](KNOWN-ISSUES.md) lists what is missing or untested today.
 
 ## Done
 
@@ -24,77 +24,77 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 8 | Fixin' exported as a game that players can start |
 | 9 | A second game, Paddle Duel, built from the guide alone |
 | 10 | This front page, manual, roadmap and list of known issues |
-| 11 | [What the first two games taught us](dev/Engine-Design.md#what-the-first-two-games-taught-us), and a corrected plan |
+| 11 | What the first two games taught us, and a corrected plan |
 | 12 | A camera that keeps a whole field visible, tests that can check sounds, and less code in each game |
-| 13 | [A marble](../games/prototypes/MarbleRun/docs/man/README.md) that rolls over a plain test course, the first part of the marble game below |
+| 13 | [A marble](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/MarbleRun) that rolls over a plain test course, the first part of the marble game below |
 | 14 | A moving platform, a bumper and loose marbles on the same course |
 | 15 | Light, shadows and standing sprites on the course |
-| 16 | Three courses with a clock, checkpoints and a finish: the first [marble game](../games/prototypes/MarbleRun/docs/man/README.md) that can be won and lost |
-| 17 | Menus, settings and best times in the [marble game](../games/prototypes/MarbleRun/docs/man/README.md), with menus that any game can use |
-| 18 | Sounds, a tune, scenery and small effects in the [marble game](../games/prototypes/MarbleRun/docs/man/README.md), and a command that makes simple sounds from descriptions |
-| 18b | Smooth edges on the walls of the [marble game](../games/prototypes/MarbleRun/docs/man/README.md), which any game can turn on |
-| 19 | [Physics](man/README.md#physics) and a following camera that any game can use, and the [marble game](../games/prototypes/MarbleRun/docs/man/README.md) as a download |
+| 16 | Three courses with a clock, checkpoints and a finish: the first [marble game](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/MarbleRun) that can be won and lost |
+| 17 | Menus, settings and best times in the [marble game](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/MarbleRun), with menus that any game can use |
+| 18 | Sounds, a tune, scenery and small effects in the [marble game](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/MarbleRun), and a command that makes simple sounds from descriptions |
+| 18b | Smooth edges on the walls of the [marble game](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/MarbleRun), which any game can turn on |
+| 19 | [Physics](man/README.md#physics) and a following camera that any game can use, and the [marble game](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/MarbleRun) as a download |
 | 20 | [Music](man/README.md#sound) whose intro plays only once |
 | 21 | A new library that makes a song of the Soundtrack Editor sound exactly as in the editor, and a command that saves it as a WAV file |
-| 22 | Songs of the Soundtrack Editor [play in a game](man/README.md#sound), which can follow their beat and layers. A [jukebox](../games/prototypes/Jukebox/docs/man/README.md) shows it |
-| 23 | Songs that change with the game: states that bring layers in and out, short tunes for events, a break and an end. The [jukebox](../games/prototypes/Jukebox/docs/man/README.md) has a button for each |
-| 24 | The [jukebox](../games/prototypes/Jukebox/docs/man/README.md) as a download, which plays any project of the Soundtrack Editor that is dragged onto its window. Any game can take files that way |
-| 25 | A plain box that [runs and jumps](../games/prototypes/Spadework/docs/man/README.md) through a test room with slopes and ledges, the first part of the platformer below |
+| 22 | Songs of the Soundtrack Editor [play in a game](man/README.md#sound), which can follow their beat and layers. A [jukebox](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/Jukebox) shows it |
+| 23 | Songs that change with the game: states that bring layers in and out, short tunes for events, a break and an end. The [jukebox](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/Jukebox) has a button for each |
+| 24 | The [jukebox](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/Jukebox) as a download, which plays any project of the Soundtrack Editor that is dragged onto its window. Any game can take files that way |
+| 25 | A plain box that [runs and jumps](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/Spadework) through a test room with slopes and ledges, the first part of the platformer below |
 | 26 | The hero of the platformer, whom a program draws as pixel art from text files, with 22 animations that follow the controls |
 | 27 | [Pixel art](man/AI-Guide.md#pixel-art) that stays crisp in a window of any size, for any game, and a long level for the platformer with a camera that follows the hero |
 | 28 | The world of the platformer: ground, slopes, ledges, loose earth, plants and two backgrounds, drawn by a program from text files |
-| 29 | [Things to do](../games/prototypes/Spadework/docs/man/README.md#what-there-is) in the platformer: digging, moving platforms, spikes, three kinds of creatures, seeds, a golden egg, checkpoints and an exit |
-| 30 | Three [levels](../games/prototypes/Spadework/docs/man/README.md#the-levels) for the platformer, with a golden egg hidden in each |
-| 31 | [Menus, sounds](../games/prototypes/Spadework/docs/man/README.md#the-menus), small effects and kept progress for the platformer |
-| 32 | [Music](../games/prototypes/Spadework/docs/man/README.md#change-the-music) for the platformer that reacts to danger |
-| 33 | The [platformer](../games/prototypes/Spadework/docs/man/README.md) as a download, and [parts for 2D levels](man/README.md#2d-levels) that any game can use: tile maps, animations, a camera and scrolling backgrounds |
+| 29 | [Things to do](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/Spadework/manual/README.md#what-there-is) in the platformer: digging, moving platforms, spikes, three kinds of creatures, seeds, a golden egg, checkpoints and an exit |
+| 30 | Three [levels](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/Spadework/manual/README.md#the-levels) for the platformer, with a golden egg hidden in each |
+| 31 | [Menus, sounds](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/Spadework/manual/README.md#the-menus), small effects and kept progress for the platformer |
+| 32 | [Music](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/Spadework/manual/README.md#change-the-music) for the platformer that reacts to danger |
+| 33 | The [platformer](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/Spadework) as a download, and [parts for 2D levels](man/README.md#2d-levels) that any game can use: tile maps, animations, a camera and scrolling backgrounds |
 | 34 | A smaller game that new games start from, with a title, a pause and a result screen |
-| 35 | A woman made of plain shapes who [walks around a test area](../games/prototypes/DeepSett/docs/man/README.md) seen from above, the first part of the game below |
-| 36 | The same woman in finished pixel art. She runs, walks and turns smoothly, seen from [16 sides](../games/prototypes/DeepSett/docs/man/README.md#how-she-is-drawn) |
-| 37 | [Fighting](../games/prototypes/DeepSett/docs/man/README.md#fighting): she swings the shovel and rolls away from rats, boars and toads, each with a warning before it attacks |
-| 38 | [A village, a forest and a burrow](../games/prototypes/DeepSett/docs/man/README.md#the-areas) in pixel art, with animated enemies, five villagers and a small bird that will show the way |
+| 35 | A woman made of plain shapes who [walks around a test area](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/DeepSett) seen from above, the first part of the game below |
+| 36 | The same woman in finished pixel art. She runs, walks and turns smoothly, seen from [16 sides](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#how-she-is-drawn) |
+| 37 | [Fighting](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#fighting): she swings the shovel and rolls away from rats, boars and toads, each with a warning before it attacks |
+| 38 | [A village, a forest and a burrow](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#the-areas) in pixel art, with animated enemies, five villagers and a small bird that will show the way |
 | 38b | Games that are made in [a folder of their own](man/README.md#where-a-game-can-be), without changing the engine, and [a prompt](man/New-Game-Prompt.md) for AI models that make them |
-| 39 | [Ways between the areas](../games/prototypes/DeepSett/docs/man/README.md#the-areas), campfires to rest at, and [three saved games](../games/prototypes/DeepSett/docs/man/README.md#saved-games) that can be continued |
-| 40 | [Conversations](../games/prototypes/DeepSett/docs/man/README.md#talking) with choices, and five villagers who remember what was said |
-| 41 | [Items and quests](../games/prototypes/DeepSett/docs/man/README.md#items-and-quests): digging, chests, a gate that needs a key, an inventory, and a quest page with two small test quests |
-| 42 | [The fight against the giant honey badger](../games/prototypes/DeepSett/docs/man/README.md#the-giant-honey-badger) in three stages, which digging wins and not hitting |
-| 43 | [The whole adventure](../games/prototypes/DeepSett/docs/man/README.md) of Deep Sett from start to end, with its story, two quests and a honeyguide that gives hints |
-| 44 | [Sounds](../games/prototypes/DeepSett/docs/man/README.md#sounds-and-effects), dust and sparks, a volume setting and a screen at the end of Deep Sett |
-| 45 | [Music](../games/prototypes/DeepSett/docs/man/README.md#music) for each place of Deep Sett, which changes in a fight, and a fade from one song to the next |
-| 46 | [Deep Sett](../games/prototypes/DeepSett/docs/man/README.md) as a download, and [parts for games seen from above](man/README.md#games-seen-from-above) that any game can use: walking, areas, saved games and conversations |
-| 47 | A gray car that [drives around a test area](../games/prototypes/Roadworks/docs/man/README.md) with hills, a banked curve, a ramp and walls, the first part of the racing game below |
-| 48 | [Three tracks](../games/prototypes/Roadworks/docs/man/README.md#the-tracks) for it, with laps, a clock, checkpoints and best laps |
-| 49 | [Races](../games/prototypes/Roadworks/docs/man/README.md#races) against three computer drivers, with a countdown, places and results. Things such as cars push each other |
-| 50 | [The look of the racing game](../games/prototypes/Roadworks/docs/man/README.md#change-how-it-looks): buggies, the hero, scenery on three tracks and dust, and [a sky and a haze](man/AI-Guide.md#sky-and-haze) that any 3D game can use |
-| 51 | [Menus and sounds](../games/prototypes/Roadworks/docs/man/README.md) for the racing game: a title, car colors, results, best race times, a map, a speed dial, and engines that can be heard |
-| 52 | [Music](../games/prototypes/Roadworks/docs/man/README.md#music) for the racing game that follows the menus, the race and the last lap |
-| 53 | [Roadworks](../games/prototypes/Roadworks/docs/man/README.md) as a download, and [parts for games with cars](man/README.md#cars-and-roads) that any game can use: cars, a camera behind them, and roads from a few points |
-| 54 | A small battle on a grid in which one person [leads both sides](../games/prototypes/TurnedEarth/docs/man/README.md) with the mouse, the first part of the strategy game |
-| 55 | Ditches, heaps, special actions, raiders who come out of holes, and [hidden areas](../games/prototypes/TurnedEarth/docs/man/README.md#what-each-side-sees) in the strategy game |
-| 56 | A [computer opponent](../games/prototypes/TurnedEarth/docs/man/README.md#the-raiders-turn) that plans ahead, on three levels, in the strategy game |
-| 57 | A program that plays [thousands of battles](../games/prototypes/TurnedEarth/docs/balance.md) of the strategy game against itself, and new numbers for its people |
-| 58 | The [giant honey badger](../games/prototypes/TurnedEarth/docs/man/README.md#the-giant-honey-badger) in the strategy game, on a test map |
-| 59 | The [three battles](../games/prototypes/TurnedEarth/docs/man/README.md#the-three-battles) of the strategy game, on three levels |
-| 60 | The strategy game [in pixel art](../games/prototypes/TurnedEarth/docs/man/README.md#what-the-marks-and-signs-mean), and ground that fits together at its edges for every game with a tile map |
-| 60b | [Night, lamps, glow and color moods](man/AI-Guide.md#night-lamps-and-glow) for every game, and [the light](../games/prototypes/TurnedEarth/docs/man/README.md#change-the-light) of the three battles |
-| 60c | [Particles and a view that shakes](man/AI-Guide.md#particles-and-shaking) for every game, and [flying earth, dust and fireflies](../games/prototypes/TurnedEarth/docs/man/README.md#change-what-flies) in the strategy game |
-| 61 | The [story, menus, saving](../games/prototypes/TurnedEarth/docs/man/README.md#the-story-the-menus-and-saving) and sounds of the strategy game |
-| 62 | [Music](../games/prototypes/TurnedEarth/docs/man/README.md#the-music) for the strategy game that follows the battle |
-| 63 | [Turned Earth](../games/prototypes/TurnedEarth/docs/man/README.md) as a download, and [parts for games with turns](man/README.md#games-with-turns) that any game can use: ways and sight on a grid, a view over a map, a computer opponent, and a tool that measures games |
-| 64 | The rules of the card game and [cards that can be dragged](../games/prototypes/CallASpade/docs/man/README.md) over a 3D table, on which one person plays both sides |
-| 65 | [A computer opponent that guesses what is hidden](man/AI-Guide.md#guess-what-is-hidden) for any game with turns, and [three levels](../games/prototypes/CallASpade/docs/man/README.md#the-computer) of it in the card game |
-| 66 | [An evening of five games](../games/prototypes/CallASpade/docs/man/README.md#the-evening) in the card game, with opponents who play in their own ways, and progress that saves itself |
-| 67 | [Cards that move](../games/prototypes/CallASpade/docs/man/README.md#movement) like things on a table, [smaller copies of pictures](man/AI-Guide.md#draw) for what is far away, and [a value that follows a goal](man/AI-Guide.md#a-value-that-follows-a-goal), for any game |
-| 68 | The [look of the card game](../games/prototypes/CallASpade/docs/man/README.md#the-evening): pixel art cards, a room on a winter evening, and five opponents whose faces react to what happens on the table |
-| 69 | The [story](../games/prototypes/CallASpade/docs/man/README.md#the-story), menus, [sounds and music](../games/prototypes/CallASpade/docs/man/README.md#sounds-and-music) of the card game |
-| 70 | [Call a Spade](../games/prototypes/CallASpade/docs/man/README.md) as a download, and two parts that any game can use: [drag and drop](man/AI-Guide.md#drag-things-to-places), and [things that follow a goal softly](man/AI-Guide.md#a-value-that-follows-a-goal) with their place, turn and size |
-| 71 | [Voices](man/AI-Guide.md#speak-with-a-voice) that are made while a game runs, for any game, and [a small program](../games/prototypes/Voices/docs/man/README.md) in which the cast of the next game speaks. Echoes, sounds that can be stopped early, and music that gets quieter for a voice |
-| 72 | The [first scene of "Well, Spoken"](../games/prototypes/WellSpoken/docs/man/README.md) with plain figures. Words appear with the voice, and a player can go back, skip, look at everything said and continue at every line |
-| 73 | The [whole story of "Well, Spoken"](../games/prototypes/WellSpoken/docs/man/README.md#the-story), still with plain figures: five chapters, three endings, and a jar that the next story begins with |
-| 74 | The [people of "Well, Spoken"](../games/prototypes/WellSpoken/docs/man/README.md#look-at-the-people-and-places) as large pixel art. They breathe, look at each other, show feelings and move their mouths with the voices |
-| 75 | The [places and jars of "Well, Spoken"](../games/prototypes/WellSpoken/docs/man/README.md#change-a-place), with light, weather and things that change with the story. Jars are opened by hand |
-| 76 | The [menus, sounds and music of "Well, Spoken"](../games/prototypes/WellSpoken/docs/man/README.md#settings), with three saved stories, chapters and its own song |
-| 77 | ["Well, Spoken"](../games/prototypes/WellSpoken/docs/man/README.md) as a download, and two parts that any game can use: [scenes](man/AI-Guide.md#a-scene) and [large people with feelings](man/AI-Guide.md#a-person-with-two-feelings) |
+| 39 | [Ways between the areas](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#the-areas), campfires to rest at, and [three saved games](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#saved-games) that can be continued |
+| 40 | [Conversations](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#talking) with choices, and five villagers who remember what was said |
+| 41 | [Items and quests](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#items-and-quests): digging, chests, a gate that needs a key, an inventory, and a quest page with two small test quests |
+| 42 | [The fight against the giant honey badger](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#the-giant-honey-badger) in three stages, which digging wins and not hitting |
+| 43 | [The whole adventure](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/DeepSett) of Deep Sett from start to end, with its story, two quests and a honeyguide that gives hints |
+| 44 | [Sounds](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#sounds-and-effects), dust and sparks, a volume setting and a screen at the end of Deep Sett |
+| 45 | [Music](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/DeepSett/manual/README.md#music) for each place of Deep Sett, which changes in a fight, and a fade from one song to the next |
+| 46 | [Deep Sett](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/DeepSett) as a download, and [parts for games seen from above](man/README.md#games-seen-from-above) that any game can use: walking, areas, saved games and conversations |
+| 47 | A gray car that [drives around a test area](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/Roadworks) with hills, a banked curve, a ramp and walls, the first part of the racing game below |
+| 48 | [Three tracks](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/Roadworks/manual/README.md#the-tracks) for it, with laps, a clock, checkpoints and best laps |
+| 49 | [Races](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/Roadworks/manual/README.md#races) against three computer drivers, with a countdown, places and results. Things such as cars push each other |
+| 50 | [The look of the racing game](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/Roadworks/manual/README.md#change-how-it-looks): buggies, the hero, scenery on three tracks and dust, and [a sky and a haze](man/AI-Guide.md#sky-and-haze) that any 3D game can use |
+| 51 | [Menus and sounds](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/Roadworks) for the racing game: a title, car colors, results, best race times, a map, a speed dial, and engines that can be heard |
+| 52 | [Music](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/Roadworks/manual/README.md#music) for the racing game that follows the menus, the race and the last lap |
+| 53 | [Roadworks](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/Roadworks) as a download, and [parts for games with cars](man/README.md#cars-and-roads) that any game can use: cars, a camera behind them, and roads from a few points |
+| 54 | A small battle on a grid in which one person [leads both sides](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/TurnedEarth) with the mouse, the first part of the strategy game |
+| 55 | Ditches, heaps, special actions, raiders who come out of holes, and [hidden areas](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/manual/README.md#what-each-side-sees) in the strategy game |
+| 56 | A [computer opponent](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/manual/README.md#the-raiders-turn) that plans ahead, on three levels, in the strategy game |
+| 57 | A program that plays [thousands of battles](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/source/docs/balance.md) of the strategy game against itself, and new numbers for its people |
+| 58 | The [giant honey badger](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/manual/README.md#the-giant-honey-badger) in the strategy game, on a test map |
+| 59 | The [three battles](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/manual/README.md#the-three-battles) of the strategy game, on three levels |
+| 60 | The strategy game [in pixel art](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/manual/README.md#what-the-marks-and-signs-mean), and ground that fits together at its edges for every game with a tile map |
+| 60b | [Night, lamps, glow and color moods](man/AI-Guide.md#night-lamps-and-glow) for every game, and [the light](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/manual/README.md#change-the-light) of the three battles |
+| 60c | [Particles and a view that shakes](man/AI-Guide.md#particles-and-shaking) for every game, and [flying earth, dust and fireflies](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/manual/README.md#change-what-flies) in the strategy game |
+| 61 | The [story, menus, saving](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/manual/README.md#the-story-the-menus-and-saving) and sounds of the strategy game |
+| 62 | [Music](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/TurnedEarth/manual/README.md#the-music) for the strategy game that follows the battle |
+| 63 | [Turned Earth](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/TurnedEarth) as a download, and [parts for games with turns](man/README.md#games-with-turns) that any game can use: ways and sight on a grid, a view over a map, a computer opponent, and a tool that measures games |
+| 64 | The rules of the card game and [cards that can be dragged](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/CallASpade) over a 3D table, on which one person plays both sides |
+| 65 | [A computer opponent that guesses what is hidden](man/AI-Guide.md#guess-what-is-hidden) for any game with turns, and [three levels](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/CallASpade/manual/README.md#the-computer) of it in the card game |
+| 66 | [An evening of five games](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/CallASpade/manual/README.md#the-evening) in the card game, with opponents who play in their own ways, and progress that saves itself |
+| 67 | [Cards that move](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/CallASpade/manual/README.md#movement) like things on a table, [smaller copies of pictures](man/AI-Guide.md#draw) for what is far away, and [a value that follows a goal](man/AI-Guide.md#a-value-that-follows-a-goal), for any game |
+| 68 | The [look of the card game](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/CallASpade/manual/README.md#the-evening): pixel art cards, a room on a winter evening, and five opponents whose faces react to what happens on the table |
+| 69 | The [story](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/CallASpade/manual/README.md#the-story), menus, [sounds and music](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/CallASpade/manual/README.md#sounds-and-music) of the card game |
+| 70 | [Call a Spade](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/CallASpade) as a download, and two parts that any game can use: [drag and drop](man/AI-Guide.md#drag-things-to-places), and [things that follow a goal softly](man/AI-Guide.md#a-value-that-follows-a-goal) with their place, turn and size |
+| 71 | [Voices](man/AI-Guide.md#speak-with-a-voice) that are made while a game runs, for any game, and [a small program](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/Voices) in which the cast of the next game speaks. Echoes, sounds that can be stopped early, and music that gets quieter for a voice |
+| 72 | The [first scene of "Well, Spoken"](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/WellSpoken) with plain figures. Words appear with the voice, and a player can go back, skip, look at everything said and continue at every line |
+| 73 | The [whole story of "Well, Spoken"](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/WellSpoken/manual/README.md#the-story), still with plain figures: five chapters, three endings, and a jar that the next story begins with |
+| 74 | The [people of "Well, Spoken"](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/WellSpoken/manual/README.md#look-at-the-people-and-places) as large pixel art. They breathe, look at each other, show feelings and move their mouths with the voices |
+| 75 | The [places and jars of "Well, Spoken"](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/WellSpoken/manual/README.md#change-a-place), with light, weather and things that change with the story. Jars are opened by hand |
+| 76 | The [menus, sounds and music of "Well, Spoken"](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/games/WellSpoken/manual/README.md#settings), with three saved stories, chapters and its own song |
+| 77 | ["Well, Spoken"](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/tree/main/games/WellSpoken) as a download, and two parts that any game can use: [scenes](man/AI-Guide.md#a-scene) and [large people with feelings](man/AI-Guide.md#a-person-with-two-feelings) |
 | 78 | The start of [SFXEDTR](../editors/SFXEDTR/README.md), and [buttons, sliders and text fields](man/AI-Guide.md#buttons-sliders-and-text-fields) for any tool |
 | 79 | [The library of SFXEDTR](../editors/SFXEDTR/docs/man/README.md), in which effects can be changed while they play, and [a way to play them](man/AI-Guide.md#play-an-effect-from-the-library) in any game |
 | 80 | [Light that is brighter than white](man/AI-Guide.md#light-that-is-brighter-than-white), [a blurred background, and pictures that bend](man/AI-Guide.md#blur-the-background-and-bend-the-picture), for any game |
@@ -122,14 +122,14 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 100 | [A detailed manual of SFXEDTR](../editors/SFXEDTR/docs/man/README.md) with pictures, animations and four walkthroughs, for somebody who has never seen an editor |
 | 101 | [A page for settings](man/AI-Guide.md#a-page-for-settings) in new games, [games that can be taken along](man/Exporting.md#a-game-that-can-be-taken-along) with their saves, and [manuals as web pages](man/Command-Line.md#manual) in every download |
 | 102 | [The manual inside the game](man/AI-Guide.md#the-manual-inside-the-game), as "How to play" in new games, and with F1 in SFXEDTR and the shelf |
-| 103 | [Fights and a crowd](man/AI-Guide.md#fights-and-enemies) for any game: health, swings, rolls and pushes from files, and hundreds of enemies that surround the player. The first corner of [Common Ground](../games/CommonGround/docs/man/README.md), the example game, shows it |
-| 104 | [Enemies that notice, warn, attack and give up](man/AI-Guide.md#fights-and-enemies), with shots and clouds, and [a view of the boxes of a fight](man/AI-Guide.md#see-the-boxes-of-a-fight). Rats, boars and toads attack on the green |
-| 105 | [Running and jumping](man/AI-Guide.md#run-and-jump) for any game, and [fights seen from the side](man/AI-Guide.md#fights-seen-from-the-side) with throwing, jumping on enemies, and enemies that walk to and fro, hop, fly or shoot. The hillside is the second corner of Common Ground |
-| 106 | [Waves, and bosses with stages](man/AI-Guide.md#waves-and-a-boss), [things to pick up](man/AI-Guide.md#things-to-pick-up-and-enemies-that-split), and [weapons that fire by themselves](man/AI-Guide.md#weapons-that-fire-by-themselves). In Common Ground, the green is a whole round with a badger at its end, and a boar guards the flag of the hillside |
-| 107 | [Battles in turns](man/AI-Guide.md#battles-in-turns) on a map, with a preview of every action and a computer opponent. The yard is the third corner of Common Ground |
-| 108 | [Music that follows the game](man/AI-Guide.md#music-that-follows-the-game) and [lists of the best results](man/AI-Guide.md#a-list-of-the-best-results) for any game, with a page for them. Common Ground has both, and eight finished games use them |
-| 109 | [Quests, doors, keys and chests](man/AI-Guide.md#quests-doors-keys-and-chests), and a check that a game can be finished. The lane of Common Ground leads through the other three corners |
-| 110 | [Which kind of game needs which parts](man/AI-Guide.md#fights-and-enemies), [new games that start from a corner of Common Ground](man/Command-Line.md#start-from-a-corner-of-common-ground), and its cartridge on the shelf |
+| 103 | [Fights and a crowd](man/AI-Guide.md#fights-and-enemies) for any game: health, swings, rolls and pushes from files, and hundreds of enemies that surround the player. The first Common Ground, our example game of that time, showed it |
+| 104 | [Enemies that notice, warn, attack and give up](man/AI-Guide.md#fights-and-enemies), with shots and clouds, and [a view of the boxes of a fight](man/AI-Guide.md#see-the-boxes-of-a-fight). Rats, boars and toads attacked on the green in the first Common Ground |
+| 105 | [Running and jumping](man/AI-Guide.md#run-and-jump) for any game, and [fights seen from the side](man/AI-Guide.md#fights-seen-from-the-side) with throwing, jumping on enemies, and enemies that walk to and fro, hop, fly or shoot. It had them on its hillside |
+| 106 | [Waves, and bosses with stages](man/AI-Guide.md#waves-and-a-boss), [things to pick up](man/AI-Guide.md#things-to-pick-up-and-enemies-that-split), and [weapons that fire by themselves](man/AI-Guide.md#weapons-that-fire-by-themselves). In the first Common Ground, the green was a whole round with a badger at its end, and a boar guarded the flag of the hillside |
+| 107 | [Battles in turns](man/AI-Guide.md#battles-in-turns) on a map, with a preview of every action and a computer opponent. It had one in its yard |
+| 108 | [Music that follows the game](man/AI-Guide.md#music-that-follows-the-game) and [lists of the best results](man/AI-Guide.md#a-list-of-the-best-results) for any game, with a page for them. Common Ground has both, and eight finished games used them at the time |
+| 109 | [Quests, doors, keys and chests](man/AI-Guide.md#quests-doors-keys-and-chests), and a check that a game can be finished. The lane in the first Common Ground led through the other three corners |
+| 110 | [Which kind of game needs which parts](man/AI-Guide.md#fights-and-enemies), new games that start from a corner of Common Ground, until [`add`](man/Command-Line.md#add) took their place, and its cartridge on the shelf |
 | 112b | Everything in Common Ground that another game could use is in the engine now: [maps with fences that join](man/AI-Guide.md#draw-a-map-seen-from-above), [heroes, enemies and hearts](man/AI-Guide.md#draw-heroes-enemies-and-hearts), and [battles in turns that show themselves](man/AI-Guide.md#show-a-battle) |
 | 113 | [The engine's intro video](man/Exporting.md#show-the-engines-intro) at the start of a game, full or short, when the game asks for it. Any key skips it |
 | 114 | [Pictures of people that stand upright](man/AI-Guide.md#sprites-that-stand-in-a-3d-world) in a 3D world and are not squashed when the camera looks down. The first step of [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) shows it: a lit room and a heroine to walk around with |
@@ -143,17 +143,17 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 122 | [Everybody drawn and moving](../games/prototypes/ActionRoguelite/docs/man/README.md#the-bag-and-what-she-wears) in ActionRoguelite. The heroine wears the hats and boots that she finds, and the villagers look at her and talk |
 | 123 | [Three kinds of tunnel and a finished village](../games/prototypes/ActionRoguelite/docs/man/README.md#the-lights) in ActionRoguelite, each place in its own light, and an effect for everything that happens. The library of SFXEDTR has four more effects from it: honey that splashes, something picked up, light from a chest, and flames on the ground |
 | 124 | [The story](../games/prototypes/ActionRoguelite/docs/man/README.md#the-story) of ActionRoguelite: why she goes down and how it ends, the Landlord's letters, villagers with something new after each night, music, and sounds with the echo of each place. Only the middle view is left |
-| 125 | [The new parts in the engine](man/AI-Guide.md#rooms-in-3d), for any game: rooms in 3D from a map, people with joints, rooms that are different each time, [a bag and a chest](man/AI-Guide.md#things-in-a-bag-and-a-chest), numbers and upgrades, warnings in 3D, and traps. [The cellar](../games/CommonGround/docs/man/README.md#the-cellar) of Common Ground shows them, and a new game can start from it. ActionRoguelite is ready for its release |
+| 125 | [The new parts in the engine](man/AI-Guide.md#rooms-in-3d), for any game: rooms in 3D from a map, people with joints, rooms that are different each time, [a bag and a chest](man/AI-Guide.md#things-in-a-bag-and-a-chest), numbers and upgrades, warnings in 3D, and traps. [Common Ground](../games/Spaces/docs/man/README.md) shows them. ActionRoguelite is ready for its release |
 
 All of it was made and tried on Windows.
 
-All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Version 27.1.0.0 has all of this. The release of the game on GitHub comes next.
+All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Version 27.1.0.0 has all of this. [The foundation round](#the-foundation-round) after it is done and released as 27.1.1.0. Now [three jobs](#after-that-the-next-games) run at the same time.
 
 ## The special effects editor
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. You can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 321 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods, scene changes and rewards. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
+Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 326 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods, scene changes and rewards. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
 
 The second round is built: an effect can be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, scene changes and rewards. The third round is built too: [water](../editors/SFXEDTR/docs/man/Water.md), with a lake, a pond, a pool and puddles, the sea, rivers with a waterfall, splashes, and things that float, and [materials](../editors/SFXEDTR/docs/man/Materials.md), such as metal, glass, wood, stone, lava and grass. The fourth round is built as well, with [skies](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#skies), fog and beams of light, with [wind and grass](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#wind-and-grass), with [rain and snow](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#rain-and-snow), and with [footprints and tracks](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#footprints-and-tracks). [Water and weather in 2D](../editors/SFXEDTR/docs/man/Flat-Games.md) are the last part of it. The fifth round is built, with [sounds](../editors/SFXEDTR/docs/man/Sounds.md) of weather, water, fire, thunder and steps, and with rooms for them. The sixth and last round has given [a timeline](../editors/SFXEDTR/docs/man/Timeline-and-Curves.md), curves drawn by hand, [scenes](../editors/SFXEDTR/docs/man/Scenes.md), a tour, and [a detailed manual](../editors/SFXEDTR/docs/man/README.md) with pictures and animations.
 
@@ -178,9 +178,9 @@ Open `docs/index.html` for the engine and editor manuals and links to the games 
 
 Step 102 has put the manual inside: a "How to play" page in new games, and the manual inside SFXEDTR and the shelf.
 
-Only new games get the settings page, portable mode and "How to play", and Starter, because new games are copied from it. The finished games stay as they are. **Graphics quality** in low, medium and high comes soon after it. Without a date yet: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, and languages.
+New games get the settings page, portable mode and **How to play** from [Blank](../games/Blank/docs/man/README.md). Starter, Common Ground and ActionRoguelite have them too. The games in the archive stay as they are. **Graphics quality** in low, medium and high comes soon after it. Without a date yet: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, and languages.
 
-[The engine design](dev/Engine-Design.md#sfxedtr) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+[The editors](dev/systems/Editors.md) and [Effects](dev/systems/Effects.md) say what holds today, and the plan [lists other work](dev/Plan.md#not-in-a-step-yet) that has no step yet.
 
 An effect is something the engine can do, such as rain. A recipe is a file with values for it, such as a drizzle or hard rain. Four rules say how SFXEDTR grows together with the games:
 
@@ -191,9 +191,9 @@ An effect is something the engine can do, such as rain. A recipe is a file with 
 
 ## After that: the next games
 
-After the release of 26.12.9.0, two things come first:
+Two things came first after 26.12.9.0.
 
-1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. A small example game, Common Ground, grows along with them. All nine steps are built.
+1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. The first Common Ground grew along with them. All nine steps are built.
 2. **Players can change a game's files,** in step 112, which is built. In a game that is not portable, the values it was exported with count, unless the player adds files to a folder `mods/`. A portable game puts everything that can be changed into `data/game/`, the story too, beside its saves and settings. The C# code and the shaders stay inside. An update keeps the files that the player really changed and renews the rest, and `mods/` counts before `data/`. When the game stops being portable, the saves and settings go back to their usual place, `data/` is packed into an archive beside the game, and only then deleted. Best scores are the same with and without changed files.
 
 ### Enemies and fights
@@ -210,11 +210,11 @@ After the release of 26.12.9.0, two things come first:
 | 110 | The guide, and new games that start from Common Ground | Built |
 | 111 | A trial: another AI model makes three small games with all of it | Built |
 
-These steps are released together with ActionRoguelite. Until then they get no review, refactoring or documentation round of their own, as csb decided on 2026-12-30. [The engine design](dev/Engine-Design.md#enemies-and-fights) has the plan.
+These steps are released together with ActionRoguelite. Until then they get no review, refactoring or documentation round of their own, as csb decided on 2026-12-30. [Fights](dev/systems/Fights.md) says what holds today.
 
 ### The games
 
-After that come these games, with the [rebuild of the Soundtrack Editor](#to-revisit) beside the first:
+After [the foundation round](#the-foundation-round) come three jobs at the same time, as csb decided on 2027-01-01: [Aetherfall 2b](#aetherfall-2b), [the Soundtrack Editor](#the-soundtrack-editor) and [Survive This! 3](#survive-this-3). Then the list goes on with CarRacing2:
 
 | # | Game | Kind | The big new thing | The little new things |
 |---|---|---|---|---|
@@ -225,7 +225,7 @@ After that come these games, with the [rebuild of the Soundtrack Editor](#to-rev
 | 5 | CoopBrawler | New | Two players, two gamepads | Combos, picking up and throwing things |
 | 6 | Platformer2 | Sequel to Spadework | Mega Man style, with weapons and big bosses | Weapons won from bosses, choosing the level order |
 | 7 | EndlessWorld2D | New | A generated world you can dig anywhere | Flowing water and sand, placing blocks |
-| 8 | CardGame2 | Sequel to Call a Spade | Building your own deck | Cards with special powers, a map with a choice of paths |
+| 8 | CardGame2 | Sequel to Call a Spade | [Aetherfall 2b](#aetherfall-2b) takes its place | A map with a choice of paths is left for a later card game |
 | 9 | ShopLife | New | Shops, crafting, daily routines | Growing crops, seasons |
 | 10 | RolePlayingGame2 | Sequel to Deep Sett | A party of heroes and experience levels | Equipment, a world map |
 | 11 | RealTimeStrategy | New | Hundreds of units, building a camp | Fog over unexplored land, a small overview map |
@@ -259,13 +259,29 @@ Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its
 
 csb played the whole game on 2026-12-31 and had nothing to correct. The code review found nine things, and all of them are fixed. Version 27.1.0.0 of the engine is made for its release, and csb publishes it. The refactoring and documentation rounds are a part of the foundation round after it.
 
-[The engine design](dev/Engine-Design.md#actionroguelite) has the plan.
+[The old plan](dev/Engine-Design.md#the-history-of-the-steps) is in our archive.
 
-### PCTREDTR
+### The foundation round
 
-After ActionRoguelite comes a project of its own: the Picture Editor, or PCTREDTR for short, an editor beside SFXEDTR. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
+Before the next game, the ground under our games is made solid. Our ten older games and five test programs moved into [an archive of their own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground was built anew, as [a map with a space for each system](../games/Spaces/docs/man/README.md). Races, cards, painted places, what each side has seen and first-time tips are in the engine now. Each name means one thing, a new game begins nearly empty and takes what it needs from Common Ground, and [IMGEDTR](#imgedtr) has the pictures for it. A code review, a round for all documents and version 27.1.1.0 closed the round. [The making-of files](dev/makingof/README.md#2027-the-foundation-round) have each step.
 
-It starts with the pictures that we already have. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
+### IMGEDTR
+
+[IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, is finished since 2027-01-01, and has [a download](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/IMGEDTR.zip) for Windows. [Its plan](dev/IMGEDTR-Plan.md) says how it was made. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
+
+It began with [the 187 pictures that we already have](man/Pictures.md), which [the command `pictures`](man/Command-Line.md#pictures) can copy into a game. Its usual list has 181 pictures and `pictures --reserved` lists the other six. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
+
+### Aetherfall 2b
+
+A card game with one of csb's old experiments as its model: 370 cards, the same rules, and a new look. It is our first game in a folder and a repository of its own, beside the engine. What any card game can use goes into the engine, such as turns, abilities made from building blocks, and building a deck. Everything about Aetherfall stays with the game. [The plan](dev/Plan.md#aetherfall-2b) has its steps.
+
+### The Soundtrack Editor
+
+It is built again with SHVLCHCK, next to SFXEDTR and looking like it. Today it is based on MonoGame (repository `SHVLCHCK_SNDTRKEDTR`), and we want to go on with SHVLCHCK only. It gets everything that the old one can do, and five things more, such as writing a song into a game with one button. Composing is in the engine already, with the command [`compose`](man/Command-Line.md#compose). SoundFonts come with it too, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
+
+### Survive This! 3
+
+A game in the style of Vampire Survivors, with 7 characters, 15 kinds of enemies in three sizes, and 3 environments. It is the biggest of the three jobs. The engine gets elements that react with each other, a director that sends enemies by how the player is doing, and weapons that grow in many ways. Like Aetherfall 2b, it has a repository of its own.
 
 ### CarRacing2
 
@@ -273,9 +289,8 @@ It builds on Roadworks, which may be called CarRacing one day. Its cars look rea
 
 ## Games to look at again later
 
-The goal is an engine that can make games as simple as Mega Man, Final Fantasy III, Streets of Rage and Vampire Survivors, and also larger ones in 2D and 3D like Cult of the Lamb, Armello and XCOM 2. The table covers most of them. These are left, and nothing about them is decided:
+The goal is an engine that can make games as simple as Mega Man, Final Fantasy III, Streets of Rage and Vampire Survivors, and also larger ones in 2D and 3D like Cult of the Lamb, Armello and XCOM 2. The list covers most of them. These are left, and nothing about them is decided:
 
-- **A game in the style of Vampire Survivors.**
 - **Larger 2D and 3D games,** such as one in the style of Armello.
 - **EndlessWorld3D,** a sequel to EndlessWorld2D in 3D.
 
@@ -284,10 +299,9 @@ The goal is an engine that can make games as simple as Mega Man, Final Fantasy I
 - **FixinRunPong.** New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover and many effects of SFXEDTR, such as fireworks when all blocks are broken. It has no plan yet.
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
 - **Turning obstacles for balls.** A surface that balls hit can slide but cannot turn, so there are no windmill blades, flippers or paddles. It would be a medium job in `Shvlchck.Physics`. The mini golf [example](man/New-Game-Prompt.md#example-a-mini-golf-game) uses a sliding gate in place of blades that hit.
-- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/Engine-Design.md#what-step-78-settled) is tables, text with several lines and drawing lines. SoundFonts wait for this rebuild, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. CarRacing2 can use it, perhaps with split screen. We would take the ideas, not the code.
-- **The voice synthesis editor.** Build it with SHVLCHCK too, next to SFXEDTR. The engine already [speaks with its voices](man/AI-Guide.md#speak-with-a-voice).
-- **Names of the older prototypes.** Their folders and projects could get names that say what they are. The titles inside the games can stay, and so can MarbleRun.
+- **The voice synthesis editor.** csb is building a stand-alone one, called VCEDTR, and will show it when it is ready. So we do not build one of our own. The engine already [speaks with its voices](man/AI-Guide.md#speak-with-a-voice), and how the two fit together is decided then.
+- **Names of the older prototypes.** They are in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) now, where they stay as they are. If one of them comes back, its folder and project could get a name that says what it is. The titles inside the games can stay, and so can MarbleRun.
 
   | Game | New name |
   |---|---|
@@ -302,7 +316,7 @@ The goal is an engine that can make games as simple as Mega Man, Final Fantasy I
 
 ## Not planned for now
 
-- An editor for whole games. SFXEDTR edits effects only.
+- An editor for whole games. SFXEDTR edits effects and IMGEDTR works with pictures.
 - Linux, phones, consoles and browsers.
 - Networking.
 - C# mods for exported games.

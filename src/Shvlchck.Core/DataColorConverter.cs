@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using System.Buffers;
 using System.Globalization;
 using System.Text.Json;
@@ -31,15 +31,7 @@ public sealed class DataColorConverter : JsonConverter<Color>
     public override Color Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         string? text = reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
-        bool isColor = text is { Length: 7 or 9 } && text[0] == '#' && text.AsSpan(1).IndexOfAnyExcept(HexadecimalDigits) < 0;
-
-        if (!isColor)
-        {
-            throw new JsonException($"The value must be {PatternMeaning}.");
-        }
-
-        float alpha = text!.Length == 9 ? ReadPart(text, 7) : 1f;
-        return new Color(ReadPart(text, 1), ReadPart(text, 3), ReadPart(text, 5), alpha);
+        return Read(text) ?? throw new JsonException($"The value must be {PatternMeaning}.");
     }
 
     /// <summary>Writes a color. Each part is rounded to one of 256 steps.</summary>
@@ -49,9 +41,25 @@ public sealed class DataColorConverter : JsonConverter<Color>
     public override void Write(Utf8JsonWriter writer, Color value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        string solid = $"#{ToByte(value.Red):x2}{ToByte(value.Green):x2}{ToByte(value.Blue):x2}";
-        byte alpha = ToByte(value.Alpha);
-        writer.WriteStringValue(alpha == byte.MaxValue ? solid : $"{solid}{alpha:x2}");
+        writer.WriteStringValue(Write(value));
+    }
+
+    /// <summary>Reads a color as the data files write it, such as "#2b2b2b".</summary>
+    /// <returns>The color, or null when the text is something else.</returns>
+    internal static Color? Read(string? text)
+    {
+        bool isColor = text is { Length: 7 or 9 } && text[0] == '#' && text.AsSpan(1).IndexOfAnyExcept(HexadecimalDigits) < 0;
+        return isColor
+            ? new Color(ReadPart(text!, 1), ReadPart(text!, 3), ReadPart(text!, 5), text!.Length == 9 ? ReadPart(text, 7) : 1f)
+            : null;
+    }
+
+    /// <summary>Writes a color as the data files do. Each part is rounded to one of 256 steps.</summary>
+    internal static string Write(Color color)
+    {
+        string solid = $"#{ToByte(color.Red):x2}{ToByte(color.Green):x2}{ToByte(color.Blue):x2}";
+        byte alpha = ToByte(color.Alpha);
+        return alpha == byte.MaxValue ? solid : $"{solid}{alpha:x2}";
     }
 
     private static SearchValues<char> HexadecimalDigits { get; } =

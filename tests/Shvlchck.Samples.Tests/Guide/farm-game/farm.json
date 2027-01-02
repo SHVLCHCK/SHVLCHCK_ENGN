@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "map": {
+    "legend": {
+      ".": { "shape": "empty" },
+      "#": { "shape": "solid" },
+      "p": { "shape": "empty", "mark": "path" },
+      "H": { "shape": "solid", "mark": "house" },
+      "h": { "shape": "solid", "mark": "covered" },
+      "f": { "shape": "solid", "mark": "fence" },
+      "g": { "shape": "solid", "mark": "gate" },
+      "t": { "shape": "solid", "mark": "tree" },
+      "c": { "shape": "empty", "mark": "child" }
+    },
+    "rows": [
+      "####################",
+      "....................",
+      "....................",
+      "....................",
+      "...hhhhh..ffffffff..",
+      "...hhhhh..f......f..",
+      "...Hhhhh..f.t..t.f..",
+      ".....p....f......f..",
+      ".....pppppg...c..f..",
+      ".....p....f......f..",
+      ".....p....fffgffff..",
+      ".....p.............."
+    ]
+  },
+  "people": {
+    "child": { "animations": ["pictures/child/child.json"], "shadowTilesWide": 0.6, "shadowTilesDown": 0.1 }
+  }
+}

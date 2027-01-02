@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon signpost",
+  "about": "A wooden post with two signs like arrows, one to the right and one to the left, and stones at its foot.",
+  "kind": "thing",
+  "themes": ["village", "forest", "meadow"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 244, "height": 203 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

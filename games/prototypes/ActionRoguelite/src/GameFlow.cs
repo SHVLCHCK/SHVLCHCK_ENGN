@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Globalization;
 using System.Numerics;
 using Shvlchck.Conversations;
@@ -67,11 +67,10 @@ internal enum GameScreen
 internal readonly record struct VillageWish(Vector2 Steering, bool IsUsing, Vector2? Clicked = null, ConversationInput Talk = default);
 
 /// <summary>Leads from the title screen into the tunnels and back. It knows nothing about pictures or sounds, or which key does what.</summary>
-internal sealed class GameFlow
+internal sealed class GameFlow : MenuFlow<GameScreen, MenuAction>
 {
     private readonly MenusFile menus;
     private readonly Func<NightRun, bool, NightPage> createNightPage;
-    private readonly Func<SettingsMenu> createSettingsPage;
     private readonly Func<UpgradeChoice, CardPage> createCardPage;
     private readonly Func<IBagHolder, BagPage> createBagPage;
     private readonly Func<bool, VillageVisit> createVillage;
@@ -83,15 +82,11 @@ internal sealed class GameFlow
     private readonly Storyteller story;
     private bool isSomethingRising;
 
-    /// <summary>The menu that opened a page, and its selected line. Both show again after it.</summary>
-    private (GameScreen Screen, int SelectedIndex) beforePage;
-
     /// <param name="menus">The texts and places of the menus.</param>
     /// <param name="run">The night in the tunnels.</param>
     /// <param name="words">Puts the numbers of the night into the texts of the menus.</param>
     /// <param name="createNightPage">Creates the page with the map. It gets whether the page belongs to a pause.</param>
-    /// <param name="settings">What keeps the settings.</param>
-    /// <param name="createSettingsPage">Creates the page for settings.</param>
+    /// <param name="pages">The pages that every game has.</param>
     /// <param name="createCardPage">Creates the page with the cards for an offer.</param>
     /// <param name="createBagPage">Creates the page with the bag.</param>
     /// <param name="createVillage">Creates a walk through the village. It gets whether she comes because she was beaten.</param>
@@ -103,13 +98,13 @@ internal sealed class GameFlow
         NightRun run,
         NightWords words,
         Func<NightRun, bool, NightPage> createNightPage,
-        SettingsKeeper settings,
-        Func<SettingsMenu> createSettingsPage,
+        PlayerPages pages,
         Func<UpgradeChoice, CardPage> createCardPage,
         Func<IBagHolder, BagPage> createBagPage,
         Func<bool, VillageVisit> createVillage,
         Func<VillageVisit, ConversationBox> createTalk,
         Storyteller story)
+        : base(pages)
     {
         this.story = story;
         this.createVillage = createVillage;
@@ -117,34 +112,13 @@ internal sealed class GameFlow
         this.menus = menus;
         this.words = words;
         this.createNightPage = createNightPage;
-        this.createSettingsPage = createSettingsPage;
         this.createCardPage = createCardPage;
         this.createBagPage = createBagPage;
-        Settings = settings;
         Run = run;
 
-        // A mistake in a menu stops the game at the start, and not when the player gets there.
-        _ = CreateMenu(GameScreen.Paused);
-        _ = CreateMenu(GameScreen.Saved);
-        _ = CreateMenu(GameScreen.NightOver);
-        _ = CreateMenu(GameScreen.NightWon);
-        _ = CreateMenu(GameScreen.NightBeaten);
-        _ = CreateMenu(GameScreen.Well);
-        _ = CreateMenu(GameScreen.VillagePaused);
         _ = createNightPage(run, false);
-        _ = createSettingsPage();
-        Open(GameScreen.Title);
+        Begin(GameScreen.Title);
     }
-
-    public SettingsKeeper Settings { get; }
-
-    public GameScreen Screen { get; private set; }
-
-    /// <summary>The menu on the screen, or null while playing and on the pages.</summary>
-    public Menu<MenuAction>? Menu { get; private set; }
-
-    /// <summary>The page for settings while it is open, or null.</summary>
-    public SettingsMenu? SettingsPage { get; private set; }
 
     /// <summary>The page with the map while it is open, or null.</summary>
     public NightPage? NightPage { get; private set; }
@@ -179,14 +153,6 @@ internal sealed class GameFlow
     /// <summary>What happens in the room.</summary>
     public RoomVisit Visit => Run.Visit;
 
-    /// <summary>True when the player asked for the licenses in the last step.</summary>
-    public bool AreLicensesRequested { get; private set; }
-
-    /// <summary>The folder with the player's files when the player asked to see it in the last step, or null.</summary>
-    public string? RequestedFolder { get; private set; }
-
-    public bool IsQuitRequested { get; private set; }
-
     /// <summary>Plays one step. It steps either the menu or the room, so that one button press never does both.</summary>
     /// <param name="wish">What the player wants in the room.</param>
     /// <param name="input">What the player does in the menus.</param>
@@ -195,11 +161,11 @@ internal sealed class GameFlow
     /// <returns>True when time went by in the room.</returns>
     public bool Step(in RoomWish wish, in MenuInput input, bool isOpeningBag = false, bool isSwapping = false)
     {
-        ForgetRequests();
+        ForgetLastStep();
 
         if (Menu is not null)
         {
-            StepMenu(Menu, input);
+            StepMenus(input);
             return false;
         }
 
@@ -246,7 +212,7 @@ internal sealed class GameFlow
     /// <param name="isTurningPage">Whether the player pressed something that turns a page of the story.</param>
     public void StepVillage(in VillageWish wish, in MenuInput input, bool isOpeningBag = false, bool isTurningPage = false)
     {
-        ForgetRequests();
+        ForgetLastStep();
 
         if (Screen != GameScreen.Village || Village is null)
         {
@@ -308,9 +274,9 @@ internal sealed class GameFlow
         }
     }
 
-    private void ForgetRequests()
+    private void ForgetLastStep()
     {
-        AreLicensesRequested = false;
+        ForgetRequests();
         ChosenUpgrade = null;
         VillageRequest = VillageRequest.None;
     }
@@ -337,7 +303,7 @@ internal sealed class GameFlow
     {
         if (Screen == GameScreen.Belongings && (input.IsBackPressed || input.IsPausePressed || input.IsSelectPressed || input.IsClickPressed))
         {
-            GoBackToMenu();
+            GoBack();
         }
     }
 
@@ -399,40 +365,11 @@ internal sealed class GameFlow
         else if (response.IsLeaving)
         {
             NightPage = null;
-            GoBackToMenu();
+            GoBack();
         }
     }
 
-    /// <summary>Lets the player use the page for settings for one step. Call it instead of <see cref="Step"/> while the page is open.</summary>
-    /// <param name="time">How long the step is.</param>
-    /// <param name="input">What the player does. The page also needs a key that was pressed.</param>
-    public void StepSettingsPage(StepTime time, InputState input)
-    {
-        if (SettingsPage is null)
-        {
-            return;
-        }
-
-        SettingsMenuResponse response = SettingsPage.Step(time, input);
-        RequestedFolder = response.FolderToShow;
-
-        if (response.IsLeaving)
-        {
-            SettingsPage = null;
-            GoBackToMenu();
-        }
-    }
-
-    /// <summary>Shows the menu again that opened the manual. She stays where she is.</summary>
-    public void CloseManual()
-    {
-        if (Screen == GameScreen.Manual)
-        {
-            GoBackToMenu();
-        }
-    }
-
-    private void StepMenu(Menu<MenuAction> menu, in MenuInput input)
+    private void StepMenus(in MenuInput input)
     {
         if (Screen == GameScreen.Paused && (input.IsPausePressed || input.IsBackPressed))
         {
@@ -452,7 +389,7 @@ internal sealed class GameFlow
             return;
         }
 
-        if (menu.Step(input).Chosen is MenuAction action)
+        if (StepMenu(input) is MenuAction action)
         {
             Do(action);
         }
@@ -529,12 +466,11 @@ internal sealed class GameFlow
                 break;
 
             case MenuAction.Manual:
-                OpenPage(GameScreen.Manual);
+                OpenManual(GameScreen.Manual);
                 break;
 
             case MenuAction.Settings:
-                OpenPage(GameScreen.Settings);
-                SettingsPage = createSettingsPage();
+                OpenSettings(GameScreen.Settings);
                 break;
 
             case MenuAction.Licenses:
@@ -569,10 +505,8 @@ internal sealed class GameFlow
         Open(GameScreen.Playing);
     }
 
-    private void Open(GameScreen screen)
+    protected override void Open(GameScreen screen)
     {
-        // A menu saves while nothing is held down, so a change can still be waiting when the player leaves it.
-        Settings.Save();
         ShowCards();
 
         // The village is left for the title screen and for the tunnels.
@@ -583,26 +517,12 @@ internal sealed class GameFlow
             Reading = null;
         }
 
-        Screen = screen;
-        Menu = CreateMenu(screen);
+        base.Open(screen);
     }
 
-    /// <summary>Remembers the selected line, so that it is selected when the player comes back.</summary>
-    private void OpenPage(GameScreen page)
+    protected override MenuScreen<MenuAction>? FindMenu(GameScreen screen)
     {
-        beforePage = (Screen, Menu!.SelectedIndex);
-        Open(page);
-    }
-
-    private void GoBackToMenu()
-    {
-        Open(beforePage.Screen);
-        Menu?.Select(beforePage.SelectedIndex);
-    }
-
-    private Menu<MenuAction>? CreateMenu(GameScreen screen)
-    {
-        MenuScreen<MenuAction>? menuScreen = screen switch
+        MenuScreen<MenuAction>? menu = screen switch
         {
             GameScreen.Title => menus.Title,
             GameScreen.Paused => menus.Paused,
@@ -614,16 +534,9 @@ internal sealed class GameFlow
             GameScreen.VillagePaused => menus.VillagePaused,
             _ => null,
         };
-
-        if (menuScreen is null)
-        {
-            return null;
-        }
-
-        // A menu keeps the text size that it was made with, and the player can only change it on the page for settings.
-        MenuStyle style = menus.Style.WithTextSize(Settings.Current.TextSize);
-        return new Menu<MenuAction>(
-            menuScreen with { Heading = Fill(menuScreen.Heading, screen), Note = menuScreen.Note is string note ? Fill(note, screen) : null }, style, Settings);
+        return menu is null
+            ? null
+            : menu with { Heading = Fill(menu.Heading, screen), Note = menu.Note is string note ? Fill(note, screen) : null };
     }
 
     /// <summary>Names what is still missing in the village.</summary>

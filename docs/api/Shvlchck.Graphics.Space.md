@@ -55,10 +55,17 @@ Construct a camera with `new Camera()`, or get a view from a camera controller. 
 | `Vector2 GetViewSize(ScreenSize screen)` | Finds how much of the world fits on the picture at the target, for example to draw only what is visible. It depends on the shape of the window. For pixel art it also depends on the size, because only whole enlargements are possible. `screen` — The size of the picture, such as `Frame.ScreenSize`. Returns the width and height in units of the world, measured along the picture when the camera is turned. |
 | `float GetDistance(Vector3 position, ScreenSize screen)` | Finds how far away a point of the world is, straight along the view and not along a slanted line. It is the distance that a `BackgroundBlur` needs, such as that of the player. `position` — The point in the world. `screen` — The size of the picture, such as `Frame.ScreenSize`. Returns the distance in units of the world. It is below 0 behind a perspective camera. A flat one measures from its target. |
 
+*Not compiled.*
+
 ```csharp
 Camera camera = new() { ViewHeight = 12f };
 frame.UseCamera(camera);
 ```
+
+| Member | What it does |
+| --- | --- |
+| `float GetUprightStretch(Vector3 position, ScreenSize screen)` | Finds how much taller an `SpriteFacing.Upright` sprite must be to have its right shape on the picture. Seen from above at a slant, everything upright looks shorter, but a drawn person should not. Multiply the height of the sprite by it, and lift the sprite by half of the new height. It is a little different everywhere on the picture of a perspective view, so ask for the place where the sprite stands. The shadow gets longer by the same share. `position` — The point in the world where the sprite stands. `screen` — The size of the picture, such as `Frame.ScreenSize`. `ArgumentException` — Thrown when the screen has no size, or a part of the position is not an ordinary number. **Returns** 1 for a camera that looks straight ahead, about 1.4 for one that looks down by 45 degrees, and never more than 4, because nothing can make up for a view from straight above. |
+| `static Camera CreateForMap(float columns, float rows, float tilesAround)` | Makes a camera that stands still and shows a whole map, such as a board. One tile is one unit of the world. `columns` — How many tiles the map is wide. `rows` — How many tiles it is high. `tilesAround` — How much room there is below the map and above it, in tiles. `ArgumentOutOfRangeException` — Thrown when the map has no size. **Returns** The camera. |
 
 ## CameraView
 
@@ -85,9 +92,11 @@ Construct it with non-null settings. Use finite angles and target positions, a p
 | `Vector3 UpOnScreen { get; }` | Gets the direction on the ground that goes straight up on the screen. Its length is 1. |
 | `Vector3 RightOnScreen { get; }` | Gets the direction on the ground that goes straight to the right on the screen. Its length is 1. |
 | `Vector3 Target { get; }` | Gets the point in the middle of the picture. |
-| `void Follow(Vector3 place, float seconds)` | Moves the camera a part of the way to where something is now. Call it once in each step. `place` — Where it is. `seconds` — How much time has passed. |
+| `void Follow(Vector3 place, float stepSeconds)` | Moves the camera a part of the way to where something is now. Call it once in each step. `place` — Where it is. `stepSeconds` — How much time has passed. |
 | `void JumpTo(Vector3 place)` | Looks at a place right away, without moving there. `place` — What to look at. |
 | `Camera GetCamera(float blend)` | Gets the camera for drawing. `blend` — How far the drawn moment is between the last two steps, from `Frame.Blend`. Returns the camera. It is the same one each time, so do not keep it for later. |
+
+*Not compiled.*
 
 ```csharp
 frame.UseCamera(follow.GetCamera(frame.Blend));
@@ -125,6 +134,8 @@ Construct it with a flat view, non-null settings, positive level dimensions and 
 | `void Follow(Vector2 feet, ScreenSize screen, bool isOnGround = true)` | Follows the character for one step. Call it once in each step, after the character has moved. `feet` — Where the character is: the middle of its lower side. `screen` — The size of the picture, such as `input.ScreenSize`. `isOnGround` — Whether the character stands on something. In the air the view keeps its height, so that a jump does not shake it. In a game that is seen from above, leave it at true. |
 | `void JumpTo(Vector2 feet)` | Shows the character at once, such as after it started again somewhere else. `feet` — Where the character is: the middle of its lower side. |
 | `Camera GetCamera(float blend, ScreenSize screen)` | Gets the camera for drawing. `blend` — How far the drawn moment is between the last two steps, from `Frame.Blend`. `screen` — The size of the picture, from `Frame.ScreenSize`. Returns the camera. It is the same one each time, so do not keep it for later. |
+
+*Not compiled.*
 
 ```csharp
 frame.UseCamera(camera.GetCamera(frame.Blend, frame.ScreenSize));
@@ -200,6 +211,8 @@ The shape of a mesh in ordinary memory. Make a `Mesh` from it to draw it.
 | `static MeshData CreateBox(Vector3 size)` | Creates a white box around the center, with the whole texture on every side. Each side has its own four vertices, so sides can have different colors. The sides come in this order: front (positive Z), back, right (positive X), left, top (positive Y), bottom. `size` — The width (X), height (Y) and depth (Z). Returns the box. `ArgumentOutOfRangeException` — Thrown when a part of `size` is not an ordinary number above 0. |
 | `static MeshData CreateBall(float radius, int sides = 32)` | Creates a white ball around the center, with the texture wrapped around it once, like a map around a globe. The top edge of the texture is at the top of the ball (positive Y) and its bottom edge at the bottom, so both are squeezed into a point. The middle of the texture is at the front (positive Z). The left and right edges meet at the back. `radius` — The distance from the center to the surface. `sides` — How many flat pieces go around the ball, from 4 to 256. It has half as many from top to bottom. More pieces look rounder. Returns the ball. `ArgumentOutOfRangeException` — Thrown when `radius` is not an ordinary number above 0, or `sides` is outside its range. |
 
+*Not compiled.*
+
 ```csharp
 MeshData cube = MeshData.CreateBox(Vector3.One);
 ```
@@ -247,9 +260,15 @@ Construct with `MeshInstance(Mesh Mesh, Texture Texture)`.
 | `Material? Material { get; init; }` | Gets what the mesh is made of, or null for a dull thing with the colors of its texture. A `Silhouette` and a `Guise` show only the texture. A mesh without a material is drawn exactly as before there were any. |
 | `GroundMarks Marks { get; init; }` | Gets whether it is ground that shows the marks of a `GroundMemory`. Without `Frame.UseGroundMemory` it makes no difference. Marks lie only on what faces up and takes the light. They change neither the shape of the mesh nor its outline. Glass and things that are flat in 2D show none. |
 
+*Not compiled.*
+
 ```csharp
 frame.Draw(new MeshInstance(mesh, texture) { Position = Vector3.UnitY });
 ```
+
+| Member | What it does |
+| --- | --- |
+| `bool IsBelowOthers { get; init; }` | Gets whether it is drawn before all other see-through things of its layer, for a shadow or a sign that lies on the ground below everybody. Those that say so cover each other in the order in which they were drawn. What is solid still hides them. |
 
 ## Pose
 
@@ -267,8 +286,10 @@ Construct with `Pose(Vector3 Position, Quaternion Rotation, float Scale)`.
 | --- | --- |
 | `Pose TurnOver()` | Gives the same place with the other side up, for a thing that lies flat, such as a card or a coin. Returns the pose after half a turn around the thing's own Z axis. |
 | `Vector3 FindPlace(Vector3 offset)` | Finds a place on the thing, wherever it is and however it is turned. `offset` — The way from the middle, for a thing that is not turned and has its usual size. Returns the place in the world. |
-| `Pose LeanBack(Vector3 speed, float degreesOfOne, float mostDegrees)` | Tilts a flat thing as if the air held it back while it moves: the side that goes first comes up. `speed` — How fast it moves, in units each second, such as `SmoothedPose.Speed`. Up and down does not count. `degreesOfOne` — How far it tilts at a speed of 1. `mostDegrees` — How far it tilts at most. Returns the tilted pose at the same place. |
+| `Pose LeanBack(Vector3 velocity, float degreesOfOne, float mostDegrees)` | Tilts a flat thing as if the air held it back while it moves: the side that goes first comes up. `velocity` — How fast it moves, in units each second, such as `SmoothedPose.Velocity`. Up and down does not count. `degreesOfOne` — How far it tilts at a speed of 1. `mostDegrees` — How far it tilts at most. Returns the tilted pose at the same place. |
 | `static Pose Blend(in Pose from, in Pose to, float amount)` | Finds a pose between two others. `from` — The pose at 0. `to` — The pose at 1. `amount` — How far it is on the way, from 0 to 1. Returns the pose between them. It turns the shorter way. |
+
+*Not compiled.*
 
 ```csharp
 Pose pose = new(Vector3.Zero, Quaternion.Identity, 1f);
@@ -286,7 +307,7 @@ A thing that goes to a goal softly, with its place, its turn and its size togeth
 | `SmoothedPose(in Pose start, float secondsBehind, int stepsPerSecond)` | Makes a thing that stands still. `start` — Where the thing is at first. `secondsBehind` — How far it stays behind a goal that moves evenly, in seconds. With 0 it is always at the goal. A goal that stands still is almost reached after about three times as long. `stepsPerSecond` — How many steps make one second, as in the `game.json` of the game. `ArgumentOutOfRangeException` — Thrown when the time is below 0, or when there is not even one step. `ArgumentException` — Thrown when the start is not a complete pose, such as one without a rotation. |
 | `float SecondsBehind { get; set; }` | Gets or sets how far the thing stays behind a goal that moves evenly, in seconds. It can change on the way, such as for a thing that is let go. The thing keeps its speed then. `ArgumentOutOfRangeException` — Thrown when the time is below 0. |
 | `Pose Value { get; }` | Gets where the thing is after the last step. |
-| `Vector3 Speed { get; }` | Gets how fast it moves, in units each second. |
+| `Vector3 Velocity { get; }` | Gets how fast it moves, in units each second. |
 | `bool IsWaiting { get; }` | Gets whether the thing still waits where it is, although it has a goal. |
 | `bool IsAtGoal { get; } = true` | Gets whether the thing is at the goal of the last step, or so close that nobody could see the rest of the way. |
 | `void Wait(float seconds)` | Lets the thing stay where it is for a while, such as until others have begun to move. `seconds` — How long. When `SecondsBehind` is 0, it does not wait. `ArgumentOutOfRangeException` — Thrown when the time is below 0. |
@@ -294,6 +315,8 @@ A thing that goes to a goal softly, with its place, its turn and its size togeth
 | `void JumpTo(in Pose pose)` | Puts the thing somewhere at once, where it stands still. `pose` — The new place. `ArgumentException` — Thrown when it is not a complete pose. |
 | `bool IsNear(in Pose goal, float distance)` | Says whether the thing is close to a place, such as to let something happen a little before it arrives. `goal` — The place. `distance` — How far away still counts, in units. The scale may be off by the same number, and the turn by a little less than 90 degrees at 0.3 and by 16 degrees at 0.01. True when place, turn and size are all that close. |
 | `Pose GetBetween(float blend)` | Finds where to draw the thing, for a picture between the last two steps. `blend` — How far the picture is between the two, from 0 to 1. It is `Frame.Blend`. Returns the pose at that moment. |
+
+*Not compiled.*
 
 ```csharp
 SmoothedPose motion = new(start, 0.2f, 60);
@@ -314,6 +337,8 @@ A rotation that goes to a goal softly, on the shorter way. It is for a turn what
 | `void StepTo(Quaternion goal)` | Goes one step nearer to a goal. `goal` — The goal, which can be another one in every step. `ArgumentException` — Thrown when the goal is not a rotation. |
 | `void JumpTo(Quaternion rotation)` | Turns the thing at once. It then stands still. `rotation` — How it is turned. `ArgumentException` — Thrown when it is not a rotation. |
 
+*Not compiled.*
+
 ```csharp
 SmoothedTurn turn = new(Quaternion.Identity, 0.2f, 60);
 turn.StepTo(Quaternion.CreateFromAxisAngle(Vector3.UnitY, 1f));
@@ -333,6 +358,8 @@ A number that goes to a goal softly: it speeds up, slows down, and never swings 
 | `float Speed { get; }` | Gets how fast the number changes, in units each second. It is 0 for a value that is always at its goal. |
 | `void StepTo(float goal)` | Goes one step nearer to a goal. `goal` — The goal, which can be another one in every step. `ArgumentException` — Thrown when the goal is not an ordinary number. |
 | `void JumpTo(float value)` | Puts the value somewhere at once, where it stands still. `value` — The new number. `ArgumentException` — Thrown when it is not an ordinary number. |
+
+*Not compiled.*
 
 ```csharp
 SmoothedValue position = new(0.2f, 60);
@@ -358,6 +385,8 @@ Construct with `BlendedValue(float secondsBehind, int stepsPerSecond)`.
 | `void JumpTo(float number)` | Puts the number somewhere at once, where it stands still. `number` — The new number. `ArgumentException` — Thrown when it is not an ordinary number. |
 | `void MoveTo(float goal, bool isAtOnce)` | Goes one step nearer to a goal, or is there at once. `goal` — The goal. `isAtOnce` — True to be there at once, such as after the game jumped to another place. `ArgumentException` — Thrown when the goal is not an ordinary number. |
 | `float Get(float blend)` | Gets the number for a picture between two steps. `blend` — How far the picture is from the step before to the last one, from 0 to 1. While drawing it is `frame.Blend`. Returns the number at that moment. |
+
+*Not compiled.*
 
 ```csharp
 float value = position.Get(frame.Blend);

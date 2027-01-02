@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -48,10 +48,10 @@ public sealed class HeroPicture : IDisposable
 
         this.look = look;
         this.stepsPerSecond = stepsPerSecond;
-        MapFigureAnimations animations = new(data, look.Figure.Animations, [Stand, Walk, Run, Hurt, Beaten, .. names]);
+        MapFigureAnimations animations = MapFigureAnimations.Load(data, look.Figure.Animations, [Stand, Walk, Run, Hurt, Beaten, .. names]);
         picture = new MapFigurePicture(animations, look.Figure, graphics);
         motion = new MapFigureMotion(animations, Stand, stepsPerSecond);
-        secondsOfMoves = names.ToDictionary(name => name, name => moves.GetMove(name).Sum(part => part.Seconds));
+        secondsOfMoves = names.ToDictionary(name => name, moves.GetSeconds);
     }
 
     /// <summary>Lets the hero stand, for a fight that begins again.</summary>
@@ -94,14 +94,13 @@ public sealed class HeroPicture : IDisposable
     {
         ArgumentNullException.ThrowIfNull(hero);
 
-        bool isPale = hero.IsSafeAfterHit && !hero.IsBeaten && hero.SecondsSinceHit % (2f * look.SecondsOfBlink) >= look.SecondsOfBlink;
         picture.Draw(
             frame,
             motion,
             ground,
             blend,
             isWhite: hero.SecondsSinceHit < look.SecondsOfWhite,
-            opacity: isPale ? look.OpacityOfBlink : 1f);
+            opacity: HeroBlink.IsPale(hero, look.SecondsOfBlink) ? look.OpacityOfBlink : 1f);
     }
 
     /// <summary>Frees the pictures.</summary>

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 namespace Shvlchck.Finds;
 
@@ -18,7 +18,7 @@ public static class FindsCheck
     /// <param name="world">The maps, the start, and the ways in which facts are set.</param>
     /// <returns>What was reached, and what is wrong.</returns>
     /// <exception cref="ArgumentException">Thrown when the world names an area that it does not have, or has two areas of one name.</exception>
-    public static FindsCheckResult Walk(FindsRules rules, FindsWorld world)
+    public static FindsCheckResult Walk(FindsFile rules, FindsWorld world)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(world);
@@ -73,29 +73,29 @@ public static class FindsCheck
         }
     }
 
-    private static IEnumerable<string> FindUnsourcedThings(FindsRules rules, WalkPlan plan)
+    private static IEnumerable<string> FindUnsourcedThings(FindsFile rules, WalkPlan plan)
     {
         return rules.Things.Keys
             .Where(thing => !IsGiven(rules, thing))
             .Select(thing => rules.Describe("things", thing, $"No chest holds '{thing}', and nobody gives it. Add it to a chest or to 'gifts'."));
     }
 
-    private static bool IsGiven(FindsRules rules, string thing)
+    private static bool IsGiven(FindsFile rules, string thing)
     {
         return rules.Gifts.Values.Contains(thing) || rules.Chests.Values.Any(chest => chest.Holds?.ContainsKey(thing) == true);
     }
 
-    private static IEnumerable<string> FindUnneededThings(FindsRules rules, WalkPlan plan, FindsWorld world)
+    private static IEnumerable<string> FindUnneededThings(FindsFile rules, WalkPlan plan, FindsWorld world)
     {
         HashSet<string> asked = [.. plan.Deeds.SelectMany(deed => deed.NeedsFacts), .. world.Goals];
 
         return rules.Things.Keys
-            .Where(thing => !asked.Contains(FindsRules.GetFoundFact(thing)) && !rules.Takes.Values.Contains(thing)
+            .Where(thing => !asked.Contains(FindsFile.GetFoundFact(thing)) && !rules.Takes.Values.Contains(thing)
                 && !rules.Chests.Values.Any(chest => chest.NeedsThing == thing) && !rules.Doors.Values.Any(door => door.NeedsThing == thing))
             .Select(thing => rules.Describe("things", thing, $"Nothing needs '{thing}'. That is fine when the game uses it in code."));
     }
 
-    private static IEnumerable<string> FindUnopened(FindsRules rules, WalkPlan plan, WalkState state, bool[][,] reached)
+    private static IEnumerable<string> FindUnopened(FindsFile rules, WalkPlan plan, WalkState state, bool[][,] reached)
     {
         for (int index = 0; index < plan.Deeds.Count; index++)
         {
@@ -109,7 +109,7 @@ public static class FindsCheck
         }
     }
 
-    private static string DescribeUnopened(FindsRules rules, Deed deed, WalkState state, bool[][,] reached)
+    private static string DescribeUnopened(FindsFile rules, Deed deed, WalkState state, bool[][,] reached)
     {
         string what = $"The {(deed.IsDoor ? "door" : "chest")} '{deed.Name}' never opens";
 

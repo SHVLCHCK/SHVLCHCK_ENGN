@@ -3,6 +3,7 @@
 Before the formats of `moves.json` and `enemies.json` were fixed, these enemies and weapons were written down in them. The first ones are from our own games. The others stand for well-known kinds of games. They are nobody's exact numbers.
 
 - **`ready/`** can be read today. A test loads every file.
+- **`deep-sett-badger.json`** has the numbers of the badger from the game itself, which left this repository. A test compares the badger of the trial with them.
 
 The raiders of Turned Earth, who take turns, were here too. They are [on trial with the battles](../../Shvlchck.Battles.Tests/Trials/README.md) now.
 

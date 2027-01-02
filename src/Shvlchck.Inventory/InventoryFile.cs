@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Inventory;
@@ -13,8 +13,11 @@ public sealed record InventoryFile
 {
     /// <summary>Gets the format. Read the file with <see cref="Load"/>, which finds more mistakes.</summary>
     public static DataFormat<InventoryFile> Format { get; } = new(
-        "inventory", version: 1, "The things of a game, and the grids of squares in which they can be, such as a bag and a chest.",
-        InventoryJson.Default.InventoryFile);
+        "inventory", version: 2, "The things of a game, and the grids of squares in which they can be, such as a bag and a chest.",
+        InventoryJson.Default.InventoryFile)
+    {
+        AdviceForOlder = "Since version 2, the 'sentence' of a thing is called 'about'. Change the name everywhere, and then write 2 here.",
+    };
 
     /// <summary>Gets all things, by name.</summary>
     [DataValue("Every thing, by a name of your own, such as 'red-hat'. Sorting a grid puts them into the order of this list. Saved games remember the names.")]
@@ -63,7 +66,7 @@ public sealed record InventoryFile
     }
 
     /// <summary>Makes the grids, with what is in them at the beginning.</summary>
-    /// <param name="isEmpty">Whether to leave them empty, such as before <see cref="ThingGrids.Load"/>.</param>
+    /// <param name="isEmpty">Whether to leave them empty, such as before <see cref="ThingGrids.Restore"/>.</param>
     /// <returns>The grids.</returns>
     public ThingGrids CreateGrids(bool isEmpty = false)
     {
@@ -96,7 +99,7 @@ public sealed record InventoryThing
 
     /// <summary>Gets a sentence about it, or null.</summary>
     [DataValue("A sentence about it. Leave it out when the name says it all.")]
-    public string? Sentence { get; init; }
+    public string? About { get; init; }
 
     /// <summary>Gets what it is, which squares can ask for.</summary>
     [DataValue("What it is, such as 'hat' or 'food'. Squares can accept only some kinds.")]
@@ -130,11 +133,11 @@ public sealed record InventoryGrid
     [DataValue("What is in it at the beginning, with how many of each. Leave it out for nothing.", Minimum = 1, Maximum = 9999)]
     public IReadOnlyDictionary<string, int>? Begins { get; init; }
 
-    internal GridRule CreateRule()
+    internal ThingGridRule CreateRule()
     {
         return Places is null
-            ? GridRule.CreateOpen(Name, Squares ?? 0)
-            : new GridRule(Name, [.. Places.Select(place => new SquareRule(place.Accepts, place.IsNeeded == true, place.Word))]);
+            ? ThingGridRule.CreateOpen(Name, Squares ?? 0)
+            : new ThingGridRule(Name, [.. Places.Select(place => new SquareRule(place.Accepts, place.IsNeeded == true, place.Word))]);
     }
 }
 

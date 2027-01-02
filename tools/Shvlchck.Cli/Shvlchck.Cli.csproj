@@ -10,10 +10,14 @@
     <!-- Which files the engine's intro has. -->
     <Compile Include="../../src/Shvlchck.Engine/Intro/IntroVideoFile.cs" Link="Export/IntroVideoFile.cs" />
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
+    <!-- Its tests compare what the button of the editor does with what the commands do. -->
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Places.Tests" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Composing/Shvlchck.Composing.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
@@ -31,6 +35,12 @@
     <Compile Include="../../src/Shvlchck.Graphics/GraphicsErrorCodes.cs" Link="Data/Png/GraphicsErrorCodes.cs" />
     <!-- The check and effects commands read effects with the engine's own code too. The Effects library needs Graphics. -->
     <Compile Include="../../src/Shvlchck.Effects/Files/*.cs" LinkBase="Effects/Files" />
+    <!-- The pictures command reads the cards and the pieces of the library. The library itself needs Graphics, because it also draws. -->
+    <Compile Include="../../src/Shvlchck.Graphics/Pieces/*.cs" LinkBase="Pictures/Pieces" />
+    <Compile Include="../Shvlchck.PictureLibrary/Picture*.cs" LinkBase="Pictures/Library" />
+    <Compile Include="../Shvlchck.PictureLibrary/LibraryPictures.cs" LinkBase="Pictures/Library" />
+    <!-- The placeholders and swap commands use the same code as the button in IMGEDTR. -->
+    <Compile Include="../Shvlchck.PictureLibrary/StandIns/*.cs" LinkBase="StandIns/Shared" />
     <!-- The check command looks at the pages for settings and for the manual with the engine's own code. The Menus library needs Graphics. -->
     <Compile Include="../../src/Shvlchck.Menus/ControlsFile.cs" Link="Data/Settings/ControlsFile.cs" />
     <Compile Include="../../src/Shvlchck.Menus/ManualScreen.cs" Link="Data/Settings/ManualScreen.cs" />
@@ -41,7 +51,6 @@
     <Compile Include="../../src/Shvlchck.Menus/ScreenTextFile.cs" Link="Data/Settings/ScreenTextFile.cs" />
     <Compile Include="../../src/Shvlchck.Menus/SettingsScreen*.cs" LinkBase="Data/Settings" />
     <Compile Include="../../src/Shvlchck.Menus/SettingsValues.cs" Link="Data/Settings/SettingsValues.cs" />
-    <Compile Include="../../src/Shvlchck.Menus/VoicesSetting.cs" Link="Data/Settings/VoicesSetting.cs" />
     <!-- The sounds command writes a sound of an effect as a game would make it. -->
     <Compile Include="../../src/Shvlchck.SoundMaking/Making/*.cs" LinkBase="Sounds/Making" />
     <!-- The figures command writes the file of a figure with the engine's own code. The JointedFigures library needs Graphics. -->

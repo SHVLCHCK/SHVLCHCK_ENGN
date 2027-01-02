@@ -1,23 +1,23 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Inventory;
 
 /// <summary>
 /// Grids of squares with things in them, and everything that can be done with these. It knows no pictures, and not what a thing does. A move happens
 /// completely or not at all, and nothing is ever lost or doubled.
 /// </summary>
-/// <remarks>Only <see cref="List"/>, <see cref="Load"/> and <see cref="Sort"/> make garbage, so things can be picked up while playing.</remarks>
+/// <remarks>Only <see cref="List"/>, <see cref="Restore"/> and <see cref="Sort"/> make garbage, so things can be picked up while playing.</remarks>
 public sealed class ThingGrids
 {
     private readonly IReadOnlyDictionary<string, ThingRule> things;
-    private readonly GridRule[] grids;
+    private readonly ThingGridRule[] grids;
     private readonly ThingStack[][] squares;
 
     /// <summary>Makes empty grids.</summary>
     /// <param name="things">All things that there are, by their names.</param>
     /// <param name="grids">The grids. Each needs a name of its own.</param>
     /// <exception cref="ArgumentException">Thrown when two grids have the same name.</exception>
-    public ThingGrids(IReadOnlyDictionary<string, ThingRule> things, IReadOnlyList<GridRule> grids)
+    public ThingGrids(IReadOnlyDictionary<string, ThingRule> things, IReadOnlyList<ThingGridRule> grids)
     {
         ArgumentNullException.ThrowIfNull(things);
         ArgumentNullException.ThrowIfNull(grids);
@@ -33,7 +33,7 @@ public sealed class ThingGrids
     }
 
     /// <summary>Gets the grids, in the order of their numbers.</summary>
-    public IReadOnlyList<GridRule> Grids => grids;
+    public IReadOnlyList<ThingGridRule> Grids => grids;
 
     /// <summary>Gets a number that goes up with every change, so that others notice when to look again.</summary>
     public int ChangeCount { get; private set; }
@@ -407,7 +407,7 @@ public sealed class ThingGrids
     /// </summary>
     /// <param name="list">What <see cref="List"/> gave.</param>
     /// <returns>What does not exist any more, or found no place. It is in no grid now, so decide what happens to it, or it is lost.</returns>
-    public IReadOnlyList<PlacedThing> Load(IEnumerable<PlacedThing> list)
+    public IReadOnlyList<PlacedThing> Restore(IEnumerable<PlacedThing> list)
     {
         ArgumentNullException.ThrowIfNull(list);
 

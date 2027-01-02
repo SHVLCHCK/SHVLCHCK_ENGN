@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -29,7 +29,7 @@ public sealed class StandingPictureTests
 
     private static Image DrawSquare(float degreesDown)
     {
-        using GameData data = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/prototypes/Starter/src/data"));
+        using GameData data = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/Starter/src/data"));
         using HeadlessGame<SquareOnGroundGame> game = HeadlessGame.Start(
             _ => new SquareOnGroundGame(degreesDown), canTakeScreenshots: true, screenSize: new ScreenSize(400, 400), data: data);
         game.Play("wait 1 step");
@@ -71,9 +71,7 @@ public sealed class StandingPictureTests
 
         protected override void Load(GameDevices devices)
         {
-            Image pixel = new(1, 1);
-            pixel.SetPixel(0, 0, Color.White);
-            white = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+            white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
         }
 
         protected override void Update(StepTime time, InputState input)

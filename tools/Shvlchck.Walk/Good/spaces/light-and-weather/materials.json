@@ -1,0 +1,116 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/materials",
+      "selectedPlace": "light-and-weather/materials",
+      "selectedState": "built",
+      "topText": "Gold, dry",
+      "chosen": "0",
+      "material": "Gold",
+      "wetness": "0",
+      "areBalls": "false",
+      "shownPlace": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left stick left",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/materials",
+      "selectedPlace": "light-and-weather/materials",
+      "selectedState": "built",
+      "topText": "Gold, dry",
+      "chosen": "0",
+      "material": "Gold",
+      "wetness": "0",
+      "areBalls": "false",
+      "shownPlace": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Left stick right",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/materials",
+      "selectedPlace": "light-and-weather/materials",
+      "selectedState": "built",
+      "topText": "Brushed metal, dry",
+      "chosen": "1",
+      "material": "Brushed metal",
+      "wetness": "0",
+      "areBalls": "false",
+      "shownPlace": "2.43",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "A button",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/materials",
+      "selectedPlace": "light-and-weather/materials",
+      "selectedState": "built",
+      "topText": "Brushed metal, dry",
+      "chosen": "1",
+      "material": "Brushed metal",
+      "wetness": "0",
+      "areBalls": "true",
+      "shownPlace": "2.76",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "Y button",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/materials",
+      "selectedPlace": "light-and-weather/materials",
+      "selectedState": "built",
+      "topText": "Brushed metal, wet",
+      "chosen": "1",
+      "material": "Brushed metal",
+      "wetness": "1",
+      "areBalls": "true",
+      "shownPlace": "2.79",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "Start button",
+    "state": {
+      "screen": "paused",
+      "space": "light-and-weather/materials",
+      "selectedPlace": "light-and-weather/materials",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Brushed metal, wet",
+      "chosen": "1",
+      "material": "Brushed metal",
+      "wetness": "1",
+      "areBalls": "true",
+      "shownPlace": "2.8",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Back button",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "light-and-weather/materials",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

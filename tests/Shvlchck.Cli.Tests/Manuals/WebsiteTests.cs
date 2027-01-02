@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Diagnostics;
 using System.Net;
@@ -72,6 +72,7 @@ public sealed partial class WebsiteTests
 
         Assert.True(mistakes.Count == 0, string.Join('\n', mistakes));
         Assert.Contains("editors/SFXEDTR/docs/html/README.html", visited);
+        Assert.Contains("editors/IMGEDTR/docs/html/README.html", visited);
         Assert.Contains("editors/Shelf/docs/html/README.html", visited);
     }
 

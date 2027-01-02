@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -146,6 +146,33 @@ public sealed partial class DataFormatTests
         AssertSurvivesSchema(format);
         Assert.Throws<InvalidOperationException>(() => CreateGrowing(_ => 1).Write(new Brick { Color = "red", Hits = 1 }));
         Assert.Throws<ArgumentOutOfRangeException>(() => new DataFormat<Brick>("a", 2, "A.", LevelJson.Default.Brick) { OldestVersion = 3 });
+    }
+
+    [Fact]
+    public void AnOlderFileGetsTheAdviceOfItsFormat()
+    {
+        byte[] older = Encoding.UTF8.GetBytes("""{ "formatVersion": 1, "color": "red", "hits": 1 }""");
+        DataFormat<Brick> without = new("brick", 2, "A brick.", LevelJson.Default.Brick);
+        DataFormat<Brick> with = new("brick", 2, "A brick.", LevelJson.Default.Brick) { AdviceForOlder = "Since version 2, 'paint' is called 'color'." };
+
+        Assert.Contains("It must be 2. The file was made for an older version", Assert.Throws<ShvlchckException>(() => without.Read(older, "brick.json", null, "SHV3001")).Message);
+        Assert.EndsWith("It must be 2. Since version 2, 'paint' is called 'color'.", Assert.Throws<ShvlchckException>(() => with.Read(older, "brick.json", null, "SHV3001")).Message);
+    }
+
+    /// <summary>The check command knows only the schema.</summary>
+    [Fact]
+    public void TheSchemaHasTheAdviceForOlderFilesToo()
+    {
+        const string Advice = "Since version 2, 'paint' is called 'color'.";
+        byte[] older = Encoding.UTF8.GetBytes("""{ "formatVersion": 1, "color": "red", "hits": 1 }""");
+        DataFormat<Brick> format = new("brick", 2, "A brick.", LevelJson.Default.Brick) { AdviceForOlder = Advice };
+        DataFileShape shape = SchemaReader.Read(Encoding.UTF8.GetBytes(format.CreateSchema()));
+
+        DataProblem problem = Assert.Single(DataFileChecker.Check(older, "brick.json", shape, otherFiles: null));
+
+        Assert.EndsWith(Advice, problem.Message);
+        AssertSurvivesSchema(format);
+        Assert.DoesNotContain("$comment", new DataFormat<Brick>("brick", 2, "A brick.", LevelJson.Default.Brick).CreateSchema());
     }
 
     private static DataFormat<Brick> CreateGrowing(Func<Brick, int> chooseVersion)

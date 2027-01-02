@@ -1,16 +1,16 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 namespace Shvlchck.Finds;
 
 /// <summary>How far a walk through a game has come: the facts, what is carried, and what was done.</summary>
 internal sealed class WalkState
 {
-    private readonly FindsRules rules;
+    private readonly FindsFile rules;
 
     /// <summary>Whether keys are never used up and nothing is taken, which gives everything that a player could ever get to.</summary>
     private readonly bool keepsAll;
 
-    public WalkState(FindsRules rules, int deeds, bool keepsAll)
+    public WalkState(FindsFile rules, int deeds, bool keepsAll)
     {
         this.rules = rules;
         this.keepsAll = keepsAll;
@@ -90,6 +90,6 @@ internal sealed class WalkState
     private void Give(string thing, int count)
     {
         Counts[thing] = rules.Things[thing].CanBeSeveral == true ? Count(thing) + count : 1;
-        AddFact(FindsRules.GetFoundFact(thing));
+        AddFact(FindsFile.GetFoundFact(thing));
     }
 }

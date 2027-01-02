@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/battle.schema.json",
+  "formatVersion": 1,
+  "aim": { "kind": "driveOff", "lastRound": 10 },
+  "legend": {
+    ".": {},
+    "#": { "isClosed": true, "stopsThrows": true },
+    "S": { "fighter": "blue-sword" },
+    "B": { "fighter": "blue-bow" },
+    "r": { "fighter": "red-block", "side": "enemies" },
+    "b": { "fighter": "red-bow", "side": "enemies" }
+  },
+  "rows": [
+    "##############",
+    "#............#",
+    "#..........r.#",
+    "#.B...##.....#",
+    "#.....##...b.#",
+    "#.S..........#",
+    "#.......#..r.#",
+    "#............#",
+    "##############"
+  ]
+}

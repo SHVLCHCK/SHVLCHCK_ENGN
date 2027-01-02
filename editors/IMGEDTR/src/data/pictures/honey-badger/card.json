@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Honey badger",
+  "about": "The giant honey badger of Deep Sett, with all movements of a boss. From 16 sides.",
+  "kind": "animal",
+  "themes": ["burrow", "fight"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 168, "height": 232 },
+  "game": "DeepSett",
+  "isReserved": true,
+  "recipe": "figure",
+  "shows": "stand-down"
+}

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -16,12 +16,12 @@ public sealed class TrialsTests
 {
     private static readonly string Repository = SavedSchema.FindRepository();
     private static readonly string Trials = Path.Combine(Repository, "tests", "Shvlchck.Quests.Tests", "Trials");
-    private static readonly string DeepSett = Path.Combine(Repository, "games", "prototypes", "DeepSett", "src", "data");
+    private static readonly string DeepSett = Path.Combine(Trials, "deep-sett");
 
     [Fact]
     public void DeepSettCanBeFinished()
     {
-        (FindsCheckResult result, QuestRules quests) = CheckDeepSett(Path.Combine(Trials, "deep-sett"));
+        (FindsCheckResult result, QuestsFile quests) = CheckDeepSett(DeepSett);
 
         Assert.Empty(result.Mistakes);
         Assert.Empty(quests.FindMistakes(result.Facts));
@@ -39,12 +39,12 @@ public sealed class TrialsTests
     public void DeepSettWithAKeyOrACombTakenOutNamesThePlace(string group, string entry, string thing)
     {
         using TemporaryFolder folder = new();
-        JsonNode finds = JsonNode.Parse(File.ReadAllText(Path.Combine(Trials, "deep-sett", "finds.json")))!;
+        JsonNode finds = JsonNode.Parse(File.ReadAllText(Path.Combine(DeepSett, "finds.json")))!;
         Assert.True(finds[group]!.AsObject().Remove(entry));
         File.WriteAllText(folder.PathTo("finds.json"), finds.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-        File.Copy(Path.Combine(Trials, "deep-sett", "quests.json"), folder.PathTo("quests.json"));
+        File.Copy(Path.Combine(DeepSett, "quests.json"), folder.PathTo("quests.json"));
 
-        (FindsCheckResult result, QuestRules quests) = CheckDeepSett(folder.FullPath);
+        (FindsCheckResult result, QuestsFile quests) = CheckDeepSett(folder.FullPath);
         string[] mistakes = [.. result.Mistakes, .. quests.FindMistakes(result.Facts)];
 
         Assert.Contains(mistakes, mistake => mistake.Contains($"'{thing}'", StringComparison.Ordinal));
@@ -57,10 +57,10 @@ public sealed class TrialsTests
     public void AHoneyCakeChestTakenOutIsNoMistakeBecauseNothingNeedsCakes(string chest)
     {
         using TemporaryFolder folder = new();
-        JsonNode finds = JsonNode.Parse(File.ReadAllText(Path.Combine(Trials, "deep-sett", "finds.json")))!;
+        JsonNode finds = JsonNode.Parse(File.ReadAllText(Path.Combine(DeepSett, "finds.json")))!;
         Assert.True(finds["chests"]!.AsObject().Remove(chest));
         File.WriteAllText(folder.PathTo("finds.json"), finds.ToJsonString());
-        File.Copy(Path.Combine(Trials, "deep-sett", "quests.json"), folder.PathTo("quests.json"));
+        File.Copy(Path.Combine(DeepSett, "quests.json"), folder.PathTo("quests.json"));
 
         Assert.Empty(CheckDeepSett(folder.FullPath).Result.Mistakes);
     }
@@ -68,7 +68,7 @@ public sealed class TrialsTests
     [Fact]
     public void TheChoiceCanBeFinishedEitherWayAndCanFail()
     {
-        QuestRules quests = QuestRules.Load(GameData.OpenFolder(Path.Combine(Trials, "choice")), "quests.json");
+        QuestsFile quests = QuestsFile.Load(GameData.OpenFolder(Path.Combine(Trials, "choice")), "quests.json");
 
         foreach (string way in (string[])["mended-the-bridge", "found-the-ford"])
         {
@@ -129,7 +129,7 @@ public sealed class TrialsTests
             "###########");
 
         return FindsCheck.Walk(
-            FindsRules.Load(GameData.OpenFolder(folder.FullPath), "finds.json"),
+            FindsFile.Load(GameData.OpenFolder(folder.FullPath), "finds.json"),
             new FindsWorld([new WalkArea("dungeon.json", map)], new MarkInArea("dungeon.json", "start"))
             {
                 Goals = ["found-the-crown"],
@@ -137,11 +137,11 @@ public sealed class TrialsTests
     }
 
     /// <summary>Walks through Deep Sett's areas and conversations with the finds and quests of a folder.</summary>
-    private static (FindsCheckResult Result, QuestRules Quests) CheckDeepSett(string folder)
+    private static (FindsCheckResult Result, QuestsFile Quests) CheckDeepSett(string folder)
     {
         GameData trial = GameData.OpenFolder(folder);
-        FindsRules finds = FindsRules.Load(trial, "finds.json");
-        QuestRules quests = QuestRules.Load(trial, "quests.json");
+        FindsFile finds = FindsFile.Load(trial, "finds.json");
+        QuestsFile quests = QuestsFile.Load(trial, "quests.json");
         GameData game = GameData.OpenFolder(DeepSett);
         List<WalkArea> areas = [];
         List<FactSource> sources = [.. quests.ListFactRules().Select(rule => new FactSource(rule))];
@@ -175,7 +175,7 @@ public sealed class TrialsTests
         FindsCheckResult result = FindsCheck.Walk(finds, new FindsWorld(areas, new MarkInArea("areas/village.json", "start"))
         {
             Sources = sources,
-            Goals = [.. quests.Quests.Select(quest => QuestRules.GetFinishedFact(quest.Id))],
+            Goals = [.. quests.Quests.Select(quest => QuestsFile.GetFinishedFact(quest.Id))],
         });
 
         return (result, quests);

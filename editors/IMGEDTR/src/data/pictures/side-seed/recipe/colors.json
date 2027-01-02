@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/from-the-side/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": 0.35, "y": 0.72, "z": 0.6, "lightAbove": 0.86, "darkBelow": 0.38 },
+  "materials": {
+    "seed": { "line": "#4a2a10", "dark": "#a8621f", "middle": "#e39a3a", "light": "#ffd98a" },
+    "leaf": { "line": "#1f3f2a", "dark": "#33683a", "middle": "#5fa04a", "light": "#a4d468" }
+  }
+}

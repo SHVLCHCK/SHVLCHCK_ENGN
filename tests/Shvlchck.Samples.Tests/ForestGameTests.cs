@@ -1,5 +1,5 @@
-// 261228_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
@@ -25,9 +25,9 @@ public sealed class ForestGameTests
     {
         SavedPicture.Draw(() =>
         {
-            using GameData data = OpenSpritesData();
+            using GuideGameData folder = new("forest-game");
             using HeadlessGame<LevelGame> game = HeadlessGame.Start(
-                start => new LevelGame(start), canTakeScreenshots: true, data: data);
+                start => new LevelGame(start), canTakeScreenshots: true, data: folder.Data);
             LevelBackground background = game.Game.Background!;
 
             background.Show("art/sprites.png");
@@ -43,18 +43,12 @@ public sealed class ForestGameTests
 
     private static Image DrawClearing(CameraView view)
     {
-        using GameData data = OpenSpritesData();
+        using GuideGameData folder = new("forest-game");
         using HeadlessGame<ForestGame> game = HeadlessGame.Start(
-            start => new ForestGame(start), canTakeScreenshots: true, screenSize: new ScreenSize(960, 540), data: data);
+            start => new ForestGame(start), canTakeScreenshots: true, screenSize: new ScreenSize(960, 540), data: folder.Data);
         game.Game.Camera.View = view;
         game.Play("wait 10 steps");
         return game.TakeScreenshot();
-    }
-
-    /// <summary>The Starter game has no picture of a tree, so this uses the pictures of MixedScene.</summary>
-    private static GameData OpenSpritesData()
-    {
-        return GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/prototypes/MixedScene/src/data"));
     }
 
     /// <summary>Shows one texture, which may have been freed.</summary>

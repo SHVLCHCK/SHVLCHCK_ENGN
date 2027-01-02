@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon shed",
+  "about": "A wooden shed with a slanted roof of old boards, one of them patched, and a pile of firewood beside it.",
+  "kind": "house",
+  "themes": ["farm", "village", "forest"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 332, "height": 270 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

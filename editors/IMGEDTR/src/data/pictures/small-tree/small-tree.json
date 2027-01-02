@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/small-tree/small-tree.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 64, "height": 86, "below": 8, "tilesWide": 1, "tilesDeep": 1, "isFlat": false }
+  }
+}

@@ -1,5 +1,5 @@
-// 261229_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -42,15 +42,15 @@ public sealed class EffectChange
 
     /// <summary>Reads a change from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/burning-picture.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/burning-picture.json</c>.</param>
     /// <returns>The change. It can be started as often as needed.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no change of scenes.
     /// </exception>
-    public static EffectChange Read(GameData data, string name)
+    public static EffectChange Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Change is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectChange(file);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
+        return file.Change is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectChange(file);
     }
 
     /// <summary>Starts it. Call it before the game changes to its next scene.</summary>
@@ -60,13 +60,13 @@ public sealed class EffectChange
     /// <param name="point">
     /// Where a circle, a slash or shattering begins, from (0, 0) for the top left corner of the picture to (1, 1), or null for the middle.
     /// </param>
-    /// <param name="chance">A number from 0 to 1 that makes this change different from others.</param>
+    /// <param name="seed">A number from 0 to 1 that makes this change different from others.</param>
     /// <exception cref="ArgumentException">
     /// Thrown when one of the numbers is not possible.
     /// </exception>
-    public void Start(PictureChanger changer, ScreenSize size, Action<Frame> drawWhatIsSeenNow, Vector2? point = null, float chance = 0f)
+    public void Start(PictureChanger changer, ScreenSize size, Action<Frame> drawWhatIsSeenNow, Vector2? point = null, float seed = 0f)
     {
         ArgumentNullException.ThrowIfNull(changer);
-        changer.Start(Look with { Point = point ?? Look.Point, Chance = chance }, Seconds, size, drawWhatIsSeenNow);
+        changer.Start(Look with { Point = point ?? Look.Point, Seed = seed }, Seconds, size, drawWhatIsSeenNow);
     }
 }

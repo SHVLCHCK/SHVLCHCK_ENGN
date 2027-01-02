@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -15,6 +15,21 @@ public sealed class SdlGpuLayoutTests
     {
         Assert.Equal(16, Unsafe.SizeOf<SdlFColor>());
         Assert.Equal(64, Unsafe.SizeOf<SdlGpuColorTargetInfo>());
+        Assert.Equal(32, Unsafe.SizeOf<SdlGpuBlitRegion>());
+        Assert.Equal(96, Unsafe.SizeOf<SdlGpuBlitInfo>());
+    }
+
+    [Theory]
+    [InlineData(nameof(SdlGpuBlitInfo.Source), 0)]
+    [InlineData(nameof(SdlGpuBlitInfo.Destination), 32)]
+    [InlineData(nameof(SdlGpuBlitInfo.LoadOperation), 64)]
+    [InlineData(nameof(SdlGpuBlitInfo.ClearColor), 68)]
+    [InlineData(nameof(SdlGpuBlitInfo.FlipMode), 84)]
+    [InlineData(nameof(SdlGpuBlitInfo.Filter), 88)]
+    [InlineData(nameof(SdlGpuBlitInfo.Cycle), 92)]
+    public void CopyFieldsAreWhereSdlPutsThem(string fieldName, int expectedOffset)
+    {
+        Assert.Equal(expectedOffset, (int)Marshal.OffsetOf<SdlGpuBlitInfo>(fieldName));
     }
 
     [Theory]

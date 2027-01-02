@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Globalization;
 using System.Numerics;
 using Shvlchck.Core;
@@ -10,7 +10,7 @@ using Shvlchck.Menus;
 namespace Shvlchck.InventoryViews;
 
 /// <summary>Draws an <see cref="InventoryPage"/>: its grids, what the game says about a thing, and the buttons.</summary>
-public sealed class InventoryPainter : IDisposable
+public sealed class InventoryPainter
 {
     private const float EdgeWidth = 2f;
     private const float ChosenWidth = 4f;
@@ -54,9 +54,7 @@ public sealed class InventoryPainter : IDisposable
         this.look = look;
         this.font = font;
         this.pictures = pictures.ToDictionary(picture => picture.Key, picture => new SpriteSheet(picture.Value, 1f), StringComparer.Ordinal);
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(graphics.CreateTexture(pixel), 1f);
+        white = new SpriteSheet(graphics.White, 1f);
     }
 
     /// <summary>Loads the pictures that an inventory file names.</summary>
@@ -79,12 +77,6 @@ public sealed class InventoryPainter : IDisposable
 
         return inventory.Things.ToDictionary(
             thing => thing.Key, thing => graphics.CreateTexture(Image.Load(data, thing.Value.Picture!), smallerCopies: SmallerCopies), StringComparer.Ordinal);
-    }
-
-    /// <summary>Lets go of what the painter made. The pictures of the things stay.</summary>
-    public void Dispose()
-    {
-        white.Texture.Dispose();
     }
 
     /// <summary>Draws the page over everything that was drawn before.</summary>
@@ -150,7 +142,7 @@ public sealed class InventoryPainter : IDisposable
     private void DrawGrid(in Drawing drawing, InventoryPage page, int grid)
     {
         InventoryLayout layout = drawing.Layout;
-        GridRule rule = page.Grids.Grids[grid];
+        ThingGridRule rule = page.Grids.Grids[grid];
         ReadOnlySpan<ThingStack> squares = page.Grids.GetSquares(grid);
         MenuBox around = layout.GetAround(rule);
         InventoryGridLook place = layout.Look.Grids[rule.Name];

@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../schemas/from-above/grounds.schema.json",
+  "formatVersion": 1,
+  "seed": 7,
+  "patterns": {
+    "forest-floor": {
+      "material": "forestFloor",
+      "darkSpots": 0.22,
+      "lightSpots": 0.1,
+      "spotSize": 32,
+      "stamps": [
+        { "material": "forestFloor", "count": 10, "rows": ["l...l..", ".l.l.l.", "..lLl.L", ".L.l.L."] },
+        { "material": "forestFloor", "count": 10, "rows": ["l.l", ".l."] },
+        { "material": "bark", "count": 4, "rows": ["..mL", "dm.."] }
+      ],
+      "seed": 707
+    },
+    "forest-path": {
+      "material": "trail",
+      "darkSpots": 0.2,
+      "lightSpots": 0.14,
+      "spotSize": 16,
+      "stamps": [{ "material": "trail", "count": 9, "rows": [".LL.", "LmmL", "dddd"] }, { "material": "bark", "count": 4, "rows": ["..mL", "dm.."] }],
+      "edge": { "inset": 2, "unevenness": 5, "roundness": 12, "rim": 1, "isRaised": false },
+      "seed": 807
+    },
+    "soft-ground": {
+      "material": "looseEarth",
+      "darkSpots": 0,
+      "lightSpots": 0,
+      "spotSize": 16,
+      "cells": { "material": "looseEarth", "width": 8, "height": 8, "visible": 0.94, "gap": 0.8, "gapTone": "dark", "roundness": 0.85 },
+      "stamps": [],
+      "edge": { "inset": 1, "unevenness": 3, "roundness": 12, "rim": 2, "isRaised": true },
+      "seed": 1007
+    },
+    "water": {
+      "material": "water",
+      "darkSpots": 0.3,
+      "lightSpots": 0,
+      "spotSize": 32,
+      "stamps": [],
+      "edge": { "inset": 0, "unevenness": 3, "roundness": 13, "rim": 1, "isRaised": false, "bank": { "material": "bank", "height": 7 } },
+      "shimmer": { "pictures": 8, "count": 26, "length": 12 },
+      "seed": 1407
+    },
+    "cliff-top": {
+      "material": "cliffTop",
+      "darkSpots": 0.25,
+      "lightSpots": 0.14,
+      "spotSize": 16,
+      "stamps": [{ "material": "cliffTop", "count": 24, "rows": ["l..l.", ".lLlL"] }],
+      "seed": 407
+    },
+    "cliff-front": {
+      "material": "cliffFront",
+      "darkSpots": 0.2,
+      "lightSpots": 0,
+      "spotSize": 16,
+      "cells": { "material": "cliffFront", "width": 16, "height": 16, "visible": 1, "gap": 1, "gapTone": "line", "roundness": 0.8 },
+      "stamps": [],
+      "seed": 307
+    }
+  },
+  "places": {
+    "forest": {
+      "ground": "forest-floor",
+      "marks": { "path": "forest-path", "soft-ground": "soft-ground", "water": "water" },
+      "wall": { "top": "cliff-top", "front": "cliff-front", "fringe": { "material": "cliffTop", "depth": 3, "strands": 9 }, "roundness": 11, "unevenness": 3 }
+    }
+  }
+}

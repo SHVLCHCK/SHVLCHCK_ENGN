@@ -1,0 +1,185 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 1.7,
+  "degreesFromAbove": 14,
+  "lines": { "color": "#1a0f14", "outside": 3.2, "inside": 1.8, "depthForLine": 6 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.9, "darkBelow": 0.4 },
+  "height": 146,
+  "build": {
+    "joints": {
+      "right-foot": { "at": [8, 0, 17], "group": "legs" },
+      "left-foot": { "at": [8, 0, -17], "group": "legs" },
+      "body": { "at": [0, 8, 0], "group": "legs" },
+      "head": { "at": [6, 96, 0], "on": "body", "group": "upper" },
+      "right-hand": { "at": [30, 48, 60], "on": "body", "group": "upper" },
+      "left-hand": { "at": [30, 48, -60], "on": "body", "group": "upper" },
+      "key-ring": {
+        "at": [42, 38, -60],
+        "on": "left-hand",
+        "group": "upper",
+        "swings": { "end": [43, 20, -60], "swingsPerSecond": 1.5, "calm": 0.12, "mostDegrees": 80 }
+      },
+      "keys": {
+        "at": [43, 24, -60],
+        "on": "key-ring",
+        "group": "upper",
+        "swings": { "end": [43, 8, -60], "swingsPerSecond": 2.6, "calm": 0.15, "mostDegrees": 80 }
+      }
+    },
+    "limbs": {
+      "right-arm": { "on": "body", "points": [[4, 88, 40], [0, 64, 60], [30, 48, 60]], "to": "right-hand" },
+      "left-arm": { "on": "body", "points": [[4, 88, -40], [0, 64, -60], [30, 48, -60]], "to": "left-hand" }
+    },
+    "parts": [
+      { "picture": "foot", "on": "left-foot", "isMirrored": true, "nearer": -8 },
+      { "picture": "foot", "on": "right-foot", "nearer": -8 },
+      { "picture": "body", "on": "body" },
+      { "picture": "head", "on": "head", "nearer": 6 },
+      { "picture": "upper-arm", "limb": "left-arm", "bone": "upper", "isMirrored": true, "nearer": 6 },
+      { "picture": "upper-arm", "limb": "right-arm", "bone": "upper", "nearer": 6 },
+      { "picture": "forearm", "limb": "left-arm", "bone": "lower", "isMirrored": true, "nearer": 8 },
+      { "picture": "forearm", "limb": "right-arm", "bone": "lower", "nearer": 8 },
+      { "picture": "keys", "on": "keys", "nearer": 11 },
+      { "picture": "key-ring", "on": "key-ring", "nearer": 11 },
+      { "picture": "hand", "on": "left-hand", "isMirrored": true, "nearer": 12 },
+      { "picture": "hand", "on": "right-hand", "nearer": 12 },
+      { "picture": "chair", "on": "right-hand", "nearer": 10, "onlyWith": "loaded" }
+    ]
+  },
+  "pictures": {
+    "foot": { "parts": ["foot", "toe"], "around": [0, 45, 90, 135, 180], "above": [14] },
+    "body": { "parts": ["body", "belly", "button", "tail"], "around": [0, 45, 90, 135, 180], "above": [14] },
+    "key-ring": { "parts": ["ring"], "around": [0, 45, 90, 135, 180], "above": [14] },
+    "keys": { "parts": ["key", "key-hole", "key-bit", "small-key"], "around": [0, 45, 90, 135, 180], "above": [14] },
+    "head": {
+      "parts": ["head", "ear", "inner-ear", "muzzle", "snout", "tooth", "eye", "brow", "whisker"],
+      "around": [0, 45, 90, 135, 180],
+      "above": [14, 38],
+      "openAt": [[2, 82, 0, 44]]
+    },
+    "upper-arm": {
+      "parts": ["upper-arm"],
+      "around": [0, 45, 90, 135, 180],
+      "above": [-60, -20, 20, 60],
+      "isLitFromFront": true,
+      "openAt": [[4, 88, 40, 15], [0, 64, 60, 14]]
+    },
+    "forearm": { "parts": ["forearm"], "around": [0, 45, 90, 135, 180], "above": [-60, -20, 20, 60], "isLitFromFront": true, "openAt": [[0, 64, 60, 14]] },
+    "hand": { "parts": ["hand", "claw"], "around": [0, 45, 90, 135, 180], "above": [-50, 0, 50] },
+    "chair": { "parts": ["seat", "legs", "back"], "around": [0, 45, 90, 135, 180], "above": [14] }
+  },
+  "parts": {
+    "foot": { "color": "snout", "isOnBothSides": true, "balls": [{ "at": [14, 6.4, 17], "size": [20, 7, 13] }] },
+    "toe": {
+      "color": "claw",
+      "isOnBothSides": true,
+      "joinedWith": "toes",
+      "sticks": [
+        { "points": [[30, 5, 9], [40, 2.6, 7]], "thickness": [3.4, 1] },
+        { "points": [[33, 5, 17], [44, 2.6, 17]], "thickness": [3.6, 1] },
+        { "points": [[30, 5, 25], [40, 2.6, 27]], "thickness": [3.4, 1] }
+      ]
+    },
+    "body": { "color": "mole", "blend": 18, "balls": [{ "at": [0, 52, 0], "size": [47, 47, 56] }, { "at": [2, 90, 0], "size": [37, 34, 47] }] },
+    "belly": { "color": "belly", "balls": [{ "at": [17, 50, 0], "size": [35, 37, 40] }] },
+    "button": {
+      "color": "gold",
+      "joinedWith": "buttons",
+      "balls": [{ "at": [47.6, 70, 0], "size": [3, 5, 5] }, { "at": [52, 52, 0], "size": [3, 5, 5] }, { "at": [49, 34, 0], "size": [3, 5, 5] }]
+    },
+    "tail": { "color": "snout", "sticks": [{ "points": [[-42, 26, 0], [-54, 22, 0]], "thickness": [5, 2.4] }] },
+    "ring": {
+      "color": "gold",
+      "sticks": [
+        {
+          "points": [[42, 40, -60], [42, 37, -52], [43, 30, -50], [43, 23, -55], [43, 22, -60], [43, 23, -65], [43, 30, -70], [42, 37, -68], [42, 40, -60]],
+          "thickness": [2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4]
+        }
+      ]
+    },
+    "key": { "color": "gold", "sticks": [{ "points": [[44, 18, -57], [44, 0, -54]], "thickness": [2.8, 2.4] }] },
+    "key-hole": {
+      "color": "gold",
+      "balls": [{ "at": [44, 19, -57], "size": [2, 5.4, 5.4] }],
+      "marks": [{ "color": "gold", "tone": "dark", "at": [19, -57], "size": [2.2, 2.2] }]
+    },
+    "key-bit": { "color": "gold", "lighter": -0.2, "boxes": [{ "at": [44, 3, -49.6], "size": [1.6, 3.4, 4], "roundness": 0.8 }] },
+    "small-key": { "color": "metal", "sticks": [{ "points": [[43, 21, -63], [43, 7, -67]], "thickness": [3.2, 1.8] }] },
+    "head": { "color": "mole", "blend": 10, "balls": [{ "at": [5, 112, 0], "size": [33, 29, 42] }] },
+    "ear": { "color": "mole", "lighter": -0.2, "isOnBothSides": true, "balls": [{ "at": [-3, 133, 28], "size": [5, 10, 10.4] }] },
+    "inner-ear": { "color": "snout", "isOnBothSides": true, "joinedWith": "inner-ears", "balls": [{ "at": [0, 132.6, 28], "size": [3.4, 6.6, 7] }] },
+    "muzzle": { "color": "belly", "balls": [{ "at": [27, 98, 0], "size": [17, 14, 27] }] },
+    "snout": {
+      "color": "snout",
+      "balls": [{ "at": [41, 105, 0], "size": [10, 12, 18] }],
+      "marks": [{ "color": "mouth", "tone": "dark", "at": [105.6, 6.8], "size": [4.6, 3], "isOnBothSides": true }]
+    },
+    "tooth": { "color": "claw", "isOnBothSides": true, "boxes": [{ "at": [42, 88, 3.9], "size": [2.4, 5.6, 3.5], "roundness": 1.4 }] },
+    "eye": {
+      "color": "honey",
+      "lighter": 0.6,
+      "isOnBothSides": true,
+      "balls": [{ "at": [30, 119.6, 17], "size": [7.4, 8.4, 8.8] }],
+      "marks": [{ "color": "eye", "tone": "dark", "at": [118.4, 15.6], "size": [3.8, 3], "isOnBothSides": true }]
+    },
+    "brow": {
+      "color": "eye",
+      "lighter": -0.6,
+      "isOnBothSides": true,
+      "sticks": [{ "points": [[30, 133, 26], [37, 129.4, 17], [40, 123, 7]], "thickness": [2, 4.2, 3.4] }]
+    },
+    "whisker": {
+      "color": "streak",
+      "isOnBothSides": true,
+      "joinedWith": "muzzle",
+      "sticks": [
+        { "points": [[36, 101, 22], [36, 106, 42]], "thickness": [0.8, 0.5] },
+        { "points": [[36, 97, 23], [36, 98, 44]], "thickness": [0.8, 0.5] },
+        { "points": [[36, 93, 22], [36, 90, 41]], "thickness": [0.8, 0.5] }
+      ]
+    },
+    "upper-arm": { "color": "mole", "isOnBothSides": true, "sticks": [{ "points": [[4, 88, 40], [0, 64, 60]], "thickness": [15, 13.4] }] },
+    "forearm": { "color": "mole", "isOnBothSides": true, "sticks": [{ "points": [[0, 64, 60], [30, 48, 60]], "thickness": [13.4, 12] }] },
+    "hand": {
+      "color": "snout",
+      "isOnBothSides": true,
+      "blend": 3,
+      "balls": [
+        { "at": [38, 43, 60], "size": [15, 13, 18] },
+        { "at": [48, 38, 49], "size": [6, 5.6, 5.6] },
+        { "at": [51, 37.4, 60], "size": [6, 5.6, 5.8] },
+        { "at": [48, 38, 71], "size": [6, 5.6, 5.6] }
+      ]
+    },
+    "claw": {
+      "color": "claw",
+      "isOnBothSides": true,
+      "joinedWith": "claws",
+      "sticks": [
+        { "points": [[51, 36, 48], [66, 26, 45]], "thickness": [4.2, 0.9] },
+        { "points": [[54, 35, 60], [70, 24, 60]], "thickness": [4.4, 0.9] },
+        { "points": [[51, 36, 72], [66, 26, 75]], "thickness": [4.2, 0.9] }
+      ]
+    },
+    "seat": { "color": "wood", "boxes": [{ "at": [38, 74, 60], "size": [15, 2.8, 15], "roundness": 1.4 }] },
+    "legs": {
+      "color": "wood",
+      "lighter": -0.15,
+      "joinedWith": "legs",
+      "sticks": [
+        { "points": [[26, 73, 48], [25, 48, 47]], "thickness": [2.6, 2] },
+        { "points": [[50, 73, 48], [51, 48, 47]], "thickness": [2.6, 2] },
+        { "points": [[26, 73, 72], [25, 48, 73]], "thickness": [2.6, 2] },
+        { "points": [[50, 73, 72], [51, 48, 73]], "thickness": [2.6, 2] }
+      ]
+    },
+    "back": {
+      "color": "wood",
+      "lighter": 0.1,
+      "joinedWith": "back",
+      "sticks": [{ "points": [[25, 74, 48], [20, 110, 48]], "thickness": [2.6, 2.4] }, { "points": [[25, 74, 72], [20, 110, 72]], "thickness": [2.6, 2.4] }],
+      "boxes": [{ "at": [21, 103, 60], "size": [2.2, 5, 13], "roundness": 1 }, { "at": [23, 90, 60], "size": [2.2, 3, 13], "roundness": 1 }]
+    }
+  }
+}

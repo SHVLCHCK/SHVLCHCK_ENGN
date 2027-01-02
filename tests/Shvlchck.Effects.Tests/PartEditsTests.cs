@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261228_documentation
 using System.Text;
 using System.Text.Json.Nodes;
@@ -275,7 +275,7 @@ public sealed class PartEditsTests
             if (Read(text).Parts!.Count > 0)
             {
                 player.Clear();
-                player.Start(new Effect(EffectText.Adjust(Encoding.UTF8.GetBytes(text), ArtStyleName.Realistic), ArtStyle.Realistic), default, chance: 1);
+                player.Start(new Effect(EffectText.Adjust(Encoding.UTF8.GetBytes(text), ArtStyleName.Realistic), ArtStyle.Realistic), default, seed: 1);
                 player.Step(0.1f);
             }
         }

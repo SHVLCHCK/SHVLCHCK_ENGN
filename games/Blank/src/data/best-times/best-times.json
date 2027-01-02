@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/best-times.schema.json",
+  "formatVersion": 1,
+  "runningText": "Time: {time}.  Stop the clock: {use}.",
+  "bestText": "{time} is your best time so far!  Again: {use}.",
+  "doneText": "Your time: {time}.  Again: {use}.",
+  "listTitle": "Your times",
+  "page": {
+    "heading": "Best times",
+    "headingTop": 30,
+    "nameTop": 160,
+    "listTop": 230,
+    "visibleLines": 5,
+    "rowHeight": 52,
+    "rowWidth": 820,
+    "placeWidth": 90,
+    "messageTop": 506,
+    "buttonTop": 590,
+    "newColor": "#ffd257",
+    "texts": {
+      "place": "{place}.",
+      "empty": "There are no times yet.",
+      "back": "Back",
+      "goOn": "Play again",
+      "newBest": "{value} is the best time so far!",
+      "newPlace": "{value} is number {place} in the list.",
+      "noPlace": "{value} was not fast enough for the list this time."
+    }
+  }
+}

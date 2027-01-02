@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Animation;
@@ -51,9 +51,7 @@ internal sealed class Backdrops
         File = file;
         this.graphics = graphics;
         this.data = data;
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = graphics.CreateTexture(whitePixel);
+        white = graphics.White;
         plain = new SpriteSheet(white, pixelsPerUnit: 1f);
         grounds = LoadSheet("art/grounds.png");
         things = LoadSheet("art/things.png");
@@ -136,25 +134,25 @@ internal sealed class Backdrops
     /// <summary>Reads water of the library, or gives null when its file is not there or has a mistake.</summary>
     public EffectWater? ReadWater(string name)
     {
-        return ReadFromLibrary(name, EffectWater.Read);
+        return ReadFromLibrary(name, EffectWater.Load);
     }
 
     /// <summary>The same for water that is seen from the side.</summary>
     public EffectSideWater? ReadSideWater(string name, ArtStyle style)
     {
-        return ReadFromLibrary(name, (library, file) => EffectSideWater.Read(library, file, style));
+        return ReadFromLibrary(name, (library, file) => EffectSideWater.Load(library, file, style));
     }
 
     /// <summary>The same for a wind.</summary>
     public EffectWind? ReadWind(string name)
     {
-        return ReadFromLibrary(name, EffectWind.Read);
+        return ReadFromLibrary(name, EffectWind.Load);
     }
 
     /// <summary>The same for grass.</summary>
     public EffectGrass? ReadGrass(string name)
     {
-        return ReadFromLibrary(name, EffectGrass.Read);
+        return ReadFromLibrary(name, EffectGrass.Load);
     }
 
     private T? ReadFromLibrary<T>(string name, Func<GameData, string, T> read)

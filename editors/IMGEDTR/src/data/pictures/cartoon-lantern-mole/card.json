@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon lantern mole",
+  "about": "A mole with a lantern, and its movements.",
+  "kind": "animal",
+  "themes": ["burrow", "cellar", "fight"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 120, "height": 104 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonFigure",
+  "showsWith": ["lit"]
+}

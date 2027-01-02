@@ -12,7 +12,7 @@ The shelf is a wooden case with cartridges. A click on one starts an editor or a
 
 <div align="center">
 
-  <img src="../../img/Shelf.png" alt="A wooden shelf with the cartridges SFXEDTR, Starter and Common Ground. SFXEDTR is raised, and a box says what it does. Under Starter is the button Use an AI Agent" width="720">
+  <img src="../../img/Shelf.png" alt="A wooden shelf with the cartridges SFXEDTR, IMGEDTR, Starter and Common Ground. IMGEDTR is raised, and a box says what it does. Under Starter is the button Use an AI Agent" width="720">
 
 </div>
 
@@ -20,6 +20,7 @@ The shelf is a wooden case with cartridges. A click on one starts an editor or a
 |---|
 | [Start it](#start-it) |
 | [SFXEDTR](#sfxedtr) |
+| [IMGEDTR](#imgedtr) |
 | [Make a new game](#make-a-new-game) |
 | [Use an AI agent](#use-an-ai-agent) |
 | [Common Ground](#common-ground) |
@@ -48,9 +49,13 @@ Press **F1** for this manual. On the pages for a new game and an AI agent it ope
 
 The editor for special effects. It starts from the source, so that what you save goes into the engine's folder. The first start builds it, and a box below the cartridges says so while it works. A second click does not start it twice. [The manual of SFXEDTR](../../../SFXEDTR/docs/man/README.md) explains the editor.
 
+## IMGEDTR
+
+The Image Editor, with every picture of our library. Find a picture for your game, copy it into the game, and change its colors. It starts from the source, like SFXEDTR, so that a picture you add or save goes into the engine's folder. [The manual of IMGEDTR](../../../IMGEDTR/docs/man/README.md) explains the editor.
+
 ## Make a new game
 
-Choose the **Starter** cartridge. Give the game a name and say where its folder goes. The page shows the whole path of the game's folder before anything is made, and says at once when a name or a folder cannot be used.
+Choose the **Starter** cartridge to make a new game. To play the example with the ball, follow [the instructions for Starter](../../../../games/Starter/docs/man/README.md#start-the-game). Give the game a name and say where its folder goes. The page shows the whole path of the game's folder before anything is made, and says at once when a name or a folder cannot be used.
 
 - A name starts with a capital letter and has only English letters and digits, such as `StarCatch`.
 - The game gets a folder of its own inside the folder you chose. It is never inside the engine's folder, and nothing is written over.
@@ -66,6 +71,8 @@ Choose the **Starter** cartridge. Give the game a name and say where its folder 
 - **Play it,**
 - **Open its folder,** or
 - **Use an AI Agent.**
+
+The game is nearly empty: a title screen, settings, a manual, a pause menu and one empty screen to play on. [Your first game](../../../../docs/man/README.md#your-first-game) shows how to copy a fight, a quest or a race into it with one command each.
 
 If the game does not run, it stays in its folder, and **Copy the details** gives you what to send when you ask for help.
 
@@ -111,7 +118,7 @@ Fields with * have to be filled in. The boxes grow with the window.
 
 ## Common Ground
 
-A game with a corner for each kind of fight that the engine has, and a small quest that leads through them. It starts from the source, like SFXEDTR, and the first start builds it. It is made to be copied from: [a new game can start from one of its corners](../../../../docs/man/Command-Line.md#start-from-a-corner-of-common-ground). [Its manual](../../../../games/CommonGround/docs/man/README.md) explains how to play.
+A map of everything that the engine can do, with a small place to try for each part, made of plain blocks and lines. It starts from the source, like SFXEDTR, and the first start builds it. It is made to be copied from. [Its manual](../../../../games/Spaces/docs/man/README.md) explains how to play.
 
 ## When something goes wrong
 

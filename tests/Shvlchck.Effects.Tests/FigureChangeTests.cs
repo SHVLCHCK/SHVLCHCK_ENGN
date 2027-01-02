@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -358,7 +358,7 @@ public sealed class FigureChangeTests
                 if (step % 20 == 0)
                 {
                     look.Restore();
-                    player.Start(effects[step / 20 % effects.Length], Vector3.Zero, chance: step).ShowOn(look);
+                    player.Start(effects[step / 20 % effects.Length], Vector3.Zero, seed: step).ShowOn(look);
                 }
 
                 player.Step(StepSeconds);

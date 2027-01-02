@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../schemas/from-the-side/background.schema.json",
+  "formatVersion": 1,
+  "pictures": {
+    "near": {
+      "width": 896,
+      "height": 224,
+      "seed": 11,
+      "clouds": [],
+      "ridges": [
+        {
+          "material": "nearHills",
+          "height": 104,
+          "waves": [{ "times": 2, "height": 16, "shift": 0.3 }, { "times": 5, "height": 7, "shift": 0.7 }],
+          "rim": 3,
+          "darkBelow": 55,
+          "trees": { "material": "nearTrees", "kind": "round", "distance": 34, "share": 0.6, "leastHeight": 34, "mostHeight": 66 }
+        }
+      ]
+    }
+  }
+}

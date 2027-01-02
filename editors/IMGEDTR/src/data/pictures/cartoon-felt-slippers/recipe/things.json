@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": {
+    "whole": {
+      "parts": ["item-felt-slippers-1", "item-felt-slippers-2", "item-felt-slippers-3", "item-felt-slippers-4", "item-felt-slippers-5"],
+      "around": [0],
+      "above": [0]
+    }
+  },
+  "parts": {
+    "item-felt-slippers-1": {
+      "color": "storm",
+      "blend": 3,
+      "lighter": -0.4,
+      "balls": [{ "at": [0, 9, 13], "size": [7, 7, 8.4] }],
+      "sticks": [{ "points": [[0, 10, 7], [0, 15, 2], [0, 21, 3]], "thickness": [4.4, 2.2, 0.6] }]
+    },
+    "item-felt-slippers-2": {
+      "color": "storm",
+      "blend": 3,
+      "balls": [{ "at": [0, 9, -6], "size": [7, 7, 8.4] }],
+      "sticks": [{ "points": [[0, 10, -12], [0, 15, -17], [0, 21, -16]], "thickness": [4.4, 2.2, 0.6] }]
+    },
+    "item-felt-slippers-3": {
+      "color": "streak",
+      "boxes": [{ "at": [1, 15, 16], "size": [7, 2.4, 6.4], "roundness": 2.2 }, { "at": [1, 15, -3], "size": [7, 2.4, 6.4], "roundness": 2.2 }]
+    },
+    "item-felt-slippers-4": { "color": "honey", "lighter": 0.6, "balls": [{ "at": [5, 22, 3], "size": [2.2, 2.2, 2.2] }, { "at": [5, 22, -16], "size": [2.2, 2.2, 2.2] }] },
+    "item-felt-slippers-5": {
+      "color": "jacket",
+      "boxes": [{ "at": [0, 2.6, 11], "size": [7, 1.2, 10], "roundness": 1 }, { "at": [0, 2.6, -8], "size": [7, 1.2, 10], "roundness": 1 }]
+    }
+  }
+}

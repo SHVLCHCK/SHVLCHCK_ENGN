@@ -12,6 +12,111 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
+## [27.1.1.0] - 2027-01-01
+
+Versions 27.1.0.1 to 27.1.1.0.
+
+### Added
+
+- [An archive of our prototypes](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), with the source, manual, cartridge and songs of every finished game, test program and the first Common Ground, and a copy of the engine that builds them.
+- One short page for each system of the engine in [`docs/dev/systems/`](dev/Engine-Design.md#the-systems), with its libraries, public names, decisions and weak spots.
+- [The new Common Ground](../games/Spaces/docs/man/README.md), a map of everything that the engine can do, made of plain blocks and lines. 39 of its 44 places are built, from moving and fights to cards, sound, effects, menus and a crowd of 1,000 blocks. The README files, the guide and the shelf lead to it now. A place turns red when one of its tests fails.
+- [Races against computer drivers](man/AI-Guide.md#a-race-against-computer-drivers) for any game: a countdown, laps, places, overtaking, a finish, and levels in a data file. Common Ground has a race of block cars.
+- A map of the track, a speed dial, and the place, lap, time and warnings of a race, sharp in every window.
+- Trees, signs and other things beside a road from a few lines of data, never on the road or in the way of the view.
+- [Decks, hands and piles of cards](man/AI-Guide.md#card-games) for any game: shuffling, drawing and dealing, and what each side may see, so that a hidden card has no name anywhere.
+- Cards that are dealt, move softly and turn over, as flat pictures or on a table in 3D. Common Ground has a deck with a hand to drag cards from, and a tiny game of 21.
+- [Painted places](man/AI-Guide.md#painted-places) for any game: a light, lamps, things to click on, rain or fireflies, and a soft way from one place to the next. Common Ground has a hill by day and by night, and a room.
+- [What each side has seen](man/AI-Guide.md#remember-what-each-side-has-seen) on a grid, for games in which nobody sees the whole map. Common Ground has a small board game with it, and a key shows what the computer knows.
+- [Tips that show once](man/AI-Guide.md#tips-for-the-first-time), when the player needs them, also after the game was started again.
+- [A library of 187 pictures](man/Pictures.md), in pixel art and as cartoons: people, animals, houses, plants, fences and walls, things and ground. Most are from our games. The new command [`pictures`](man/Command-Line.md#pictures) lists them, and our main characters only when asked.
+- [`pictures <picture> <program>`](man/Command-Line.md#pictures) copies a picture of the library into a game, and says how the game shows it. It replaces nothing without `--replace`.
+- [Maps show pictures of the library](man/AI-Guide.md#pictures-from-the-library) by the name of their file, seen from above and from the side: grounds, houses, plants, and a fence that joins by itself. `PicturePieces` gives the pieces to any other game.
+- [Cartoons for maps seen from above](man/AI-Guide.md#cartoons-on-a-map), drawn smooth with `isSmooth` in `ground.json`. The library has a whole village of them: houses, a fence with gates, a hedge, walls, trees, things and ground.
+- [`compose`](man/Command-Line.md#compose), a command that composes a song from a seed and saves it as a project of the Soundtrack Editor.
+- [`add`](man/Command-Line.md#add) copies a place of Common Ground into a game, such as a fight, a quest or a race, with its data, sounds, keys and tests. It works right away. Without a name, it lists all 39.
+- [`placeholders`](man/Command-Line.md#placeholders) lists the blocks and plain sounds that still stand in for real ones, and [`swap`](man/Command-Line.md#swap) puts a picture or a sound in the place of one and changes its name everywhere. `export` warns when some are left.
+- `new --with music,best-times,pictures` gives a new game a song of its own, a list of best times, and a small village to walk in.
+- `Shvlchck.Placeholders`, which draws blocks, plain cards, plain rooms and plain worlds until a game has pictures, and [`WalkingPicture`](man/AI-Guide.md#a-picture-instead-of-a-block), which shows a person of the library who stands and walks.
+- A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
+- [`MenuFlow` and `PlayerPages`](man/AI-Guide.md#from-one-menu-to-the-next) lead from one menu to the next and make the pages for settings, keys and the manual, so that a game no longer needs its own code for it.
+- [IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, shows every picture of the library on cards, with kinds, filters and a search. Figures move, a person shows how large things are, and a button copies a picture into a game, or puts it in the place of a stand-in. It can also copy the command that does the same. **Change colors** gives a house a blue roof, with its shading, and saves it as a new picture of the library. It has a cartridge on the shelf and [a manual with pictures](../editors/IMGEDTR/docs/man/README.md), and [a download](../editors/IMGEDTR/docs/man/README.md#start-it) for Windows. The download cannot change the library, and says so where that matters.
+- **Try it on a map** in IMGEDTR: draw with a fence, a hedge or a wall on a small map, with a gate and other grounds. The right piece for each side and corner appears by itself, as in a game.
+- **Pictures of your own** in IMGEDTR: drag a PNG onto its window, check what is filled in, and add it to the library. The **New** tab has what you added or saved in other colors, with **Keep**, **Redo** and **Remove**. A removed picture can be taken back until the editor closes.
+- `MapGround.SetMark` changes what is on a tile while a game runs, such as for a fence that somebody builds. The pieces beside it change too.
+- The cartoon bee of the library beats its wings and hovers.
+- `ProgramBar` and `Card` in `Shvlchck.Panels`, the bar at the top and the cards that our editors share.
+- `AnimationSheet` says where a single frame is, with `GetFrame`, `Origin` and `PixelsPerUnit`.
+- [A walk that plays like a person](dev/DEVELOPMENT.md#walk-through-the-games-like-a-person), for work on the engine: it opens Common Ground and Starter in a real window, presses the buttons of every space, and makes a page with a picture of each.
+- `DataMistake` creates the error for a mistake in a data file that only a game can find.
+- `GraphicsDevice.White`, one white pixel for plain squares, boxes and lines in any color, so that no game has to make its own.
+- `MovesFile.GetSeconds` says how long a move of a fight takes.
+- [The plan](dev/Plan.md) of what comes next, and [the plan of IMGEDTR](dev/IMGEDTR-Plan.md), the Image Editor.
+- The [manual](man/README.md#find-an-example) now gives the names of places to try in Common Ground and shows how to bring them into a new game.
+
+### Changed
+
+- **The same names everywhere.** Many public names changed, and [the list of old and new names](#old-and-new-names) below says which. Two kinds of data files have a new `formatVersion`: in a file for running and jumping, `size` is now `box`, and in a file with the things of an inventory, `sentence` is now `about`. An older file gives an error that says so. Saved games, settings and best results open as before.
+- `DugHoles`, `PushingWalls` and `StruckBell` take the steps per second, like everything else, and no longer the seconds per step.
+- An error about a data file of an older version can say what to change, with `AdviceForOlder` of `DataFormat`. `check` says it too.
+- In `MapGroundFile` and `SideGroundFile`, the values that a picture of the library can bring may now be missing. Files of games stay as they are, but code that reads these two records itself has to expect `null`.
+- The ten finished games and five test programs are only in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) now, with their source, manuals and downloads. ActionRoguelite stays here.
+- [`new`](man/Command-Line.md#new) makes a nearly empty game, with a title screen, settings, a manual, a pause menu and one empty screen. Before, it was a copy of Starter with its round of a ball, which had to be taken out first. Starter stays as an example.
+- Starter moved to `games/Starter`.
+- The Common Ground before the map is gone, and with it the option `--like` of `new`, which started games from its corners. [`add`](man/Command-Line.md#add) copies places of the new one instead, and `new --with music,best-times,pictures` gives a game more to begin with. The old one is in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES).
+- The examples of [the AI guide](man/AI-Guide.md) that were parts of the old Common Ground are small programs of their own now, or parts of the new one. New are a fight with pictures seen from above, one seen from the side, a battle that plays by itself, and a small story with a quest and a chest.
+- The instructions in a new game name the libraries of pictures and of effects.
+- The program that draws cartoons, `tools/Shvlchck.CartoonArt`, and the one for pixel art from the side, in `tools/Shvlchck.PixelArt`, no longer belong to a single game. The pictures of the games are the same. The error `SPADEWORK2` of the second one is now `PIXELART2`.
+- The page **Try the controls** moved from SFXEDTR to the space with buttons for editors in Common Ground.
+- A new release has its downloads on the Releases page of GitHub, and no zip is added to the repository.
+- The downloads of SFXEDTR and Starter moved from the repository to the Releases page.
+- [The engine design](dev/Engine-Design.md) is a short page that leads to the others. Its plans of finished steps moved to the archive.
+
+#### Old and new names
+
+For a game of your own, replace each name on the left with the one on the right. The compiler finds all of them. [The making-of](dev/makingof/R27.01.00.14.md) says why each one changed.
+
+| Old | New |
+|---|---|
+| `PlatformerFeel`, `RunFeel`, `JumpFeel`, `PlatformerFeel.Size` | `PlatformerSettings`, `RunSettings`, `JumpSettings`, `PlatformerSettings.Box` |
+| `FindsRules`, `QuestRules` | `FindsFile`, `QuestsFile` |
+| `QuestNews`, `QuestNewsKind` | `QuestEvent`, `QuestEventKind` |
+| `CardMotion`, `CardMoment`, `CardMomentKind` | `CardMovementSettings`, `CardEvent`, `CardEventKind` |
+| `CardMovement.Moments`, `ClearMoments` | `Events`, `ClearEvents` |
+| `RoomSettings` in `Shvlchck.Audio` | `SoundRoomSettings` |
+| `RoomReader.Read`, `FilterReader.Read` | `SoundRooms.Load`, `SoundFilters.Load` |
+| `ThingSettings` in `Shvlchck.Enemies` | `DroppedThingSettings` |
+| `GridRule`, `ThingGrids.Load`, `InventoryThing.Sentence` | `ThingGridRule`, `ThingGrids.Restore`, `InventoryThing.About` |
+| `FightSoundsLook`, `BattleSoundsLook` | `FightSoundSettings`, `BattleSoundSettings` |
+| `SelfReadingStyle` | `SelfReadingSettings` |
+| `SideFigurePictures`, `SideFigure`, `SidePiece` | `SideFigurePicture`, `SideFigureMotion`, `SidePart` |
+| `Read` of `Effect`, of `EffectBlur` to `EffectWind`, and of `SoundRecipe` | `Load` |
+| `ModelBuilder.Create`, `RoomSurfaceBuilder.Create` | `Build` |
+| `StartAgain` of `CourseClock`, `TrackRun` and `SingleSave`, `GameMusic.BeginAgain` | `Restart` |
+| `PlatformerCharacter.Speed`, `SmoothedPose.Speed` | `Velocity` |
+| `Middle` of `Fighter`, `FlatCard`, `GroundMemory`, `RoadPlace` and `TileMark` | `Center` |
+| `GetMiddle` of `InventoryPage`, `ShownThing` and `IDragMap`, `LevelPlanMap.FindMiddle` | `GetCenter`, `FindCenter` |
+| `Chance` of `Painting`, `PatternPainting`, `Guise`, `FogBank`, `ChangeLook`, `PictureLooks`, `SilhouettePattern`, `GrassPlan`, `SkyShootingStars` and `Weather` | `Seed` |
+| `Image.MaximumSize` | `Image.LargestSize` |
+| `CharacterSize` in `Shvlchck.Platforming`, `BoxSize` in `Shvlchck.TopDown` | `BoxSize` in `Shvlchck.TileMaps` |
+| `VoicesSetting` in `Shvlchck.Menus`, `VoiceMode` in `Shvlchck.Voices` | `VoiceMode` in `Shvlchck.Core` |
+| `DataMistake` and the code `COMMONGROUND1` in Common Ground | `DataMistake` in `Shvlchck.Core`, with the code `SHV3008` |
+| `new` with the name of a file, for `BossBar`, `HeartsPicture`, `PicturePieces`, `MapGround`, `SideGround`, `ScreenText` and `MapFigureAnimations` | `Load`, with the same values, such as `MapGround.Load` |
+| `Layer` and `ToWorld` between `{ }` after `new` of `BossBar` and `HeartsPicture` | The same names, set on the next line |
+| `Dispose` of `MenuPainter`, `ScrollingListPainter`, `ConversationPainter`, `SaidPagePainter`, `InventoryPainter`, `TileSigns` and `BossBar` | Nothing. They have nothing to free any more |
+| `size` in a file for running and jumping | `box`, with `"formatVersion": 2` |
+| `sentence` in a file with the things of an inventory | `about`, with `"formatVersion": 2` |
+
+Parameters matter only to code that names them: `chance` is now `seed` where it chooses a look, `middle` is `center`, `speed` is `velocity` where it has a direction, `name` is `fileName` where it is the path of a file, and the `seconds` of a step are `stepSeconds`.
+
+### Fixed
+
+- [`swap`](man/Command-Line.md#swap) refuses a stand-in as the new file for itself. Before, it deleted it and put nothing in its place.
+- When `add`, `pictures`, `swap` or an editor cannot finish, every old file comes back. If one cannot, the message says where its old contents are.
+- A race ends at the line when the number of laps was lowered below the one that was running.
+- A view of a card table takes only a table with the same places and owners, so that no side can see hidden cards.
+- Saving a file no longer overwrites another one that happens to have the name of the temporary file beside it, which ends in `~unfinished`.
+
 ## [27.1.0.0] - 2026-12-31
 
 Versions 26.12.9.1 to 27.1.0.0.

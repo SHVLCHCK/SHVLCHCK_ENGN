@@ -1,5 +1,5 @@
 // 261230_code
-// 261230_documentation
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -35,6 +35,7 @@ public sealed class QuestsMenu
     /// <param name="font">The font of the style, with which the sentences are split into lines.</param>
     /// <param name="quests">The quests, in the order in which they show. Open ones come first, whatever their order.</param>
     /// <param name="textSize">How large the player wants to read, or null for the normal size.</param>
+    /// <exception cref="ShvlchckException">Thrown when the button is above the end of the list, or below the picture.</exception>
     public QuestsMenu(
         QuestsScreen screen, MenuStyle style, Font font, IReadOnlyList<QuestLine> quests, ReadingSize? textSize = null)
     {

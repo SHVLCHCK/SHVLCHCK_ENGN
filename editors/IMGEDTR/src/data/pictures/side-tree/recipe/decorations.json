@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../schemas/from-the-side/decorations.schema.json",
+  "formatVersion": 1,
+  "seed": 4,
+  "decorations": {
+    "whole": {
+      "width": 92,
+      "height": 116,
+      "inGround": 4,
+      "hangs": false,
+      "tilesWide": 3,
+      "tilesHigh": 4,
+      "hasLine": true,
+      "layers": [
+        { "material": "leaf", "shape": "leaves", "points": [[-26, 58, 15], [26, 62, 15]] },
+        { "material": "bark", "shape": "area", "tone": "middle", "points": [[-9, -4], [-5, 6], [-4, 60], [5, 60], [5, 6], [9, -4]] },
+        { "material": "bark", "shape": "area", "tone": "dark", "points": [[-9, -4], [-5, 6], [-4, 60], [-1, 60], [-2, 6], [-4, -4]] },
+        { "material": "bark", "shape": "line", "tone": "light", "thickness": 1, "points": [[3, 8], [3, 24]] },
+        { "material": "bark", "shape": "line", "tone": "dark", "thickness": 1, "points": [[1, 28], [1, 36]] },
+        { "material": "bark", "shape": "line", "tone": "middle", "thickness": 4, "points": [[1, 40], [18, 60]] },
+        { "material": "leaf", "shape": "leaves", "points": [[-14, 66, 18], [17, 70, 17], [-20, 80, 15], [4, 86, 20], [22, 84, 13], [-6, 98, 11]] }
+      ]
+    }
+  }
+}

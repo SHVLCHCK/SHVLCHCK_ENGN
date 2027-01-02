@@ -1,5 +1,5 @@
-// 261227_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Physics;
 
@@ -147,26 +147,26 @@ public sealed class Car
 
     /// <summary>Lets the engine, the brakes and the wheels push the car. Call it before each step of the world.</summary>
     /// <param name="controls">What the driver does.</param>
-    /// <param name="seconds">How long the next step of the world is. Give <see cref="PhysicsWorld.Step"/> the same.</param>
+    /// <param name="stepSeconds">How long the next step of the world is. Give <see cref="PhysicsWorld.Step"/> the same.</param>
     /// <exception cref="ArgumentException">Thrown when a pedal, the steering wheel or the time is outside of its range.</exception>
-    public void Drive(in CarControls controls, float seconds)
+    public void Drive(in CarControls controls, float stepSeconds)
     {
         controls.ThrowIfWrong();
-        NumberCheck.ThrowIfOutside(seconds, 0.00001f, 1f, nameof(seconds));
+        NumberCheck.ThrowIfOutside(stepSeconds, 0.00001f, 1f, nameof(stepSeconds));
         float speed = ForwardSpeed;
-        gearbox.Step(controls, speed, seconds);
-        steering.Step(controls.Steering, MathF.Abs(speed), seconds);
+        gearbox.Step(controls, speed, stepSeconds);
+        steering.Step(controls.Steering, MathF.Abs(speed), stepSeconds);
         WheelsOnGround = 0;
 
         foreach (Wheel wheel in wheels)
         {
-            wheel.StandOnGround(world, steering.Turn, seconds);
+            wheel.StandOnGround(world, steering.Turn, stepSeconds);
             WheelsOnGround += wheel.IsOnGround ? 1 : 0;
         }
 
-        balance.Step(WheelsOnGround, seconds);
-        SlowInAir(seconds);
-        PushWithTires(seconds);
+        balance.Step(WheelsOnGround, stepSeconds);
+        SlowInAir(stepSeconds);
+        PushWithTires(stepSeconds);
     }
 
     private void PushWithTires(float seconds)

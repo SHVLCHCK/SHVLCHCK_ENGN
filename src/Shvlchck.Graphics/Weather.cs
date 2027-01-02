@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -122,7 +122,7 @@ public sealed class Weather
     } = 22f;
 
     /// <summary>Gets or sets a number that chooses where each drop is. The same number always gives the same places.</summary>
-    public int Chance { get; set; }
+    public int Seed { get; set; }
 
     /// <summary>Gets or sets the draw layer of what falls.</summary>
     public int Layer { get; set; }
@@ -295,19 +295,19 @@ public sealed class Weather
     }
 
     /// <summary>Goes on by one step of the game: everything falls a little, and the world gets wetter, drier or whiter.</summary>
-    /// <param name="seconds">How long the step is.</param>
+    /// <param name="stepSeconds">How long the step is.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the time is not an ordinary number of at least 0.</exception>
-    public void Step(float seconds)
+    public void Step(float stepSeconds)
     {
-        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
+        NumberCheck.ThrowIfBelowZero(stepSeconds, nameof(stepSeconds));
         before = now;
         Vector3 velocity = FindVelocity();
-        now.CarriedX += (double)velocity.X * seconds;
-        now.CarriedZ += (double)velocity.Z * seconds;
-        now.Fallen -= (double)velocity.Y * seconds;
-        now.Seconds += seconds;
-        StepCover(seconds);
-        StepWetness(seconds);
+        now.CarriedX += (double)velocity.X * stepSeconds;
+        now.CarriedZ += (double)velocity.Z * stepSeconds;
+        now.Fallen -= (double)velocity.Y * stepSeconds;
+        now.Seconds += stepSeconds;
+        StepCover(stepSeconds);
+        StepWetness(stepSeconds);
     }
 
     /// <summary>Gives how wet the world is when it has rained like now for a long time. 0 is dry.</summary>

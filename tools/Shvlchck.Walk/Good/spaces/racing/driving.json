@@ -1,0 +1,133 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "racing/driving",
+      "selectedPlace": "racing/driving",
+      "selectedState": "built",
+      "topText": "0 km/h, gear 1",
+      "speed": "0",
+      "gear": "1",
+      "wayAlongRoad": "0",
+      "toRight": "0",
+      "isOnRoad": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "racing/driving",
+      "selectedPlace": "racing/driving",
+      "selectedState": "built",
+      "topText": "12 km/h, gear 1",
+      "speed": "3.24",
+      "gear": "1",
+      "wayAlongRoad": "0.61",
+      "toRight": "0",
+      "isOnRoad": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "racing/driving",
+      "selectedPlace": "racing/driving",
+      "selectedState": "built",
+      "topText": "0 km/h, gear 1",
+      "speed": "-0.13",
+      "gear": "1",
+      "wayAlongRoad": "1.68",
+      "toRight": "0",
+      "isOnRoad": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "racing/driving",
+      "selectedPlace": "racing/driving",
+      "selectedState": "built",
+      "topText": "19 km/h, gear 1",
+      "speed": "5.39",
+      "gear": "1",
+      "wayAlongRoad": "3.43",
+      "toRight": "-0.33",
+      "isOnRoad": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "racing/driving",
+      "selectedPlace": "racing/driving",
+      "selectedState": "built",
+      "topText": "36 km/h, gear 1",
+      "speed": "10.08",
+      "gear": "1",
+      "wayAlongRoad": "10.52",
+      "toRight": "-2.03",
+      "isOnRoad": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "racing/driving",
+      "selectedPlace": "racing/driving",
+      "selectedState": "built",
+      "topText": "0 km/h, gear 1",
+      "speed": "0",
+      "gear": "1",
+      "wayAlongRoad": "13.29",
+      "toRight": "0",
+      "isOnRoad": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "racing/driving",
+      "selectedPlace": "racing/driving",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "0 km/h, gear 1",
+      "speed": "-0",
+      "gear": "1",
+      "wayAlongRoad": "13.29",
+      "toRight": "0",
+      "isOnRoad": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "racing/driving",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

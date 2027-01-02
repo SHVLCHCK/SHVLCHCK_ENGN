@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon smith",
+  "about": "A smith with a black beard and a hammer who stands and talks.",
+  "kind": "person",
+  "themes": ["village"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 98, "height": 170 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonFigure"
+}

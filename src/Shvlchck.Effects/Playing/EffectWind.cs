@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -9,7 +9,7 @@ namespace Shvlchck.Effects;
 /// <remarks>
 /// Call <see cref="Step"/> once in every step, before everything that moves in the wind. Give <see cref="Wind"/> to grass, trees, flags, water,
 /// clouds and <see cref="EffectPlayer.UseWind(Wind)"/>, and <see cref="Haze"/> to <see cref="Frame.UseHaze"/>. When the file has parts too, such
-/// as flying sand, read them with <see cref="Effect.Read"/> from the same file.
+/// as flying sand, read them with <see cref="Effect.Load"/> from the same file.
 /// </remarks>
 public sealed class EffectWind
 {
@@ -74,15 +74,15 @@ public sealed class EffectWind
 
     /// <summary>Reads a wind from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/storm.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/storm.json</c>.</param>
     /// <returns>The wind.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or has no wind.
     /// </exception>
-    public static EffectWind Read(GameData data, string name)
+    public static EffectWind Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Wind is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectWind(file);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
+        return file.Wind is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectWind(file);
     }
 
     /// <summary>Lets time go by. The gusts travel on.</summary>

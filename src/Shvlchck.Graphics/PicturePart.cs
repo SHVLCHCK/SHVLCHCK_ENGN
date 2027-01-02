@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -9,19 +9,19 @@ namespace Shvlchck.Graphics;
 public sealed record PicturePart
 {
     /// <summary>Gets how many pixels are to the left of the rectangle.</summary>
-    [DataValue("How many pixels it is from the left side of the picture.", Minimum = 0, Maximum = Image.MaximumSize)]
+    [DataValue("How many pixels it is from the left side of the picture.", Minimum = 0, Maximum = Image.LargestSize)]
     public required int X { get; init; }
 
     /// <summary>Gets how many pixels are above the rectangle.</summary>
-    [DataValue("How many pixels it is from the top of the picture.", Minimum = 0, Maximum = Image.MaximumSize)]
+    [DataValue("How many pixels it is from the top of the picture.", Minimum = 0, Maximum = Image.LargestSize)]
     public required int Y { get; init; }
 
     /// <summary>Gets the width in pixels.</summary>
-    [DataValue("The width in pixels.", Minimum = 1, Maximum = Image.MaximumSize)]
+    [DataValue("The width in pixels.", Minimum = 1, Maximum = Image.LargestSize)]
     public required int Width { get; init; }
 
     /// <summary>Gets the height in pixels.</summary>
-    [DataValue("The height in pixels.", Minimum = 1, Maximum = Image.MaximumSize)]
+    [DataValue("The height in pixels.", Minimum = 1, Maximum = Image.LargestSize)]
     public required int Height { get; init; }
 
     /// <summary>Gets the rectangle in the form that <see cref="Sprite.Region"/> takes.</summary>

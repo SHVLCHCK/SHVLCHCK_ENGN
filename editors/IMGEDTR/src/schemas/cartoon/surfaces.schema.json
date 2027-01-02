@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "surfaces",
+  "description": "The pictures for the ground and the walls of rooms, for the art program.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "size": {
+      "description": "How many pixels wide and high each picture is. It repeats on all sides.",
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 2048
+    },
+    "earth": {
+      "description": "Pictures of earth and stone slabs.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "description": "Any number. Another one moves the patches and pebbles.",
+            "type": "integer"
+          },
+          "dark": {
+            "description": "The color of dark patches.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "middle": {
+            "description": "The color of most of it.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "light": {
+            "description": "The color of light patches.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "patches": {
+            "description": "How many patches fit into the picture in each direction.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "shares": {
+            "description": "How much of it is covered by dark patches, and how much by light ones.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "pebbles": {
+            "description": "How many pebbles there are.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "pebbleSize": {
+            "description": "The size of the largest pebble as a part of the picture.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.2
+          },
+          "pebbleColor": {
+            "description": "The color of the pebbles.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "roots": {
+            "description": "Roots that hang down through the earth. Leave them out for none.",
+            "type": "object",
+            "properties": {
+              "count": {
+                "description": "How many there are.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              },
+              "width": {
+                "description": "How wide the thickest one is, as a part of the picture.",
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 0.3
+              },
+              "winding": {
+                "description": "How far they wind to the sides, as a part of the picture.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.5
+              },
+              "color": {
+                "description": "Their color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              }
+            },
+            "required": [
+              "count",
+              "width",
+              "winding",
+              "color"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "seed",
+          "dark",
+          "middle",
+          "light",
+          "patches",
+          "shares",
+          "pebbles",
+          "pebbleSize",
+          "pebbleColor"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "walls": {
+      "description": "Pictures of walls.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "description": "Any number. Another one changes the stones.",
+            "type": "integer"
+          },
+          "rows": {
+            "description": "How many rows of stones there are.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "stonesInARow": {
+            "description": "How many stones are in a row.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "gap": {
+            "description": "How wide the gaps are, as a part of the height of a row.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5
+          },
+          "gapColor": {
+            "description": "The color between the stones.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "stones": {
+            "description": "The colors that a stone can have. Each stone takes one of them.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "edges": {
+            "description": "How much lighter the upper edge of a stone is, and how much darker the lower one.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "shift": {
+            "description": "How much later every second row begins, in stones. Leave it out for 0.5.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5
+          },
+          "unevenness": {
+            "description": "How uneven the stones are: 1 is like stones from a field, and 0 is cut exactly. Leave it out for 1.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "isChecked": {
+            "description": "Whether the colors take turns like on a board for draughts. Leave it out for a random color for each stone.",
+            "type": "boolean"
+          },
+          "isUpright": {
+            "description": "Whether the rows go up instead of to the side, such as upright boards. Leave it out for rows to the side.",
+            "type": "boolean"
+          },
+          "grain": {
+            "description": "How strong the lines of wood are, from 0 for stone. Leave it out for 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "seed",
+          "rows",
+          "stonesInARow",
+          "gap",
+          "gapColor",
+          "stones",
+          "edges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "panels": {
+      "description": "Pictures of walls with wood below and paper above. The lower edge of the picture is the ground.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "woodShare": {
+            "description": "How high the wood is, as a part of the picture.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.95
+          },
+          "panels": {
+            "description": "How many panels are beside each other.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "wood": {
+            "description": "The color of the wood.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "rail": {
+            "description": "The color of the rail above the wood.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "paper": {
+            "description": "The color of the paper.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "stripe": {
+            "description": "The color of the stripes on the paper.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "stripes": {
+            "description": "How many stripes there are.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "woodShare",
+          "panels",
+          "wood",
+          "rail",
+          "paper",
+          "stripe",
+          "stripes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "size",
+    "earth",
+    "walls",
+    "panels"
+  ],
+  "additionalProperties": false
+}

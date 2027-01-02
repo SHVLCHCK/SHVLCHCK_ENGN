@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "enemies": {
+    "red-walker": {
+      "health": 3,
+      "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+      "goes": { "kind": "patrol", "tilesPerSecond": 1.5, "secondsToTurn": 0.3 },
+      "touch": { "damage": 1, "push": { "tiles": 1.5, "seconds": 0.3 } },
+      "whenHit": { "dazedSeconds": 0.35, "stopsMove": true },
+      "beatenSeconds": 0.3
+    },
+    "red-thrower": {
+      "health": 3,
+      "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+      "goes": { "kind": "stand" },
+      "notices": { "withinTiles": 9, "givesUpBeyondTiles": 12 },
+      "attacks": [{ "move": "red-shot", "withinTiles": 9 }],
+      "secondsBetweenAttacks": { "least": 1.2, "most": 2 },
+      "whenHit": { "dazedSeconds": 0.35, "stopsMove": true, "pushShare": 0 },
+      "beatenSeconds": 0.3
+    }
+  }
+}

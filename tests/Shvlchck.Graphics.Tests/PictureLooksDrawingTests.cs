@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -188,7 +188,7 @@ public sealed class PictureLooksDrawingTests(GraphicsCard graphicsCard) : Drawin
     {
         const int PicturesInOneSecond = 60;
         DrawWorld();
-        PictureLooks looks = new() { Chance = 0.3f };
+        PictureLooks looks = new() { Seed = 0.3f };
         AllLooks[name](looks, 1f);
 
         if (name == "danger")
@@ -276,7 +276,7 @@ public sealed class PictureLooksDrawingTests(GraphicsCard graphicsCard) : Drawin
         }
 
         Assert.ThrowsAny<ArgumentException>(() => new PictureLooks { Seconds = float.NaN });
-        Assert.ThrowsAny<ArgumentException>(() => new PictureLooks { Chance = 2f });
+        Assert.ThrowsAny<ArgumentException>(() => new PictureLooks { Seed = 2f });
     }
 
     private static bool HasColor(Image picture, int firstX, int lastX)

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Globalization;
 using System.Text;
@@ -25,11 +25,6 @@ internal static class EffectEdits
     public static byte[] ToContents(string text)
     {
         return Encoding.UTF8.GetBytes(text);
-    }
-
-    public static string SetSchema(string text, string way)
-    {
-        return JsonTextPatch.Set(text, [DataFileShape.SchemaProperty], JsonTextPatch.Quote(way), before: DataFileShape.VersionProperty);
     }
 
     public static string SetName(string text, string name)

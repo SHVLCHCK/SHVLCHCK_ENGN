@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Text;
 using Shvlchck.Core;
@@ -122,11 +122,11 @@ public sealed class EffectSurfaceTests
     [Fact]
     public void AMaterialIsReadOnlyFromAMaterial()
     {
-        Assert.Equal("Gold", EffectSurface.Read(library, Gold).Name);
+        Assert.Equal("Gold", EffectSurface.Load(library, Gold).Name);
 
-        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => EffectWater.Read(library, Gold));
-        Assert.EndsWith("This is a material. Read it with EffectSurface.Read.", exception.Message);
-        Assert.Throws<ShvlchckException>(() => EffectSurface.Read(library, "effects/water/puddle.json"));
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => EffectWater.Load(library, Gold));
+        Assert.EndsWith("This is a material. Load it with EffectSurface.Load.", exception.Message);
+        Assert.Throws<ShvlchckException>(() => EffectSurface.Load(library, "effects/water/puddle.json"));
     }
 
     [Theory]

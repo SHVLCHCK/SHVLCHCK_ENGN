@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon path",
+  "about": "A light brown path with small stones.",
+  "kind": "ground",
+  "themes": ["village", "meadow"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 256, "height": 256 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonSurface"
+}

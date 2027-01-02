@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -95,7 +95,12 @@ public sealed class Fight
     /// How much health is left at the beginning, such as for a hero who comes from another room with fewer hearts. Null is all of it.
     /// </param>
     /// <returns>The fighter.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when the health is below 1 or above what the settings say.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the body has no size, or the health is below 1 or above what the settings say.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the settings make no sense, the place is not an ordinary one, or something works only in a fight that is seen from the side.
+    /// </exception>
     public Fighter Add(
         FightSide side, FighterSettings settings, MovesFile? moves, Vector2 body, Vector2 feet, string? name = null, int? health = null)
     {
@@ -154,6 +159,7 @@ public sealed class Fight
     /// <see cref="FightEventKind.Gone"/>.
     /// </summary>
     /// <param name="fighter">The fighter.</param>
+    /// <exception cref="ArgumentException">Thrown when this fighter is not in the fight.</exception>
     public void Remove(Fighter fighter)
     {
         ArgumentNullException.ThrowIfNull(fighter);
@@ -201,6 +207,7 @@ public sealed class Fight
 
     /// <summary>Takes a weapon away. What it has sent off already flies on.</summary>
     /// <param name="weapon">The weapon.</param>
+    /// <exception cref="ArgumentException">Thrown when this weapon is not in the fight.</exception>
     public void RemoveWeapon(Weapon weapon)
     {
         ArgumentNullException.ThrowIfNull(weapon);
@@ -294,7 +301,7 @@ public sealed class Fight
                 fighter.IsGone = true;
                 gone.Add(fighter);
                 hasLostSomebody = true;
-                Note(new FightEvent(FightEventKind.Gone, fighter, null, null, 0, fighter.Middle));
+                Note(new FightEvent(FightEventKind.Gone, fighter, null, null, 0, fighter.Center));
             }
         }
 
@@ -412,24 +419,24 @@ public sealed class Fight
     /// Finds everybody within a circle, quickly also in a large crowd. While a step goes on, it looks at where everybody was at its
     /// beginning, so that it does not matter who moves first. Whoever is beaten is not found.
     /// </summary>
-    /// <param name="middle">The middle of the circle, in tiles.</param>
+    /// <param name="center">The middle of the circle, in tiles.</param>
     /// <param name="tiles">How far it reaches. Whoever is touched by it is found.</param>
     /// <param name="found">Gets everybody who is found. It is emptied first, so that the same list can be used in each step.</param>
     /// <param name="side">Only those on this side, or null for all.</param>
-    public void FindWithin(Vector2 middle, float tiles, List<Fighter> found, FightSide? side = null)
+    public void FindWithin(Vector2 center, float tiles, List<Fighter> found, FightSide? side = null)
     {
         ArgumentNullException.ThrowIfNull(found);
-        NumberCheck.ThrowIfNotFinite(middle, nameof(middle));
+        NumberCheck.ThrowIfNotFinite(center, nameof(center));
         NumberCheck.ThrowIfBelowZero(tiles, nameof(tiles));
         found.Clear();
-        ground.Collect(new Rectangle(middle, middle).Grow(tiles), found);
+        ground.Collect(new Rectangle(center, center).Grow(tiles), found);
         int kept = 0;
 
         for (int index = 0; index < found.Count; index++)
         {
             Fighter fighter = found[index];
             Vector2 feet = isInStep ? fighter.PreviousFeet : fighter.Feet;
-            Vector2 way = Rectangle.OfBody(feet, fighter.Body).FindNearest(middle) - middle;
+            Vector2 way = Rectangle.OfBody(feet, fighter.Body).FindNearest(center) - center;
 
             if ((side is null || fighter.Side == side) && (way.X * way.X) + (way.Y * way.Y) <= tiles * tiles)
             {
@@ -459,7 +466,7 @@ public sealed class Fight
 
             if (isOpponent && !other.IsBeaten && !other.IsGone && !other.IsHidden)
             {
-                float distance = AreaCheck.GetLength(other.Middle - fighter.Middle);
+                float distance = AreaCheck.GetLength(other.Center - fighter.Center);
                 (nearest, least) = distance < least ? (other, distance) : (nearest, least);
             }
         }
@@ -555,7 +562,7 @@ public sealed class Fight
         }
         else if (part is LeavePart leave && isPartNew)
         {
-            clouds.Leave(attack.Attacker, leave.Cloud, attack.Moves.GetCloud(leave.Cloud), attack.Move, attack.Attacker.Middle);
+            clouds.Leave(attack.Attacker, leave.Cloud, attack.Moves.GetCloud(leave.Cloud), attack.Move, attack.Attacker.Center);
         }
     }
 
@@ -593,7 +600,7 @@ public sealed class Fight
             bool canHit = target != attacker && (target.Side != attacker.Side || blow.HitsOwnSide);
 
             if (canHit && AreaCheck.Reaches(blow.Area, blow.TilesAroundBody, body, attack.Aim, target.Rectangle)
-                && ground.CanReach(attacker.Middle, target))
+                && ground.CanReach(attacker.Center, target))
             {
                 NoteReached(attack, target, blow);
             }
@@ -613,13 +620,13 @@ public sealed class Fight
             if (attack.Marks.NoteReached(target.Number))
             {
                 Vector2 direction = FindPushDirection(attack, target, blow);
-                hits.Add(new PendingHit(attacker, target, blow, attack.Move, Thing: null, attacker.Middle, direction, attack.Marks));
+                hits.Add(new PendingHit(attacker, target, blow, attack.Move, Thing: null, attacker.Center, direction, attack.Marks));
             }
         }
         else if (!attack.Marks.HasReached(target.Number) && attack.Marks.NoteReached(-target.Number))
         {
             FightEventKind kind = target.IsClosed ? FightEventKind.Blocked : FightEventKind.Avoided;
-            Note(new FightEvent(kind, target, attacker, attack.Move, 0, target.Rectangle.FindNearest(attacker.Middle)));
+            Note(new FightEvent(kind, target, attacker, attack.Move, 0, target.Rectangle.FindNearest(attacker.Center)));
         }
     }
 
@@ -644,7 +651,7 @@ public sealed class Fight
         }
         else if (target.Stage != stage)
         {
-            Note(new FightEvent(FightEventKind.StageBegan, target, attacker, move, 0, target.Middle, thing));
+            Note(new FightEvent(FightEventKind.StageBegan, target, attacker, move, 0, target.Center, thing));
         }
 
         // With a new stop for each of forty rats, a swing into a crowd would take a second.
@@ -668,6 +675,6 @@ public sealed class Fight
             return attack.Aim;
         }
 
-        return FightGround.FindDirection(attack.Attacker.Middle, target.Middle, otherwise: attack.Aim);
+        return FightGround.FindDirection(attack.Attacker.Center, target.Center, otherwise: attack.Aim);
     }
 }

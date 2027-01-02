@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Fights;
@@ -56,9 +56,9 @@ public sealed class AttackSignOutlineTests
             bool isHit = target.Health < target.MostHealth;
             hitCount += isHit ? 1 : 0;
 
-            if (FindDistanceToEdge(outline, target.Middle) > NearTheEdge)
+            if (FindDistanceToEdge(outline, target.Center) > NearTheEdge)
             {
-                Assert.True(isHit == IsInside(outline, target.Middle), $"Somebody at {target.Middle} is {(isHit ? "hit" : "not hit")}, but the sign says otherwise.");
+                Assert.True(isHit == IsInside(outline, target.Center), $"Somebody at {target.Center} is {(isHit ? "hit" : "not hit")}, but the sign says otherwise.");
             }
         }
 

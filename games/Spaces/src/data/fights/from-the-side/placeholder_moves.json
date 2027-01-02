@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../../schemas/moves.schema.json",
+  "formatVersion": 1,
+  "shots": {
+    "arrow": { "tilesPerSecond": 18, "tiles": 12, "size": 0.15, "damage": 1, "push": { "tiles": 0.4, "seconds": 0.1 } },
+    "fireball": { "tilesPerSecond": 9, "tiles": 8, "size": 0.4, "damage": 1, "leaves": "explosion" },
+    "red-shot": { "tilesPerSecond": 6, "tiles": 9, "size": 0.3, "damage": 1, "push": { "tiles": 1, "seconds": 0.25 } }
+  },
+  "clouds": {
+    "explosion": {
+      "tiles": 1.8, "secondsToGrow": 0, "seconds": 0.35, "secondsBetweenHits": 1, "damage": 2, "push": { "tiles": 1.5, "seconds": 0.2 }
+    }
+  },
+  "moves": {
+    "sword": [
+      { "kind": "windUp", "seconds": 0.05, "speedShare": 1 },
+      {
+        "kind": "strike", "seconds": 0.17, "speedShare": 1, "damage": 1, "freezeSeconds": 0.05,
+        "area": { "shape": "slice", "tiles": 1.8, "degrees": 150, "tilesBehind": 0.15 },
+        "push": { "tiles": 1.4, "seconds": 0.2 }
+      },
+      { "kind": "rest", "seconds": 0.1, "speedShare": 1 }
+    ],
+    "arrow": [
+      { "kind": "windUp", "seconds": 0.08, "speedShare": 1 },
+      { "kind": "shoot", "seconds": 0.02, "shot": "arrow", "tilesUp": 0.45, "speedShare": 1 },
+      { "kind": "rest", "seconds": 0.25, "speedShare": 1 }
+    ],
+    "fireball": [
+      { "kind": "windUp", "seconds": 0.2, "speedShare": 1 },
+      { "kind": "shoot", "seconds": 0.02, "shot": "fireball", "tilesUp": 0.45, "speedShare": 1 },
+      { "kind": "rest", "seconds": 0.45, "speedShare": 1 }
+    ],
+    "lightning": [
+      { "kind": "windUp", "seconds": 0.3 },
+      {
+        "kind": "strike", "seconds": 0.12, "damage": 2, "freezeSeconds": 0.05, "dazedSeconds": 0.8,
+        "area": { "shape": "strip", "tiles": 7, "tilesWide": 0.3 }
+      },
+      { "kind": "rest", "seconds": 0.6, "speedShare": 1 }
+    ],
+    "red-shot": [
+      { "kind": "warn", "seconds": 0.7, "stopsAimingBefore": 0.25 },
+      { "kind": "shoot", "seconds": 0.02, "shot": "red-shot", "tilesUp": 0.45 },
+      { "kind": "rest", "seconds": 0.4 }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Graphics.Rendering;
 
@@ -115,12 +115,12 @@ public sealed class JellyWobble
     }
 
     /// <summary>Lets something hit it in its middle, so that it bends there and shakes all over.</summary>
-    /// <param name="hitSpeed">How fast the hit comes, to the right and up, in units of the world in one second.</param>
+    /// <param name="hitVelocity">How fast the hit comes, to the right and up, in units of the world in one second.</param>
     /// <exception cref="ArgumentException">Thrown when a part of the speed is not an ordinary number.</exception>
-    public void Hit(Vector2 hitSpeed)
+    public void Hit(Vector2 hitVelocity)
     {
-        NumberCheck.ThrowIfNotFinite(hitSpeed, nameof(hitSpeed));
-        Move(new Vector3((0.4f * hitSpeed.Y) + (0.2f * MathF.Abs(hitSpeed.X)), 0.25f * hitSpeed.X, 0.7f * hitSpeed.X));
+        NumberCheck.ThrowIfNotFinite(hitVelocity, nameof(hitVelocity));
+        Move(new Vector3((0.4f * hitVelocity.Y) + (0.2f * MathF.Abs(hitVelocity.X)), 0.25f * hitVelocity.X, 0.7f * hitVelocity.X));
     }
 
     /// <summary>Lets time go by. Call it once in every step.</summary>

@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "picture-card",
+  "description": "What the library knows about one picture.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "name": {
+      "description": "The name that people read, such as 'Apple tree'. Programs use the name of the folder.",
+      "type": "string"
+    },
+    "about": {
+      "description": "One sentence or two that say what can be seen, for somebody who cannot look at it.",
+      "type": "string"
+    },
+    "kind": {
+      "description": "What it is. The page and the command list the pictures by it.",
+      "enum": [
+        "person",
+        "animal",
+        "house",
+        "plant",
+        "fence",
+        "thing",
+        "ground",
+        "farAway"
+      ]
+    },
+    "themes": {
+      "description": "Where it fits, with the best place first.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "village",
+          "farm",
+          "meadow",
+          "forest",
+          "burrow",
+          "cellar",
+          "indoors",
+          "treasure",
+          "fight"
+        ]
+      }
+    },
+    "style": {
+      "description": "How it is drawn. Pictures in two styles do not fit into one game.",
+      "enum": [
+        "pixelArt",
+        "cartoon",
+        "realistic"
+      ]
+    },
+    "view": {
+      "description": "From where it is seen: 'fromAbove' for maps, 'fromTheSide', or 'in3D' for figures with joints and for the surfaces of a 3D world.",
+      "enum": [
+        "fromAbove",
+        "fromTheSide",
+        "in3D"
+      ]
+    },
+    "size": {
+      "description": "How large it is: one picture of something that moves, the largest piece of several, or the part of a ground after which it repeats.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "The width in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "height": {
+          "description": "The height in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "game": {
+      "description": "The folder of the game that it was drawn for, such as 'DeepSett'.",
+      "type": "string"
+    },
+    "isReserved": {
+      "description": "True for our main characters. Nobody gets them in a list without asking for them. Left out, everybody may use it.",
+      "type": "boolean"
+    },
+    "recipe": {
+      "description": "What it can be drawn again from, which is in its folder 'recipe'. 'code' is a method of a program and has no folder. Left out, there is only the picture.",
+      "enum": [
+        "things",
+        "grounds",
+        "figure",
+        "person",
+        "sideThings",
+        "sideGround",
+        "sideFigure",
+        "sidePerson",
+        "farAway",
+        "cartoonFigure",
+        "cartoonThings",
+        "cartoonMotions",
+        "cartoonSurface",
+        "cartoonMapThings",
+        "cartoonMapGround",
+        "code"
+      ]
+    },
+    "shows": {
+      "description": "The movement whose first picture is shown where there is room for only one. Left out, nothing moves.",
+      "type": "string"
+    },
+    "showsWith": {
+      "description": "What a cartoon figure wears and holds where there is room for only one picture: words that its recipe has in 'onlyWith'. Left out, nothing of that.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "recoloredFrom": {
+      "description": "The folder of the picture that this one is with other colors. IMGEDTR writes it. Left out, it was drawn on its own.",
+      "type": "string"
+    },
+    "isNew": {
+      "description": "True until somebody says in IMGEDTR that this new picture stays. Only such a picture can be removed there. Left out, it is not new.",
+      "type": "boolean"
+    },
+    "redo": {
+      "description": "What somebody wants to be different when it is drawn again, such as 'roof too bright'. IMGEDTR writes it. Whoever draws it again takes it away.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "name",
+    "about",
+    "kind",
+    "themes",
+    "style",
+    "view",
+    "size",
+    "game"
+  ],
+  "additionalProperties": false
+}

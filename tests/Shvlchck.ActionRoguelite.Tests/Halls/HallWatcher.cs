@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Traps;
 using System.Numerics;
@@ -140,9 +140,9 @@ internal sealed class HallWatcher(RoomVisit visit)
         if (happened.Thing is null)
         {
             Assert.True(secondsOfWarning >= expected - (1.5f * SecondsPerStep), $"{happened.Move} hurt after {secondsOfWarning} s of warning instead of {expected}.");
-            float nearest = warned.Min(area => FindDistance(area, visit.Heroine.Middle));
+            float nearest = warned.Min(area => FindDistance(area, visit.Heroine.Center));
             float most = (MathF.Max(visit.Heroine.Body.X, visit.Heroine.Body.Y) / 2f) + Beside;
-            Assert.True(nearest <= most, $"{happened.Move} hit her {nearest} tiles beside its sign, at {visit.Heroine.Middle}.");
+            Assert.True(nearest <= most, $"{happened.Move} hit her {nearest} tiles beside its sign, at {visit.Heroine.Center}.");
         }
     }
 

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -84,8 +84,8 @@ public sealed class MapFencesTests
     public void AFenceOrASideWithoutAThingIsExplained()
     {
         MapGroundFile file = CreateFile(new Dictionary<string, string>());
-        MapGroundFile noFence = file with { Things = file.Things.Where(thing => thing.Key != "fence").ToDictionary() };
-        MapGroundFile noSide = file with { Things = file.Things.Where(thing => thing.Key != "gate-side").ToDictionary() };
+        MapGroundFile noFence = file with { Things = file.Things!.Where(thing => thing.Key != "fence").ToDictionary() };
+        MapGroundFile noSide = file with { Things = file.Things!.Where(thing => thing.Key != "gate-side").ToDictionary() };
 
         Assert.Contains("'things' has no 'fence'", Assert.Throws<ShvlchckException>(() => Describe(noFence, "...")).Message, StringComparison.Ordinal);
         Assert.Contains("'things.gate.fromSide'", Assert.Throws<ShvlchckException>(() => Describe(noSide, "...")).Message, StringComparison.Ordinal);
@@ -110,12 +110,13 @@ public sealed class MapFencesTests
             marks[mark.Column, mark.Row] = mark.Name;
         }
 
+        IReadOnlyDictionary<string, MapThing> things = file.Things!;
         MapFences fences = new(
-            file, "ground.json", marks, (column, row) => !map.Contains(column, row) || map.GetShape(column, row) == TileShape.Solid);
+            things, file.Fences!, "ground.json", marks, (column, row) => !map.Contains(column, row) || map.GetShape(column, row) == TileShape.Solid);
         return
         [
             .. map.Marks.OrderByDescending(mark => mark.Row).ThenBy(mark => mark.Column)
-                .Select(mark => file.Things.Single(thing => ReferenceEquals(thing.Value, fences.FindThing(mark.Name, mark.Column, mark.Row))).Key),
+                .Select(mark => things.Single(thing => ReferenceEquals(thing.Value, fences.FindThing(mark.Name, mark.Column, mark.Row))).Key),
         ];
     }
 

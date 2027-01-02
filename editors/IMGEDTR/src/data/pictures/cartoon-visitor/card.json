@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon visitor",
+  "about": "A mole with a red hat, glasses and a stick who stands and talks.",
+  "kind": "person",
+  "themes": ["burrow", "village"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 100, "height": 149 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonFigure"
+}

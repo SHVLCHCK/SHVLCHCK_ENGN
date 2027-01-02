@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Numerics;
 
@@ -67,7 +67,7 @@ public sealed class SmoothedPose
     public Pose Value { get; private set; }
 
     /// <summary>Gets how fast it moves, in units each second.</summary>
-    public Vector3 Speed => new(x.Speed, y.Speed, z.Speed);
+    public Vector3 Velocity => new(x.Speed, y.Speed, z.Speed);
 
     /// <summary>Gets whether the thing still waits where it is, although it has a goal.</summary>
     public bool IsWaiting => secondsToWait > 0f;

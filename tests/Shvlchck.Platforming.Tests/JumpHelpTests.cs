@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Tests.Shared;
 using Shvlchck.TileMaps;
@@ -21,7 +21,7 @@ public sealed class JumpHelpTests
     [InlineData(0f, 1, false)]
     public void AJumpStillWorksShortlyAfterAnEdge(float seconds, int stepsAfterEdge, bool isJumpExpected)
     {
-        PlatformerFeel feel = WithHelps(TestFeel.WithSpeed(3f), helps => helps with { SecondsToJumpAfterEdge = seconds });
+        PlatformerSettings feel = WithHelps(TestFeel.WithSpeed(3f), helps => helps with { SecondsToJumpAfterEdge = seconds });
         TestRunner runner = new(Cliff, feel, 3f, 3f);
 
         runner.HoldUntil(() => !runner.IsOnGround, direction: 1f);
@@ -62,7 +62,7 @@ public sealed class JumpHelpTests
     [InlineData(0f, 0, true)]
     public void AJumpPressedShortlyBeforeLandingCounts(float seconds, int stepsBefore, bool isJumpExpected)
     {
-        PlatformerFeel feel = WithHelps(TestFeel.Normal, helps => helps with { SecondsToJumpBeforeLanding = seconds });
+        PlatformerSettings feel = WithHelps(TestFeel.Normal, helps => helps with { SecondsToJumpBeforeLanding = seconds });
         TestRunner measured = new(Cliff, feel, 2f, 7f);
         int stepsToGround = measured.HoldUntil(() => measured.IsOnGround);
 
@@ -99,7 +99,7 @@ public sealed class JumpHelpTests
     public void AHeadThatOnlyJustHitsACornerSlipsPastIt(float nudge, float overlap, bool passes)
     {
         TileMap map = MapDrawing.Read([.. Enumerable.Repeat("........", 4), "...##...", "........", "........", "........", "########"]);
-        PlatformerFeel feel = WithHelps(TestFeel.Normal, helps => helps with { CornerNudgeTiles = nudge });
+        PlatformerSettings feel = WithHelps(TestFeel.Normal, helps => helps with { CornerNudgeTiles = nudge });
         float left = 3f + overlap - HalfWidth;
         float right = 5f - overlap + HalfWidth;
 
@@ -109,7 +109,7 @@ public sealed class JumpHelpTests
             float highest = Jump(runner);
 
             Assert.Equal(passes ? beside : start, runner.Feet.X);
-            Assert.Equal(passes ? 1f + feel.Jump.TilesHigh : 4f - feel.Size.TilesHigh, highest, 0.02f);
+            Assert.Equal(passes ? 1f + feel.Jump.TilesHigh : 4f - feel.Box.TilesHigh, highest, 0.02f);
         }
     }
 
@@ -118,10 +118,10 @@ public sealed class JumpHelpTests
     public void ACharacterThatRunsSlipsOnlyForward()
     {
         TileMap map = MapDrawing.Read([.. Enumerable.Repeat("........", 4), "...##...", "........", "........", "........", "########"]);
-        PlatformerFeel feel = WithHelps(TestFeel.WithSpeed(0.5f), helps => helps with { CornerNudgeTiles = 0.25f });
+        PlatformerSettings feel = WithHelps(TestFeel.WithSpeed(0.5f), helps => helps with { CornerNudgeTiles = 0.25f });
 
         TestRunner towardBlock = new(map, feel, 3.1f - HalfWidth, 1f);
-        Assert.Equal(4f - feel.Size.TilesHigh, Jump(towardBlock, direction: 1f), 0.02f);
+        Assert.Equal(4f - feel.Box.TilesHigh, Jump(towardBlock, direction: 1f), 0.02f);
 
         TestRunner awayFromBlock = new(map, feel, 4.8f + HalfWidth, 1f);
         Assert.Equal(1f + feel.Jump.TilesHigh, Jump(awayFromBlock, direction: 1f), 0.02f);
@@ -132,7 +132,7 @@ public sealed class JumpHelpTests
     public void ThereIsNoSlipWithoutRoom()
     {
         TileMap map = MapDrawing.Read("....", "....", "#...", "#.#.", "#.#.", "#.#.", "####");
-        PlatformerFeel feel = TestFeel.Normal with { Size = new CharacterSize { TilesWide = 0.9f, TilesHigh = 1f } };
+        PlatformerSettings feel = TestFeel.Normal with { Box = new BoxSize { TilesWide = 0.9f, TilesHigh = 1f } };
         TestRunner runner = new(map, feel, 1.5f, 1f);
 
         runner.Hold(1, jump: true).HoldUntil(() => runner.IsOnGround, jump: true);
@@ -154,7 +154,7 @@ public sealed class JumpHelpTests
         return Math.Max(highest, runner.Feet.Y);
     }
 
-    private static PlatformerFeel WithHelps(PlatformerFeel feel, Func<JumpHelps, JumpHelps> change)
+    private static PlatformerSettings WithHelps(PlatformerSettings feel, Func<JumpHelps, JumpHelps> change)
     {
         return feel with { Helps = change(feel.Helps) };
     }

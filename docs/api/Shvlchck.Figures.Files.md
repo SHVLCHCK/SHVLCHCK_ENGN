@@ -40,6 +40,8 @@ Use `static FigureFile Load(GameData data, string fileName)` to read the drawing
 
 `IReadOnlyList<string> FindMistakes(int pictureWidth, int pictureHeight)` returns artwork bounds errors for the supplied image dimensions in pixels. It expects a structurally valid definition, such as one returned by `Load`. `FigurePicture` runs the structure and artwork checks before uploading the picture.
 
+*Not compiled.*
+
 ```csharp
 FigureFile figure = FigureFile.Load(data, "figures/smith.json");
 ```
@@ -139,6 +141,8 @@ Use it in the figure file to set what drives artwork for a part.
 
 Read it with `GameData.Read` and `static DataFormat<FacesFile> Format { get; }`. See the [faces schema](../../schemas/faces.schema.json). Give it to a movement or group.
 
+*Not compiled.*
+
 ```csharp
 FacesFile faces = data.Read("faces.json", FacesFile.Format);
 ```
@@ -192,6 +196,8 @@ Create it for a common or individual entry. Each optional float defaults to null
 [Source](../../src/Shvlchck.Figures/Files/FigureMovementFile.cs) · [AI guide](../man/AI-Guide.md#what-a-figure-needs)
 
 Read it with `GameData.Read` and `static DataFormat<FigureMovementFile> Format { get; }`. The [movement schema](../../schemas/figure-movement.schema.json) describes the fields. All seven groups are required.
+
+*Not compiled.*
 
 ```csharp
 FigureMovementFile movement = data.Read("movement.json", FigureMovementFile.Format);

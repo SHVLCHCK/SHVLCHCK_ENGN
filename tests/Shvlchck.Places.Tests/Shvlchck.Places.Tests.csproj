@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <ProjectReference Include="../../games/Spaces/src/Spaces.csproj" />
+    <ProjectReference Include="../../tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
+  </ItemGroup>
+
+</Project>

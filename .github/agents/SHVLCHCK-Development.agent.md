@@ -37,7 +37,29 @@ This file does not choose a framework, graphics API or library. Use the ones the
 - Make types `internal` unless a game needs them. Every public member is a promise to keep.
 - Name things in the engine's terms, not the underlying library's. State units, coordinate conventions, ownership and thread rules in the documentation.
 - Make misuse hard: validate at setup and loading boundaries, and use debug-only checks in per-frame code.
+- **One way to load.** Whatever is given the name of a file has a static `Load`, and no public constructor that takes this name. A constructor takes what was read already, such as a look or a `…File`. `Load` says at the place where it is used that a file is read, that this takes time and that it can fail, and it reads inside `data.ReadChecked` when it checks more than the schema does.
 - Identify breaking changes explicitly and describe how a game migrates.
+
+## Words in names
+
+One word means one thing in the whole engine. Look here before you name something new. [The making-of of 27.1.0.14](../../docs/dev/makingof/R27.01.00.14.md) has all of them, with the names that look alike and stay.
+
+| Word | What it means |
+|---|---|
+| `…File` | Everything in one data file whose format a library owns |
+| `…Settings` | Numbers that say how one thing works |
+| `…Look`, `…Style` | How something in the world looks, and how texts, pages and buttons look |
+| `…Event` | Something that happened in the last step |
+| `…Picture`, `…Painter` | Draws things in the world, and draws pages and screens |
+| `Load` | Makes something finished and checked from files that it is given by name. It needs the graphics card only when it takes a `GraphicsDevice` |
+| `Read` | Takes contents as they are, such as `GameData.Read` or `MenuInput.Read` |
+| `Create`, `Build` | Makes something new from values. `Build` is for types whose name ends in `Builder` |
+| `Restart`, `Restore` | Begins again from the beginning, and puts back what was saved |
+| `Speed`, `Velocity` | A number, and a speed with a direction |
+| `Chance`, `Seed` | How likely something is, and the number from which random things follow |
+| `Center` | The point in the middle of something |
+| `stepSeconds`, `stepsPerSecond` | How long this step is, and how many steps the game makes |
+| `fileName`, `name` | A file with its path in the data folder, and the name of anything else |
 
 ## Main loop and time
 

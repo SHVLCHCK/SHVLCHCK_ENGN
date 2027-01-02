@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Post",
+  "about": "A wooden post with a yellow band.",
+  "kind": "thing",
+  "themes": ["village", "farm"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 28, "height": 62 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

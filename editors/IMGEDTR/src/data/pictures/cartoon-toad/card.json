@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon toad",
+  "about": "A toad that hops, spits and falls.",
+  "kind": "animal",
+  "themes": ["burrow", "meadow", "fight"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 95, "height": 84 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonFigure",
+  "showsWith": ["calm"]
+}

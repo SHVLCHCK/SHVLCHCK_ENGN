@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/placeholder-worlds.schema.json",
+  "formatVersion": 1,
+  "skyTop": "#4d7fc4",
+  "horizon": "#b9cbe0",
+  "belowHorizon": "#8b9ab0",
+  "hazeStart": 40,
+  "hazeHalf": 160,
+  "sunDirection": { "x": 0.5, "y": -1, "z": -0.45 },
+  "sunStrength": 0.7,
+  "shadeStrength": 0.4,
+  "shadowDistance": 45,
+  "ballPattern": 0.35
+}

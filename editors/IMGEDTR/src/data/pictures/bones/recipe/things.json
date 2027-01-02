@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 32,
+      "height": 32,
+      "below": 0,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": true,
+      "hasLine": false,
+      "layers": [
+        {
+          "material": "bone",
+          "shape": "letters",
+          "points": [[-12, 22]],
+          "rows": ["mm........", "mmL....mm.", ".dmmLmmmm.", "...ddddmLm", ".......dd."]
+        },
+        { "material": "bone", "shape": "letters", "points": [[0, 12]], "rows": [".mmmm.", "mLmmmd", "mlmlmd", ".mmmd.", ".d.d.."] }
+      ]
+    }
+  }
+}

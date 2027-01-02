@@ -14,13 +14,14 @@ This library moves walkers through tile maps seen from above and finds routes ar
 | --- | --- |
 | [Walker](#walker) | Moves one character and keeps its feet, speed and facing. |
 | [WalkSettings](#walksettings) | Sets a walker’s speed, movement response and facing. |
-| [BoxSize](#boxsize) | Sets the width and height of a collision box. |
 | [CornerHelp](#cornerhelp) | Sets how a walker slips around the end of a wall. |
 | [Facing](#facing) | Names the four directions a walker can face. |
 | [FacingExtensions](#facingextensions) | Converts those directions to vectors. |
 | [WayFinder](#wayfinder) | Finds routes for walkers of one size to one goal. |
 
 Coordinates are in tiles from the lower-left corner, with positive X right and positive Y up. Feet means the center of the lower edge of the walker’s collision box. Use a map of empty and solid tiles, and set `TileMap.IsSolidAboveAndBelow` to true before creating a walker or way finder. The settings records have init-only properties. Required settings have no defaults.
+
+[BoxSize](Shvlchck.TileMaps.md#boxsize) comes from TileMaps.
 
 ## Walker
 
@@ -50,11 +51,19 @@ Choose one of `Step`, `StepTo`, `StepWithoutTurning` and `Glide` per game step. 
 | `void MoveAside(Vector2 way)` | Moves by X then Y as far as walls permit. `way` is a displacement in tiles. Leaves speed and facing alone. Use it after a step to resolve overlap with another walker. |
 | `void TurnTo(Vector2 direction)` | Faces the dominant axis when it exceeds the threshold set by `LeanToTurn`. Zero direction leaves the facing unchanged. |
 
+*Not compiled.*
+
 ```csharp
 map.IsSolidAboveAndBelow = true;
 Walker walker = new(map, settings, feet, stepsPerSecond);
 walker.Step(steering, isSlow);
 ```
+
+To move to another position on this map, call `PlaceAt`.
+
+| Member | What it does |
+| --- | --- |
+| `void PlaceAt(Vector2 feet)` | Puts the walker somewhere else on the map, where it stands still and looks to the same side. So one walker can be used again for somebody else, such as in a crowd. `feet` — The middle of the lower side of the box, in tiles. Look at `IsFree` afterward when there may be no room. `ArgumentException` if `feet` has a nonfinite value. |
 
 ## WalkSettings
 
@@ -74,17 +83,6 @@ Read this record as part of game data or create it with an initializer. All prop
 | `float LeanToTurn` | Ratio the new facing component must exceed relative to the current facing component, from 1 to 10. |
 
 A zero movement timing makes that speed change immediate.
-
-## BoxSize
-
-[Source](../../src/Shvlchck.TopDown/BoxSize.cs) · [AI guide](../man/AI-Guide.md#games-seen-from-above)
-
-Read this record from data or initialize both required floats. The file range is 0.1 to 20 tiles per dimension. A code-created walker needs positive finite dimensions. A way finder also limits each dimension to 0.95 tiles.
-
-| Property | Meaning |
-| --- | --- |
-| `float TilesWide` | Width across the X axis. |
-| `float TilesHigh` | Height along the Y axis. |
 
 ## CornerHelp
 
@@ -116,6 +114,8 @@ Read the current value from `Walker.Facing`. Values in game data use the engine�
 
 Use `static Vector2 GetDirection(this Facing facing)` on a facing value. It returns a vector one tile long: down `(0, -1)`, up `(0, 1)`, left `(-1, 0)` or right `(1, 0)`. Undefined values return the down vector.
 
+*Not compiled.*
+
 ```csharp
 Vector2 inFront = walker.Feet + walker.Facing.GetDirection();
 ```
@@ -131,7 +131,7 @@ Construct `WayFinder(TileMap map, BoxSize box)` for one map and collision box si
 | `const int NoWay = int.MaxValue` | Sentinel for an unreachable tile. |
 | `const float LargestBox = 0.95f` | Maximum width and height, in tiles. |
 | `Vector2 GoalFeet { get; }` | Feet position picked near the requested goal. Starts at zero before a goal is set. |
-| `void SetGoal(Vector2 middle)` | Uses the box center or another point in a free tile as the goal. Recounts routes when the goal changes tile and updates the requested feet position even within the same tile. Nonfinite centers throw `ArgumentException`. |
+| `void SetGoal(Vector2 center)` | Uses the box center or another point in a free tile as the goal. Recounts routes when the goal changes tile and updates the requested feet position even within the same tile. Nonfinite centers throw `ArgumentException`. |
 | `void UpdateAfterMapChange()` | Recounts paths from the existing goal tile after the map changes. Does nothing without a goal. Call `SetGoal` again to recalculate `GoalFeet` itself. |
 | `int CountTilesLeft(Vector2 feet)` | Counts tile steps from the tile containing the box center, or returns `NoWay`. The goal tile counts as 0. Throws `InvalidOperationException` before a goal is set. |
 | `Vector2? FindNextFeet(Vector2 feet)` | Gives the goal directly when a straight move is free. Otherwise looks ahead for a reachable waypoint or returns `null` if the current tile has no counted route. Throws `InvalidOperationException` before a goal is set. |
@@ -141,6 +141,8 @@ Construct `WayFinder(TileMap map, BoxSize box)` for one map and collision box si
 Use finite feet positions within the game map in the route queries. Choose a free in-bounds goal tile. A blocked goal can be counted as 0 even when the box does not fit there.
 
 [Finding a route around walls](../man/AI-Guide.md#find-the-way-around-walls)
+
+*Not compiled.*
 
 ```csharp
 WayFinder path = new(map, settings.Box);

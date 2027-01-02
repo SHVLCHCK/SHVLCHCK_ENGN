@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Stone",
+  "about": "A round gray stone with moss at its foot.",
+  "kind": "thing",
+  "themes": ["meadow", "forest", "burrow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 40, "height": 40 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

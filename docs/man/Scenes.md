@@ -25,7 +25,7 @@ Give the settings at least one look. A null list of voices skips the name check 
 
 ## Play and resume
 
-Make a `SceneReader` with the new progress, the [reader settings](AI-Guide.md#a-scene) and `isNew: true`. Each step, pass a `SceneInput` to `Step`. Use `reader.Stage` for [who is visible](Figures.md) and draw `reader.Box` only when `IsBoxVisible`. A direction can take time. Give `Directions` an [IDirectionHandler](../../games/prototypes/WellSpoken/src/Playback/SceneDirections.cs) for sounds or a task and `Speaker` a [line speaker](Voices.md) for speech.
+Make a `SceneReader` with the new progress, the [reader settings](AI-Guide.md#a-scene) and `isNew: true`. Each step, pass a `SceneInput` to `Step`. Use `reader.Stage` for [who is visible](Figures.md) and draw `reader.Box` only when `IsBoxVisible`. A direction can take time. Give `Directions` an [IDirectionHandler](AI-Guide.md#a-scene) for sounds or a task and `Speaker` a [line speaker](Voices.md) for speech.
 
 When `IsTimeToSave` is true, use `StoryBook.Save` with a slot, `Progress.Position` and a title. Load the position and pass it to `StoryProgress.Continue` with the story. For an unfinished story make the reader with `isNew: false` so it runs only the directions still to do. Check `Progress.Ending` before creating a reader. It cannot start with a finished story.
 
