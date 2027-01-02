@@ -1,6 +1,7 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 using System.Buffers.Binary;
+using Shvlchck.CartoonArt;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -44,7 +45,7 @@ internal sealed record IncomingPicture(string FileName, byte[] Bytes, Image Imag
         }
 
         Image image = Decode(fileName, bytes);
-        return HasAnything(image)
+        return ImageParts.FindFilled(image) is not null
             ? new IncomingPicture(fileName, bytes, image)
             : throw CreateMistake($"'{fileName}' is completely see-through, so there is nothing to see in it.");
     }
@@ -60,22 +61,6 @@ internal sealed record IncomingPicture(string FileName, byte[] Bytes, Image Imag
             throw new ShvlchckException(
                 LibraryPictures.ErrorCode, $"'{fileName}' is a broken PNG, so it cannot be read. Save it again, and drag it here.", exception);
         }
-    }
-
-    private static bool HasAnything(Image image)
-    {
-        for (int y = 0; y < image.Height; y++)
-        {
-            for (int x = 0; x < image.Width; x++)
-            {
-                if (image.GetPixel(x, y).Alpha > 0f)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     private static ShvlchckException CreateMistake(string message)

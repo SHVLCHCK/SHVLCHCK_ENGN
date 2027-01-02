@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 261231_documentation
 using System.Globalization;
 using System.Numerics;
@@ -193,7 +193,7 @@ internal sealed record CartoonSheet(Image Picture, JointedFigureFile Figure)
 
         foreach ((CartoonPicture picture, (int x, int y)) in places)
         {
-            Copy(picture.Image, sheet, x + EmptyEdge, y + EmptyEdge);
+            ImageParts.Copy(picture.Image, sheet, x + EmptyEdge, y + EmptyEdge);
             areas.Add(
                 picture,
                 [
@@ -223,17 +223,6 @@ internal sealed record CartoonSheet(Image Picture, JointedFigureFile Figure)
         }
 
         return image;
-    }
-
-    private static void Copy(Image from, Image to, int left, int top)
-    {
-        for (int y = 0; y < from.Height; y++)
-        {
-            for (int x = 0; x < from.Width; x++)
-            {
-                to.SetPixel(left + x, top + y, from.GetPixel(x, y));
-            }
-        }
     }
 
     private static void Write(JsonNode node, StringBuilder text, int depth)

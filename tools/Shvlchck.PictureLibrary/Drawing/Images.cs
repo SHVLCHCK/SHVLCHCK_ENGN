@@ -1,5 +1,6 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
+using Shvlchck.CartoonArt;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -33,37 +34,13 @@ internal static class Images
     /// <summary>Cuts a part out of a picture.</summary>
     public static Image Cut(Image image, ImageArea area)
     {
-        Image part = new(area.Width, area.Height);
-
-        for (int y = 0; y < area.Height; y++)
-        {
-            for (int x = 0; x < area.Width; x++)
-            {
-                part.SetPixel(x, y, image.GetPixel(area.X + x, area.Y + y));
-            }
-        }
-
-        return part;
+        return ImageParts.Cut(image, area.X, area.Y, area.Width, area.Height);
     }
 
     /// <summary>Cuts away what is empty on all four sides.</summary>
     public static Image Trim(Image image)
     {
-        (int left, int top, int right, int bottom) = (image.Width, image.Height, -1, -1);
-
-        for (int y = 0; y < image.Height; y++)
-        {
-            for (int x = 0; x < image.Width; x++)
-            {
-                if (image.GetPixel(x, y).Alpha > 0f)
-                {
-                    (left, top) = (Math.Min(left, x), Math.Min(top, y));
-                    (right, bottom) = (Math.Max(right, x), Math.Max(bottom, y));
-                }
-            }
-        }
-
-        return right < 0 ? image : Cut(image, new ImageArea(left, top, right - left + 1, bottom - top + 1));
+        return ImageParts.FindFilled(image) is var (left, top, width, height) ? Cut(image, new ImageArea(left, top, width, height)) : image;
     }
 
     /// <summary>Lays a picture over another one. What is empty in it stays as it was, and what is partly see-through is mixed.</summary>
@@ -102,7 +79,7 @@ internal static class Images
     {
         (Image laid, IReadOnlyList<ImageArea> places) = Lay(pictures, SmoothSheetWidth, SmoothGap);
         Image sheet = new(laid.Width + (2 * SmoothEdge), laid.Height + (2 * SmoothEdge));
-        Copy(laid, sheet, SmoothEdge, SmoothEdge);
+        ImageParts.Copy(laid, sheet, SmoothEdge, SmoothEdge);
         ImageArea[] areas = [.. places.Select(place => place with { X = place.X + SmoothEdge, Y = place.Y + SmoothEdge })];
 
         if (joinOthers)
@@ -127,7 +104,7 @@ internal static class Images
 
         foreach ((ImageArea area, int column) in areas.Select((area, column) => (area, column)))
         {
-            Copy(Cut(image, new ImageArea(column * width, 0, width, image.Height)), apart, area.X, area.Y);
+            ImageParts.Copy(Cut(image, new ImageArea(column * width, 0, width, image.Height)), apart, area.X, area.Y);
         }
 
         foreach (ImageArea area in areas)
@@ -160,7 +137,7 @@ internal static class Images
         // What is empty is copied too, because its hidden color shows at the edges of a picture that a game makes larger.
         foreach ((Image picture, ImageArea area) in pictures.Zip(areas))
         {
-            Copy(picture, sheet, area.X, area.Y);
+            ImageParts.Copy(picture, sheet, area.X, area.Y);
         }
 
         return (sheet, areas);
@@ -220,17 +197,6 @@ internal static class Images
             ? above
             : new Color(
                 float.Lerp(below.Red, above.Red, share), float.Lerp(below.Green, above.Green, share), float.Lerp(below.Blue, above.Blue, share), alpha);
-    }
-
-    private static void Copy(Image from, Image to, int left, int top)
-    {
-        for (int y = 0; y < from.Height; y++)
-        {
-            for (int x = 0; x < from.Width; x++)
-            {
-                to.SetPixel(left + x, top + y, from.GetPixel(x, y));
-            }
-        }
     }
 
     private static Color Mix(Image image, ImageArea area)
