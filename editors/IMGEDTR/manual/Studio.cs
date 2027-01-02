@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Globalization;
 using System.Numerics;
 using Shvlchck.Core;
@@ -63,13 +63,6 @@ internal sealed class Studio : IDisposable
     {
         GiveKeyboardTo(field);
         Play($"press key a with control\ntype \"{text}\"\npress key enter\nwait 2 steps");
-    }
-
-    /// <summary>Goes to a line of a list.</summary>
-    public void PickLine(string list, int line)
-    {
-        GiveKeyboardTo(list);
-        Play(string.Join('\n', Enumerable.Repeat("press key down", line).Prepend("press key home")) + "\nwait 2 steps");
     }
 
     /// <summary>Scrolls a control into sight.</summary>

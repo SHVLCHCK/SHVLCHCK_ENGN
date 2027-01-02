@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 using Shvlchck.Panels;
 using Shvlchck.PictureLibrary;
@@ -218,21 +218,12 @@ internal sealed class ColoringPage(
             return;
         }
 
-        float width = screen.GetFreeWidth();
-
-        if (width > 0f)
-        {
-            // A wide window has room for more, but the fields below have to stay in sight.
-            float most = MathF.Max(file.LeastAreaWidth, screen.GetFreeHeight() - file.SavingHeight);
-            float height = MathF.Min(most, width * file.ChosenPictureShape);
-            OwnControl place = screen.AddOwnControl("large picture", height / file.ChosenPictureShape, height);
-            painter.PaintLarge(screen, picture.Card, shown.Shown, shown.Person, place.Area);
-        }
+        painter.ShowLarge(screen, picture.Card, shown.Shown, shown.Person);
 
         if (Draft is ColorDraft draft)
         {
             ShowHistory(screen, draft);
-            screen.Note(DescribeState(draft));
+            screen.Note(DescribeState());
             screen.Separator();
             ShowSaving(screen, draft);
         }
@@ -259,7 +250,7 @@ internal sealed class ColoringPage(
         screen.EndDisabled();
     }
 
-    private string DescribeState(ColorDraft draft)
+    private string DescribeState()
     {
         if ((preview.Problem ?? shown.Problem) is string problem)
         {

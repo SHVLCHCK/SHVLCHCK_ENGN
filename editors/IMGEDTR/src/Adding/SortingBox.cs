@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 using Shvlchck.Panels;
 using Shvlchck.PictureLibrary;
@@ -214,66 +214,49 @@ internal sealed class SortingBox(PictureShelf shelf, bool canWrite)
         }
     }
 
-    private bool CanChange(out string folder)
-    {
-        folder = shelf.Data.Folder ?? throw new InvalidOperationException("A packed library has no buttons that change it.");
-
-        if (!canWrite)
-        {
-            note = "Nothing changes while the editor is only tested.";
-            return false;
-        }
-
-        return true;
-    }
-
     private void Sort(string name, Action<GameData, string> change)
     {
-        if (!CanChange(out string folder))
-        {
-            return;
-        }
-
-        GameData data = shelf.Data;
-        note = "";
-        sorting = new BackgroundWork<SortedLibrary>(() =>
+        Begin((data, readAgain) =>
         {
             change(data, name);
-            return new SortedLibrary(ReadLibrary.Open(folder));
+            return readAgain();
         });
     }
 
     private void Remove(string name)
     {
-        if (!CanChange(out string folder))
-        {
-            return;
-        }
-
-        GameData data = shelf.Data;
-        note = "";
-        sorting = new BackgroundWork<SortedLibrary>(() =>
+        Begin((data, readAgain) =>
         {
             justRemoved = NewPictureSorting.Remove(data, name);
-            return new SortedLibrary(ReadLibrary.Open(folder)) { Removed = justRemoved };
+            return readAgain() with { Removed = justRemoved };
         });
     }
 
     private void Restore(RemovedPicture picture)
     {
-        if (!CanChange(out string folder))
+        Begin((data, readAgain) =>
         {
+            NewPictureSorting.Restore(data, picture);
+            justRestored = picture;
+            return readAgain() with { Wanted = picture.Name };
+        });
+    }
+
+    /// <summary>Begins to change the library beside the program, unless nothing may change.</summary>
+    /// <param name="change">Changes the files of the library, and then reads it again with the function that it gets.</param>
+    private void Begin(Func<GameData, Func<SortedLibrary>, SortedLibrary> change)
+    {
+        string folder = shelf.Data.Folder ?? throw new InvalidOperationException("A packed library has no buttons that change it.");
+
+        if (!canWrite)
+        {
+            note = "Nothing changes while the editor is only tested.";
             return;
         }
 
         GameData data = shelf.Data;
         note = "";
-        sorting = new BackgroundWork<SortedLibrary>(() =>
-        {
-            NewPictureSorting.Restore(data, picture);
-            justRestored = picture;
-            return new SortedLibrary(ReadLibrary.Open(folder)) { Wanted = picture.Name };
-        });
+        sorting = new BackgroundWork<SortedLibrary>(() => change(data, () => new SortedLibrary(ReadLibrary.Open(folder))));
     }
 }
 

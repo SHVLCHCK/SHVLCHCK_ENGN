@@ -6,7 +6,7 @@ description: The rules for a refactoring round, one chunk of the repository at a
   SHVLCHCK Refactoring Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 270101
+  Last updated: 270102
 -->
 
 # SHVLCHCK Refactoring Agent
@@ -24,7 +24,7 @@ A round cleans up one [chunk](#the-chunks). It looks for:
 - files that have grown too big
 - slow code, only where a measurement shows that it matters, before and after
 
-What looks alike and stays is in the making-of files of [27.1.0.14](../../docs/dev/makingof/R27.01.00.14.md#alike-and-it-stays) and [27.1.0.15](../../docs/dev/makingof/R27.01.00.15.md), with the reason for each pair. Do not look at those again without a new one.
+What looks alike and stays is in the making-of files of [27.1.0.14](../../docs/dev/makingof/R27.01.00.14.md#alike-and-it-stays), [27.1.0.15](../../docs/dev/makingof/R27.01.00.15.md) and [27.1.1.15](../../docs/dev/makingof/R27.01.01.15.md#alike-and-it-stays), with the reason for each pair. Do not look at those again without a new one.
 
 It adds no features. A bug that you find is reported, not fixed in the round, unless the user says so.
 
@@ -82,9 +82,9 @@ In chunk 6, look for copies of what the engine has, for slow or doubled tests, a
 
 | Chunk | Last done | Version | Left over |
 |---|---|---|---|
-| 1. Drawing | 2026-12-27 | 26.12.5.14 | Glow with smooth edges: the world and the glow each keep a depth with four samples, and sharing one could save about 59 MB at 2560 by 1440 for each picture in progress. `ScenePipelines` and `GlowPipelines` have the same three properties and `Dispose`. A `Font` cannot be freed, so reading the data again leaves the old one in memory. That happens only during development, and needs a new public method and a change in every game. |
+| 1. Drawing | 2026-12-27 | 26.12.5.14 | Glow with smooth edges: the world and the glow each keep a depth with four samples, and sharing one could save about 59 MB at 2560 by 1440 for each picture in progress. `ScenePipelines` and `GlowPipelines` have the same three properties and `Dispose`. A `Font` cannot be freed, so reading the data again leaves the old one in memory. That happens only during development, and needs a new public method and a change in every game. In debug builds, reading pictures is slow: `<Optimize>` in the project file of `Shvlchck.Graphics` would take the slowest tests of IMGEDTR from 91 to 36 seconds, but makes debugging that library harder. |
 | 2. Foundation | 2026-12-28 | 26.12.7.8 | `ValueFinder` and `JsonPlaceFinder` both follow a path through a JSON file, but one stops at the nearest place and gives a line, and the other gives an error and a column. Checking all data of a whole visual novel takes about 50 ms at its start, and remembering more patterns would save 5 to 7. `SceneReader` has 424 lines, but all of them share its state. |
-| 3. 2D worlds and pixel art | never | | |
+| 3. 2D worlds and pixel art | 2027-01-02 | 27.1.1.15 | `Portraits` in `tools/Shvlchck.PixelArt` (five files, 610 lines) has no user since Well, Spoken left, and the user decides whether it goes. `SolidPainter` and `PartPicture` go through the pixels around a shape in the same way, seven lines each. `ThingGrids` has 582 lines and `TileBox` 489, but each is one class that shares its state. In IMGEDTR, messages on the page for colors begin with their code, and those for adding a picture do not. |
 | 4. 3D worlds | never | | |
 | 5. Sound and command line | never | | |
 | 6. Games and shared parts | never | |  |

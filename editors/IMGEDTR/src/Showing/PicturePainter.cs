@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -37,6 +37,25 @@ internal sealed class PicturePainter(EditorFile file)
     public void PaintLarge(ToolScreen screen, PictureCard card, ShownPicture? shown, ShownPicture? person, ScreenArea place)
     {
         Paint(screen, card, shown, person, place, file.MostTimesChosen);
+    }
+
+    /// <summary>Shows the large picture in the middle of a page that has fields and buttons below it.</summary>
+    /// <param name="screen">The screen, in the area for the picture.</param>
+    /// <param name="card">What is known about the picture.</param>
+    /// <param name="shown">The picture, or null while it is read.</param>
+    /// <param name="person">Who stands beside it, or null for nobody.</param>
+    public void ShowLarge(ToolScreen screen, PictureCard card, ShownPicture? shown, ShownPicture? person)
+    {
+        float width = screen.GetFreeWidth();
+
+        if (width > 0f)
+        {
+            // A wide window has room for more, but what is below has to stay in sight.
+            float most = MathF.Max(file.LeastAreaWidth, screen.GetFreeHeight() - file.SavingHeight);
+            float height = MathF.Min(most, width * file.ChosenPictureShape);
+            OwnControl place = screen.AddOwnControl("large picture", height / file.ChosenPictureShape, height);
+            PaintLarge(screen, card, shown, person, place.Area);
+        }
     }
 
     /// <summary>Finds how many pixels of the screen one pixel of a picture gets.</summary>

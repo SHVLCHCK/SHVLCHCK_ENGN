@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 using System.Globalization;
 using Shvlchck.Core;
@@ -333,15 +333,7 @@ internal sealed class AddingPage(
 
     private void ShowMiddle(ToolScreen screen)
     {
-        float width = screen.GetFreeWidth();
-
-        if (width > 0f)
-        {
-            float most = MathF.Max(file.LeastAreaWidth, screen.GetFreeHeight() - file.SavingHeight);
-            float height = MathF.Min(most, width * file.ChosenPictureShape);
-            OwnControl place = screen.AddOwnControl("large picture", height / file.ChosenPictureShape, height);
-            painter.PaintLarge(screen, preview!, shown, person: null, place.Area);
-        }
+        painter.ShowLarge(screen, preview!, shown, person: null);
 
         bool isAdded = screen.Button("Add to the library");
         screen.Hint("Puts it into the library, marked as new.");
