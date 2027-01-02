@@ -5,6 +5,7 @@ using Shvlchck.Animation;
 using Shvlchck.Audio;
 using Shvlchck.Battles;
 using Shvlchck.BattleViews;
+using Shvlchck.CardCollections;
 using Shvlchck.CardFaces;
 using Shvlchck.CardMatches;
 using Shvlchck.CardMatchViews;
@@ -88,6 +89,7 @@ public sealed class PublicApiTests
     private static readonly Assembly CardsLibrary = typeof(CardTable).Assembly;
     private static readonly Assembly CardMatchesLibrary = typeof(CardMatch).Assembly;
     private static readonly Assembly CardOpponentsLibrary = typeof(CardOpponent).Assembly;
+    private static readonly Assembly CardCollectionsLibrary = typeof(CardSearch).Assembly;
     private static readonly Assembly CardFacesLibrary = typeof(CardPainter).Assembly;
     private static readonly Assembly CardMatchViewsLibrary = typeof(MatchShow).Assembly;
     private static readonly Assembly CardViewsLibrary = typeof(CardMovement).Assembly;
@@ -155,7 +157,7 @@ public sealed class PublicApiTests
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
             FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, MapViewsLibrary, BattleViewsLibrary, StoryMapsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
             NumbersLibrary, LevelPlansLibrary, InventoryLibrary, InventoryViewsLibrary, JointedFiguresLibrary, MapRoomsLibrary, TrapsLibrary, TrapViewsLibrary,
-            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardFacesLibrary, CardMatchesLibrary, CardMatchViewsLibrary, CardOpponentsLibrary, CardViewsLibrary, PaintedPlacesLibrary, TipsLibrary, PlaceholdersLibrary,
+            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardCollectionsLibrary, CardFacesLibrary, CardMatchesLibrary, CardMatchViewsLibrary, CardOpponentsLibrary, CardViewsLibrary, PaintedPlacesLibrary, TipsLibrary, PlaceholdersLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -206,6 +208,7 @@ public sealed class PublicApiTests
         // match than a game does.
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(CardsLibrary));
         Assert.Equal(["Shvlchck.Cards", "Shvlchck.Core"], GetEngineReferences(CardMatchesLibrary));
+        Assert.Equal(["Shvlchck.CardMatches", "Shvlchck.Core"], GetEngineReferences(CardCollectionsLibrary));
         Assert.Equal(["Shvlchck.CardMatches", "Shvlchck.Cards", "Shvlchck.Core"], GetEngineReferences(CardOpponentsLibrary));
         Assert.Equal(["Shvlchck.Cards", "Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(CardViewsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(CardFacesLibrary));

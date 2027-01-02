@@ -51,7 +51,7 @@ Each page has the same parts: what the system does, its libraries, its public na
 | [The crowd](systems/The-Crowd.md) | Everything at once: what was measured, and what gets slow first |
 | [Quests and things](systems/Quests-and-Things.md) | Quests, chests, doors and keys, a bag, numbers and upgrades |
 | [Story](systems/Story.md) | Conversations, stories in scenes, painted places, and first-time tips |
-| [Cards](systems/Cards.md) | Decks, hands and piles, what each side may see, matches with turns, fights and abilities, the texts of cards, a computer opponent, moving cards, dragging, and soft movements |
+| [Cards](systems/Cards.md) | Decks, hands and piles, what each side may see, matches with turns, fights and abilities, the texts of cards, a computer opponent, building decks, moving cards, dragging, and soft movements |
 | [Racing](systems/Racing.md) | Cars, the camera behind them, roads and what stands beside them, races, and a clock with checkpoints |
 | [Physics](systems/Physics.md) | Balls, bodies, platforms, and things that float |
 | [Levels](systems/Levels.md) | Maps from tiles, rooms in 3D, levels that change, traps |

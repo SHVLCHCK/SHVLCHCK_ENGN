@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.Core;
 
 /// <summary>What went wrong with a player's files. The game goes on anyway.</summary>
@@ -81,9 +81,31 @@ public sealed class SafePlayerFiles
         }
     }
 
+    /// <summary>Deletes a file for good, such as something that the player made and no longer wants. Ask the player before.</summary>
+    /// <param name="fileName">The file's name, such as "saves/first.json".</param>
+    /// <returns>Whether the file is gone. It is also true when there was none.</returns>
+    public bool Delete(string fileName)
+    {
+        try
+        {
+            files.Delete(fileName);
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Report(PlayerFileProblem.NotSaved, $"Could not delete '{fileName}'. {exception.Message}");
+            return false;
+        }
+    }
+
     private void Report(PlayerFileProblem problem, ShvlchckException exception)
     {
+        Report(problem, exception.Message);
+    }
+
+    private void Report(PlayerFileProblem problem, string message)
+    {
         Problem = problem;
-        warnings.WriteLine($"Warning: {exception.Message}");
+        warnings.WriteLine($"Warning: {message}");
     }
 }

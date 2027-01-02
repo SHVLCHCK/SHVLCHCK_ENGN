@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/deck-filling.schema.json",
+  "formatVersion": 1,
+  "costs": [0, 3, 4, 2],
+  "kinds": { "creature": 5, "banner": 1, "trick": 1 },
+  "forCost": 2,
+  "forKind": 2,
+  "forWorth": 1,
+  "forCommon": 0.5,
+  "chance": 0.2
+}

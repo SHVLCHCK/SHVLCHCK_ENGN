@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 9 of 13 are done. About 5 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 10 of 13 are done. About 3.5 hours are left |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -51,8 +51,8 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 7. csb's new card pictures and their movement | Done | Every card with its picture | Opus 5.6 | high | 1 |
 | 8. The card design and the table. **csb looks** | Done | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
 | 9. Effects and movements for every faction and keyword. **csb looks** | Done | A match with all its effects | Opus 5.6 | high | 2 |
-| 10. The card browser and building a deck | Next | A deck of one's own | Opus 5.6 | high | 1.5 |
-| 11. The title screen and the menus | Waiting | A moving title picture | Opus 5.6 | high | 1 |
+| 10. The card browser and building a deck | Done | A deck of one's own | Opus 5.6 | high | 1.5 |
+| 11. The title screen and the menus | Next | A moving title picture | Opus 5.6 | high | 1 |
 | 12. The music and the sounds. **csb listens** | Waiting | Music that follows the match | Opus 5.6 | high | 1 |
 | 13. The table into the engine, a place in Common Ground, manual, export, trial | Waiting | A download to play | Opus 5.6 | high | 1.5 |
 
@@ -72,61 +72,59 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 10: The card browser and building a deck
+### Aetherfall 2b, step 11: The title screen and the menus
 
-Step 9 is done: one can follow a match, and every faction and keyword has its effects. [Its making-of](makingof/R27.01.01.09.md) has the numbers. Now a player looks through all cards and builds decks.
+Step 10 is done: a player finds any card, builds decks and plays with them. [Its making-of](makingof/R27.01.01.10.md) has the numbers. Now the game gets its own front door, in the place of the plain one that every new game has.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The grid with its filters goes into the engine as a system that other card games rely on, and saved decks are a format that must not change later.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. How the title looks is hard to check without many pictures.
 
 ```text
-Do step 10 of the card game Aetherfall 2b: the card browser and building a deck. A player looks through all 370 cards, finds some with filters, puts a deck together, gives it a name, saves it and plays with it. The plan is agreed, so build and do not plan again. No music and no new sounds yet, they come in step 12. The title screen and the menus come in step 11.
+Do step 11 of the card game Aetherfall 2b: the title screen and the menus. The game opens with a painting that lives, and every menu and page looks like a part of the same game as the table and the cards. The plan is agreed, so build and do not plan again. No music and no new sounds yet, they come in step 12.
 
 WHERE
 - The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text or picture of Aetherfall goes into the engine, also not into its tests.
 - The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own.
 - csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. DeckBuilderScreen.cs, DeckSelectScreen.cs and DeckStore.cs in src/CardGame.Game show what it could do. Write our own code, and do not translate it.
+- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. Gfx/TitleScene.cs and Screens/MainMenuScreen.cs in src/CardGame.Game show its title. Write our own code, and do not translate it.
 - .github/development/ is off-limits, except ClaudeOnly.
 
 WHAT IS THERE
-- CardCatalog has all cards as PrintedCard, with name, title, group, kind, cost, attack, health, keywords and text. CardCatalog.CheckDeck(names) says what is wrong with a deck: DeckMistake with a kind, a card and a count. The numbers, such as 40 cards and 3 of the same, are in the rules. CardDecksFile with DeckEntry is the format of the 11 ready-made decks: the title, a sentence, a group, and each card once with its number. Use the same format for the decks of players if it fits, so that a deck can become a ready-made one.
-- src/data/card-details of the game has what only this game knows of a card: rarity, subtype, flavor, set (the first or the second Aetherfall) and its picture. CardLooks in src/Cards makes the small and the large face of every card. Each face is made once and kept.
-- src/Pictures of the game is the place "Card pictures", with pages, arrow keys, the mouse, a gamepad and a large view. The browser takes its place, as the plan of the game says. TextureCache of the engine loads the pictures when they are drawn first and frees old ones.
-- src/Play/DeckChoice.cs lets a player choose a deck for both sides from the 11 before a match. Saved decks must come in there. src/Play/TableMap.cs, TableControl.cs and ButtonMap.cs show how the match can be used with the mouse, with keys only and with a gamepad. Everything in this step must work in these three ways too, and by dragging.
-- Shvlchck.Dragging moves things to places. Shvlchck.Panels has text fields, and its manual page says how typing works. The game has no reference to it yet. Its look is that of a tool, so look first whether only the typing can be used, and how a name is given with a gamepad.
-- PlayerFiles and SafePlayerFiles in Shvlchck.Core keep files of a player, also when the game is portable, and survive a crash while saving. Shvlchck.SavedGames has SaveSlots on top of it.
-- Effects: MatchShow in Shvlchck.CardMatchViews is for matches only. For the browser, play single effects with EffectPlayer from Shvlchck.Effects. MatchEffects reads the looks of the groups, and EffectVariant changes single values. The picture of the first use of an effect takes longer, so let EffectPlayer.Prepare and a first picture out of sight do that early.
-- The table and the browser draw cards that stand upright: CardPainter.IsTableUpright is for the table only.
+- The painting of the original is Content/Fancy/menu.png in src/CardGame.Game: 1672 x 941 points, a broken golden ring above a citadel with a blue-green rift. Its left third is dark and has room for a menu. ART.md beside it says how it was made. The plan of the game assumes that the new title is built around it. csb can still say no, so its name belongs in a data file, and another picture must fit without new code. Copy it into the game, and never change it there.
+- Around it, the original shows a moon that puts itself together from pieces inside the ring, a purple eye that opens now and then, turning rings of runes, rocks that sway, light in the rift and the gate, falling water, fog, embers, and rare lightning. Its text is "Aetherfall II", "Shardwake" and "The fallen moon is waking". csb keeps "Shardwake" as the subtitle.
+- The game still has the plain menus of a new game: src/data/menus.json, src/Shared/GameFlow.cs, PlaceMenus and Aetherfall2bGame.cs. MenuPainter of Shvlchck.Menus draws them with one font, a shade and rows. The settings, the keys, the manual, the licenses and the pause use it too. docs/dev/systems/Menus.md says what it can do.
+- The places are in src/SpaceList.cs: "play" and "cards". The title makes a line for each of them. A place goes to another one with ISpace.NextSpace, and GameFlow.GoTo does it. While somebody types, KeepsAllKeys of a place is true, and Escape does not pause.
+- The table and the page with cards share their looks and their use: ButtonPainter, TableWriter with its sharp letters, ButtonMap, SpotPointer and SpotList in src/Play, and the colors in src/data/card-faces.json. CollectionFile and TableFile hold all sizes and texts of these two pages.
+- Pictures that live: LivingPictures in Shvlchck.Graphics moves one picture with a camera, ripples, light that breathes, things that drift by, and eyes that glow. Shvlchck.PaintedPlaces shows a place from several painted layers with air and light. Shvlchck.Effects plays single effects. Look at all three first, and at docs/dev/systems/Drawing.md, Story.md and Effects.md.
+- "Calm pictures" is a setting of the player. Nothing may flash or shake with it, and the title needs a calm version too.
 
 WHAT TO BUILD
-1. A grid of cards that fills the window in every shape, with the small faces. One can scroll or turn pages with the wheel, keys and a gamepad. Pointing at a card for a moment, or a button, shows the large one with what its keywords mean, as in a match. It stays smooth with 370 cards.
-2. Filters: the faction, the kind, the cost, the rarity, the keyword, the set, and a search in names, texts and subtypes. Several go together. It says how many cards fit, and one press takes all filters away. An order: by faction and cost, by name, by cost, or by rarity.
-3. Building a deck beside the grid: a click or dragging puts a card in, another takes it out, and the list shows each card once with its cost, name and number. A card of which the deck has enough is dark in the grid. What the deck lacks is said in words, from CheckDeck. One sees how many cards of each cost and of each kind it has.
-4. A button that fills the rest of the deck with good cards that go with those already in it. The original took the faction with the most cards, then cards without a faction, the ones that cost about 3 first. Do better where it is easy, such as by looking at how many cheap and expensive cards there are, and say what you chose.
-5. Decks: a new one, a copy of a ready-made or an own one, a name, saving, deleting after a question, and undoing the last change. An unfinished deck can be saved, but not played, and the game says why. Ready-made decks never change. A file that a player broke, or a card that is not there any more, never stops the game, and nothing is lost silently.
-6. The choice of decks before a match has the own ones too, and remembers the last choice. From a deck, one can go right into a match with it.
-7. What another card game can use goes into the engine: the grid with pages and its use with the mouse, keys and a gamepad, the filters over a CardCatalog with what a game adds to them, changing a deck with undo, and filling a deck. Think of a game without factions and with other kinds of cards. Say in a few words why each part is where it is. All texts of it come from the data of the game.
-8. Gum and Apos.Gui have ideas for grids and for moving through them with a gamepad, as docs/dev/Plan.md of the game says. Take ideas only, and write them into docs/dev/Inspiration.md of the engine.
+1. A title that lives, around the painting: depth when the picture moves slowly, the rift and the gate that glow, fog in front and behind, embers, rocks, and the moon that puts itself together with the eye that opens now and then. It fills a window of any shape, and what matters is always seen: 1280 x 720, 1280 x 800, 2560 x 1080 and 1024 x 1024. Every number is in a data file with a schema.
+2. The name of the game in letters that fit to the cards, "Shardwake", and the lines of the menu in the dark part: Play, Cards and decks, How to play, Settings, Licenses and Quit, and the version in a corner. The mouse, keys and a gamepad work as now.
+3. A soft way from the title into a place and back, and short enough that nobody waits. A press ends it.
+4. The pause, the settings, the keys, the manual, the licenses and the questions in the look of the game, and readable in all three sizes of text. Behind the pause one still sees the match, darker.
+5. What another game can use goes into the engine: what MenuPainter lacks for a look of one's own, such as letters, frames and a mark for the chosen line, and a picture that lives behind a menu. Think of a game without cards. A game that does not want it looks as before. Say in a few words why each part is where it is. All texts of it come from the data of the game.
+6. The icon of the program: a PNG of 1024 x 1024 that the value "icon" in game.json names, as docs/man/Exporting.md says. It still has to be clear when it is tiny.
 
 CSB MAY HAVE DECIDED MEANWHILE
-Ask the coordinator whether csb wants something changed in the cards, the table, the movement of the pictures, or the effects of step 9, and do that first. Three older questions may still be open: may Mirror Weaver copy itself when it is played alone, may Thorngrowth Elder give itself the bonus, and should the opponent block as badly as in the original? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Without an answer, leave all three.
+Ask the coordinator whether csb wants something changed in the cards, the table, the effects or the page with cards and decks, and do that first. csb has seen none of steps 7 to 10 yet, as far as we know. Three older questions may still be open: may Mirror Weaver copy itself when it is played alone, may Thorngrowth Elder give itself the bonus, and should the opponent block as badly as in the original? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Without an answer, leave all three.
 
 TESTS
-- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and Shvlchck.Spaces.Tests when drawing changes. Build them first, and then run them at the same time.
-- In the game: its tests and "check". New ones: a whole deck is built, named, saved, found again after a new start, and played, three times: with the mouse only, with keys only, and with a gamepad. Every filter finds exactly the cards that it should, alone and together with others. Filling works from an empty deck, from each ready-made deck with cards taken out, and always gives a deck that CheckDeck accepts. Let the computer play some matches with filled decks, and say how often they win against the ready-made ones. A broken file, a deck with a card that is not there, two decks with the same name, a very long name, and a name with signs that a file cannot have.
-- Look at pictures without a window yourself: the browser in several shapes of window, with no card found, with a full deck and with an empty one. Improve it until it looks as good as the table. Measure it in 1920 x 1080 and in 4K in a release build, also while it scrolls for the first time.
+- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and Shvlchck.Spaces.Tests when drawing changes, because every place there uses the menus. Build them first, and then run them at the same time.
+- In the game: its tests and "check". New ones: every line of every menu is reached and used three times, with the mouse only, with keys only, and with a gamepad. Every page fits in all four shapes of window and all three sizes of text. With calm pictures, nothing flashes. The title comes back after a match and after the page with cards.
+- Look at pictures without a window yourself: the title at several moments and in every shape, and each menu and page. Improve them until they look as good as the table. Measure the title in 1920 x 1080 and in 4K in a release build, and how long it takes from the start of the program to the first picture.
+- tests/CollectionPictureTests.cs and CollectionPlayer.cs show how pictures are written into a folder, and how one test plays with a mouse, keys or a gamepad.
 
 DOCUMENTS
-The pages of the systems that change in docs/dev/systems, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/man/README.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md, README.md and docs/man/README.md.
+The pages of the systems that change in docs/dev/systems, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md when an idea came from another project, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md, README.md and docs/man/README.md. Every new picture, also one that a program made, gets its origin and license in the game.
 
 WHEN IT IS DONE
-- Put the new status and the full prompt of step 11 (the title screen and the menus) into docs/dev/Plan.md in the worktree, in the place of this one.
+- Put the new status and the full prompt of step 12 (the music and the sounds) into docs/dev/Plan.md in the worktree, in the place of this one. The section "Title screen and music" in the plan of the game says what is known about it.
 - Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push. Before the commit in the game, look at the list of its files: nothing from card-art may be in it.
-- If the step is too big, finish the grid, building and saving, and say what is left.
+- If the step is too big, finish the title and its menu, and say which pages still look plain.
 
-Done when a player finds any card in a few seconds, builds a deck of 40 cards without reading the manual, and plays with it, each with the mouse, with keys or with a gamepad.
+Done when the game opens with a picture that one likes to look at for a while, and no page looks as if it belonged to another game.
 
-Report in a few plain lines: the command to open it, what csb should try first, how filling a deck chooses, and what step 11 has to know. Attach pictures.
+Report in a few plain lines: the command to open it, what csb should look at first, and what step 12 has to know. Attach pictures.
 ```
 
 ***

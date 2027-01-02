@@ -375,12 +375,13 @@ A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and
 
 ### Card games
 
-Six libraries are for games with cards:
+Seven libraries are for games with cards:
 
 - **Cards,** `Shvlchck.Cards`: a deck from a data file, shuffling, and hands and piles between which cards move. Each side gets a view in which a hidden card has no name, so a picture or a computer player cannot give it away.
 - **Matches,** `Shvlchck.CardMatches`: the rules of a card game for two, from data files. It has turns, costs, attacks with blocks and reactions, keywords and tokens, and says what each side can do and what happened. What a card can do is put together from building blocks in its data file, such as "when it is played, deal 2 damage to an enemy". The library writes the text of the card from the same blocks, with words from a file of your game.
 - **Opponents,** `Shvlchck.CardOpponents`: a computer player for such a match. It sees only what its side may see, needs no list of your cards, and has what it likes in a data file.
-- **Showing cards,** `Shvlchck.CardViews`: where cards lie in a hand, a row or a pile. It deals them one after the other, moves them softly and turns them over, for flat pictures and for a table in 3D.
+- **Building decks,** `Shvlchck.CardCollections`: looking for cards with filters and words, changing a deck with undo, filling the rest of it with good cards, and keeping the decks of the player beside the ready-made ones of your game.
+- **Showing cards,** `Shvlchck.CardViews`: where cards lie in a hand, a row, a pile or a grid that scrolls. It deals them one after the other, moves them softly and turns them over, for flat pictures and for a table in 3D.
 - **The faces of cards,** `Shvlchck.CardFaces`: frames of metal, stone and gems that catch the light, a picture that can live, texts that fit by themselves, signs, and numbers that show when they changed. The whole design is in a data file, and a faction or a rarity changes its colors and frames.
 - **Showing a match,** `Shvlchck.CardMatchViews`: everything that happens is shown one after the other, with movements, numbers and effects. A data file says which effect belongs to what, and each faction can have its own look of it.
 

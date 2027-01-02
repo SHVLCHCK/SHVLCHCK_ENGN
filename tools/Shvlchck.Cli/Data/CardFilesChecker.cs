@@ -2,6 +2,7 @@
 // 270102_documentation
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Shvlchck.CardCollections;
 using Shvlchck.CardMatches;
 using Shvlchck.CardMatchViews;
 using Shvlchck.CardOpponents;
@@ -19,9 +20,10 @@ internal sealed partial class CardFilesChecker
     private const string WordsFormat = "card-words";
     private const string DecksFormat = "card-decks";
     private const string OpponentFormat = "card-opponent";
+    private const string FillingFormat = "deck-filling";
     private const string EffectsFormat = "match-effects";
 
-    private static readonly string[] FormatNames = [RulesFormat, CardsFormat, WordsFormat, DecksFormat, OpponentFormat, EffectsFormat];
+    private static readonly string[] FormatNames = [RulesFormat, CardsFormat, WordsFormat, DecksFormat, OpponentFormat, FillingFormat, EffectsFormat];
 
     /// <summary>The files that the effects of a match name. Mistakes in them are reported where they are.</summary>
     private static readonly string[] FormatsOfPictures = ["card-faces", "effect"];
@@ -109,6 +111,7 @@ internal sealed partial class CardFilesChecker
                 .. Find(group, WordsFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardWords.Load(data, catalog, file.Name))),
                 .. Find(group, DecksFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardDecksFile.Load(data, catalog, file.Name))),
                 .. Find(group, OpponentFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardOpponentFile.Load(data, catalog, file.Name))),
+                .. Find(group, FillingFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => DeckFillingFile.Load(data, catalog, file.Name))),
             ];
     }
 

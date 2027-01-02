@@ -29,6 +29,7 @@
     <ProjectReference Include="../../src/Shvlchck.Cards/Shvlchck.Cards.csproj" />
     <ProjectReference Include="../../src/Shvlchck.CardMatches/Shvlchck.CardMatches.csproj" />
     <ProjectReference Include="../../src/Shvlchck.CardMatchViews/Shvlchck.CardMatchViews.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.CardCollections/Shvlchck.CardCollections.csproj" />
     <ProjectReference Include="../../src/Shvlchck.CardOpponents/Shvlchck.CardOpponents.csproj" />
     <ProjectReference Include="../../src/Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />

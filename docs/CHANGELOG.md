@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.9.
+Versions after 27.1.1.0 to 27.1.1.10.
 
 ### Added
 
@@ -40,6 +40,10 @@ Versions after 27.1.1.0 to 27.1.1.9.
 - `EffectVariant` changes some values of an effect while it is loaded, without a copy of its file.
 - `DrawnPicture` can be see-through, so that one card or figure can be a picture that fades or burns.
 - `Pose.StandUp` and `CardPainter.IsTableUpright` turn a table that is seen from above into an upright one, so that effects fall down in the picture.
+- [Looking for cards and building decks](man/AI-Guide.md#look-for-cards-and-build-a-deck), `Shvlchck.CardCollections`: filters that a game can add to, a search for words, a deck with undo, filling the rest of a deck with good cards, and the saved decks of a player beside the ready-made ones. What a good deck is comes from a data file, and `check` reads it.
+- `CardGrid` in `Shvlchck.CardViews`: a grid or a list of any number of cards that fills its area and scrolls softly, for the mouse, keys and a gamepad.
+- `TextEditor` in `Shvlchck.Core` does the typing for a game that draws its own text field. It was hidden in `Shvlchck.Panels` before.
+- `DragAndDrop.PointAt` takes the keys to a place, such as after something appeared or went away. `SafePlayerFiles.Delete` deletes a file of the player.
 
 ### Changed
 

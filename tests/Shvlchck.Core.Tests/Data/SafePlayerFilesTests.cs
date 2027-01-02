@@ -1,4 +1,4 @@
-// 261226_code
+// 270102_code
 // 261226_documentation
 using Shvlchck.Cli.Tests;
 
@@ -45,6 +45,32 @@ public sealed class SafePlayerFilesTests : IDisposable
         Assert.Equal(3, files.Read(SaveName, LevelFile.Format)?.Lives);
         Assert.Equal(PlayerFileProblem.None, files.Problem);
         Assert.Empty(warnings.ToString());
+    }
+
+    [Fact]
+    public void ADeletedFileIsGone()
+    {
+        Assert.True(files.Write(SaveName, Save, LevelFile.Format));
+        Assert.True(files.Delete(SaveName));
+        Assert.False(File.Exists(folder.PathTo("saves", "first.json")));
+        Assert.Null(files.Read(SaveName, LevelFile.Format));
+
+        // There is none to delete, and that is fine too.
+        Assert.True(files.Delete(SaveName));
+        Assert.Equal(PlayerFileProblem.None, files.Problem);
+    }
+
+    [Fact]
+    public void AFileThatCannotBeDeletedIsReported()
+    {
+        Assert.True(files.Write(SaveName, Save, LevelFile.Format));
+
+        // On macOS an open file can be deleted, so the file only cannot go there when its folder is locked.
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows keeps a file that a program has open.");
+        using FileStream open = File.OpenRead(folder.PathTo("saves", "first.json"));
+        Assert.False(files.Delete(SaveName));
+        Assert.Equal(PlayerFileProblem.NotSaved, files.Problem);
+        Assert.StartsWith("Warning: Could not delete 'saves/first.json'.", warnings.ToString());
     }
 
     [Fact]

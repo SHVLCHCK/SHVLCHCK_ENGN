@@ -1,14 +1,16 @@
-// 261228_code
-// 261228_documentation
+// 270102_code
+// 270102_documentation
 using System.Globalization;
 using System.Text;
-using Shvlchck.Core;
 
-namespace Shvlchck.Panels;
+namespace Shvlchck.Core;
 
-/// <summary>The text in the field that has the keyboard: where the cursor is, what is marked, and what can be undone.</summary>
-/// <remarks>It knows nothing about pictures, so tests can type into it directly.</remarks>
-internal sealed class TextEditor
+/// <summary>A text that somebody types, such as the name of a deck: where the cursor is, what is marked, and what can be undone.</summary>
+/// <remarks>
+/// Set <c>Typing</c> of the window to <see cref="TypingMode.Text"/>, and give it every one of <see cref="InputState.Keystrokes"/>. It draws
+/// nothing: the game writes <see cref="Text"/> with its own letters. Buttons with letters on the screen, for a gamepad, can give it keystrokes too.
+/// </remarks>
+public sealed class TextEditor
 {
     /// <summary>More than anybody goes back by hand.</summary>
     private const int MostUndoSteps = 200;
@@ -28,25 +30,32 @@ internal sealed class TextEditor
     /// <summary>Gets where the marked part begins or ends, on the other side of the cursor.</summary>
     public int MarkEnd { get; private set; }
 
-    /// <summary>Gets the most characters that the text can have.</summary>
+    /// <summary>Gets or sets the most characters that the text can have.</summary>
     public int MostCharacters { get; set; } = int.MaxValue;
 
     /// <summary>Gets or sets whether the text can have several lines. Otherwise line breaks become spaces.</summary>
     public bool HasLines { get; set; }
 
+    /// <summary>Gets whether a part is marked.</summary>
     public bool HasMarked => Cursor != MarkEnd;
 
+    /// <summary>Gets how many characters are before the marked part.</summary>
     public int MarkedStart => Math.Min(Cursor, MarkEnd);
 
+    /// <summary>Gets how many characters are marked.</summary>
     public int MarkedLength => Math.Abs(Cursor - MarkEnd);
 
+    /// <summary>Gets whether something typed can be taken back.</summary>
     public bool CanUndo => done.Count > 0;
 
+    /// <summary>Gets whether something that was taken back can come again.</summary>
     public bool CanRedo => undone.Count > 0;
 
     /// <summary>Begins with another text. Nothing can be undone then.</summary>
+    /// <param name="text">The text. The cursor is at its end.</param>
     public void Start(string text)
     {
+        ArgumentNullException.ThrowIfNull(text);
         Text = text;
         Cursor = MarkEnd = text.Length;
         ForgetSteps();
@@ -60,6 +69,7 @@ internal sealed class TextEditor
         isTypingWord = false;
     }
 
+    /// <summary>Marks the whole text, so that the next letter replaces it.</summary>
     public void MarkAll()
     {
         MarkEnd = 0;
@@ -78,6 +88,7 @@ internal sealed class TextEditor
     }
 
     /// <summary>Marks the word at a place, as a double click does.</summary>
+    /// <param name="place">How many characters are before the click.</param>
     public void MarkWord(int place)
     {
         int start = Math.Clamp(place, 0, Text.Length);
@@ -122,13 +133,20 @@ internal sealed class TextEditor
     }
 
     /// <summary>Finds the end of the character that begins at a place. An emoji or a letter with a sign of its own can be several.</summary>
-    internal static int FindNext(string text, int place)
+    /// <param name="text">The text.</param>
+    /// <param name="place">How many characters are before it.</param>
+    /// <returns>How many characters are before its end.</returns>
+    public static int FindNext(string text, int place)
     {
+        ArgumentNullException.ThrowIfNull(text);
         return place >= text.Length ? text.Length : place + StringInfo.GetNextTextElementLength(text, place);
     }
 
     /// <summary>Finds the start of the character that ends at a place.</summary>
-    internal static int FindPrevious(string text, int place)
+    /// <param name="text">The text.</param>
+    /// <param name="place">How many characters are before its end.</param>
+    /// <returns>How many characters are before it.</returns>
+    public static int FindPrevious(string text, int place)
     {
         int start = 0;
 

@@ -1,5 +1,7 @@
-// 261228_code
+// 270102_code
 // 261228_documentation
+using Shvlchck.Core;
+
 namespace Shvlchck.Panels;
 
 /// <summary>

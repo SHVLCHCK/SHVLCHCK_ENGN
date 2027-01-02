@@ -2598,7 +2598,7 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
 - Players can [choose their own keys](#let-players-choose-their-keys) on a page for it. A game made with `new` has that page.
 - `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
-- For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you.
+- For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you. In a game that draws its own field, `TextEditor` does the typing: give each keystroke to `Take`, and draw its `Text` and `Cursor`.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window. A program with several pages can name the open one in the title bar with `TitleBarText`, where null shows the title of the game again.
 
 ### Make the gamepad vibrate
@@ -5914,14 +5914,15 @@ public void Strike(in HitArea area, int damage, Fighter? boss)
 
 ## Card games
 
-Six parts help a game with cards. The first and the one for faces work without the others:
+Seven parts help a game with cards. The first and the one for faces work without the others:
 
 | Part | What it does |
 |---|---|
 | `Shvlchck.Cards` | A deck from a file, shuffling, and a table on which each card is in exactly one place. It says what one side may see |
 | `Shvlchck.CardMatches` | [A match between two sides](#a-match-with-rules), as in a trading card game: turns, costs, fights, reactions, keywords and tokens, from data files |
 | `Shvlchck.CardOpponents` | [A computer opponent](#an-opponent-for-a-match) for any match with these rules, with what it likes in a data file |
-| `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D |
+| `Shvlchck.CardCollections` | [Looking for cards and building decks](#look-for-cards-and-build-a-deck): filters, a deck with undo, filling it with good cards, and the saved decks of the player |
+| `Shvlchck.CardViews` | Where cards lie in a hand, a row, a pile or a grid that scrolls, and how they are dealt, move and turn over, flat or in 3D |
 | `Shvlchck.CardFaces` | [What a card looks like](#draw-the-face-of-a-card): frames, pictures, texts that fit, signs and numbers, from a data file |
 | `Shvlchck.CardMatchViews` | [A match that one can follow](#show-a-match-with-effects): what happened is shown one after the other, with movements and effects from a data file |
 
@@ -6325,6 +6326,102 @@ What it likes is in a file with the schema `schemas/card-opponent.schema.json`, 
 - One `CardOpponent` can play any number of matches, and both sides of one. For several characters, load a file for each.
 - **To write an opponent of your own,** start with `view.ListChoices()`. `view.Judge` says what cards and targets are worth. `view.CreateGuess` makes a match in which everything hidden lies at random, and `FillWithGuess` deals it anew. Try a choice there and look at what comes of it. That is slower, but looks ahead.
 
+### Look for cards and build a deck
+
+`Shvlchck.CardCollections` has what a page for building decks needs: looking for cards, changing a deck with undo, filling it, and keeping the decks of the player. It draws nothing. The places of the cards come from `CardGrid` of `Shvlchck.CardViews`, and how a card looks is up to your game.
+
+Say by what a player can look for cards. A `CardTrait` is one group of buttons, such as the kind, the cost or the keywords. Your game can add traits of its own with `new CardTrait`, such as a rarity. The last value gives the text in which words are looked for, besides the title:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDecks.cs -->
+```csharp
+search = new CardSearch(
+    catalog.Cards.Where(card => !card.IsToken),
+    [CardTrait.ForKind(), CardTrait.ForCost(3), CardTrait.ForKeywords(rules)],
+    new CardOrder("cost", CardOrder.ByCost),
+    words.Describe);
+```
+
+A button calls `Toggle`, and a text field calls `LookFor`. `Found` has the cards that fit all of them, in order. `Count` says how many a button would find, so that the page can darken those that find nothing. `Clear` takes everything back:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDecks.cs -->
+```csharp
+search.Toggle("kind", kind);
+search.LookFor(words);
+grid.GoToStart();
+```
+
+- Within a trait, one of the chosen values has to fit. Of keywords, a card needs all that are chosen, because it can have several. `needsAll` in `CardTrait` decides that.
+- Words can be parts of words, in any order, and without accents or capital letters.
+
+The grid fills its area with as many columns as fit, and scrolls softly by whole rows. Call this in each step, with the turn of the wheel:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDecks.cs -->
+```csharp
+grid.Arrange(Vector3.Zero, width: 4.4f, height: 3f, search.Found.Count);
+grid.Scroll(-wheelTurn.Y);
+grid.Step();
+```
+
+- Draw the `ShownCount` cards from `FirstShown` on, each at `GetPose(index, blend)`. The other ones cannot be seen, so a thousand cards cost no more than a page.
+- `Find` gives the card below a place, such as that of the mouse. `TurnPage` and `Show` are for keys and a gamepad.
+- **Give keys and a gamepad `GetRestingPose`,** such as in `GetCenter` of an [`IDragMap`](#drag-things-to-places). While the grid still scrolls, `GetPose` is where a card passes by, and a quick press to the side could go to a button above the grid.
+- With `mostColumns` 1, it is a list, such as for the lines of a deck.
+
+The decks are on a `DeckShelf`: those of the player from files, and the ready-made ones of your game after them, which never change. A new deck is open in a `DeckDraft`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDecks.cs -->
+```csharp
+ShelfDeck? deck = shelf.Add(new DeckEntry { Title = shelf.FindFreeTitle(title), Cards = new Dictionary<string, int>() });
+openDeck = deck?.Name;
+draft = deck is null ? null : new DeckDraft(catalog, deck.Deck);
+```
+
+Save after each change. Then nothing is lost, and nobody needs a button for it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDecks.cs -->
+```csharp
+if (grid.Find(place) is int index && Draft.Add(search.Found[index]))
+{
+    shelf.Save(openDeck!, Draft.Deck);
+}
+```
+
+- `FindObstacle` says why a card cannot be added, such as because there are enough copies. `Mistakes` is what `CheckDeck` says about the whole deck. Both are values and not texts, because the words belong to your game.
+- `Undo` and `Redo` take back and repeat whole changes. `Lines`, `CountCosts` and `CountKind` are for the list and its numbers.
+- **An unfinished deck can be saved.** Ask `IsReady` of the `ShelfDeck` before a match begins.
+- `Choose` and `GetChoice` remember the last deck for a purpose, such as for the player and for the enemy.
+- A damaged file is left as it is, and `UnreadableFiles` names it. A card that your game no longer has stays in its deck as a line without a `Card`, until the player takes it out.
+- A title can have any signs, and two decks can have the same one. The files are called `deck-1.json` and so on, in the folder `decks` of the player.
+
+`DeckFiller` puts good cards into the rest of a deck. It keeps what is there:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDecks.cs -->
+```csharp
+Draft.Change(filler.Fill(Draft.Deck, random));
+shelf.Save(openDeck!, Draft.Deck);
+```
+
+What makes a good deck is in a file with the schema `schemas/deck-filling.schema.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/deck-filling.json -->
+```json
+"costs": [0, 3, 4, 2],
+"kinds": { "creature": 5, "banner": 1, "trick": 1 },
+"forCost": 2,
+"forKind": 2,
+"forWorth": 1,
+"forCommon": 0.5,
+"chance": 0.2
+```
+
+- `costs` and `kinds` are the deck that you would like, as shares: here 3 cards for 1, 4 for 2 and 2 for 3. Each card that is added makes the next one of its cost and kind less wanted.
+- `forCommon` is for what a card shares with those in the deck, such as a keyword. Which traits count is the last value of `DeckFiller`.
+- `chance` makes two filled decks differ. With 0 and the same deck, the same cards always come.
+- In a game with groups, such as factions, the deck gets cards of the one that it has most of, and some without a group. For an empty deck, `Fill` takes a group, or chooses one.
+- To see whether filled decks are any good, let [the opponent](#an-opponent-for-a-match) play a few hundred matches with them.
+
+The whole example is in `GardenDecks.cs` in `tests/Shvlchck.Samples.Tests/Guide`.
+
 ### Show a match with effects
 
 A match changes at once, also when one choice sets off ten things. `Shvlchck.CardMatchViews` shows them one after the other. A creature rushes at its target, the number pops up, and then the card burns away. Until its moment comes, a card keeps its place, its numbers and its life. It needs the four parts for matches, showing cards, `Shvlchck.Effects` and `Shvlchck.Particles` in the `.csproj` file.
@@ -6410,7 +6507,8 @@ Then comes what is shown for each kind of event, and how long the next one waits
 - [The opponent](#an-opponent-for-a-match) does not plan a turn ahead, never puts two blockers on one attacker, and does not foresee a shield or a card that survives once. It has no levels of strength. [The planner](#a-computer-opponent) can look ahead in any game with turns, when your game tells it the moves.
 - They play no sound. [The faces of the cards](#draw-the-face-of-a-card) come from your data, and the table around them is up to your game.
 - [A match is shown](#show-a-match-with-effects) on a flat table seen from above. On a table in 3D, effects would lie in the wrong plane. A number that an ability changes only for as long as it lasts can be wrong until everything was shown.
-- A deck for `CardTable` has at most 1,000 cards. A match has at most 1,000 too, with both decks and the tokens. There is no page for building a deck.
+- A deck for `CardTable` has at most 1,000 cards. A match has at most 1,000 too, with both decks and the tokens.
+- [The parts for building decks](#look-for-cards-and-build-a-deck) draw no page, and know nothing of cards that a player owns or buys. Filling a deck looks at numbers and shared keywords, and does not know which cards work well together.
 - A place lies still. Tables that turn and hands that scroll are not there.
 - A table cannot be saved as it is. Keep the seed and what the players did, and play it again. A match does that for you.
 - A guess does not remember. When a card went back to a hand where everybody saw it, the guess can still have another one there.

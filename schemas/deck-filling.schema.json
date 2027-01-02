@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "deck-filling",
+  "description": "What makes a good deck, for filling one.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "costs": {
+      "description": "How many cards of each cost a good deck has, beginning with cost 0. The last number is for all cards that cost that much or more. Only how the numbers compare to each other counts, so they need not add up to a deck.",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000
+      }
+    },
+    "kinds": {
+      "description": "How many cards of each kind a good deck has, with the names of the rules. Only how the numbers compare to each other counts. A kind that is left out is not wanted.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000
+      }
+    },
+    "forCost": {
+      "description": "The points for a card with a cost of which the deck has too few. With one too many, as much is taken away.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "forKind": {
+      "description": "The points for a card of a kind of which the deck has too few. With one too many, as much is taken away.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "forWorth": {
+      "description": "The points for a card that is good for what it costs, measured with 'worth' of the card rules. The best card of each cost gets all of them, and the worst one none.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "forCommon": {
+      "description": "The points for a card that has much in common with those in the deck, such as a keyword. It gets all of them when every other card has the same.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "forCopy": {
+      "description": "The points that each copy takes away that the deck already has of a card. A higher number gives decks with more different cards.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "forNoGroup": {
+      "description": "The points that are taken away from a card without a group, when the deck has one. Cards of other groups are never taken while there are others.",
+      "type": "number",
+      "minimum": -1000,
+      "maximum": 1000
+    },
+    "labels": {
+      "description": "The points for cards by a label that only the game knows, such as how rare they are.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": -1000,
+        "maximum": 1000
+      }
+    },
+    "chance": {
+      "description": "The most points that chance adds, so that the same deck is not always filled in the same way.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    }
+  },
+  "required": [
+    "formatVersion"
+  ],
+  "additionalProperties": false
+}

@@ -15,7 +15,7 @@ public sealed class CardFilesCheckTests : IDisposable
         "garden-effects.json", "garden-faces.json", "garden-signs.json", "effects/garden-gone.json", "effects/garden-number.json", "effects/garden-ring.json",
     ];
 
-    private static readonly string[] FileNames = ["card-rules", "garden-cards", "card-words", "card-decks", "card-opponent"];
+    private static readonly string[] FileNames = ["card-rules", "garden-cards", "card-words", "card-decks", "card-opponent", "deck-filling"];
 
     private readonly TemporaryFolder folder = new();
     private readonly PretendGame game;
@@ -24,7 +24,9 @@ public sealed class CardFilesCheckTests : IDisposable
     {
         game = new PretendGame(folder);
 
-        foreach (string schema in Directory.EnumerateFiles(Path.Combine(Repository, "schemas"), "card-*.schema.json"))
+        string schemas = Path.Combine(Repository, "schemas");
+
+        foreach (string schema in Directory.EnumerateFiles(schemas, "card-*.schema.json").Append(Path.Combine(schemas, "deck-filling.schema.json")))
         {
             File.Copy(schema, folder.PathTo("schemas", Path.GetFileName(schema)));
         }
@@ -52,6 +54,7 @@ public sealed class CardFilesCheckTests : IDisposable
     [InlineData("card-words", "\"when\": \"turnBegins\"", "\"when\": \"turnEnds\"", "There are no words for 'turnBegins', and the card 'queen' needs them")]
     [InlineData("card-decks", "\"wasp\": 5", "\"hornet\": 5", "There is no card 'hornet'")]
     [InlineData("card-opponent", "\"banner\": -1", "\"flag\": -1", "There is no kind 'flag'")]
+    [InlineData("deck-filling", "\"banner\": 1", "\"flag\": 1", "There is no kind 'flag'")]
     public void AMistakeIsReportedOnceWithItsFileAndLine(string file, string from, string to, string expected)
     {
         WriteCards($"cards/{file}.json", file, text => text.Replace(from, to));

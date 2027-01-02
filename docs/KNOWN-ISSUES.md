@@ -247,6 +247,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [Matches with rules](man/AI-Guide.md#a-match-with-rules) are always between two sides, and an ability can ask for only one target. The text of a card is written for one language at a time, and has no colors or pictures in it. So far only tests have played matches.
 - [A match with effects](man/AI-Guide.md#show-a-match-with-effects) can only be shown on a flat table. When an ability changes the numbers of other cards for as long as it lasts, they can change a moment too late or too early while several things are shown. At the end they are right.
 - The first picture of such a match takes up to a few seconds the very first time on a computer, because the graphics card gets ready for all effects. Later it is about a quarter of a second.
+- [The parts for building decks](man/AI-Guide.md#look-for-cards-and-build-a-deck) have been used in one game, and only by tests. Nobody has tried them with a real gamepad. Filling a deck knows costs, kinds and shared keywords, but not which cards work well together.
 - [The computer opponent for matches](man/AI-Guide.md#an-opponent-for-a-match) has one strength and does not look ahead. Nobody has played against it by hand yet.
 
 Try [Deck and hand](../games/Spaces/src/Cards/README.md) for dragging and [the guide](man/AI-Guide.md#show-the-cards) for drawing the cards.

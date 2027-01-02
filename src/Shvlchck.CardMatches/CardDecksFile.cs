@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.CardMatches;
@@ -12,7 +12,11 @@ public sealed record CardDecksFile
     [DataValue("The decks, by names of your own, such as 'first-deck'. A name has only lowercase letters, digits and hyphens.")]
     public required IReadOnlyDictionary<string, DeckEntry> Decks { get; init; }
 
-    internal static DataFormat<CardDecksFile> Format { get; } = new(
+    /// <summary>
+    /// Gets what the file must look like. Use it with <see cref="PlayerFiles"/> for decks of a player, which can be unfinished. For those of the
+    /// game, <see cref="Load"/> also finds decks with which nobody could play.
+    /// </summary>
+    public static DataFormat<CardDecksFile> Format { get; } = new(
         "card-decks", version: 1, "Decks for a card game.", CardMatchesJson.Default.CardDecksFile);
 
     /// <summary>Reads the file, and finds every deck with which nobody could play.</summary>

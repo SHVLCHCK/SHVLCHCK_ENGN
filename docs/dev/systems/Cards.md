@@ -8,7 +8,7 @@
 
 </div>
 
-The engine has what every card game needs: a deck, hands and piles, what each side may see, cards that are dealt, move and turn over, and dragging them to places. For a game like a trading card game, it also has the rules: turns, costs, fights, reactions, keywords, tokens, and abilities that a data file puts together. It writes the text of each card from them, and has a computer opponent that plays them.
+The engine has what every card game needs: a deck, hands and piles, what each side may see, cards that are dealt, move and turn over, and dragging them to places. For a game like a trading card game, it also has the rules: turns, costs, fights, reactions, keywords, tokens, and abilities that a data file puts together. It writes the text of each card from them, has a computer opponent that plays them, and has what a page for building decks needs.
 
 ## Libraries
 
@@ -17,7 +17,8 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 | `Shvlchck.Cards` | A deck from a file, shuffling, a table on which each card is in one place, and what one side may see of it | `Core` |
 | `Shvlchck.CardMatches` | A match between two sides, from data files: turns, shards, fights, reactions, keywords, tokens, abilities, the text of each card, ready-made decks, and what each side can do and may know | `Cards`, `Core` |
 | `Shvlchck.CardOpponents` | A computer player for any match, with what it likes in a data file | `CardMatches`, `Cards`, `Core` |
-| `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D | `Cards`, `Core`, `Graphics` |
+| `Shvlchck.CardCollections` | Looking for cards, changing a deck with undo, filling it, and the saved decks of a player | `CardMatches`, `Core` |
+| `Shvlchck.CardViews` | Where cards lie in a hand, a row, a pile or a grid that scrolls, and how they are dealt, move and turn over, flat or in 3D | `Cards`, `Core`, `Graphics` |
 | `Shvlchck.CardFaces` | What a card looks like: frames, a picture, texts that fit, signs, numbers and marks, from a data file | `Core`, `Graphics` |
 | `Shvlchck.CardMatchViews` | Shows a match one event after the other, with movements and effects, and a data file says which effect belongs to what | `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics`, `Particles` |
 | `Shvlchck.Dragging` | Moves things to places with the mouse, clicks, keys and a gamepad | `Core` |
@@ -31,7 +32,8 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **CardMatches, words and decks:** `CardWords`, `CardWordsFile` with `JoinWords`, `MomentWords`, `PriceWords`, `TurnWords`, `CountWords`, `EffectWords`, `TargetWords`, `KindWords`, `LimitWords` and `CountedText`, `CardDecksFile`, `DeckEntry`
 - **CardMatches, a match:** `CardMatch`, `MatchStart`, `SavedMatch`, `IMatchChance`, `MatchChoice`, `MatchChoiceKind`, `MatchTarget`, `MatchBlock`, `MatchRefusal`, `MatchPhase`, `MatchEnd`, `MatchPlaces`, `MatchView`, `MatchJudge`, `MatchCard`, `MatchShard`, `MatchEvent`, `MatchEventKind`, `ShownMatch`
 - **CardOpponents:** `CardOpponent`, `CardOpponentFile` with `FirstHandNumbers`, `ShardNumbers`, `ShardCardNumbers`, `PlayNumbers`, `PlayKindNumbers`, `EffectNumbers`, `FightNumbers` and `ReactionNumbers`
-- **CardViews:** `CardMovement`, `ShownCard`, `CardSpread`, `CardSize`, `CardMovementSettings`, `CardEvent`, `CardEventKind`, `CardCamera`, `FlatCard`, `CardActs`, `CardActSettings`
+- **CardCollections:** `CardSearch`, `CardTrait`, `CardOrder`, `DeckDraft`, `DeckLine`, `DeckFiller`, `DeckFillingFile`, `DeckShelf`, `ShelfDeck`
+- **CardViews:** `CardMovement`, `ShownCard`, `CardGrid`, `CardGridSettings`, `CardSpread`, `CardSize`, `CardMovementSettings`, `CardEvent`, `CardEventKind`, `CardCamera`, `FlatCard`, `CardActs`, `CardActSettings`
 - **CardFaces:** `CardPainter`, `CardFace`, `CardFaceContent`, `CardFaceNow`, `CardNumber`, `CardNumberState`
 - **CardFaces, the data:** `CardFacesFile` with `CardStyle`, `CardNumberLooks`, `CardNumberLook`, `CardMark` and `CardShadow`, `CardPart` with `CardReliefPart`, `CardPicturePart`, `CardTextPart`, `CardTextBlock` and `CardSignsPart`, `CardPartNeed`, `CardTextSource`
 - **CardMatchViews:** `MatchShow`, `MatchEffects`, `IMatchTable`, and the data: `MatchEffectsFile` with `MatchPace`, `MatchEffectEntry`, `MatchEffectOfGroup`, `MatchBeat`, `MatchEffectUse`, `MatchEffectPlace`, `MatchEffectGroup`, `MatchEffectWord` and `MatchEffectSide`
@@ -85,6 +87,18 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **A game can give its cards labels,** and the file says how much longer a card with a label stays in the hand. That is how rarity counts, without the engine knowing the word.
 - **What depends on life is a share of the life at the start,** so the same numbers fit a game with 10 life and one with 50.
 - **Eight mistakes of the original opponent are not copied,** because they would be strange in other games. [The making-of](../makingof/R27.01.01.06.md) lists them. Everything else was compared in 6,000 matches, and is the same.
+
+**Looking for cards and building decks**
+
+- **A library of its own, which draws nothing.** It needs the rules for what a deck may have, and no picture. A game with fixed decks does not carry it. The grid is only places of cards, so it is in `CardViews`, and typing is for any game, so `TextEditor` is in `Core`.
+- **The engine has no list of traits.** Kind, group, cost and keywords come from the rules, and a game adds what only it knows, such as a rarity. So no name of a game is in the library.
+- **All of the chosen keywords have to be on a card, and only one of the chosen kinds.** A card can have several keywords, so somebody who chooses two wants both.
+- **A deck that is open is a `DeckDraft`, and a deck that is kept is a `DeckEntry`,** the same type as in `CardDecksFile`. So there is one format, and a player could send a deck to somebody.
+- **One file for each deck, called by a number.** A damaged file costs one deck and not all. The title is only inside, so it can have any signs, and two decks can share one.
+- **Nothing is lost silently.** A file that cannot be read stays and keeps its number, and a card that the game no longer has stays as a line. Both are said.
+- **Filling follows a wanted deck and not rules about good cards.** Each card gets points for a cost and a kind that are still missing, for its worth, which the rules know already, and for what it shares with the others. All weights are data. In Aetherfall 2b, filled decks win about half of their matches against ready-made ones.
+- **Mistakes and obstacles are values.** The words for them belong to the game.
+- **`GetRestingPose` is for keys.** While a grid scrolls, its cards pass other things on the page, and a quick press to the side went to one of those.
 
 **Showing cards**
 
@@ -145,7 +159,8 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 ## What is still weak
 
 - Nobody has dragged a card of the engine with a real mouse or a gamepad. Common Ground and the example in the guide were only played by tests.
-- No page for building a deck yet. It comes with Aetherfall 2b.
+- The page for building decks of Aetherfall 2b is the only one so far, and nobody has used it with a real gamepad. What it draws and how its buttons lie is in that game, because a second one would have to show what they share.
+- `DeckFiller` does not know which cards work well together, apart from what they share, such as a keyword.
 - The text of a card is plain: no colors or bold words, and no changed numbers during a match. Nobody has tried the words in another language than English.
 - `randomOtherAlly` has one text for all cards. "Another random ally" would be wrong on a spell, and "a random ally" does not say that it is never the card itself.
 - An ability has one chosen target and no choice between effects, and it cannot ask the player something in the middle. No ability lets a player look at cards and take one.

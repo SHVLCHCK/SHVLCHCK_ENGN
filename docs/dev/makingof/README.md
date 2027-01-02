@@ -258,3 +258,4 @@ A card game in a repository of its own. What any card game can use goes into the
 - [27.1.1.7](R27.01.01.07.md): step 7, JPG pictures, large pictures that load when they are needed, and painted pictures that live.
 - [27.1.1.8](R27.01.01.08.md): step 8, the faces of cards, raised metal, stone and gems, signs, sharp letters, and a match played by hand.
 - [27.1.1.9](R27.01.01.09.md): step 9, a match is shown one event after the other, with movements and effects for every faction and keyword.
+- [27.1.1.10](R27.01.01.10.md): step 10, looking for cards, building decks and keeping them, for any card game.

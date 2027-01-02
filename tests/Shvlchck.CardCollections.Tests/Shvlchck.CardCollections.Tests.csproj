@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <None Include="../Shvlchck.CardMatches.Tests/Data/**" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shvlchck.CardMatches.Tests/TestFolder.cs" Link="TestFolder.cs" />
+    <Compile Include="../Shvlchck.CardMatches.Tests/TestGames.cs" Link="TestGames.cs" />
+    <ProjectReference Include="../../src/Shvlchck.CardCollections/Shvlchck.CardCollections.csproj" />
+  </ItemGroup>
+
+</Project>

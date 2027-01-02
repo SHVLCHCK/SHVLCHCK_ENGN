@@ -15,17 +15,18 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.Cards`, `src/Shvlchck.CardMatches`, `src/Shvlchck.CardOpponents`, `src/Shvlchck.CardViews`, `src/Shvlchck.CardFaces` and `src/Shvlchck.CardMatchViews` with their test projects. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. Picking cards up is [dragging](SHVLCHCK-Dragging.agent.md), which has rules of its own. A game that only uses these parts needs the guide and not this file: [Card games](../../docs/man/AI-Guide.md#card-games).
+Own `src/Shvlchck.Cards`, `src/Shvlchck.CardMatches`, `src/Shvlchck.CardOpponents`, `src/Shvlchck.CardCollections`, `src/Shvlchck.CardViews`, `src/Shvlchck.CardFaces` and `src/Shvlchck.CardMatchViews` with their test projects. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. Picking cards up is [dragging](SHVLCHCK-Dragging.agent.md), which has rules of its own. A game that only uses these parts needs the guide and not this file: [Card games](../../docs/man/AI-Guide.md#card-games).
 
 [Cards](../../docs/dev/systems/Cards.md) has the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 
-- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, `CardOpponents` only on these three, `CardViews` only on `Cards`, `Core` and `Graphics`, `CardFaces` only on `Core` and `Graphics`, and `CardMatchViews` on `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics` and `Particles`.** `PublicApiTests` checks it. `CardMatchViews` does not know `CardFaces`: it only reads the groups, colors and grades of its file.
+- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, `CardOpponents` only on these three, `CardCollections` only on `CardMatches` and `Core`, `CardViews` only on `Cards`, `Core` and `Graphics`, `CardFaces` only on `Core` and `Graphics`, and `CardMatchViews` on `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics` and `Particles`.** `PublicApiTests` checks it. `CardMatchViews` does not know `CardFaces`: it only reads the groups, colors and grades of its file.
 - **None of them knows dragging.** A game connects them: it says what is carried, and answers the questions of `IDragGame` with `FindCard` and `FindPlace`.
 - **`Cards` and `CardViews` know no rules.** No turns, no points, no money, and nothing that a card can do. What an ace counts belongs to the game.
 - **`CardMatches` knows rules, but no game.** Every number and every limit is in the data of the game, and so are the names of kinds and keywords. No name of a card or of a game is in its code, its tests or its texts.
 - **`CardOpponents` uses only public names of `CardMatches`.** So it cannot see more than a player. `InternalsVisibleTo` is there only for its tests, and never for the library.
+- **`CardCollections` has no list of traits, and no words.** What only a game knows, such as a rarity, comes in as a `CardTrait`. What is wrong with a deck is a value, and the game says it.
 - **Only `CardFaces` and `CardMatchViews` draw, and none of them plays a sound.** `CardViews` says where each card is and what can be heard. `CardFaces` knows no faction, rarity or keyword by name: they are groups, grades and signs in the data of the game.
 
 ## Rules to keep
@@ -50,6 +51,9 @@ Each of these has tests.
 - **The opponent always gives a choice that is allowed,** and ends its turn at some point. It remembers nothing between two choices.
 - **How good a target is** comes from `MatchView.Judge`, with which the match itself chooses. Do not write it a second time.
 - **The rules are compared with csb's old game,** and 30 recorded matches in the tests of Aetherfall 2b hold them in place. Run those tests too when a change can touch how a match goes. When they fail and the change is wanted, ask csb first. The game also has 11 matches between two opponents. They may change with the numbers of the opponent, and the test says how to save them again.
+- **A deck of a player is never lost.** A file that cannot be read stays as it is, a card that is gone stays in its deck, and an unfinished deck can be saved. Saved decks are a promise: the format of `CardDecksFile` can only grow.
+- **A filled deck is always one that `CheckDeck` accepts,** when the cards of the game allow it, and what was in it stays.
+- **Keys find their way with `CardGrid.GetRestingPose`,** never with a card that is still moving.
 - **A hidden card has no number in the picture** as soon as its back is up.
 - **The same seed shuffles the same way,** on every computer. `Gather` therefore restores the order of the deck.
 - **The movement never changes the game, and the rules never wait for it.** `Finish` puts everything into its place at once, but for what is carried.
@@ -69,4 +73,4 @@ Each of these has tests.
 
 ## Verification
 
-Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardMatches.Tests`, `tests/Shvlchck.CardOpponents.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.CardFaces.Tests`, `tests/Shvlchck.CardMatchViews.Tests`, `tests/Shvlchck.Graphics.Tests` when cards are drawn in another way, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for both places in Common Ground. Then look at pictures of both, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade, which is in the archive, has its own, older cards.
+Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardMatches.Tests`, `tests/Shvlchck.CardOpponents.Tests`, `tests/Shvlchck.CardCollections.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.CardFaces.Tests`, `tests/Shvlchck.CardMatchViews.Tests`, `tests/Shvlchck.Graphics.Tests` when cards are drawn in another way, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for both places in Common Ground. Then look at pictures of both, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade, which is in the archive, has its own, older cards.

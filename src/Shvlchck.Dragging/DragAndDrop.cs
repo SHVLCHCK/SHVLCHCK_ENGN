@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 
 namespace Shvlchck.Dragging;
@@ -112,6 +112,21 @@ public sealed class DragAndDrop<TThing, TPlace>
     public DragResult<TThing, TPlace> Interrupt()
     {
         return Carried is null ? default : End(DragEnd.Interrupted);
+    }
+
+    /// <summary>
+    /// Puts the keys onto a place, such as after the game turned a page or opened a window of its own. The keys lead then, until the mouse moves.
+    /// While something is carried, nothing happens.
+    /// </summary>
+    /// <param name="place">The place. When <see cref="IDragGame{TThing, TPlace}.Places"/> does not have it in the next step, the first one counts.</param>
+    public void PointAt(TPlace place)
+    {
+        if (Carried is null)
+        {
+            keyPlace = place;
+            isLedByMouse = false;
+            Pointed = null;
+        }
     }
 
     private static TPlace? FindAccepted(IDragGame<TThing, TPlace> game, TThing thing, TPlace? start, int steps)

@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -28,6 +28,22 @@ public sealed class DragMapTests
         Step(Right);
         Assert.Equal(0, drag.Pointed);
         Assert.Equal([1, 4, 3, 0], new[] { Right, Down, Left, Up }.Select(Point));
+    }
+
+    /// <summary>A game that turned a page puts the keys onto it, and the next key goes on from there.</summary>
+    [Fact]
+    public void TheGameCanPutTheKeysSomewhere()
+    {
+        grids.Fill(Enumerable.Range(0, AllSquares));
+        Step(Right);
+        drag.PointAt(BagSquares + 9);
+        Step(new DragInput { ScreenSize = Screen });
+        Assert.Equal((BagSquares + 9, BagSquares + 9), (drag.KeyPlace, drag.Pointed));
+        Assert.Equal(BagSquares + 10, Point(Right));
+
+        Step(Choose);
+        drag.PointAt(0);
+        Assert.Equal(BagSquares + 10, drag.Carried);
     }
 
     [Fact]
