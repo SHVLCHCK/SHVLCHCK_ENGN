@@ -52,6 +52,9 @@ internal enum DrawKind : byte
     /// <summary>A painted picture that moves a little by itself.</summary>
     LivingPicture,
 
+    /// <summary>A painting with depth.</summary>
+    DeepPicture,
+
     /// <summary>A sprite that is turned in any direction or has sharp edges, in <see cref="DrawList.FreeSprites"/>.</summary>
     FreeSprite,
 

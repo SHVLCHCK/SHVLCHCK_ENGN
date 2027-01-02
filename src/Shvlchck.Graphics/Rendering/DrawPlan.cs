@@ -106,6 +106,7 @@ internal sealed class DrawPlan
                 DrawKind.Silhouette => CreateSilhouetteKey(list, list.Silhouettes[item.Index], item, camera),
                 DrawKind.Painting => CreatePaintingKey(list, list.Paintings[item.Index], item.Layer, camera),
                 DrawKind.LivingPicture => CreateLivingPictureKey(list, list.LivingPictures[item.Index], camera),
+                DrawKind.DeepPicture => CreateKeyAt(list, item.Layer, list.DeepPictures[item.Index].Position, camera),
                 DrawKind.Pattern => CreatePatternKey(list, list.Patterns[item.Index], item.Layer, camera),
                 DrawKind.FreeSprite => CreateKeyAt(list, item.Layer, list.FreeSprites[item.Index].Center, camera),
                 DrawKind.Relief => CreateKeyAt(list, item.Layer, list.Reliefs[item.Index].Center, camera),
@@ -378,6 +379,11 @@ internal sealed class DrawPlan
         {
             ref readonly LivingPicture picture = ref list.LivingPictures[item.Index];
             RememberPaintedGlow(picture.Brightness, picture.Halo);
+        }
+        else if (item.Kind == DrawKind.DeepPicture)
+        {
+            ref readonly DeepPicture picture = ref list.DeepPictures[item.Index];
+            RememberPaintedGlow(picture.Look?.Lights is { Count: > 0 } ? picture.Brightness : 0f, picture.Halo);
         }
         else if (item.Kind == DrawKind.FreeSprite)
         {

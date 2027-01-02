@@ -19,11 +19,10 @@ namespace Shvlchck.Graphics;
 /// </remarks>
 public sealed class SignSheet : IDisposable
 {
-    /// <summary>How many pixels the square of a sign has on the texture.</summary>
-    internal const int PixelsPerSign = 96;
+    private const int UsualPixels = 96;
 
-    /// <summary>How many pixels around it know how far they are from the edge.</summary>
-    internal const int Reach = 12;
+    /// <summary>The room around a sign, whose pixels know how far they are from its edge, as a part of the square.</summary>
+    private const int PartsOfReach = 8;
 
     private const float SquareSize = 100f;
 
@@ -31,8 +30,9 @@ public sealed class SignSheet : IDisposable
     private readonly Dictionary<string, PixelRegion> regions;
     private readonly SpriteSheet? sheet;
 
-    private SignSheet(string fileName, Dictionary<string, PixelRegion> regions, SpriteSheet? sheet)
+    private SignSheet(string fileName, Dictionary<string, PixelRegion> regions, SpriteSheet? sheet, int pixelsPerSign)
     {
+        PixelsPerSign = pixelsPerSign;
         this.fileName = fileName;
         this.regions = regions;
         this.sheet = sheet;
@@ -40,6 +40,12 @@ public sealed class SignSheet : IDisposable
 
     /// <summary>Gets the names of all signs.</summary>
     public IReadOnlyCollection<string> Names => regions.Keys;
+
+    /// <summary>Gets how many pixels the square of a sign has on the texture.</summary>
+    internal int PixelsPerSign { get; }
+
+    /// <summary>Gets how many pixels around it know how far they are from the edge.</summary>
+    internal int Reach => PixelsPerSign / PartsOfReach;
 
     internal SpriteSheet Sheet => sheet ?? throw new InvalidOperationException(
         $"The signs of '{fileName}' were loaded without a graphics card, so they cannot be drawn. Give SignSheet.Load the graphics card.");
@@ -53,11 +59,22 @@ public sealed class SignSheet : IDisposable
     public static SignSheet Load(GameData data, string fileName, GraphicsDevice? graphics)
     {
         ArgumentNullException.ThrowIfNull(data);
-        (Dictionary<string, PixelRegion> regions, Image picture) = data.ReadChecked(() => Paint(fileName, data.Read(fileName, SignsFile.Format)));
+        return data.ReadChecked(() => Create(fileName, data.Read(fileName, SignsFile.Format).Signs, graphics));
+    }
+
+    /// <summary>Paints outlines that came from any file.</summary>
+    /// <param name="fileName">The file, for messages.</param>
+    /// <param name="signs">The outlines by their names.</param>
+    /// <param name="graphics">The graphics card, or null only to check them.</param>
+    /// <param name="pixelsPerSign">How many pixels the square of a sign gets. Signs that are drawn large need more.</param>
+    internal static SignSheet Create(
+        string fileName, IReadOnlyDictionary<string, SignOutline> signs, GraphicsDevice? graphics, int pixelsPerSign = UsualPixels)
+    {
+        (Dictionary<string, PixelRegion> regions, Image picture) = Paint(fileName, signs, pixelsPerSign);
         SpriteSheet? sheet = graphics is null
             ? null
-            : SpriteSheet.CreateSharp(graphics.CreateTexture(picture), pixelsPerUnit: PixelsPerSign, Reach);
-        return new SignSheet(fileName, regions, sheet);
+            : SpriteSheet.CreateSharp(graphics.CreateTexture(picture), pixelsPerUnit: pixelsPerSign, pixelsPerSign / PartsOfReach);
+        return new SignSheet(fileName, regions, sheet, pixelsPerSign);
     }
 
     /// <summary>Says whether there is a sign with this name.</summary>
@@ -92,39 +109,41 @@ public sealed class SignSheet : IDisposable
             GraphicsErrorCodes.WrongSign, $"{fileName} has no sign '{name}'. It has these: {string.Join(", ", regions.Keys)}.");
     }
 
-    private static (Dictionary<string, PixelRegion> Regions, Image Picture) Paint(string fileName, SignsFile file)
+    private static (Dictionary<string, PixelRegion> Regions, Image Picture) Paint(
+        string fileName, IReadOnlyDictionary<string, SignOutline> signs, int pixelsPerSign)
     {
-        const int WholeSize = PixelsPerSign + (2 * Reach);
-        SharpPicture picture = new(SharpPicture.ChooseWidth((long)file.Signs.Count * WholeSize * WholeSize, WholeSize), Reach);
+        int reach = pixelsPerSign / PartsOfReach;
+        int wholeSize = pixelsPerSign + (2 * reach);
+        SharpPicture picture = new(SharpPicture.ChooseWidth((long)signs.Count * wholeSize * wholeSize, wholeSize), reach);
         Dictionary<string, PixelRegion> regions = [];
 
-        foreach ((string name, SignOutline outline) in file.Signs)
+        foreach ((string name, SignOutline outline) in signs)
         {
-            float[] covered = PaintAll(fileName, name, outline.Shapes);
-            float[] cutOut = PaintAll(fileName, name, outline.Holes ?? []);
-            float[] filledAgain = PaintAll(fileName, name, outline.Inlays ?? []);
+            float[] covered = PaintAll(fileName, name, outline.Shapes, pixelsPerSign);
+            float[] cutOut = PaintAll(fileName, name, outline.Holes ?? [], pixelsPerSign);
+            float[] filledAgain = PaintAll(fileName, name, outline.Inlays ?? [], pixelsPerSign);
             byte[] coverage = [.. covered.Zip(cutOut, filledAgain).Select(
                 pixel => (byte)((MathF.Max(pixel.First * (1f - pixel.Second), pixel.Third) * 255f) + 0.5f))];
-            regions.Add(name, picture.Add(coverage, PixelsPerSign, PixelsPerSign));
+            regions.Add(name, picture.Add(coverage, pixelsPerSign, pixelsPerSign));
         }
 
         return (regions, picture.CreateImage());
     }
 
     /// <summary>Paints outlines over each other. Where two of them meet, nothing is cut out.</summary>
-    private static float[] PaintAll(string fileName, string name, IReadOnlyList<string> paths)
+    private static float[] PaintAll(string fileName, string name, IReadOnlyList<string> paths, int pixelsPerSign)
     {
-        float[] covered = new float[PixelsPerSign * PixelsPerSign];
+        float[] covered = new float[pixelsPerSign * pixelsPerSign];
 
         foreach (string path in paths)
         {
             foreach (List<Vector2> outline in ReadPath(fileName, name, path))
             {
-                CoverageMap map = new(PixelsPerSign, PixelsPerSign);
+                CoverageMap map = new(pixelsPerSign, pixelsPerSign);
 
                 for (int corner = 0; corner < outline.Count; corner++)
                 {
-                    map.AddEdge(outline[corner] * PixelsPerSign / SquareSize, outline[(corner + 1) % outline.Count] * PixelsPerSign / SquareSize);
+                    map.AddEdge(outline[corner] * pixelsPerSign / SquareSize, outline[(corner + 1) % outline.Count] * pixelsPerSign / SquareSize);
                 }
 
                 byte[] coverage = map.ToBytes();

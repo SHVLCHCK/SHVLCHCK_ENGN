@@ -1,4 +1,4 @@
-// 261228_code
+// 270102_code
 // 261227_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -53,6 +53,21 @@ public sealed class MenuTests
         menu.Select(0);
         Assert.Equal(TestAction.Play, menu.Step(Select).Chosen);
         Assert.Throws<ArgumentOutOfRangeException>(() => menu.Select(4));
+    }
+
+    [Fact]
+    public void RowsCanStandAtTheSideOfTheScreen()
+    {
+        Menu<TestAction> aside = new(TestMenus.Screen with { Left = 20f, RowWidth = 150f }, TestMenus.Style, settings);
+        MenuBox usual = menu.GetRow(1);
+        MenuBox row = aside.GetRow(1);
+
+        Assert.Equal((20f, 150f), (row.Left, row.Width));
+        Assert.Equal((usual.Top, usual.Height), (row.Top, row.Height));
+        aside.Step(PointAt(new Vector2(30f, row.Center.Y)) with { HasMouseMoved = true });
+        Assert.Equal(1, aside.SelectedIndex);
+        aside.Step(PointAt(new Vector2(180f, aside.GetRow(0).Center.Y)) with { HasMouseMoved = true });
+        Assert.Equal(1, aside.SelectedIndex);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-// 261230_code
+// 270102_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -12,7 +12,8 @@ internal sealed class QuestsMenuPainter(MenuPainter painter)
     {
         MenuStyle style = menu.Style;
         QuestsScreen screen = menu.Screen;
-        painter.Write(frame, screen.Heading, style.Heading, style.DesignWidth / 2f, screen.HeadingTop);
+        painter.DrawPanel(frame, style, menu.GetRow(0) with { Top = screen.HeadingTop, Height = menu.Button.Bottom - screen.HeadingTop });
+        painter.WriteHeading(frame, screen.Heading, style.Heading, style.DesignWidth / 2f, screen.HeadingTop);
 
         for (int index = menu.Lines.FirstVisible; index < menu.Lines.FirstVisible + menu.Lines.ShownCount; index++)
         {
@@ -25,7 +26,7 @@ internal sealed class QuestsMenuPainter(MenuPainter painter)
         }
 
         painter.DrawScrollBar(frame, style, menu.Lines, menu.GetRow(menu.Lines.FirstVisible));
-        painter.DrawBox(frame, menu.Button, style.SelectedRowColor);
+        painter.DrawSelectedRow(frame, menu.Button, style.SelectedRowColor);
         painter.WriteInto(
             frame, screen.Texts.Back, style.Item with { Color = style.SelectedColor }, menu.Button, style.RowMargin, TextAlignment.Center);
     }

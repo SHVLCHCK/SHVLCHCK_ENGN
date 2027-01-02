@@ -107,11 +107,11 @@ internal struct ReliefInstance
         PixelRegion region = signs.FindRegion(name);
         Texture texture = signs.Sheet.Texture;
         SignArea = new Vector4(
-            (region.X + SignSheet.Reach) / (float)texture.Width,
-            (region.Y + SignSheet.Reach) / (float)texture.Height,
-            SignSheet.PixelsPerSign / (float)texture.Width,
-            SignSheet.PixelsPerSign / (float)texture.Height);
-        Form.Z = MathF.Min(size.X, size.Y) * SignSheet.Reach / SignSheet.PixelsPerSign;
+            (region.X + signs.Reach) / (float)texture.Width,
+            (region.Y + signs.Reach) / (float)texture.Height,
+            signs.PixelsPerSign / (float)texture.Width,
+            signs.PixelsPerSign / (float)texture.Height);
+        Form.Z = MathF.Min(size.X, size.Y) * signs.Reach / signs.PixelsPerSign;
     }
 
     private static Vector3 FindUsualLight(Vector3 center, Vector3 right, Vector3 up, Vector2 size)

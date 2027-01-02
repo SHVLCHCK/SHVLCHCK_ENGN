@@ -74,6 +74,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - No model files can be loaded.
 - Of JPG files, only the ordinary kind can be read, not progressive ones. Those with four colors for printing do not work either.
 - [Pictures that live](man/AI-Guide.md#a-picture-that-lives) have been tried on one computer with an NVIDIA card. A picture has at most 4 glowing eyes, and somebody has to write down where they are.
+- [A painting that fills the window](man/AI-Guide.md#a-title-with-a-painting-that-lives) has been tried on one computer with an NVIDIA card, and by one game. Behind near things, it stretches what is beside them, so they can move only a little. Somebody has to paint the guide that says what is near.
 - [Metal, stone, gems and signs](man/AI-Guide.md#metal-stone-gems-and-signs) throw no shadows, and lamps do not shine on them. They have been tried on one computer with an NVIDIA card.
 - A text on the screen cannot be turned or tilted, only one in the world.
 - [Pictures that load when they are needed](man/AI-Guide.md#many-large-pictures) stay unpacked on the graphics card, so 60 large ones take about 256 MB.

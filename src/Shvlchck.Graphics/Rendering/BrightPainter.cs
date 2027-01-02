@@ -55,6 +55,11 @@ internal readonly unsafe record struct BrightPainter(
             return scene.LivingPictures!.GetPipeline(PaintingPass.BrightLight);
         }
 
+        if (batch.Kind == DrawKind.DeepPicture)
+        {
+            return scene.DeepPictures!.GetPipeline(PaintingPass.BrightLight);
+        }
+
         if (batch.Kind == DrawKind.FreeSprite)
         {
             return scene.FreeSprites!.GetPipeline(PaintingPass.BrightLight);

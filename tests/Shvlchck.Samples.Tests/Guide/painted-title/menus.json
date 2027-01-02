@@ -1,0 +1,53 @@
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#060a1490",
+    "heading": { "lineHeight": 110, "color": "#ffffff" },
+    "note": { "lineHeight": 36, "color": "#c9d1e6" },
+    "item": { "lineHeight": 42, "color": "#c9d1e6" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#4a5f99cc",
+    "rowWidth": 680,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off",
+    "look": {
+      "outline": { "color": "#0a1020", "width": 0.06 },
+      "heading": {
+        "letters": "letters.json",
+        "words": {
+          "gap": 12, "smallShare": 0.75,
+          "parts": [
+            { "look": { "shape": "sign", "material": "shadow", "reach": 10 }, "color": "#000000c0", "down": 5 },
+            { "look": { "shape": "sign", "material": "metal", "bevel": 7, "gloss": 0.7 }, "color": "#d8b070" }
+          ]
+        }
+      },
+      "selectedRow": [
+        { "look": { "shape": "box", "material": "stone", "corner": 12, "bevel": 6, "gloss": 0.2 }, "color": "#3a4a70" },
+        { "look": { "shape": "box", "material": "metal", "corner": 12, "border": 3, "bevel": 2, "gloss": 0.7 }, "color": "#d8b070" }
+      ]
+    }
+  },
+  "title": {
+    "heading": "Lamp",
+    "headingTop": 70,
+    "note": "Keep the light on",
+    "noteTop": 190,
+    "itemsTop": 290,
+    "left": 80,
+    "rowWidth": 400,
+    "shade": "#00000000",
+    "items": [
+      { "text": "Play", "action": "play" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  }
+}

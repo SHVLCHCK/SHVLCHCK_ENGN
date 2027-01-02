@@ -1,7 +1,8 @@
-// 261228_code
-// 261228_documentation
+// 270102_code
+// 270102_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Menus;
 
@@ -75,4 +76,24 @@ public record MenuScreen<TAction>
     /// <summary>Gets where the top of the first line is.</summary>
     [DataValue("Where the top of the first line is.", Minimum = 0, Maximum = 10000)]
     public required float ItemsTop { get; init; }
+
+    /// <summary>Gets where the left side of the lines is, or null for a menu in the middle.</summary>
+    [DataValue("Where the left side of the lines is, for a menu beside a picture. Then the heading and all texts begin at the left. Left out, everything is in the middle.", Minimum = 0, Maximum = 10000)]
+    public float? Left { get; init; }
+
+    /// <summary>Gets the width of the lines, or null for that of the style.</summary>
+    [DataValue("The width of the lines. It does not grow with larger texts, so leave room for them. Left out, it is that of the style.", Minimum = 10, Maximum = 10000)]
+    public float? RowWidth { get; init; }
+
+    /// <summary>Gets the distance from one line of the heading to the next, or null for that of the style.</summary>
+    [DataValue("How high the line of the heading is, such as for the name of the game. Left out, it is as high as the style says.", Minimum = 0.1, Maximum = 1000)]
+    public float? HeadingLineHeight { get; init; }
+
+    /// <summary>Gets what covers the game behind this menu, or null for the shade of the style.</summary>
+    [DataValue("What covers the game behind this menu. Left out, it is the shade of the style. An alpha of 00 shows a picture behind a title as it is.")]
+    public Color? Shade { get; init; }
+
+    /// <summary>Gets what is behind this menu in place of the panel of the look, or null for that panel.</summary>
+    [DataValue("What is behind this menu in place of the panel of the look, such as only a shadow. An empty list is for nothing.")]
+    public IReadOnlyList<RaisedPart>? Panel { get; init; }
 }

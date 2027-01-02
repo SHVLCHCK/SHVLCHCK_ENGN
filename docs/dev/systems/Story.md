@@ -16,7 +16,7 @@ This system lets people talk. A **conversation** is small talk with answers, in 
 |---|---|---|
 | `Shvlchck.Conversations` | Conversations from files, the box that types them, and their check | `Core`, `Graphics`, `Menus` |
 | `Shvlchck.Scenes` | Stories in scenes, reading, saving a way through a story, and trying every way | `Conversations`, `Core`, `Graphics`, `Menus`, `SavedGames` |
-| `Shvlchck.PaintedPlaces` | Places from painted layers, with a light, things and air, and the soft way from one to the next | `Core`, `Graphics`, `Particles` |
+| `Shvlchck.PaintedPlaces` | Places from painted layers, with a light, things and air, and the soft way from one to the next. Also one painting that lives and fills a window, such as behind a title | `Core`, `Graphics`, `Particles` |
 | `Shvlchck.Tips` | Tips that show once, one at a time and the most important one first | `Core` |
 
 The large people of a scene are in [Figures](Figures.md), and their voices in [Sound](Sound.md). A scene needs neither.
@@ -27,10 +27,10 @@ The large people of a scene are in [Figures](Figures.md), and their voices in [S
 - **Scenes, the story:** `Story`, `StoryFile`, `StoryScene`, `SceneFile`, `ScenePart`, `SceneLine`, `SceneWay`, `StageDirection`, `StoryRule`, `Chapters`, `SceneCastMember`, `SceneFormat`
 - **Scenes, reading:** `SceneReader`, `SceneInput`, `SceneReaderSettings`, `ILineSpeaker`, `IDirectionHandler`, `ISceneTask`, `Stage`, `StagePerson`, `StageSpot`, `SaidPage`, `ReadLines`
 - **Scenes, ways and saving:** `StoryProgress`, `StoryBook`, `StoryPosition`, `StoryExplorer`, `StoryWays`, `StoryReport`
-- **Painted places:** `PaintedPlaceSet`, `PlaceShow`, `PlacePainter`
+- **Painted places:** `PaintedPlaceSet`, `PlaceShow`, `PlacePainter`, and `PaintedView` for one painting behind a title
 - **Tips:** `FirstTimeTips`
 
-Errors: `SHV11001` for a conversation, `SHV15001` for a story, `SHV40001` for painted places, `SHV41001` for tips. All mistakes come at once.
+Errors: `SHV11001` for a conversation, `SHV15001` for a story, `SHV40001` for painted places, `SHV40002` for a painting that fills the window, `SHV41001` for tips. All mistakes come at once.
 
 ## Decisions that hold
 
@@ -53,6 +53,13 @@ Errors: `SHV11001` for a conversation, `SHV15001` for a story, `SHV40001` for pa
 - **`StoryRule` is the only place for C# that sets a fact from other facts.**
 - **The first press finishes a line, the second goes on.** Skipping stops at the first line that was not read yet, and at a choice.
 - **`feels` changes the face and never the voice.** To show it during a pause, it stands before `wait`.
+
+**One painting that fills the window** (`PaintedView`)
+
+- **It is in the same library as painted places,** because both need pictures, things and particles, and a title needs nothing else. It is not a painted place: those are counted in pixels of layers and have a fixed shape, and this one fills every window.
+- **Everything repeats in a round.** What breaks or opens has its moments in it, so the same second always looks the same, and tests can look at it.
+- **The edge of the painting can never be seen.** The file is a mistake when its zoom leaves too little room for its movement, and the message says which zoom is enough.
+- **`IsCalm` leaves only slow lights and a few sparks.** Nothing flashes, and things are whole.
 
 **Painted places**
 

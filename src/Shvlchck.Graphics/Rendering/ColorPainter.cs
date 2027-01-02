@@ -54,6 +54,11 @@ internal readonly unsafe record struct ColorPainter(
             return scene.LivingPictures!.GetPipeline(PaintingPass.Colors);
         }
 
+        if (batch.Kind == DrawKind.DeepPicture)
+        {
+            return scene.DeepPictures!.GetPipeline(PaintingPass.Colors);
+        }
+
         if (batch.Kind == DrawKind.FreeSprite)
         {
             return scene.FreeSprites!.GetPipeline(PaintingPass.Colors);

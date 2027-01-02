@@ -1,0 +1,11 @@
+{
+  "$schema": "../schemas/raised-letters.schema.json",
+  "formatVersion": 1,
+  "wordGap": 30,
+  "letters": {
+    "L": { "width": 58, "shapes": ["M 0 0 H 20 V 80 H 58 V 100 H 0 Z"] },
+    "A": { "width": 80, "shapes": ["M 30 0 H 50 L 80 100 H 58 L 53 80 H 27 L 22 100 H 0 Z"], "holes": ["M 40 28 L 48 62 H 32 Z"] },
+    "M": { "width": 90, "shapes": ["M 0 0 H 20 L 45 45 L 70 0 H 90 V 100 H 70 V 38 L 45 80 L 20 38 V 100 H 0 Z"] },
+    "P": { "width": 64, "shapes": ["M 0 0 H 30 C 75 0 75 60 30 60 H 20 V 100 H 0 Z"], "holes": ["M 20 18 H 30 C 48 18 48 42 30 42 H 20 Z"] }
+  }
+}

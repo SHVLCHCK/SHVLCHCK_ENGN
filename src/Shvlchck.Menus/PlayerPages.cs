@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -86,7 +86,7 @@ public sealed class PlayerPages
     {
         ArgumentNullException.ThrowIfNull(graphics);
         ManualScreen screen = manualScreen ?? data.Read(ManualScreen.FileName, ManualScreen.Format);
-        Font font = Font.Load(data, screen.Font, graphics);
+        Font font = Menus.Style.Look is null ? Font.Load(data, screen.Font, graphics) : Font.LoadSharp(data, screen.Font, graphics);
         return new ManualMenu(manual ?? GameManual.Open(data), screen, Menus.Style, font, graphics, Settings, Keys);
     }
 }

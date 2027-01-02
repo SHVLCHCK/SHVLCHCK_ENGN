@@ -1,8 +1,12 @@
-// 261229_code
+// 270102_code
 // 261229_documentation
+using System.Text.Json.Serialization;
+using Shvlchck.Core;
+
 namespace Shvlchck.Graphics;
 
 /// <summary>What something is made of, which decides the shape of its pieces when it breaks.</summary>
+[JsonConverter(typeof(DataEnumConverter<BreakMaterial>))]
 public enum BreakMaterial
 {
     /// <summary>Long, sharp splinters around the place of the hit.</summary>

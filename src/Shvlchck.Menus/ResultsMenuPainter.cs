@@ -1,4 +1,4 @@
-// 261230_code
+// 270102_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -12,7 +12,8 @@ internal sealed class ResultsMenuPainter(MenuPainter painter)
     {
         MenuStyle style = menu.Style;
         ResultsScreen screen = menu.Screen;
-        painter.Write(frame, screen.Heading, style.Heading, style.DesignWidth / 2f, screen.HeadingTop);
+        painter.DrawPanel(frame, style, menu.GetRow(0) with { Top = screen.HeadingTop, Height = menu.Button.Bottom - screen.HeadingTop });
+        painter.WriteHeading(frame, screen.Heading, style.Heading, style.DesignWidth / 2f, screen.HeadingTop);
         DrawName(frame, menu);
 
         for (int index = menu.Lines.FirstVisible; index < menu.Lines.FirstVisible + menu.Lines.ShownCount; index++)
@@ -33,7 +34,7 @@ internal sealed class ResultsMenuPainter(MenuPainter painter)
             Write(frame, menu, message, style.Item with { Color = screen.NewColor }, row, TextAlignment.Center);
         }
 
-        painter.DrawBox(frame, menu.Button, style.SelectedRowColor);
+        painter.DrawSelectedRow(frame, menu.Button, style.SelectedRowColor);
         Write(frame, menu, menu.ButtonText, style.Item with { Color = style.SelectedColor }, menu.Button, TextAlignment.Center);
     }
 

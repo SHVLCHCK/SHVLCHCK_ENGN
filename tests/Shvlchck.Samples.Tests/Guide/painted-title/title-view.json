@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/painted-view.schema.json",
+  "formatVersion": 1,
+  "painting": "painting.png",
+  "guide": "painting-guide.png",
+  "focus": { "left": 0.5, "top": 0.2, "right": 0.95, "bottom": 0.9 },
+  "motion": { "zoom": 1.12, "way": 0.012, "seconds": 40, "follow": 0.012, "secondsOfFollow": 0.8, "depth": 1 },
+  "look": {
+    "still": 0.4,
+    "clouds": { "aside": 0.02, "up": 0.002, "whirl": 0.3, "seconds": 12 },
+    "fogs": [ { "depth": 0.6, "y": 0.72, "reach": 0.15, "color": "#8fa6c8", "strength": 0.5, "size": 0.3, "speed": 0.01 } ],
+    "lights": [ { "x": 0.778, "y": 0.3, "width": 0.1, "height": 0.16, "color": "#ffd890", "least": 0.15, "most": 0.8, "seconds": 6, "air": 0.5 } ]
+  },
+  "air": [
+    {
+      "look": { "color": "#ffe0a0", "endColor": "#ffc07000", "size": 0.008, "seconds": 9, "spread": 0.01, "speed": 0.01, "upwardSpeed": 0.03, "gravity": 0, "perSecond": 5 },
+      "from": { "left": 0, "top": 0.6, "right": 1, "bottom": 1.05 }, "depth": 0.9, "wind": 0.01
+    }
+  ],
+  "haloStrength": 0.6,
+  "darkCorners": 0.35
+}

@@ -51,7 +51,7 @@
     <!-- The check command looks at the pages for settings and for the manual with the engine's own code. The Menus library needs Graphics. -->
     <Compile Include="../../src/Shvlchck.Menus/ControlsFile.cs" Link="Data/Settings/ControlsFile.cs" />
     <Compile Include="../../src/Shvlchck.Menus/ManualScreen.cs" Link="Data/Settings/ManualScreen.cs" />
-    <Compile Include="../../src/Shvlchck.Menus/MenuStyle.cs" Link="Data/Settings/MenuStyle.cs" />
+    <Compile Include="../../src/Shvlchck.Menus/TextStyle.cs" Link="Data/Settings/TextStyle.cs" />
     <Compile Include="../../src/Shvlchck.Menus/MenusJson.cs" Link="Data/Settings/MenusJson.cs" />
     <Compile Include="../../src/Shvlchck.Menus/PlayerSettings.cs" Link="Data/Settings/PlayerSettings.cs" />
     <Compile Include="../../src/Shvlchck.Menus/Reading*.cs" LinkBase="Data/Settings" />

@@ -21,6 +21,7 @@ internal sealed class DrawList
     private readonly List<GuiseInstance> guises = [];
     private readonly List<WaterInstance> waters = [];
     private readonly List<LivingPicture> livingPictures = [];
+    private readonly List<DeepPicture> deepPictures = [];
     private readonly List<FreeSpriteInstance> freeSprites = [];
     private readonly List<Texture> freeSpriteTextures = [];
     private readonly List<ReliefInstance> reliefs = [];
@@ -71,6 +72,8 @@ internal sealed class DrawList
     public ReadOnlySpan<WaterInstance> Waters => CollectionsMarshal.AsSpan(waters);
 
     public ReadOnlySpan<LivingPicture> LivingPictures => CollectionsMarshal.AsSpan(livingPictures);
+
+    public ReadOnlySpan<DeepPicture> DeepPictures => CollectionsMarshal.AsSpan(deepPictures);
 
     public ReadOnlySpan<FreeSpriteInstance> FreeSprites => CollectionsMarshal.AsSpan(freeSprites);
 
@@ -216,6 +219,12 @@ internal sealed class DrawList
         livingPictures.Add(picture);
     }
 
+    public void Add(in DeepPicture picture)
+    {
+        items.Add(new DrawItem(DrawKind.DeepPicture, deepPictures.Count, picture.Layer) { SharedPlaceNumber = sharedPlaceNumber });
+        deepPictures.Add(picture);
+    }
+
     public void Add(in FreeSpriteInstance sprite, Texture texture, int layer)
     {
         items.Add(new DrawItem(DrawKind.FreeSprite, freeSprites.Count, layer) { SharedPlaceNumber = sharedPlaceNumber });
@@ -324,6 +333,14 @@ internal sealed class DrawList
             }
         }
 
+        foreach (ref readonly DeepPicture picture in DeepPictures)
+        {
+            if (picture.Texture == texture || picture.Guide == texture)
+            {
+                return true;
+            }
+        }
+
         if (freeSpriteTextures.Contains(texture) || reliefTextures.Contains(texture))
         {
             return true;
@@ -346,6 +363,7 @@ internal sealed class DrawList
         guises.Clear();
         waters.Clear();
         livingPictures.Clear();
+        deepPictures.Clear();
         freeSprites.Clear();
         freeSpriteTextures.Clear();
         reliefs.Clear();

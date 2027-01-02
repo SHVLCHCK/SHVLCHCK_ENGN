@@ -65,6 +65,17 @@ public readonly record struct Relief(ReliefLook Look, Vector2 Size)
     /// <summary>Gets the draw layer.</summary>
     public int Layer { get; init; }
 
+    /// <summary>Gives the same thing for a picture whose Y goes up, when its places are on the screen, where Y goes down.</summary>
+    internal Relief FlipUpright()
+    {
+        return this with
+        {
+            Position = Flip(Position),
+            LightPlace = LightPlace is Vector3 light ? Flip(light) : null,
+            Band = Band is LightBand band ? band with { Place = Flip(band.Place), Direction = Flip(band.Direction) } : null,
+        };
+    }
+
     internal void ThrowIfImpossible()
     {
         if (Look is null)
@@ -88,6 +99,11 @@ public readonly record struct Relief(ReliefLook Look, Vector2 Size)
         NumberCheck.ThrowIfNotPart(Strength, nameof(Strength));
         NumberCheck.ThrowIfNotPart(Halo, nameof(Halo));
         BrightLight.ThrowIfNotBrightness(Brightness, nameof(Brightness));
+    }
+
+    private static Vector3 Flip(Vector3 place)
+    {
+        return place with { Y = -place.Y };
     }
 }
 

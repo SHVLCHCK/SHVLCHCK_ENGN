@@ -17,6 +17,7 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Memory">What shows marks in the ground, trodden grass and opened fog, or null when there is no memory of the ground.</param>
 /// <param name="Flat">What draws the things that only a flat view shows, or null when there are none.</param>
 /// <param name="LivingPictures">What draws pictures that move a little by themselves, or null when there are none.</param>
+/// <param name="DeepPictures">What draws paintings with depth, or null when there are none.</param>
 /// <param name="FreeSprites">What draws sprites that are turned in any direction or have sharp edges, or null when there are none.</param>
 /// <param name="Reliefs">What draws things with a raised edge, or null when there are none.</param>
 internal readonly record struct Scene(
@@ -34,6 +35,7 @@ internal readonly record struct Scene(
     GroundMemoryRenderer? Memory,
     FlatRenderer? Flat,
     LivingPictureRenderer? LivingPictures,
+    DeepPictureRenderer? DeepPictures,
     FreeSpriteRenderer? FreeSprites,
     ReliefRenderer? Reliefs)
 {

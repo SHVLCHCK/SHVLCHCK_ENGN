@@ -113,6 +113,12 @@ internal static class DrawableCheck
             ThrowIfFreed(picture.Texture, Remedy);
         }
 
+        foreach (ref readonly DeepPicture picture in list.DeepPictures)
+        {
+            ThrowIfFreed(picture.Texture, Remedy);
+            ThrowIfFreed(picture.Guide, Remedy);
+        }
+
         foreach (Texture texture in list.FreeSpriteTextures)
         {
             ThrowIfFreed(texture, Remedy);

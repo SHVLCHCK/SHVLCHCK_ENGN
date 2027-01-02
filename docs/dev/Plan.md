@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 10 of 13 are done. About 3.5 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 11 of 13 are done. About 2.5 hours are left |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -52,8 +52,8 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 8. The card design and the table. **csb looks** | Done | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
 | 9. Effects and movements for every faction and keyword. **csb looks** | Done | A match with all its effects | Opus 5.6 | high | 2 |
 | 10. The card browser and building a deck | Done | A deck of one's own | Opus 5.6 | high | 1.5 |
-| 11. The title screen and the menus | Next | A moving title picture | Opus 5.6 | high | 1 |
-| 12. The music and the sounds. **csb listens** | Waiting | Music that follows the match | Opus 5.6 | high | 1 |
+| 11. The title screen and the menus | Done | A moving title picture | Opus 5.6 | high | 1 |
+| 12. The music and the sounds. **csb listens** | Next | Music that follows the match | Opus 5.6 | high | 1 |
 | 13. The table into the engine, a place in Common Ground, manual, export, trial | Waiting | A download to play | Opus 5.6 | high | 1.5 |
 
 csb chose Opus 5.6 and high effort for every step on 2027-01-01. The original game, which steps 2, 5, 6 and 7 read, is in `D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II`. Nothing is changed, built or run there: steps 5 and 6 work on a copy.
@@ -72,59 +72,59 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 11: The title screen and the menus
+### Aetherfall 2b, step 12: The music and the sounds
 
-Step 10 is done: a player finds any card, builds decks and plays with them. [Its making-of](makingof/R27.01.01.10.md) has the numbers. Now the game gets its own front door, in the place of the plain one that every new game has.
+Step 11 is done: the game opens with a painting that lives, and all menus look like the table and the cards. [Its making-of](makingof/R27.01.01.11.md) has the numbers. What is missing is everything that one hears: the game has no music, and only two stand-ins for sounds.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. How the title looks is hard to check without many pictures.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. Nobody here can listen, so the work has to be measured well before csb hears it.
 
 ```text
-Do step 11 of the card game Aetherfall 2b: the title screen and the menus. The game opens with a painting that lives, and every menu and page looks like a part of the same game as the table and the cards. The plan is agreed, so build and do not plan again. No music and no new sounds yet, they come in step 12.
+Do step 12 of the card game Aetherfall 2b: the music and the sounds. The title and the match have music that changes with what happens, and everything that one sees in a match or presses on a page can be heard. The plan is agreed, so build and do not plan again.
 
 WHERE
-- The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text or picture of Aetherfall goes into the engine, also not into its tests.
+- The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text, picture or song of Aetherfall goes into the engine, also not into its tests.
 - The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own.
 - csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. Gfx/TitleScene.cs and Screens/MainMenuScreen.cs in src/CardGame.Game show its title. Write our own code, and do not translate it.
-- .github/development/ is off-limits, except ClaudeOnly.
+- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. Audio/Score.cs in src/CardGame.Game has its two pieces as notes in code, AudioDirector.cs says when they and its 15 sounds play, and Synth.cs makes them. Write our own code, and do not translate it. The theme itself is csb's own, and the new music may use it.
+- .github/development/ is off-limits, except ClaudeOnly. Downloads: none.
 
 WHAT IS THERE
-- The painting of the original is Content/Fancy/menu.png in src/CardGame.Game: 1672 x 941 points, a broken golden ring above a citadel with a blue-green rift. Its left third is dark and has room for a menu. ART.md beside it says how it was made. The plan of the game assumes that the new title is built around it. csb can still say no, so its name belongs in a data file, and another picture must fit without new code. Copy it into the game, and never change it there.
-- Around it, the original shows a moon that puts itself together from pieces inside the ring, a purple eye that opens now and then, turning rings of runes, rocks that sway, light in the rift and the gate, falling water, fog, embers, and rare lightning. Its text is "Aetherfall II", "Shardwake" and "The fallen moon is waking". csb keeps "Shardwake" as the subtitle.
-- The game still has the plain menus of a new game: src/data/menus.json, src/Shared/GameFlow.cs, PlaceMenus and Aetherfall2bGame.cs. MenuPainter of Shvlchck.Menus draws them with one font, a shade and rows. The settings, the keys, the manual, the licenses and the pause use it too. docs/dev/systems/Menus.md says what it can do.
-- The places are in src/SpaceList.cs: "play" and "cards". The title makes a line for each of them. A place goes to another one with ISpace.NextSpace, and GameFlow.GoTo does it. While somebody types, KeepsAllKeys of a place is true, and Escape does not pause.
-- The table and the page with cards share their looks and their use: ButtonPainter, TableWriter with its sharp letters, ButtonMap, SpotPointer and SpotList in src/Play, and the colors in src/data/card-faces.json. CollectionFile and TableFile hold all sizes and texts of these two pages.
-- Pictures that live: LivingPictures in Shvlchck.Graphics moves one picture with a camera, ripples, light that breathes, things that drift by, and eyes that glow. Shvlchck.PaintedPlaces shows a place from several painted layers with air and light. Shvlchck.Effects plays single effects. Look at all three first, and at docs/dev/systems/Drawing.md, Story.md and Effects.md.
-- "Calm pictures" is a setting of the player. Nothing may flash or shake with it, and the title needs a calm version too.
+- The music of the original: a slow piece for the title and a faster one for the match, about 80 seconds each. Both are about one theme in D minor of csb's first Aetherfall. In the title, a harp plays it alone, then horns, then a choir and the whole orchestra. The match has low strings and war drums that build up and fall back.
+- Shvlchck.Music plays a project of the Soundtrack Editor live, with states such as exploration, combat, low health, safe and boss, sections, and 15 stingers such as victory. GameMusic follows music.json: the game says what is true, and the file says what is heard. Shvlchck.Composing writes such projects, and the command "compose" uses it. It has no public types, and only tools may use it. docs/dev/systems/Sound.md and "Music that follows the game" in docs/man/AI-Guide.md say all of it.
+- The effects of a match are in src/data/match-effects.json and src/data/effects of the game. A file of an effect can have sounds, as WAV files or made while they play, and EffectSounds in Shvlchck.SoundMaking plays them. Shvlchck.CardMatchViews plays no sounds yet: it only says when each event is shown. docs/dev/systems/Cards.md says so under "What is still weak". Shvlchck.SoundMaking has recipes for fire, water, wind, thunder, hits, magic and rewards, and the library of SFXEDTR has more (command "effects").
+- In the game, PlaySpace, CollectionSpace and Aetherfall2bGame play only moveSound and chooseSound, which are placeholder WAV files. "placeholders ." lists them, and "swap" puts a real one in their place. Short sounds of our own are described in src/sounds and made by the command "sounds".
+- The title is src/Title/TitlePicture.cs with PaintedView of the engine, and src/data/title/view.json. One round takes 46 seconds: the moon comes together until second 12, the eye opens at 15, blinks at 21, closes at 34, and the moon breaks at 37 to 42. PaintedView does not tell a game when these moments are. If a sound should go with them, that is a small new part of the engine.
+- The way from the title into a place takes 0.7 seconds (changeSeconds in menus.json) and a press ends it. The music has to follow it softly, and not stop hard.
+- The settings have only "Sounds". The setting for the music is known to the engine (musicVolume), but its line is missing in src/data/settings-page.json, and ApplySettings in Aetherfall2bGame.cs already gives its value to the mixer.
 
 WHAT TO BUILD
-1. A title that lives, around the painting: depth when the picture moves slowly, the rift and the gate that glow, fog in front and behind, embers, rocks, and the moon that puts itself together with the eye that opens now and then. It fills a window of any shape, and what matters is always seen: 1280 x 720, 1280 x 800, 2560 x 1080 and 1024 x 1024. Every number is in a data file with a schema.
-2. The name of the game in letters that fit to the cards, "Shardwake", and the lines of the menu in the dark part: Play, Cards and decks, How to play, Settings, Licenses and Quit, and the version in a corner. The mouse, keys and a gamepad work as now.
-3. A soft way from the title into a place and back, and short enough that nobody waits. A press ends it.
-4. The pause, the settings, the keys, the manual, the licenses and the questions in the look of the game, and readable in all three sizes of text. Behind the pause one still sees the match, darker.
-5. What another game can use goes into the engine: what MenuPainter lacks for a look of one's own, such as letters, frames and a mark for the chosen line, and a picture that lives behind a menu. Think of a game without cards. A game that does not want it looks as before. Say in a few words why each part is where it is. All texts of it come from the data of the game.
-6. The icon of the program: a PNG of 1024 x 1024 that the value "icon" in game.json names, as docs/man/Exporting.md says. It still has to be clear when it is tiny.
+1. The music as one or two projects of the Soundtrack Editor in src/data/songs, which a small tool in tools/ of the game can write again, as tools/TitlePictures does for the pictures. About csb's theme, in our own arrangement. csb must be able to open it in the Soundtrack Editor and change it.
+2. Music that follows the game, with music.json: the title, the page with cards, the choice of decks, a calm match, a fight, low on life, a pause, won and lost. Nothing starts hard, and nothing tires after ten minutes.
+3. Sounds for the match: drawing, playing, attaching a shard, attacks and hits, blocks, each keyword, damage and healing, destroyed cards by faction, champions and mythic cards with more, whose turn it is, and the end. They play when the effect shows, and not when the rules decide. A fast match does not become noise: a limit, and nothing twice in the same moment.
+4. Sounds for menus and pages in the place of the two stand-ins: another line, choosing, going back, what is not possible, a card into and out of a deck, turning pages.
+5. The line for the music in the settings. "Silent in the background" works for all of it.
+6. What another game can use goes into the engine, above all sounds for the events of a card match. Think of a game with other cards. Say in a few words why each part is where it is. A game that wants no sounds stays silent.
 
 CSB MAY HAVE DECIDED MEANWHILE
-Ask the coordinator whether csb wants something changed in the cards, the table, the effects or the page with cards and decks, and do that first. csb has seen none of steps 7 to 10 yet, as far as we know. Three older questions may still be open: may Mirror Weaver copy itself when it is played alone, may Thorngrowth Elder give itself the bonus, and should the opponent block as badly as in the original? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Without an answer, leave all three.
+Ask the coordinator whether csb wants something changed in the cards, the table, the effects, the page with decks or the title, and do that first. As far as we know, csb has seen none of steps 7 to 11 yet, and has not said yes to the painting of the title. Three older questions may still be open: may Mirror Weaver copy itself when it is played alone, may Thorngrowth Elder give itself the bonus, and should the opponent block as badly as in the original? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Without an answer, leave all three.
 
 TESTS
-- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and Shvlchck.Spaces.Tests when drawing changes, because every place there uses the menus. Build them first, and then run them at the same time.
-- In the game: its tests and "check". New ones: every line of every menu is reached and used three times, with the mouse only, with keys only, and with a gamepad. Every page fits in all four shapes of window and all three sizes of text. With calm pictures, nothing flashes. The title comes back after a match and after the page with cards.
-- Look at pictures without a window yourself: the title at several moments and in every shape, and each menu and page. Improve them until they look as good as the table. Measure the title in 1920 x 1080 and in 4K in a release build, and how long it takes from the start of the program to the first picture.
-- tests/CollectionPictureTests.cs and CollectionPlayer.cs show how pictures are written into a folder, and how one test plays with a mouse, keys or a gamepad.
+- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests. Build them first, and then run them at the same time.
+- In the game: its tests and "check". New ones: every event of a match and every keyword has a sound, each sound comes in the step in which its effect is shown, a whole match never plays more at once than the limit, the music is in the right state in every place and after every way back, and with the volume at 0 nothing is heard. HeadlessGame.PlayedSounds lists what started.
+- Nobody here can listen. Measure every sound and the music: how loud it is, whether something is cut off, clicks, silence at the beginning, and how the parts of the music differ. Compare the loudness of sounds and music with each other. Say in the report which ones csb should hear first, and how: the command "song" plays a song.
+- Measure what the sounds cost in a full fight, and whether the game still starts as fast as now.
 
 DOCUMENTS
-The pages of the systems that change in docs/dev/systems, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md when an idea came from another project, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md, README.md and docs/man/README.md. Every new picture, also one that a program made, gets its origin and license in the game.
+The pages of the systems that change in docs/dev/systems (Cards.md, Sound.md), the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md when an idea came from another project, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md, README.md and docs/man/README.md. Every song and every sound gets its origin and license in the game, as docs/dev/Pictures.md does for the pictures.
 
 WHEN IT IS DONE
-- Put the new status and the full prompt of step 12 (the music and the sounds) into docs/dev/Plan.md in the worktree, in the place of this one. The section "Title screen and music" in the plan of the game says what is known about it.
+- Put the new status and the full prompt of step 13 (the table into the engine, a place in Common Ground, manual, export, trial) into docs/dev/Plan.md in the worktree, in the place of this one. docs/dev/Plan.md of the game says under "What the engine lacks" what step 13 brings into the engine.
 - Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push. Before the commit in the game, look at the list of its files: nothing from card-art may be in it.
-- If the step is too big, finish the title and its menu, and say which pages still look plain.
+- If the step is too big, finish the music and the sounds of the match, and say what is still silent.
 
-Done when the game opens with a picture that one likes to look at for a while, and no page looks as if it belonged to another game.
+Done when one can play a whole match with closed eyes and mostly know what happened, and nobody wants to turn the music off.
 
-Report in a few plain lines: the command to open it, what csb should look at first, and what step 12 has to know. Attach pictures.
+Report in a few plain lines: the commands to hear it, what csb should listen to first, and what step 13 has to know.
 ```
 
 ***

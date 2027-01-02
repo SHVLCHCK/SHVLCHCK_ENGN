@@ -532,6 +532,19 @@ public sealed class Frame
         DrawList.Add(picture);
     }
 
+    /// <summary>Draws a painting with depth, whose clouds drift and whose lights breathe, such as behind a title.</summary>
+    /// <param name="picture">The painting.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when it has no textures, or when one of its numbers is not possible.
+    /// </exception>
+    public void Draw(in DeepPicture picture)
+    {
+        picture.ThrowIfImpossible();
+        DrawableCheck.ThrowIfUnusable(picture.Texture, device);
+        DrawableCheck.ThrowIfUnusable(picture.Guide, device);
+        DrawList.Add(picture);
+    }
+
     /// <summary>Draws something with a raised edge, such as the metal frame of a card, a gem or a crest.</summary>
     /// <param name="relief">The thing.</param>
     /// <exception cref="ArgumentException">
@@ -542,15 +555,7 @@ public sealed class Frame
     /// </exception>
     public void Draw(in Relief relief)
     {
-        relief.ThrowIfImpossible();
-        Texture? texture = null;
-
-        if (relief.Look.Shape == ReliefShape.Sign)
-        {
-            texture = relief.Signs!.Sheet.Texture;
-            DrawableCheck.ThrowIfUnusable(texture, device);
-        }
-
+        Texture? texture = FindTexture(relief);
         DrawList.Add(ReliefInstance.From(relief), texture, relief.Layer);
     }
 
@@ -1036,6 +1041,24 @@ public sealed class Frame
         TextDrawer.Draw(this, text, isOnScreen: true);
     }
 
+    /// <summary>Draws something with a raised edge on top of the world, such as the frame of a menu, at a place on the screen that no camera changes.</summary>
+    /// <remarks>
+    /// Positions and sizes are in pixels, like those of <see cref="DrawOnScreen(in Sprite)"/>, and so are <see cref="Relief.LightPlace"/> and
+    /// <see cref="Relief.Band"/>. Z goes toward the player.
+    /// </remarks>
+    /// <param name="relief">The thing.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when it has no look, when a sign is missing, or when one of its numbers is not possible.
+    /// </exception>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when there is no sign with this name.
+    /// </exception>
+    public void DrawOnScreen(in Relief relief)
+    {
+        Texture? texture = FindTexture(relief);
+        ScreenDrawList.Add(ReliefInstance.From(relief.FlipUpright()), texture, relief.Layer);
+    }
+
     /// <summary>Checks a sprite for the screen. Its line around it stays out, because <see cref="AddToScreen"/> adds it.</summary>
     private static SpriteInstance CreateOnScreen(in Sprite sprite)
     {
@@ -1050,6 +1073,21 @@ public sealed class Frame
         }
 
         return SpriteInstance.Create(sprite with { Outline = null });
+    }
+
+    /// <summary>Checks a relief, and gives the texture with its sign, or null when it has another shape.</summary>
+    private Texture? FindTexture(in Relief relief)
+    {
+        relief.ThrowIfImpossible();
+
+        if (relief.Look.Shape != ReliefShape.Sign)
+        {
+            return null;
+        }
+
+        Texture texture = relief.Signs!.Sheet.Texture;
+        DrawableCheck.ThrowIfUnusable(texture, device);
+        return texture;
     }
 
     private void AddToScreen(in Sprite sprite, in SpriteInstance instance)

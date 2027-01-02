@@ -1,4 +1,4 @@
-// 261230_code
+// 270102_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -17,7 +17,9 @@ internal sealed class SettingsMenuPainter(MenuPainter painter, Font font)
     {
         MenuStyle style = menu.Style;
         SettingsScreen screen = menu.Screen;
-        painter.Write(frame, screen.Heading, style.Heading, style.DesignWidth / 2f, screen.HeadingTop);
+        float bottom = screen.MessageTop + screen.MessageHeight;
+        painter.DrawPanel(frame, style, menu.GetRow(0) with { Top = screen.HeadingTop, Height = bottom - screen.HeadingTop });
+        painter.WriteHeading(frame, screen.Heading, style.Heading, style.DesignWidth / 2f, screen.HeadingTop);
 
         for (int index = menu.Lines.FirstVisible; index < menu.Lines.FirstVisible + menu.Lines.ShownCount; index++)
         {
@@ -52,7 +54,7 @@ internal sealed class SettingsMenuPainter(MenuPainter painter, Font font)
 
         if (isSelected)
         {
-            painter.DrawBox(frame, row, style.SelectedRowColor);
+            painter.DrawSelectedRow(frame, row, style.SelectedRowColor, style.RowMargin);
         }
 
         Color color = isSelected ? style.SelectedColor : style.Item.Color;

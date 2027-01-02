@@ -182,6 +182,188 @@
           "type": "number",
           "minimum": 0,
           "maximum": 10000
+        },
+        "left": {
+          "description": "Where the left side of the lines is, for a menu beside a picture. Then the heading and all texts begin at the left. Left out, everything is in the middle.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "rowWidth": {
+          "description": "The width of the lines. It does not grow with larger texts, so leave room for them. Left out, it is that of the style.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 10000
+        },
+        "headingLineHeight": {
+          "description": "How high the line of the heading is, such as for the name of the game. Left out, it is as high as the style says.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "shade": {
+          "description": "What covers the game behind this menu. Left out, it is the shade of the style. An alpha of 00 shows a picture behind a title as it is.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "panel": {
+          "description": "What is behind this menu in place of the panel of the look, such as only a shadow. An empty list is for nothing.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "look": {
+                "description": "What it is made of and what form it has. All lengths are in the same unit as the thing to which it belongs.",
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "description": "Its form.",
+                    "enum": [
+                      "box",
+                      "cutBox",
+                      "oval",
+                      "hexagon",
+                      "diamond",
+                      "shield",
+                      "banner",
+                      "sign"
+                    ]
+                  },
+                  "material": {
+                    "description": "What it is made of.",
+                    "enum": [
+                      "metal",
+                      "stone",
+                      "gem",
+                      "paper",
+                      "glass",
+                      "wood",
+                      "light",
+                      "shadow"
+                    ]
+                  },
+                  "pattern": {
+                    "description": "What is cut into it. Left out, it is plain.",
+                    "enum": [
+                      "none",
+                      "cracks",
+                      "scales",
+                      "waves",
+                      "rays",
+                      "cells",
+                      "lines",
+                      "veins"
+                    ]
+                  },
+                  "corner": {
+                    "description": "How large the round or cut corners are. 0 leaves them sharp. Left out, it is 0.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "border": {
+                    "description": "How wide it is from its outer to its inner edge, for a frame. 0 is for a shape without a hole. Left out, it is 0.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "bevel": {
+                    "description": "How wide the edge is that slopes down. 0 makes it flat. Left out, it is 0.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "depth": {
+                    "description": "How steep that edge is. 1 is about 45 degrees. Left out, it is 1.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "patternSize": {
+                    "description": "How large one piece of the pattern is. Left out, it is 10.",
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 1000
+                  },
+                  "patternStrength": {
+                    "description": "How deep the pattern is cut, and how much one sees of its color. Left out, it is 0.5.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "patternGlow": {
+                    "description": "How much the pattern glows in the color of the glow, such as fire in the cracks of a stone. Left out, it is 0.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "gloss": {
+                    "description": "How brightly it mirrors light, from 0 for dull to 1 for polished. Left out, it is 0.5.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "foil": {
+                    "description": "How much it shimmers in all colors when it is tilted, like foil. Left out, it does not.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "reach": {
+                    "description": "How far it goes on beyond its shape and gets softer. It is only for the materials light and shadow. Left out, it is 0.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  }
+                },
+                "required": [
+                  "shape",
+                  "material"
+                ],
+                "additionalProperties": false
+              },
+              "color": {
+                "description": "Its color. The alpha of glass, light and shadow says how much one sees of it.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "secondColor": {
+                "description": "The color of its pattern. Left out, it is black.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "glowColor": {
+                "description": "The color in which its pattern glows. Left out, it is white.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "margin": {
+                "description": "How much farther it goes to each side than the thing to which it belongs. Below 0 it is smaller. Left out, it is as large.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "down": {
+                "description": "How far it lies below its place, such as a shadow. Left out, it does not.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "look",
+              "color"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [

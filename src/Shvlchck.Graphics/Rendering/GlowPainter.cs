@@ -50,6 +50,7 @@ internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, Glow
             DrawKind.Silhouette => scene.Silhouettes!.GetPipeline(PaintingPass, scene.List.Silhouettes[batch.First]),
             DrawKind.Guise or DrawKind.Shimmer => scene.Guises!.GetPipeline(PaintingPass, scene.List.Guises[batch.First]),
             DrawKind.LivingPicture => scene.LivingPictures!.GetPipeline(PaintingPass),
+            DrawKind.DeepPicture => scene.DeepPictures!.GetPipeline(PaintingPass),
             DrawKind.FreeSprite => scene.FreeSprites!.GetPipeline(PaintingPass),
             DrawKind.Relief => scene.Reliefs!.GetPipeline(PaintingPass),
             DrawKind.SideWater or DrawKind.FlatThing => scene.Flat!.GetPipeline(PaintingPass, scene.List.Flat!.Things[batch.First].Kind),

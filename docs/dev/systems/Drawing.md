@@ -23,7 +23,8 @@ Drawing puts sprites, 3D models and texts into one picture. A flat game and a 3D
 | The picture | `Frame`, `GraphicsDevice`, `ScreenArea` |
 | Pictures | `Texture`, `TextureFilter`, `Image`, `PixelRegion`, `PicturePart`, `DrawnPicture`, `PicturePieces`, `PicturePiecesFile`, `PicturePiece`, `TextureCache`, `TextureCacheSettings` |
 | Pictures that live | `LivingPictures`, `LivingPicture`, `LivingPicturesFile`, `LivingPictureLook`, `LivingShine`, `LivingEye`, and the parts of a look |
-| Raised things and signs | `Relief`, `ReliefLook`, `ReliefShape`, `ReliefMaterial`, `ReliefPattern`, `LightBand`, `SignSheet`, `SignsFile`, `SignOutline` |
+| A painting with depth | `DeepPicture`, `DeepPictureLook`, and the parts of a look |
+| Raised things and signs | `Relief`, `RaisedPart`, `ReliefLook`, `ReliefShape`, `ReliefMaterial`, `ReliefPattern`, `LightBand`, `SignSheet`, `SignsFile`, `SignOutline`, `RaisedLetters`, `RaisedLettersFile`, `RaisedLetter`, `RaisedWords` |
 | Sprites | `Sprite`, `SpriteFacing`, `SpriteSheet`, `SpriteFigure`, `SoftSpot` |
 | 3D shapes | `Mesh`, `MeshData`, `MeshVertex`, `MeshInstance` |
 | Cameras | `Camera`, `CameraView`, `FollowCamera`, `FollowCameraSettings`, `LevelCamera`, `LevelCameraSettings`, `CameraWaitingArea`, `CameraLookAhead`, `ViewShake` |
@@ -73,6 +74,14 @@ Errors: `SHV2001` to `SHV2009`.
 - **`IsCalm` leaves only the breathing light.**
 - **A mode of its own, not a part of `PaintedPlaces`.** A painted place has one light for the whole window and things to click on. A card has a picture of 300 pixels, 30 times at once.
 
+**A painting with depth** (`DeepPicture`)
+
+- **One painting and a second picture that says how near each place is.** Painted layers would look a little better behind near things, but then somebody has to paint what nobody sees. Here one finished painting is enough.
+- **The shader looks for the place that shows at each pixel in five steps.** It begins with the nearest, so a tower covers what is behind it. Where no place fits, beside an edge, it takes what is farther away.
+- **Clouds and water show the same place at two moments of their way, one fading into the other.** So nobody sees where it begins anew. What does not move itself is never carried along, or a tower would appear in the clouds beside it.
+- **`From` and `To` draw only a part of the depth.** So something can stand between the towers and the sky.
+- **`PaintedView` is the whole thing with a file,** on the page [Story](Story.md). It is not in this library, because it needs particles.
+
 **Raised things** (`Relief`)
 
 - **One rectangle with one shader, and no picture.** The shader works out how far each point is from the edge of a shape. From that come a sharp line at every size, the slope of the edge, holes, and light that reaches beyond the shape.
@@ -85,6 +94,7 @@ Errors: `SHV2001` to `SHV2009`.
 
 - **Both are stored as the distance to their edge,** worked out once while loading. So one small picture gives sharp edges at every size, and room for a line around a letter.
 - **`Font.Load` stays as it was.** A usual text keeps its exact pixels, and no game looks different.
+- **Raised letters are signs with a width,** 256 pixels high, because a name on a title is large. They know no small letters and no pairs: small letters are the same ones, drawn smaller. For more, there are fonts.
 - **The outlines of signs are text in a data file,** written like the paths of SVG with six letters. So a person or an AI can write one without a drawing program.
 
 **Pictures that the game draws**

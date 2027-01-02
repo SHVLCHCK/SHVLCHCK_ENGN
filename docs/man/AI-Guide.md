@@ -2152,6 +2152,7 @@ The file has looks and shines with names of your own, and the places of the eyes
 - **Connect `IsCalm`** to [the setting](#a-page-for-settings) of the player. Then only the light breathes.
 - **It works in the world and on the screen,** also turned, with a `Tint`, and in [bright light](#light-that-is-brighter-than-white). Like a sprite, it has a `Layer`. A mistake in the file is `SHV2008`.
 - **32 of them, each 300 pixels wide,** took about 1.5 ms on a fast graphics card.
+- **For one painting that fills the window,** with depth, fog and things between its parts, use a [`PaintedView`](#a-title-with-a-painting-that-lives).
 
 ### Metal, stone, gems and signs
 
@@ -2160,6 +2161,8 @@ A flat rectangle with a color looks like paper. A `Relief` is a rectangle with a
 - **`new Relief(look, size)`** has a place, a turn and colors of its own. `frame.Draw` draws it, and `LightPlace` is where the light is. When the light or the relief moves, the bright places move too. Without a light place, the light comes from above on the left.
 - **The `ReliefLook`** has a shape (`box`, `cutBox`, `oval`, `hexagon`, `diamond`, `shield`, `banner` or `sign`), a material (`metal`, `stone`, `gem`, `paper`, `glass`, `wood`, `light` or `shadow`), and a pattern that is cut into it. It can be a part of your own data file. With a `border` it is a frame with a hole. `foil` shimmers in all colors when it is tilted.
 - **Signs of your own** are outlines in a file, which a `SignSheet` loads. An outline is written like a path in an SVG file, on a square of 100 by 100, with the capital letters M, L, H, V, Q, C and Z. `signs.CreateSprite(name, size)` is a flat sign, and a `Relief` with the shape `sign` a raised one. A wrong name is `SHV2009`.
+- **On the screen,** `frame.DrawOnScreen` draws a relief too, with its place in pixels from the upper left corner. A `RaisedPart` is a look with its colors for a data file, and `CreateRelief` makes a relief of any size from it.
+- **Large words** such as the name of a game come from `RaisedLetters`, whose letters are outlines in a file. The light or shadow of a sign reaches at most an eighth of its size beyond it.
 - **`Font.LoadSharp`** reads the same fonts as `Font.Load`, for letters that are drawn very large or change their size. `Text.Outline` puts a line around them, and `Text.Turn` lays a text on something in the world that is turned.
 - **`frame.BeginTogether(place)`** and `EndTogether()` keep things in the order in which they are drawn, such as the parts of a card that all lie in one plane. Without it, see-through things are sorted by how far away they are, and parts of two cards get mixed.
 
@@ -3104,6 +3107,66 @@ Most games have several menus, and pages that open from them. `MenuFlow` leads t
 ```
 
 Its `Files` are for everything else that your game keeps, and `LoadManualMenu` makes the page with [the manual](#the-manual-inside-the-game). Your file with the menus inherits from `GameMenus`, which has the parts that these pages need.
+
+### A title with a painting that lives
+
+A title can be one painting that fills the window and lives: near things move more than far ones when the view goes on or follows the mouse, clouds drift, water falls, lights breathe, and sparks fly through the air. `PaintedView` in `Shvlchck.PaintedPlaces` does it. The menu before it can have a look of its own, with raised letters, frames and plates:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TitleGame.cs -->
+```csharp
+protected override void Load(GameDevices devices)
+{
+    MenusFile menus = data.Read("menus.json", MenusFile.Format);
+    view = PaintedView.Load(data, "title-view.json", devices.Graphics, data.ReadGameFile().StepsPerSecond);
+    painter = MenuPainter.Load(data, menus.Style, devices.Graphics);
+    menu = new Menu<MenuAction>(menus.Title, menus.Style);
+}
+
+protected override void Update(StepTime time, InputState input)
+{
+    view!.IsCalm = IsCalm;
+    view.Step(PaintedView.FindLook(input.MousePosition, input.ScreenSize));
+    menu!.Step(MenuInput.Read(input));
+}
+
+protected override void Draw(Frame frame)
+{
+    view!.Draw(frame);
+    painter!.Draw(frame, menu!);
+}
+```
+
+**The painting** has a file with the schema `schemas/painted-view.schema.json`. The whole example is in `tests/Shvlchck.Samples.Tests/Guide/painted-title`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/painted-title/title-view.json -->
+```json
+"painting": "painting.png",
+"guide": "painting-guide.png",
+"focus": { "left": 0.5, "top": 0.2, "right": 0.95, "bottom": 0.9 },
+"motion": { "zoom": 1.12, "way": 0.012, "seconds": 40, "follow": 0.012, "secondsOfFollow": 0.8, "depth": 1 },
+```
+
+- **The guide** is a second picture of the same shape, and can be half as large. Red says how near a place is, green how much clouds drift there, and blue where water falls. Flat areas with soft ways between them are enough. Make near things a few pixels larger in it than in the painting, or a thin line of them stays behind when they move.
+- **`focus`** is what has to be in sight in a window of every shape. The rest may be cut off.
+- **`look`** has clouds, water, up to 4 fogs, 8 lights and 16 parts that float. `things` are pictures that stand in the painting at a depth, can break and come together again, and can open. `air` has sparks or leaves. Leave out what you do not need.
+- **Connect `IsCalm`** to [the setting](#a-page-for-settings) of the player. Then the view stands still, and the lights only breathe.
+- **Call `Step` also while a page is open,** and `Dispose` when the painting is not needed any more. `FindOnScreen` says where a place of the painting is in the window.
+- A mistake in the file is `SHV40002`.
+
+**The look of the menus** is the part `look` of the style, and all pages of `Shvlchck.Menus` follow it. Without it, menus are flat as always:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/painted-title/menus.json -->
+```json
+"selectedRow": [
+  { "look": { "shape": "box", "material": "stone", "corner": 12, "bevel": 6, "gloss": 0.2 }, "color": "#3a4a70" },
+  { "look": { "shape": "box", "material": "metal", "corner": 12, "border": 3, "bevel": 2, "gloss": 0.7 }, "color": "#d8b070" }
+]
+```
+
+- **Use `MenuPainter.Load`** and not the constructor, because a look has files of its own.
+- **`heading`, `panel`, `row`, `selectedRow`, `mark`, `sliderEmpty` and `sliderFull`** are made of raised parts, which lie on each other from the back to the front. Their looks are those of a [`Relief`](#metal-stone-gems-and-signs), and all lengths are in the unit of the menu. `outline` puts a dark line around all texts.
+- **The letters of headings** are outlines in a file with the schema `schemas/raised-letters.schema.json`. A heading with a letter that is not in it is written in the font. `painter.WriteRaised` writes other words with them, such as a second name of the game.
+- **A menu can stand at the side:** give its screen `left` and `rowWidth`. Its own `shade` and `panel` can leave the painting free.
 
 ### Lines above and below the game
 

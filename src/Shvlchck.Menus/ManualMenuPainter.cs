@@ -1,4 +1,4 @@
-// 261229_code
+// 270102_code
 // 261229_documentation
 using System.Globalization;
 using System.Numerics;
@@ -26,6 +26,8 @@ internal sealed class ManualMenuPainter(MenuPainter painter, PlainBoxes boxes)
         menu.Pictures.Prepare(layout);
         DesignFit fit = DesignFit.Create(menu.Style.DesignWidth, menu.Style.DesignHeight, frame.ScreenSize);
         ScreenArea clip = ToPixels(fit, menu.Page);
+        MenuBox lastButton = menu.GetButton(ManualButton.Contents);
+        painter.DrawPanel(frame, menu.Style, menu.Page with { Height = lastButton.Bottom - menu.Page.Top });
 
         foreach (PageBox box in layout.Boxes)
         {
@@ -148,7 +150,11 @@ internal sealed class ManualMenuPainter(MenuPainter painter, PlainBoxes boxes)
 
             if (isPointed)
             {
-                painter.DrawBox(frame, box, style.SelectedRowColor);
+                painter.DrawSelectedRow(frame, box, style.SelectedRowColor);
+            }
+            else
+            {
+                painter.DrawRow(frame, box);
             }
 
             Write(frame, fit, menu, menu.GetText(button), box, style.Item.LineHeight, isPointed ? style.SelectedColor : style.Item.Color);

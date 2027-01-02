@@ -1,4 +1,4 @@
-// 261228_code
+// 270102_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -121,11 +121,9 @@ public sealed class Menu<TAction>
     /// <returns>The area, in the unit of <see cref="MenuStyle.DesignWidth"/>.</returns>
     public MenuBox GetRow(int index)
     {
-        return new MenuBox(
-            (Style.DesignWidth / 2f) - (Style.RowWidth / 2f),
-            Screen.ItemsTop + (index * Style.RowHeight),
-            Style.RowWidth,
-            Style.RowHeight);
+        float width = Screen.RowWidth ?? Style.RowWidth;
+        float left = Screen.Left ?? (Style.DesignWidth / 2f) - (width / 2f);
+        return new MenuBox(left, Screen.ItemsTop + (index * Style.RowHeight), width, Style.RowHeight);
     }
 
     /// <summary>Gives the area of the bar in a line that shows a volume.</summary>

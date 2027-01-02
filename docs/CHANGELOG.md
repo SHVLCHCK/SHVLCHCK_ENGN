@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.10.
+Versions after 27.1.1.0 to 27.1.1.11.
 
 ### Added
 
@@ -44,6 +44,10 @@ Versions after 27.1.1.0 to 27.1.1.10.
 - `CardGrid` in `Shvlchck.CardViews`: a grid or a list of any number of cards that fills its area and scrolls softly, for the mouse, keys and a gamepad.
 - `TextEditor` in `Shvlchck.Core` does the typing for a game that draws its own text field. It was hidden in `Shvlchck.Panels` before.
 - `DragAndDrop.PointAt` takes the keys to a place, such as after something appeared or went away. `SafePlayerFiles.Delete` deletes a file of the player.
+- [A title with a painting that lives](man/AI-Guide.md#a-title-with-a-painting-that-lives): `PaintedView` in `Shvlchck.PaintedPlaces` fills a window of any shape with one painting that has depth, drifting clouds, falling water, fog, lights, things that break and come together, and sparks. All of it is a data file, and there is a calm version.
+- [Menus with a look of their own](man/AI-Guide.md#a-title-with-a-painting-that-lives): raised headings, frames, plates and a mark for every page of `Shvlchck.Menus`, with `look` in the style. A screen can stand at the side with `left` and `rowWidth`, and have its own `shade` and `panel`. Without a look, menus are as before.
+- `RaisedLetters` writes large words, such as the name of a game, in metal, stone or gems. `Frame.DrawOnScreen` draws a `Relief` on the screen, and `RaisedPart` is one for a data file.
+- `DeepPicture` draws one painting with depth, for games that want it without `PaintedView`.
 
 ### Changed
 

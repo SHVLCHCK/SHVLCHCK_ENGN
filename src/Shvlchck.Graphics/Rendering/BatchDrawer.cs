@@ -268,6 +268,12 @@ internal static unsafe class BatchDrawer
             return;
         }
 
+        if (batch.Kind == DrawKind.DeepPicture)
+        {
+            scene.DeepPictures!.Draw(commandBuffer, renderPass, scene.List.DeepPictures[batch.First]);
+            return;
+        }
+
         if (batch.Kind == DrawKind.FreeSprite)
         {
             scene.FreeSprites!.Draw(renderPass, batch, scene.List, scene.Plan);

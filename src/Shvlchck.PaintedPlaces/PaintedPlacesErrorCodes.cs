@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 namespace Shvlchck.PaintedPlaces;
 
@@ -6,4 +6,5 @@ namespace Shvlchck.PaintedPlaces;
 internal static class PaintedPlacesErrorCodes
 {
     public const string WrongPlaces = "SHV40001";
+    public const string WrongView = "SHV40002";
 }

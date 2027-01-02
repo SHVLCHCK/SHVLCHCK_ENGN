@@ -1,0 +1,954 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "painted-view",
+  "description": "One painting with depth that lives and fills a window of any shape, such as behind a title.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "painting": {
+      "description": "The painting.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "guide": {
+      "description": "What the engine has to know about each place of the painting. Red says how near it is, green how much clouds drift there, and blue where water falls. It can be half as large as the painting.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "focus": {
+      "description": "The part of the painting that is in sight in a window of every shape, or its middle where not all of it fits.",
+      "type": "object",
+      "properties": {
+        "left": {
+          "description": "The left side, as a part of the width of the painting. It can be beside it, such as where sparks begin.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 2
+        },
+        "top": {
+          "description": "The upper side, as a part of the height of the painting. It can be beside it, such as where sparks begin.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 2
+        },
+        "right": {
+          "description": "The right side, as a part of the width of the painting. It can be beside it, such as where sparks begin.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 2
+        },
+        "bottom": {
+          "description": "The lower side, as a part of the height of the painting. It can be beside it, such as where sparks begin.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "additionalProperties": false
+    },
+    "motion": {
+      "description": "How the view moves.",
+      "type": "object",
+      "properties": {
+        "zoom": {
+          "description": "How much larger the painting is than the window needs. What is over at the edges is the room in which the view can move. 1.1 leaves a twentieth on each side.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "way": {
+          "description": "How far the view goes by itself at most, as a part of the height of the painting.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "seconds": {
+          "description": "How long it takes there and back, in seconds.",
+          "type": "number",
+          "minimum": 2,
+          "maximum": 600
+        },
+        "follow": {
+          "description": "How far the view follows the mouse at most, in the same way. 0 is not at all.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "secondsOfFollow": {
+          "description": "How far it stays behind the mouse, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "depth": {
+          "description": "How much farther the nearest things move than the farthest ones. 1 is twice as far, and 0 makes the painting flat.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "zoom",
+        "way",
+        "seconds",
+        "follow",
+        "secondsOfFollow",
+        "depth"
+      ],
+      "additionalProperties": false
+    },
+    "look": {
+      "description": "What moves in the painting itself: clouds, water, fog, lights and parts that float.",
+      "type": "object",
+      "properties": {
+        "still": {
+          "description": "The depth that stays where it is when the view moves, from 0 for the farthest to 1 for the nearest. Left out, it is 0.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "clouds": {
+          "description": "How the clouds drift where the guide has green. Left out, they stand still.",
+          "type": "object",
+          "properties": {
+            "aside": {
+              "description": "How far they drift to the right in a second, as a part of the height of the painting. Below 0, they drift to the left. 0.004 is calm.",
+              "type": "number",
+              "minimum": -0.1,
+              "maximum": 0.1
+            },
+            "up": {
+              "description": "How far they rise in a second, in the same way. Below 0, they sink.",
+              "type": "number",
+              "minimum": -0.1,
+              "maximum": 0.1
+            },
+            "whirl": {
+              "description": "How much they whirl, from 0 for all the same way to 1.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "seconds": {
+              "description": "How long a cloud drifts before it is softly mixed with one that begins anew, in seconds. The longer, the more the painting is stretched.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "aside",
+            "up",
+            "whirl",
+            "seconds"
+          ],
+          "additionalProperties": false
+        },
+        "falls": {
+          "description": "How the water falls where the guide has blue. Left out, it stands still.",
+          "type": "object",
+          "properties": {
+            "speed": {
+              "description": "How far it falls in a second, as a part of the height of the painting.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "seconds": {
+              "description": "How long a part of it falls before it is softly mixed with one that begins anew, in seconds.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10
+            },
+            "color": {
+              "description": "The color of the bright streaks that run down in it.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong the streaks are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "speed",
+            "seconds",
+            "color",
+            "strength"
+          ],
+          "additionalProperties": false
+        },
+        "fogs": {
+          "description": "The fog between the things, from the back to the front. There can be 4.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "depth": {
+                "description": "How near it is, from 0 for behind everything to 1 for in front of everything.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "description": "Where its middle is, from 0 for the top of the painting to 1 for the lower edge.",
+                "type": "number",
+                "minimum": -1,
+                "maximum": 2
+              },
+              "reach": {
+                "description": "How far it reaches up and down from there, as a part of the height of the painting.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 2
+              },
+              "color": {
+                "description": "Its color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "strength": {
+                "description": "How much it hides where it is thickest, from 0 to 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "size": {
+                "description": "How large its swathes are, as a part of the height of the painting.",
+                "type": "number",
+                "minimum": 0.02,
+                "maximum": 5
+              },
+              "speed": {
+                "description": "How far it drifts to the right in a second, as a part of the height of the painting. Below 0, it drifts to the left.",
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "depth",
+              "y",
+              "reach",
+              "color",
+              "strength",
+              "size",
+              "speed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lights": {
+          "description": "The lights that breathe, such as a window or a fire. There can be 8.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How far its middle is from the left side, as a part of the width of the painting.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "description": "How far its middle is from the top, as a part of the height of the painting.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "width": {
+                "description": "How far it reaches to the left and to the right, as a part of the height of the painting.",
+                "type": "number",
+                "minimum": 0.005,
+                "maximum": 3
+              },
+              "height": {
+                "description": "How far it reaches up and down, as a part of the height of the painting.",
+                "type": "number",
+                "minimum": 0.005,
+                "maximum": 3
+              },
+              "turn": {
+                "description": "How far it is turned to the left, in degrees, such as for a slanting crack. Left out, it is upright.",
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "color": {
+                "description": "Its color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "least": {
+                "description": "How strong it is when it is weakest.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "most": {
+                "description": "How strong it is when it is strongest.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "seconds": {
+                "description": "How long one breath takes, in seconds.",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "air": {
+                "description": "How much of it is also in the air, where the painting is dark. Left out, it is 0.15.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "flash": {
+                "description": "The flashes that it has from time to time, such as lightning. Players with calm pictures never see them. Left out, there are none.",
+                "type": "object",
+                "properties": {
+                  "strength": {
+                    "description": "How much stronger the light is in such a moment.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "seconds": {
+                    "description": "How long one takes, in seconds.",
+                    "type": "number",
+                    "minimum": 0.2,
+                    "maximum": 10
+                  },
+                  "secondsBetween": {
+                    "description": "How much time there is for each one, in seconds. The moment in it is different each time.",
+                    "type": "number",
+                    "minimum": 2,
+                    "maximum": 600
+                  }
+                },
+                "required": [
+                  "strength",
+                  "seconds",
+                  "secondsBetween"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height",
+              "color",
+              "least",
+              "most",
+              "seconds"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "floats": {
+          "description": "The parts of the painting that float a little, such as a rock in the air. There can be 16.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How far its middle is from the left side, as a part of the width of the painting.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "description": "How far its middle is from the top, as a part of the height of the painting.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "size": {
+                "description": "How large it is from its middle to its edge, as a part of the height of the painting. What gives way around it is as wide again.",
+                "type": "number",
+                "minimum": 0.005,
+                "maximum": 1
+              },
+              "way": {
+                "description": "How far it moves from its place at most, as a part of the height of the painting. A tenth of 'size' looks good.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.1
+              },
+              "seconds": {
+                "description": "How long it takes up and down again, in seconds.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "size",
+              "way",
+              "seconds"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "secondsOfRound": {
+      "description": "How long one round is, in seconds. All moments of 'breaks' and 'opens' are in this round, and then it begins anew. Without it, 60.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3600
+    },
+    "things": {
+      "description": "The things that are not in the painting, such as a moon, from the back to the front.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "description": "The file with its picture.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "frames": {
+            "description": "Where it is in the file. Several parts of the same size are its way from shut to open, and need 'opens'. Without it, it is the whole file.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How many pixels it is from the left side of the picture.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16384
+                },
+                "y": {
+                  "description": "How many pixels it is from the top of the picture.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16384
+                },
+                "width": {
+                  "description": "The width in pixels.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16384
+                },
+                "height": {
+                  "description": "The height in pixels.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16384
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "x": {
+            "description": "How far its middle is from the left side, as a part of the width of the painting.",
+            "type": "number",
+            "minimum": -1,
+            "maximum": 2
+          },
+          "y": {
+            "description": "How far its middle is from the top, as a part of the height of the painting.",
+            "type": "number",
+            "minimum": -1,
+            "maximum": 2
+          },
+          "height": {
+            "description": "How high it is, as a part of the height of the painting.",
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 4
+          },
+          "depth": {
+            "description": "How near it is, from 0 to 1, as red in the guide. What is nearer in the painting covers it. Each different depth below 1 takes time on the graphics card, so there can be 4.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "tint": {
+            "description": "A color that it is multiplied by. An alpha below ff makes it see-through. Without it, it is as in the file.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "turn": {
+            "description": "How far it is turned to the left, in degrees.",
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "way": {
+            "description": "How far it floats up and down, as a part of the height of the painting. Without it, it stays where it is.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5
+          },
+          "seconds": {
+            "description": "How long it takes up and down again, in seconds. Without it, 10.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "halo": {
+            "description": "How strong the soft light around it is. It needs 'haloStrength'.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "breaks": {
+            "description": "How it is in pieces and puts itself together. Without it, it is always whole.",
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "What it is made of, which decides the shape of its pieces.",
+                "enum": [
+                  "glass",
+                  "clay",
+                  "metal",
+                  "earth"
+                ]
+              },
+              "pieces": {
+                "description": "How many pieces there are at most.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 32
+              },
+              "seed": {
+                "description": "Another number gives other pieces.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reach": {
+                "description": "How far the pieces float from their places, as a part of the height of the thing.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "turn": {
+                "description": "How far they are turned at most, in degrees.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "whole": {
+                "description": "The times of the round in which it is whole. At other times, it is in pieces.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "description": "When it begins, in seconds after the round began.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 3600
+                    },
+                    "until": {
+                      "description": "When it is over, in seconds after the round began. It is before the end of the round.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 3600
+                    },
+                    "seconds": {
+                      "description": "How long it takes to get there, and as long again to go, in seconds. Both are between 'from' and 'until'.",
+                      "type": "number",
+                      "minimum": 0.05,
+                      "maximum": 60
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "until",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sideColor": {
+                "description": "The color of the edges of the pieces.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "sideHeat": {
+                "description": "How much the edges glow, from 0 to 1. Without it, they do not.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "material",
+              "pieces",
+              "reach",
+              "turn",
+              "whole",
+              "sideColor"
+            ],
+            "additionalProperties": false
+          },
+          "opens": {
+            "description": "The moments of the round in which it is there, such as an eye that is open. Without it, it is always there.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "When it begins, in seconds after the round began.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3600
+                },
+                "until": {
+                  "description": "When it is over, in seconds after the round began. It is before the end of the round.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3600
+                },
+                "seconds": {
+                  "description": "How long it takes to get there, and as long again to go, in seconds. Both are between 'from' and 'until'.",
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 60
+                }
+              },
+              "required": [
+                "from",
+                "until",
+                "seconds"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "file",
+          "x",
+          "y",
+          "height",
+          "depth"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "air": {
+      "description": "What flies through the air, such as sparks.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "look": {
+            "description": "How it looks and moves. All lengths are parts of the height of the painting, so they are small, such as 0.004 for a spark.",
+            "type": "object",
+            "properties": {
+              "perSecond": {
+                "description": "How many begin in one second.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "color": {
+                "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "otherColor": {
+                "description": "A second color that about half of them have. Leave it out for one color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "endColor": {
+                "description": "The color to which they change until the end. Leave it out when they keep their color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "part": {
+                "description": "Where the little picture is in the picture file. Leave it out for the whole file.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "description": "How many pixels it is from the left side of the picture.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 16384
+                  },
+                  "y": {
+                    "description": "How many pixels it is from the top of the picture.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 16384
+                  },
+                  "width": {
+                    "description": "The width in pixels.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16384
+                  },
+                  "height": {
+                    "description": "The height in pixels.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16384
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              },
+              "size": {
+                "description": "How wide and high each one is at first.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "endSize": {
+                "description": "How wide and high each one is at the end. Leave it out when they keep their size.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "seconds": {
+                "description": "The longest that one is there, in seconds.",
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 60
+              },
+              "spread": {
+                "description": "How far from the place they begin, to each side.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "speed": {
+                "description": "The fastest that they fly apart along the ground, in units each second.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "upwardSpeed": {
+                "description": "The fastest that they fly up, in units each second.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "gravity": {
+                "description": "How strongly they are pulled down: how much faster they fall each second.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "leastShare": {
+                "description": "The shortest and slowest ones have this part of 'seconds', 'speed' and 'upwardSpeed'. 1 makes all alike. Without it, it is 0.4.",
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 1
+              },
+              "slowing": {
+                "description": "Which part of their speed they lose each second, such as 2 for smoke. Leave it out for none.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "rising": {
+                "description": "How fast they rise all the time, such as warm smoke, in units each second. Below 0 they sink.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "bendDegrees": {
+                "description": "How far their way bends to one side or the other each second at most, in degrees, such as for fireflies.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "turnDegrees": {
+                "description": "How far they turn to one side or the other each second at most, in degrees. Leave it out when they stand straight.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "fade": {
+                "description": "How they fade: all the time ('even'), mostly at the end ('late') or mostly at first ('early'). Without it they do not.",
+                "enum": [
+                  "none",
+                  "even",
+                  "late",
+                  "early"
+                ]
+              },
+              "appearShare": {
+                "description": "The part of their time in which they appear slowly. Leave it out when they are there at once.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "shine": {
+                "description": "How much of their brightness they keep in the dark. 1 is as bright as by day. Without it they are as dark as the world.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "halo": {
+                "description": "How strong the soft light around each one is, in a game with effects of light.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "perSecond",
+              "color",
+              "size",
+              "seconds",
+              "spread",
+              "speed",
+              "upwardSpeed",
+              "gravity"
+            ],
+            "additionalProperties": false
+          },
+          "file": {
+            "description": "The picture of each one. Without it, it is a square.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "from": {
+            "description": "Where it begins, in the painting.",
+            "type": "object",
+            "properties": {
+              "left": {
+                "description": "The left side, as a part of the width of the painting. It can be beside it, such as where sparks begin.",
+                "type": "number",
+                "minimum": -1,
+                "maximum": 2
+              },
+              "top": {
+                "description": "The upper side, as a part of the height of the painting. It can be beside it, such as where sparks begin.",
+                "type": "number",
+                "minimum": -1,
+                "maximum": 2
+              },
+              "right": {
+                "description": "The right side, as a part of the width of the painting. It can be beside it, such as where sparks begin.",
+                "type": "number",
+                "minimum": -1,
+                "maximum": 2
+              },
+              "bottom": {
+                "description": "The lower side, as a part of the height of the painting. It can be beside it, such as where sparks begin.",
+                "type": "number",
+                "minimum": -1,
+                "maximum": 2
+              }
+            },
+            "required": [
+              "left",
+              "top",
+              "right",
+              "bottom"
+            ],
+            "additionalProperties": false
+          },
+          "depth": {
+            "description": "How near it is, from 0 to 1. It moves with the view like everything that is as near, but the painting never covers it.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "wind": {
+            "description": "How fast all of it moves to the right, in heights of the painting each second. Below 0 it goes left.",
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "look",
+          "from",
+          "depth"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "calmAir": {
+      "description": "Which part of the usual sparks flies for players who want calm pictures. Without it, a third.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "haloStrength": {
+      "description": "How strong the soft light around everything is that shines. Without it, there is none.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "haloReach": {
+      "description": "How far that light reaches, as a part of the height of the painting. Without it, 0.04.",
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 1
+    },
+    "darkCorners": {
+      "description": "How dark the corners of the window are. Without it, they are as bright as the rest.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "formatVersion",
+    "painting",
+    "guide",
+    "focus",
+    "motion"
+  ],
+  "additionalProperties": false
+}
