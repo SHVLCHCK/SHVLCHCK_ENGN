@@ -91,6 +91,31 @@ public sealed class CardFacesDrawingTests(GraphicsCard graphicsCard) : DrawingTe
         }
     }
 
+    /// <summary>A card with its shadow on a lying table, seen from straight above, is the same picture as on an upright table.</summary>
+    [Fact]
+    public void AnUprightTableLooksLikeALyingOne()
+    {
+        using CardPainter painter = files.Load(Device);
+        CardFace face = painter.Create("small", new CardFaceContent("Wave") { Group = "sea", Health = 8 });
+        Pose card = new(new Vector3(4f, 3f, 6f), Quaternion.CreateFromAxisAngle(Vector3.UnitY, 0.1f), Scale: 0.8f);
+        CardFaceNow now = new(card, Width: 100f) { LightPlace = new Vector3(-20f, 60f, -20f) };
+        Camera fromAbove = new() { ViewHeight = Height, Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -MathF.PI / 2f) };
+
+        Image lying = Draw(frame => DrawWithShadow(frame, fromAbove));
+        painter.IsTableUpright = true;
+        Image upright = Draw(frame => DrawWithShadow(frame, Camera));
+
+        PictureAssert.AssertAlike(lying, upright, mostDifference: 3);
+        Assert.NotEqual(Color.Black, upright.GetPixel(64, 76));
+
+        void DrawWithShadow(Frame frame, Camera camera)
+        {
+            frame.UseCamera(camera);
+            painter.DrawShadow(frame, face, now);
+            painter.Draw(frame, face, now with { Layer = 1 });
+        }
+    }
+
     [Fact]
     public void ACardWithoutChangesMakesNoGarbage()
     {

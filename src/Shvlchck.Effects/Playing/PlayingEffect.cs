@@ -1,5 +1,5 @@
-// 261229_code
-// 261230_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 
 namespace Shvlchck.Effects;
@@ -146,6 +146,15 @@ public readonly struct PlayingEffect
         if (Slot is PlayingSlot slot)
         {
             slot.Said = word;
+        }
+    }
+
+    /// <summary>Lets its words show nothing, also when its file has a text.</summary>
+    internal void SayNothing()
+    {
+        if (Slot is PlayingSlot slot)
+        {
+            slot.Said = "";
         }
     }
 

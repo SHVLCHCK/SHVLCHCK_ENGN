@@ -51,7 +51,7 @@ internal sealed class CardPartPainter(CardFacesFile file, Font font, SignSheet s
         DrawMarks(frame, isBelow: false);
     }
 
-    public void DrawShadow(Frame frame, CardShadow shadow, CardStyleFinder style, in CardFaceNow next, float tableHeight)
+    public void DrawShadow(Frame frame, CardShadow shadow, CardStyleFinder style, in CardFaceNow next, float tableHeight, bool isTableUpright)
     {
         float scale = next.Width * next.Pose.Scale / file.Width;
         float slant = shadow.Slant ?? UsualSlant;
@@ -61,11 +61,13 @@ internal sealed class CardPartPainter(CardFacesFile file, Font font, SignSheet s
         // Only the turn on the table counts. A card that is tilted has nearly the same shadow.
         Vector3 right = Vector3.Transform(Vector3.UnitX, next.Pose.Rotation);
         float turn = MathF.Atan2(-right.Z, MathF.Abs(right.X) < 0.0001f ? 0.0001f : MathF.Abs(right.X));
+        Pose pose = new(place, Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn) * LayDown, scale);
+        pose = isTableUpright ? pose.StandUp() : pose;
         frame.Draw(new Relief(style.FindLook(shadow.Look), new Vector2(file.Width, file.Height) * scale)
         {
-            Position = place,
-            Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn) * LayDown,
-            Scale = scale,
+            Position = pose.Position,
+            Rotation = pose.Rotation,
+            Scale = pose.Scale,
             Color = style.FindColor(shadow.Color),
             Strength = next.Strength,
             Layer = next.Layer,

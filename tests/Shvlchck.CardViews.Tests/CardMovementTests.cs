@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using Shvlchck.Cards;
 using Shvlchck.Cards.Tests;
@@ -56,6 +56,38 @@ public sealed class CardMovementTests
         Assert.Equal(46, lying);
         Assert.True(first.IsFrontUp);
         Assert.Equal(4, shown.Movement.Events.Count);
+        shown.AssertIsInPlace();
+    }
+
+    [Fact]
+    public void ACardCanBeAtItsNewPlaceAtOnce()
+    {
+        ShownTable shown = new();
+        int card = shown.View.GetCards(TestTable.NearHand)[0]!.Value;
+        shown.Movement.StartFrom(card, start: null);
+        shown.Table.Move(card, TestTable.Pile);
+
+        shown.Step();
+
+        ShownCard moved = shown.Movement.Find(card)!;
+        Assert.Equal(TestTable.Pile, moved.Place);
+        Assert.False(moved.IsFlying);
+        Assert.Equal(ShownTable.Spreads[TestTable.Pile].GetPose(0, 1, ShownTable.Size).Position, moved.Pose.Position);
+    }
+
+    [Fact]
+    public void AWayCanBeginSomewhereElse()
+    {
+        ShownTable shown = new();
+        int card = shown.View.GetCards(TestTable.NearHand)[0]!.Value;
+        Pose start = new(new Vector3(-9f, 0f, 9f), Quaternion.Identity, Scale: 1f);
+        shown.Movement.StartFrom(card, start);
+        shown.Table.Move(card, TestTable.Pile);
+
+        shown.Step();
+
+        Assert.True(Vector3.Distance(start.Position, shown.Movement.Find(card)!.Pose.Position) < 2f);
+        _ = shown.StepUntilStill();
         shown.AssertIsInPlace();
     }
 

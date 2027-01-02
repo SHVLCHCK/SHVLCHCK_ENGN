@@ -1,5 +1,5 @@
-// 270101_code
-// 261228_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
 using static Shvlchck.Graphics.Tests.PictureAssert;
@@ -49,6 +49,31 @@ public sealed class DrawnPictureTests : IDisposable
 
         picture.Draw(inside => inside.Clear(Red));
         AssertPlain(Red, ShowPicture());
+    }
+
+    [Fact]
+    public void ASeeThroughPictureShowsWhatIsBehindItWhereNothingWasDrawn()
+    {
+        using DrawnPicture seeThrough = new(device, 16, 16, TextureFilter.Pixelated, isSeeThrough: true);
+        picture.Draw(inside => inside.Clear(Green));
+        seeThrough.Draw(inside =>
+        {
+            inside.Clear(Red);
+            inside.DrawOnScreen(new Sprite(new SpriteSheet(picture.Texture, pixelsPerUnit: 1f))
+            {
+                Position = new System.Numerics.Vector3(4f, 8f, 0f),
+                Size = new System.Numerics.Vector2(8f, 16f),
+                Tint = Color.White with { Alpha = 0.5f },
+            });
+        });
+
+        frame.Begin(blend: 1f, new ScreenSize(Size, Size));
+        frame.Clear(new Color(0f, 0f, 1f));
+        DrawPicture(frame, seeThrough);
+        Image shown = renderer.Draw(frame);
+
+        AssertColor(new Color(0f, 0f, 1f), shown, 24, 16);
+        AssertColor(new Color(0f, 0.5f, 0.5f), shown, 8, 16);
     }
 
     [Fact]

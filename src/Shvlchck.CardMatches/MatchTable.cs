@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Cards;
 
 namespace Shvlchck.CardMatches;
@@ -54,6 +54,15 @@ internal sealed class MatchTable
     public void WriteForOwner(MatchEventKind kind, int side, int card, string? group = null)
     {
         log?.Add(Describe(kind, side, card, CardIdentity.None, amount: 0) with { Group = group }, CardSight.Owner);
+    }
+
+    /// <summary>Whether somebody reads what happens. Nobody does in a copy, so nothing has to be found out for it.</summary>
+    public bool IsWritten => log is not null;
+
+    /// <summary>Writes down that a keyword made a difference, when the card has it.</summary>
+    public void WriteKeyword(CardKeyword keyword, int card, int other = MatchState.NoCard, int amount = 0)
+    {
+        WriteKeyword(keyword, state.Identify(card), state.Identify(other), amount);
     }
 
     /// <summary>Writes down that an ability does something now.</summary>
@@ -233,9 +242,15 @@ internal sealed class MatchTable
         return DealDamage(state.Identify(source), target, amount);
     }
 
+    /// <summary>Lets a card hit another one in a fight.</summary>
+    public void HitCard(int source, int target, int amount)
+    {
+        _ = DealDamage(state.Identify(source), target, amount, isFromFight: true);
+    }
+
     /// <summary>Deals damage to a card, where the source can be gone already.</summary>
     /// <returns>How much damage it really took.</returns>
-    public int DealDamage(in CardIdentity source, int target, int amount)
+    public int DealDamage(in CardIdentity source, int target, int amount, bool isFromFight = false)
     {
         if (!state.IsFighter(target))
         {
@@ -243,7 +258,13 @@ internal sealed class MatchTable
         }
 
         int side = state.FindSide(target)!.Value;
-        int dealt = amount - (state.Has(target, CardKeyword.Armored) ? 1 : 0);
+        int stopped = amount > 0 && state.Has(target, CardKeyword.Armored) ? 1 : 0;
+        int dealt = amount - stopped;
+
+        if (stopped > 0)
+        {
+            WriteKeyword(CardKeyword.Armored, state.Identify(target), source, stopped);
+        }
 
         if (dealt <= 0)
         {
@@ -255,16 +276,17 @@ internal sealed class MatchTable
         if (state.Has(target, CardKeyword.Shielded) && !hurt.Is(CardMarks.HasUsedShield))
         {
             hurt.Set(CardMarks.HasUsedShield, true);
-            Write(MatchEventKind.DamageStopped, side, target, source);
+            WriteDamage(MatchEventKind.DamageStopped, side, target, source, amount: 0, isFromFight);
             return 0;
         }
 
         hurt.Damage += dealt;
-        Write(MatchEventKind.CardDamaged, side, target, source, dealt);
+        WriteDamage(MatchEventKind.CardDamaged, side, target, source, dealt, isFromFight);
 
         if (HasKeyword(source, CardKeyword.Deadly))
         {
             hurt.Set(CardMarks.IsPoisoned, true);
+            WriteKeyword(CardKeyword.Deadly, source, state.Identify(target));
         }
 
         HealForDamage(source, dealt);
@@ -274,7 +296,7 @@ internal sealed class MatchTable
 
     /// <summary>Deals damage to a player. Whoever has no life left then loses at once, also when more would follow.</summary>
     /// <returns>How much damage it was.</returns>
-    public int DamagePlayer(in CardIdentity source, int side, int amount)
+    public int DamagePlayer(in CardIdentity source, int side, int amount, bool isFromFight = false)
     {
         if (amount <= 0 || state.IsOver)
         {
@@ -282,7 +304,7 @@ internal sealed class MatchTable
         }
 
         state.Sides[side].Life -= amount;
-        Write(MatchEventKind.PlayerDamaged, side, MatchState.NoCard, source, amount);
+        WriteDamage(MatchEventKind.PlayerDamaged, side, MatchState.NoCard, source, amount, isFromFight);
         HealForDamage(source, amount);
         CheckLife();
         return amount;
@@ -291,7 +313,7 @@ internal sealed class MatchTable
     /// <summary>Lets an attacker hit the other player in a fight.</summary>
     public void HitPlayer(int attacker, int side, int amount)
     {
-        if (DamagePlayer(state.Identify(attacker), side, amount) > 0 && !state.IsOver)
+        if (DamagePlayer(state.Identify(attacker), side, amount, isFromFight: true) > 0 && !state.IsOver)
         {
             Notice(MatchMoment.HitPlayer, attacker, state.FindSide(attacker)!.Value);
         }
@@ -442,6 +464,28 @@ internal sealed class MatchTable
         log?.Add(Describe(kind, side, card, other, amount), CardSight.Everybody);
     }
 
+    private void WriteDamage(MatchEventKind kind, int side, int card, in CardIdentity source, int amount, bool isFromFight)
+    {
+        log?.Add(Describe(kind, side, card, source, amount) with { IsFromFight = isFromFight }, CardSight.Everybody);
+    }
+
+    private void WriteKeyword(CardKeyword keyword, in CardIdentity card, in CardIdentity other, int amount = 0)
+    {
+        if (log is null || !HasKeyword(card, keyword))
+        {
+            return;
+        }
+
+        log.Add(
+            Describe(MatchEventKind.KeywordWorked, state.FindSide(card), MatchState.NoCard, other, amount) with
+            {
+                Card = state.IsStill(card) ? card.Number : null,
+                Printed = state.GetPrinted(card),
+                Keyword = keyword,
+            },
+            CardSight.Everybody);
+    }
+
     private MatchEvent Describe(MatchEventKind kind, int? side, int card, in CardIdentity other, int amount)
     {
         return new MatchEvent
@@ -522,6 +566,7 @@ internal sealed class MatchTable
     {
         if (HasKeyword(source, CardKeyword.HealsPlayer))
         {
+            WriteKeyword(CardKeyword.HealsPlayer, source, CardIdentity.None, amount);
             HealPlayer(state.FindSide(source), amount);
         }
     }

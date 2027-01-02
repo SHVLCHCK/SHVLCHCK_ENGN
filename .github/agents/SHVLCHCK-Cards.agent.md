@@ -15,18 +15,18 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.Cards`, `src/Shvlchck.CardMatches`, `src/Shvlchck.CardOpponents`, `src/Shvlchck.CardViews` and `src/Shvlchck.CardFaces` with their test projects. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. Picking cards up is [dragging](SHVLCHCK-Dragging.agent.md), which has rules of its own. A game that only uses these parts needs the guide and not this file: [Card games](../../docs/man/AI-Guide.md#card-games).
+Own `src/Shvlchck.Cards`, `src/Shvlchck.CardMatches`, `src/Shvlchck.CardOpponents`, `src/Shvlchck.CardViews`, `src/Shvlchck.CardFaces` and `src/Shvlchck.CardMatchViews` with their test projects. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. Picking cards up is [dragging](SHVLCHCK-Dragging.agent.md), which has rules of its own. A game that only uses these parts needs the guide and not this file: [Card games](../../docs/man/AI-Guide.md#card-games).
 
 [Cards](../../docs/dev/systems/Cards.md) has the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 
-- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, `CardOpponents` only on these three, `CardViews` only on `Cards`, `Core` and `Graphics`, and `CardFaces` only on `Core` and `Graphics`.** `PublicApiTests` checks it.
+- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, `CardOpponents` only on these three, `CardViews` only on `Cards`, `Core` and `Graphics`, `CardFaces` only on `Core` and `Graphics`, and `CardMatchViews` on `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics` and `Particles`.** `PublicApiTests` checks it. `CardMatchViews` does not know `CardFaces`: it only reads the groups, colors and grades of its file.
 - **None of them knows dragging.** A game connects them: it says what is carried, and answers the questions of `IDragGame` with `FindCard` and `FindPlace`.
 - **`Cards` and `CardViews` know no rules.** No turns, no points, no money, and nothing that a card can do. What an ace counts belongs to the game.
 - **`CardMatches` knows rules, but no game.** Every number and every limit is in the data of the game, and so are the names of kinds and keywords. No name of a card or of a game is in its code, its tests or its texts.
 - **`CardOpponents` uses only public names of `CardMatches`.** So it cannot see more than a player. `InternalsVisibleTo` is there only for its tests, and never for the library.
-- **Only `CardFaces` draws, and none of them plays a sound.** `CardViews` says where each card is and what can be heard. `CardFaces` knows no faction, rarity or keyword by name: they are groups, grades and signs in the data of the game.
+- **Only `CardFaces` and `CardMatchViews` draw, and none of them plays a sound.** `CardViews` says where each card is and what can be heard. `CardFaces` knows no faction, rarity or keyword by name: they are groups, grades and signs in the data of the game.
 
 ## Rules to keep
 
@@ -58,10 +58,15 @@ Each of these has tests.
 - **A state of a card is never shown by color alone.** It has a sign, a shape or a brightness too.
 - **A text that does not fit is found,** with `TooLongTexts`. A game tests all of its cards with it.
 - **Drawing a card makes no garbage.** What needs measuring happens in `Create`.
+- **The rules never wait for the picture.** What is shown comes from the log of the match, through `ShownMatch`. Something new that one should see gets an event there, and never a look into the real match.
+- **After everything was shown, the shown match is the same as the real one.** A test plays whole matches and compares both.
+- **Which effect belongs to what is data,** and so is each time. A new event or keyword needs no code to get an effect.
+- **Everything that begins also ends,** also when the match ends in the middle, and `Finish` and `Clear` work at any moment.
+- **Calm pictures never shake or flash,** and still have a sign for everything.
 - **A step makes no garbage,** and neither do `Look`, `CopyFrom`, `FillWithGuess` and `Do` in a copy of a match, also with abilities, because a planner calls them often.
 - **Calm movements** are shorter, and nothing hops or tilts.
 - **The limits of settings are written down twice,** for the schema and for settings made in code.
 
 ## Verification
 
-Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardMatches.Tests`, `tests/Shvlchck.CardOpponents.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.CardFaces.Tests`, `tests/Shvlchck.Graphics.Tests` when cards are drawn in another way, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for both places in Common Ground. Then look at pictures of both, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade, which is in the archive, has its own, older cards.
+Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardMatches.Tests`, `tests/Shvlchck.CardOpponents.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.CardFaces.Tests`, `tests/Shvlchck.CardMatchViews.Tests`, `tests/Shvlchck.Graphics.Tests` when cards are drawn in another way, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for both places in Common Ground. Then look at pictures of both, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade, which is in the archive, has its own, older cards.

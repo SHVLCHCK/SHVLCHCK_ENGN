@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Tests.Shared;
 
@@ -9,6 +9,11 @@ namespace Shvlchck.Cli.Tests;
 public sealed class CardFilesCheckTests : IDisposable
 {
     private static readonly string Repository = SavedSchema.FindRepository();
+
+    private static readonly string[] EffectFiles =
+    [
+        "garden-effects.json", "garden-faces.json", "garden-signs.json", "effects/garden-gone.json", "effects/garden-number.json", "effects/garden-ring.json",
+    ];
 
     private static readonly string[] FileNames = ["card-rules", "garden-cards", "card-words", "card-decks", "card-opponent"];
 
@@ -82,9 +87,78 @@ public sealed class CardFilesCheckTests : IDisposable
         Assert.Empty(FindProblems());
     }
 
+    /// <summary>The effects lie beside the folder with the cards, because they belong to the pictures of a game.</summary>
+    [Fact]
+    public void GoodEffectsOfAMatchHaveNoProblems()
+    {
+        WriteEffects();
+
+        Assert.Empty(FindProblems());
+    }
+
+    [Theory]
+    [InlineData("\"Sturdy\": {", "\"Steady\": {", "'Steady'")]
+    [InlineData("\"effect\": \"gone\"", "\"effect\": \"lost\"", "'lost'")]
+    [InlineData("\"ring.seconds\"", "\"rim.seconds\"", "rim")]
+    [InlineData("\"garden\": {", "\"desert\": {", "'desert'")]
+    [InlineData("\"cardEntered\": {", "\"cardArrived\": {", "'cardArrived'")]
+    [InlineData("\"light\": \"glow\"", "\"light\": \"glitter\"", "'glitter'")]
+    public void ANameInTheEffectsOfAMatchThatDoesNotExistIsFound(string from, string to, string expected)
+    {
+        WriteEffects(("garden-effects.json", from, to));
+
+        string problem = Assert.Single(FindProblems());
+        Assert.Contains("data/garden-effects.json, line ", problem, StringComparison.Ordinal);
+        Assert.Contains(expected, problem, StringComparison.Ordinal);
+    }
+
+    /// <summary>A mistake in an effect or in the faces is reported in its own file, and not a second time in the file that uses it.</summary>
+    [Theory]
+    [InlineData("effects/garden-ring.json", "\"seconds\": 0.4", "\"seconds\": \"short\"")]
+    [InlineData("garden-faces.json", "\"width\": 100,\n  \"height\"", "\"width\": \"wide\",\n  \"height\"")]
+    public void AMistakeInAFileThatTheEffectsUseIsReportedOnce(string file, string from, string to)
+    {
+        WriteEffects((file, from, to));
+
+        Assert.Contains($"data/{file}, line ", Assert.Single(FindProblems()), StringComparison.Ordinal);
+    }
+
     private string[] FindProblems()
     {
         return [.. DataFolderChecker.Check(Path.Combine(game.ProgramFolder, "data")).Problems.Select(problem => problem.ToString())];
+    }
+
+    private void WriteEffects(params (string File, string From, string To)[] changes)
+    {
+        foreach (string schema in new[] { "match-effects", "effect", "signs", "font" })
+        {
+            File.Copy(Path.Combine(Repository, "schemas", $"{schema}.schema.json"), folder.PathTo("schemas", $"{schema}.schema.json"), overwrite: true);
+        }
+
+        // The font is one of the files that every new game has.
+        game.WriteData("fonts/plain.json", ReadForProgram("games/Starter/src/data/fonts/plain.json"));
+        File.Copy(Path.Combine(Repository, "games/Starter/src/data/fonts/plain.png"), Path.Combine(game.ProgramFolder, "data/fonts/plain.png"));
+
+        foreach (string file in EffectFiles)
+        {
+            string text = ReadForProgram($"tests/Shvlchck.Samples.Tests/Guide/card-show/{file}");
+
+            foreach ((string _, string from, string to) in changes.Where(change => change.File == file))
+            {
+                Assert.Contains(from, text, StringComparison.Ordinal);
+                text = text.Replace(from, to, StringComparison.Ordinal);
+            }
+
+            game.WriteData(file, text);
+        }
+    }
+
+    /// <summary>Reads a file whose folder is one deeper than the same one in the program of these tests, and corrects the path to its schema.</summary>
+    private static string ReadForProgram(string file)
+    {
+        return File.ReadAllText(Path.Combine(Repository, file))
+            .ReplaceLineEndings("\n")
+            .Replace("\"$schema\": \"../", "\"$schema\": \"", StringComparison.Ordinal);
     }
 
     private void WriteCards(string name, string source, Func<string, string>? change = null)

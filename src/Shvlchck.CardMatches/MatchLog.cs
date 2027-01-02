@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Cards;
 
 namespace Shvlchck.CardMatches;
@@ -11,8 +11,12 @@ internal sealed class MatchLog
 
     public List<MatchChoice> Choices { get; } = [];
 
+    /// <summary>Called after each event, while the match is as it was at that moment.</summary>
+    public event Action? Written;
+
     public void Add(in MatchEvent happened, CardSight sight)
     {
         Events.Add(new WrittenEvent(happened, sight));
+        Written?.Invoke();
     }
 }

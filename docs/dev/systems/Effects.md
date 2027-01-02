@@ -26,7 +26,7 @@ Effects are fire, blasts, spells, hits, rewards, marks on the ground, breaking t
 |---|---|
 | Playing | `Effect`, `EffectPlayer`, `PlayingEffect`, `EffectBeginning`, `EffectSpot`, `EffectWeapon`, `EffectSurface`, `EffectMarks`, `EffectWorld` |
 | What the game should do | `EffectWish`, `EffectWishKind`, `EffectFeel`, `ViewFlash` |
-| The file | `EffectFile`, `EffectControl`, `EffectTheme`, `CurvePoint`, `ArtStyle`, `ArtStyleName`, `PartImportance` |
+| The file | `EffectFile`, `EffectVariant`, `EffectControl`, `EffectTheme`, `CurvePoint`, `ArtStyle`, `ArtStyleName`, `PartImportance` |
 | Parts of an effect | `EffectPart`, and one type for each kind, such as `ParticlesPart`, `PuffsPart`, `BeamPart`, `PiecesPart`, `WordPart` and `SoundPart` |
 | Whole families | `EffectMood`, `EffectSky`, `EffectWater`, `EffectWeather`, `EffectMaterial`, `EffectScreen`, `EffectChange` and others, each with a type that ends in `Values` |
 | Particles | `Particle`, `ParticleCloud`, `ParticleView`, `ParticleBurst`, `ParticleStream`, `ParticleMaker`, `ParticleHabits`, `ParticleLook`, `ParticleFade` |
@@ -47,7 +47,7 @@ These are csb's.
 
 - **An effect never changes the game.** It has wishes, such as a shake, a flash, a freeze or a sound. The game reads them after each step, and `EffectFeel` does them for a game that wants that.
 - **In a fight, the fight owns the freeze.** Then `CanFreeze` is false.
-- **Every file is complete.** There are no files that say only what differs from another one.
+- **Every file is complete.** There are no files that say only what differs from another one. A game can change single values while it loads one, with `EffectVariant`, such as for each faction of a card game. The result is checked like a file.
 - **A value is a number, two numbers to choose from, or a curve.** Colors have names. A color or a control that nothing uses is a mistake.
 - **Controls only multiply,** from 0 to 2. All effects have size, speed and strength, and up to four of their own.
 - **The same number for chance gives the same effect.** Each part has random numbers of its own, so one more part does not change the others.

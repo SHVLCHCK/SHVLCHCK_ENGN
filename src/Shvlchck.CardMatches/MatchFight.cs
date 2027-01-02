@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.CardMatches;
 
 /// <summary>A fight: the attack, the reactions, who blocks, and two rounds of damage.</summary>
@@ -30,6 +30,7 @@ internal sealed class MatchFight(MatchTable table, MatchPermissions permissions)
             state.AddAttacker(card);
             state.Cards[card].Set(CardMarks.IsExhausted, true);
             table.Write(MatchEventKind.Attacked, side, card);
+            WriteKeywordsOfAttacker(card);
         }
 
         for (int index = 0; index < attackers.Count; index++)
@@ -93,6 +94,7 @@ internal sealed class MatchFight(MatchTable table, MatchPermissions permissions)
                 {
                     state.AddBlock(blocks[index]);
                     table.Write(MatchEventKind.Blocked, state.OtherSide, blocks[index].Blocker, attacker);
+                    WriteKeywordOfBlocker(blocks[index].Blocker, attacker);
                 }
             }
         }
@@ -160,17 +162,65 @@ internal sealed class MatchFight(MatchTable table, MatchPermissions permissions)
                 return;
             }
 
+            WriteKeywordsOfHit(hit, isFirstRound);
+
             if (hit.Target == ThePlayer)
             {
                 table.HitPlayer(hit.Source, state.OtherSide, hit.Amount);
             }
             else
             {
-                _ = table.DealDamage(hit.Source, hit.Target, hit.Amount);
+                table.HitCard(hit.Source, hit.Target, hit.Amount);
             }
         }
 
         table.Settle();
+    }
+
+    private void WriteKeywordsOfAttacker(int card)
+    {
+        if (!table.IsWritten)
+        {
+            return;
+        }
+
+        if (state.Cards[card].EnteredTurn == state.Turn)
+        {
+            table.WriteKeyword(CardKeyword.AttacksAtOnce, card);
+        }
+
+        table.WriteKeyword(CardKeyword.Flies, card);
+        table.WriteKeyword(CardKeyword.CannotBeBlocked, card);
+    }
+
+    private void WriteKeywordOfBlocker(int blocker, int attacker)
+    {
+        if (table.IsWritten && state.Has(attacker, CardKeyword.Flies) && !state.Has(blocker, CardKeyword.Flies))
+        {
+            table.WriteKeyword(CardKeyword.BlocksFlying, blocker, attacker);
+        }
+    }
+
+    private void WriteKeywordsOfHit(in Hit hit, bool isFirstRound)
+    {
+        if (!table.IsWritten || hit.Amount <= 0)
+        {
+            return;
+        }
+
+        if (!isFirstRound)
+        {
+            table.WriteKeyword(CardKeyword.StrikesTwice, hit.Source, hit.Target);
+        }
+        else if (hit.Target != ThePlayer)
+        {
+            table.WriteKeyword(CardKeyword.StrikesFirst, hit.Source, hit.Target);
+        }
+
+        if (hit.Target == ThePlayer && state.Cards[hit.Source].Is(CardMarks.WasBlocked))
+        {
+            table.WriteKeyword(CardKeyword.Pierces, hit.Source, amount: hit.Amount);
+        }
     }
 
     private bool StrikesIn(int card, bool isFirstRound)

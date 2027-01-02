@@ -9,7 +9,8 @@
     <ProjectReference Include="../Shvlchck.Cards/Shvlchck.Cards.csproj" />
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <InternalsVisibleTo Include="Shvlchck.CardMatches.Tests" />
-    <!-- Only its tests, which put cards where they need them. The opponent itself must not see more than a player. -->
+    <!-- Only its tests and those of what shows a match, which put cards where they need them. The libraries themselves must not see more than a player. -->
+    <InternalsVisibleTo Include="Shvlchck.CardMatchViews.Tests" />
     <InternalsVisibleTo Include="Shvlchck.CardOpponents.Tests" />
   </ItemGroup>
 

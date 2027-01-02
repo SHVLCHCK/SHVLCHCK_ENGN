@@ -1,8 +1,9 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Shvlchck.CardMatches;
+using Shvlchck.CardMatchViews;
 using Shvlchck.CardOpponents;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
@@ -18,11 +19,16 @@ internal sealed partial class CardFilesChecker
     private const string WordsFormat = "card-words";
     private const string DecksFormat = "card-decks";
     private const string OpponentFormat = "card-opponent";
+    private const string EffectsFormat = "match-effects";
 
-    private static readonly string[] FormatNames = [RulesFormat, CardsFormat, WordsFormat, DecksFormat, OpponentFormat];
+    private static readonly string[] FormatNames = [RulesFormat, CardsFormat, WordsFormat, DecksFormat, OpponentFormat, EffectsFormat];
+
+    /// <summary>The files that the effects of a match name. Mistakes in them are reported where they are.</summary>
+    private static readonly string[] FormatsOfPictures = ["card-faces", "effect"];
 
     private readonly string dataFolder;
     private readonly List<CardFile> files = [];
+    private bool havePicturesMistakes;
 
     /// <param name="dataFolder">The data folder.</param>
     public CardFilesChecker(string dataFolder)
@@ -42,6 +48,8 @@ internal sealed partial class CardFilesChecker
     /// <param name="hasMistakes">Whether mistakes in it were reported already.</param>
     public void AddFile(string name, DataFileShape shape, bool hasMistakes)
     {
+        havePicturesMistakes |= hasMistakes && FormatsOfPictures.Contains(shape.Name);
+
         if (FormatNames.Contains(shape.Name))
         {
             files.Add(new CardFile(name, shape.Name, hasMistakes));
@@ -67,9 +75,12 @@ internal sealed partial class CardFilesChecker
     /// <summary>Gives the folder of the closest rules above a file, or null when there are none.</summary>
     private static string? FindRulesFolder(CardFile file, CardFile[] allRules)
     {
-        return allRules.Select(rules => rules.Folder)
+        string? above = allRules.Select(rules => rules.Folder)
             .Where(folder => file.Folder.StartsWith(folder, StringComparison.Ordinal))
             .MaxBy(folder => folder.Length);
+
+        // Effects belong to the pictures of a game, so they often lie beside the folder with its cards.
+        return above is null && file.Format == EffectsFormat && allRules.Length == 1 ? allRules[0].Folder : above;
     }
 
     private IReadOnlyList<DataProblem> FindMistakes(GameData data, CardFile rulesFile, CardFile[] group)
@@ -82,16 +93,19 @@ internal sealed partial class CardFilesChecker
             return [];
         }
 
+        CardRulesFile? rules = null;
         CardCatalog? catalog = null;
         IReadOnlyList<DataProblem> problems = Try(() =>
         {
-            CardRulesFile rules = CardRulesFile.Load(data, rulesFile.Name);
+            rules = CardRulesFile.Load(data, rulesFile.Name);
             catalog = sets.Length == 0 ? null : CardCatalog.Load(data, rules, [.. sets.Select(set => set.Name)]);
         });
 
         return catalog is null
             ? problems
             : [
+                .. Find(group, EffectsFormat).Where(file => !file.HasMistakes && !havePicturesMistakes)
+                    .SelectMany(file => Try(() => MatchEffectsReader.Read(data, rules!, file.Name, style: null))),
                 .. Find(group, WordsFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardWords.Load(data, catalog, file.Name))),
                 .. Find(group, DecksFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardDecksFile.Load(data, catalog, file.Name))),
                 .. Find(group, OpponentFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardOpponentFile.Load(data, catalog, file.Name))),

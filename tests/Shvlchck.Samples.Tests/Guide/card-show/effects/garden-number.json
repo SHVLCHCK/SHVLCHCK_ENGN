@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "A number",
+  "about": "How much a card or a player lost.",
+  "theme": "rewardsAndSigns",
+  "group": "Cards",
+  "tags": ["number", "damage"],
+  "views": ["2d"],
+  "style": "realistic",
+  "colors": { "red": "#ff5a4a" },
+  "parts": [{ "id": "number", "kind": "word", "text": "-1", "color": "red", "size": ["pop", 1], "opacity": ["lateFade", 1], "seconds": 0.8 }]
+}

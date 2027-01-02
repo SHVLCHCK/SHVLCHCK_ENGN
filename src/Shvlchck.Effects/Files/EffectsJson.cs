@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 270102_code
+// 270102_documentation
 using System.Text.Json.Serialization;
 
 namespace Shvlchck.Effects;
@@ -10,6 +10,7 @@ namespace Shvlchck.Effects;
 [JsonSerializable(typeof(Shvlchck.Core.Amount))]
 [JsonSerializable(typeof(Shvlchck.Core.Color))]
 [JsonSerializable(typeof(EffectFile))]
+[JsonSerializable(typeof(EffectVariant))]
 [JsonSerializable(typeof(ArtStyle))]
 [JsonSerializable(typeof(CurvesFile))]
 [JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]

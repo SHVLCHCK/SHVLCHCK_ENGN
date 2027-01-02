@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Effects;
@@ -66,13 +66,14 @@ public sealed class Effect
     /// <param name="data">The game's data.</param>
     /// <param name="fileName">The name of the file, such as <c>effects/heavy-hit.json</c>.</param>
     /// <param name="style">The style in which it is drawn, or null for the usual values of the one that it was made for.</param>
+    /// <param name="variant">What is different in it this time, such as other colors for another element, or null.</param>
     /// <returns>The effect.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing or has mistakes, or when it belongs to another family, such as a mood. The message says what to do.
     /// </exception>
-    public static Effect Load(GameData data, string fileName, ArtStyle? style = null)
+    public static Effect Load(GameData data, string fileName, ArtStyle? style = null, EffectVariant? variant = null)
     {
-        EffectFile file = EffectReader.Read(data, fileName, style?.Name);
+        EffectFile file = EffectReader.Read(data, fileName, style?.Name, variant);
         return file.Parts is null
             ? throw EffectFamilies.CreateError(data, fileName, file)
             : new Effect(file, style ?? ArtStyle.Get(file.Style));

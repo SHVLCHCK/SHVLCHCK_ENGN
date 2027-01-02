@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
 
@@ -147,6 +147,24 @@ public sealed class CardTableTests
         _ = copy.Draw(TestTable.Deck, TestTable.Pile);
         Assert.Equal(0, table.Count(TestTable.Pile));
         _ = Assert.Throws<ArgumentException>(() => copy.CopyFrom(new CardTable(TestTable.CreateDeck(), TestTable.Places)));
+    }
+
+    [Fact]
+    public void ATableThatFollowsShowsTheMovesToo()
+    {
+        CardTable table = TestTable.CreateDealt();
+        CardTable later = new(table.Deck, TestTable.Places);
+        later.Follow(table);
+        CardView view = new(later, TestTable.Near);
+        int before = view.MoveCount;
+        _ = table.Draw(TestTable.Deck, TestTable.NearHand);
+        view.Look(later);
+        Assert.Equal(before, view.MoveCount);
+
+        later.Follow(table);
+        view.Look(later);
+        Assert.Equal((before + 1, TestTable.NearHand), (view.MoveCount, view.GetMove(before).To));
+        Assert.All(Enumerable.Range(0, 4), place => Assert.Equal(table.GetCards(place).ToArray(), later.GetCards(place).ToArray()));
     }
 
     [Fact]

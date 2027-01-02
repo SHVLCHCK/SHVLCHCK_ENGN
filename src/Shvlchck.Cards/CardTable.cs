@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Cards;
@@ -225,18 +225,20 @@ public sealed class CardTable
     /// <exception cref="ArgumentException">Thrown when the other table has another deck or other places.</exception>
     public void CopyFrom(CardTable other)
     {
-        ArgumentNullException.ThrowIfNull(other);
-        ThrowIfOther(other.Deck, other.Places, nameof(other));
-
-        for (int place = 0; place < counts.Length; place++)
-        {
-            other.GetCards(place).CopyTo(cardsIn[place]);
-        }
-
-        other.counts.CopyTo(counts, 0);
-        other.placeOf.CopyTo(placeOf, 0);
-        other.sightOf.CopyTo(sightOf, 0);
+        TakeCardsFrom(other);
         Moves.Clear();
+    }
+
+    /// <summary>
+    /// Makes this table the same as another one, with the moves that were made there. So a picture that looks at this table sees the cards move,
+    /// only later than they did. Always follow the same table.
+    /// </summary>
+    /// <param name="other">A table with the same deck and the same places.</param>
+    /// <exception cref="ArgumentException">Thrown when the other table has another deck or other places.</exception>
+    public void Follow(CardTable other)
+    {
+        TakeCardsFrom(other);
+        Moves.CatchUp(other.Moves);
     }
 
     /// <summary>
@@ -326,6 +328,21 @@ public sealed class CardTable
         }
 
         return count;
+    }
+
+    private void TakeCardsFrom(CardTable other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        ThrowIfOther(other.Deck, other.Places, nameof(other));
+
+        for (int place = 0; place < counts.Length; place++)
+        {
+            other.GetCards(place).CopyTo(cardsIn[place]);
+        }
+
+        other.counts.CopyTo(counts, 0);
+        other.placeOf.CopyTo(placeOf, 0);
+        other.sightOf.CopyTo(sightOf, 0);
     }
 
     private void Insert(int card, int place, int index, CardSight sight)

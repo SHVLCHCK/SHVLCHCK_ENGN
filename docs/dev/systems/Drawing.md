@@ -87,8 +87,13 @@ Errors: `SHV2001` to `SHV2009`.
 - **`Font.Load` stays as it was.** A usual text keeps its exact pixels, and no game looks different.
 - **The outlines of signs are text in a data file,** written like the paths of SVG with six letters. So a person or an AI can write one without a drawing program.
 
+**Pictures that the game draws**
+
+- **A `DrawnPicture` is solid, unless it is asked to be see-through.** Then it has the parts that were drawn and nothing else, with soft edges, so a whole card can be handled as one picture.
+
 **Things that lie in one plane**
 
+- **`Pose.StandUp` turns a lying table into an upright one.** Effects know up as up in the picture, and most are made for that. So a table seen from straight above is drawn standing, and nobody sees the difference.
 - **`BeginTogether` gives all that follows one place for sorting.** Within it, the order of drawing counts. That is simpler than small distances between the parts, which show as soon as a card is tilted.
 
 **Smooth edges** (`"smoothEdges": true` in `game.json`)

@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../schemas/card-faces.schema.json",
+  "formatVersion": 1,
+  "font": "fonts/plain.json",
+  "signs": "garden-signs.json",
+  "width": 100,
+  "height": 140,
+  "colors": {
+    "white": "#ffffff",
+    "night": "#0c0d14",
+    "stone": "#50565e",
+    "page": "#d8cfb4",
+    "ink": "#1e1814",
+    "glow": "#d8e4ff",
+    "better": "#7dff6a",
+    "damaged": "#ff5a4a"
+  },
+  "looks": {
+    "body": { "shape": "box", "material": "stone", "corner": 8, "bevel": 3, "gloss": 0.4 },
+    "page": { "shape": "box", "material": "paper", "corner": 4, "bevel": 0.6 }
+  },
+  "groups": {
+    "garden": { "colors": { "stone": "#3c8040", "glow": "#8dff7a" } },
+    "none": {}
+  },
+  "numbers": {
+    "usual": { "color": "white", "outline": "night" },
+    "better": { "color": "better", "outline": "night" },
+    "worse": { "color": "damaged", "outline": "night" },
+    "damaged": { "color": "damaged", "outline": "night" }
+  },
+  "faces": {
+    "front": [
+      { "x": 0, "y": 0, "width": 100, "height": 140, "relief": { "look": "body", "color": "stone" } },
+      { "x": 9, "y": 30, "width": 82, "height": 68, "relief": { "look": "page", "color": "page" } },
+      {
+        "x": 12, "y": 34, "width": 76, "height": 60,
+        "text": { "blocks": [{ "source": "title", "color": "ink" }], "size": 20, "leastSize": 10, "alignment": "center" }
+      },
+      { "x": 8, "y": 104, "width": 36, "height": 30, "text": { "blocks": [{ "source": "attack", "color": "white" }], "size": 28, "leastSize": 18 } },
+      {
+        "x": 56, "y": 104, "width": 36, "height": 30,
+        "text": { "blocks": [{ "source": "health", "color": "white" }], "size": 28, "leastSize": 18, "alignment": "right" }
+      }
+    ],
+    "back": [{ "x": 0, "y": 0, "width": 100, "height": 140, "relief": { "look": "body", "color": "night" } }]
+  }
+}

@@ -38,6 +38,9 @@
     <Compile Include="../../src/Shvlchck.Graphics/GraphicsErrorCodes.cs" Link="Data/Png/GraphicsErrorCodes.cs" />
     <!-- The check and effects commands read effects with the engine's own code too. The Effects library needs Graphics. -->
     <Compile Include="../../src/Shvlchck.Effects/Files/*.cs" LinkBase="Effects/Files" />
+    <!-- The same for the effects of a match with cards. Both libraries need Graphics. -->
+    <Compile Include="../../src/Shvlchck.CardMatchViews/Files/*.cs" LinkBase="Data/MatchEffects" />
+    <Compile Include="../../src/Shvlchck.CardViews/CardActSettings.cs" Link="Data/MatchEffects/CardActSettings.cs" />
     <!-- The pictures command reads the cards and the pieces of the library. The library itself needs Graphics, because it also draws. -->
     <Compile Include="../../src/Shvlchck.Graphics/Pieces/*.cs" LinkBase="Pictures/Pieces" />
     <Compile Include="../Shvlchck.PictureLibrary/Picture*.cs" LinkBase="Pictures/Library" />

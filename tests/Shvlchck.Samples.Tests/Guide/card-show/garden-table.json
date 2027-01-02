@@ -1,0 +1,29 @@
+{
+  "formatVersion": 1,
+  "size": { "width": 1.4, "height": 1.96, "thickness": 0.02 },
+  "motion": {
+    "secondsBehind": 0.06,
+    "flySeconds": 0.1,
+    "hop": 0.3,
+    "pauseSeconds": 0.06,
+    "mostPauseSeconds": 0.4,
+    "carrySeconds": 0.035,
+    "carryHeight": 1.5,
+    "carryTilt": 15,
+    "leanDegrees": 2,
+    "mostLeanDegrees": 20,
+    "pointedLift": 0.2,
+    "chosenLift": 0.4,
+    "calmShare": 0.4
+  },
+  "spreads": {
+    "outside": { "x": 0, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+    "deck": { "x": 7.4, "y": 0, "z": 4.7, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+    "hand": { "x": 0, "y": 0, "z": 4.7, "scale": 1, "spacing": 1.5, "mostWidth": 10, "fan": 0, "tilt": 0 },
+    "shards": { "x": -7.4, "y": 0, "z": 4.7, "scale": 0.4, "spacing": 0.5, "mostWidth": 3, "fan": 0, "tilt": 0 },
+    "graveyard": { "x": 7.4, "y": 0, "z": 1.9, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+    "creature": { "x": 0, "y": 0, "z": 1.5, "scale": 1, "spacing": 1.6, "mostWidth": 11, "fan": 0, "tilt": 0 },
+    "life": { "x": -10, "y": 0, "z": 3.3, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+    "banner": { "x": -7.4, "y": 0, "z": 1.9, "scale": 1, "spacing": 1.5, "fan": 0, "tilt": 0 }
+  }
+}

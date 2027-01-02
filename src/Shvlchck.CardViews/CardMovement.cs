@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using Shvlchck.Cards;
 using Shvlchck.Core;
@@ -26,6 +26,9 @@ public sealed class CardMovement
     private readonly List<ShownCard> fromBelow = [];
     private readonly List<ShownCard> withoutPlace = [];
     private readonly List<CardEvent> moments = [];
+
+    /// <summary>The cards whose next way begins somewhere else, or that are at their goal at once when there is no place.</summary>
+    private readonly Dictionary<int, Pose?> starts = [];
     private int seenMoves;
     private long seenHistory;
     private float secondsUntilNext;
@@ -191,6 +194,33 @@ public sealed class CardMovement
         carried = (card, goal, FollowsMouse: false);
     }
 
+    /// <summary>Finds a card in the picture, wherever it is.</summary>
+    /// <param name="card">The number of the card.</param>
+    /// <returns>The card, or null when nobody may know where it is.</returns>
+    public ShownCard? Find(int card)
+    {
+        foreach (ShownCard shown in fromBelow)
+        {
+            if (shown.Card == card)
+            {
+                return shown;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Says where the next way of a card begins, when that is not where it lies now: a copy comes out of its original, a token appears in its
+    /// place, and a card that burned is in the graveyard at once.
+    /// </summary>
+    /// <param name="card">The number of the card, which is about to go to another place.</param>
+    /// <param name="start">Where its way begins, or null when it does not fly and is at its goal at once.</param>
+    public void StartFrom(int card, Pose? start)
+    {
+        starts[card] = start;
+    }
+
     /// <summary>Plays one step.</summary>
     /// <param name="view">What the side sees after the same step of the rules. It must be for the same table.</param>
     public void Step(CardView view)
@@ -208,6 +238,7 @@ public sealed class CardMovement
     {
         ArgumentNullException.ThrowIfNull(view);
         GoOn(view, timeShare: 0f);
+        starts.Clear();
     }
 
     /// <summary>Finds the card of a place that is below the mouse. A card that has come up still counts where it lay before.</summary>
@@ -406,6 +437,12 @@ public sealed class CardMovement
         {
             float lift = number is not null && number == Pointed ? motion.PointedLift : 0f;
             Pose goal = FindGoal(card.Place, index, cards, lift);
+
+            if (number is int known && starts.Count > 0)
+            {
+                UseStart(card, known, goal);
+            }
+
             moment = card.StepTo(goal, (card.IsFlying ? motion.FlySeconds : motion.SecondsBehind) * timeShare, IsCalm ? 0f : motion.Hop);
         }
 
@@ -437,17 +474,13 @@ public sealed class CardMovement
         }
     }
 
-    private ShownCard? Find(int card)
+    /// <summary>A card that begins its way somewhere else is there before its first step, so nobody sees it jump.</summary>
+    private void UseStart(ShownCard card, int number, in Pose goal)
     {
-        foreach (ShownCard shown in fromBelow)
+        if (card.IsFlying && starts.Remove(number, out Pose? start))
         {
-            if (shown.Card == card)
-            {
-                return shown;
-            }
+            card.Begin(start ?? goal, isThere: start is null);
         }
-
-        return null;
     }
 
     /// <summary>Almost nothing changes from one step to the next, so each card goes only a few places down.</summary>

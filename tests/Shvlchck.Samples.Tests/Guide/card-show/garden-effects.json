@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../../schemas/match-effects.schema.json",
+  "formatVersion": 1,
+  "cardFaces": "garden-faces.json",
+  "colors": { "light": "glow" },
+  "usualGroup": "none",
+  "pace": { "hurryFrom": 8, "mostSpeed": 3, "attackStep": 0.2, "blockGap": 1.6, "blockSpacing": 0.9 },
+  "movement": {
+    "lungeSeconds": 0.16,
+    "lungeBackSeconds": 0.22,
+    "lungeGap": 0.8,
+    "lungeLift": 0.5,
+    "landSeconds": 0.28,
+    "landLift": 0.7,
+    "recoilSeconds": 0.3,
+    "recoilDistance": 0.15,
+    "appearSeconds": 0.3,
+    "stepSeconds": 0.07,
+    "calmShare": 0.3
+  },
+  "effects": {
+    "ring": { "file": "effects/garden-ring.json", "groups": { "garden": { "changes": { "numbers": { "ring.seconds": 0.6 } } } } },
+    "number": { "file": "effects/garden-number.json" },
+    "gone": { "file": "effects/garden-gone.json" }
+  },
+  "events": {
+    "cardPlayed": { "seconds": 0.35 },
+    "cardEntered": { "seconds": 0.3, "shows": [{ "effect": "ring", "at": "card", "wait": 0.28 }] },
+    "attacked": { "seconds": 0.25 },
+    "blocked": { "seconds": 0.25 },
+    "cardDamaged": { "seconds": 0.35, "shows": [{ "effect": "number", "at": "card", "says": "loss" }] },
+    "playerDamaged": {
+      "seconds": 0.35,
+      "shows": [{ "effect": "number", "at": "player", "says": "loss" }, { "effect": "ring", "at": "player", "groupOf": "other", "least": 2 }]
+    },
+    "destroyed": { "seconds": 0.5, "secondsToSame": 0.1, "shows": [{ "effect": "gone", "at": "card", "actsOnCard": true }] }
+  },
+  "keywords": { "Sturdy": { "seconds": 0.2, "shows": [{ "effect": "ring", "at": "card" }] } }
+}

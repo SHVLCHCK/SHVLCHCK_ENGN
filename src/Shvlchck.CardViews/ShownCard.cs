@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using Shvlchck.Graphics;
 
@@ -69,6 +69,14 @@ public sealed class ShownCard
         IsFlying = true;
         hasSetOff = false;
         movement.Wait(waitSeconds);
+    }
+
+    /// <summary>Puts a card that was sent somewhere at the beginning of its way, or at its end.</summary>
+    internal void Begin(in Pose pose, bool isThere)
+    {
+        movement.JumpTo(pose);
+        IsFlying = !isThere;
+        hasSetOff = true;
     }
 
     /// <summary>Goes one step nearer to a goal.</summary>

@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 8 of 13 are done. About 7 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 9 of 13 are done. About 5 hours are left |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -50,8 +50,8 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 6. The computer opponent | Done | The computer plays a whole match | Opus 5.6 | high | 1 |
 | 7. csb's new card pictures and their movement | Done | Every card with its picture | Opus 5.6 | high | 1 |
 | 8. The card design and the table. **csb looks** | Done | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
-| 9. Effects and movements for every faction and keyword. **csb looks** | Next | A match with all its effects | Opus 5.6 | high | 2 |
-| 10. The card browser and building a deck | Waiting | A deck of one's own | Opus 5.6 | high | 1.5 |
+| 9. Effects and movements for every faction and keyword. **csb looks** | Done | A match with all its effects | Opus 5.6 | high | 2 |
+| 10. The card browser and building a deck | Next | A deck of one's own | Opus 5.6 | high | 1.5 |
 | 11. The title screen and the menus | Waiting | A moving title picture | Opus 5.6 | high | 1 |
 | 12. The music and the sounds. **csb listens** | Waiting | Music that follows the match | Opus 5.6 | high | 1 |
 | 13. The table into the engine, a place in Common Ground, manual, export, trial | Waiting | A download to play | Opus 5.6 | high | 1.5 |
@@ -72,62 +72,61 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 9: Effects and movements for every faction and keyword
+### Aetherfall 2b, step 10: The card browser and building a deck
 
-Step 8 is done: the cards have their design, and csb can play a whole match by hand. [Its making-of](makingof/R27.01.01.08.md) has the numbers. Now a match gets its effects.
+Step 9 is done: one can follow a match, and every faction and keyword has its effects. [Its making-of](makingof/R27.01.01.09.md) has the numbers. Now a player looks through all cards and builds decks.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. Many effects have to fit one game and stay readable when several take place at once, and that is hard to check.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The grid with its filters goes into the engine as a system that other card games rely on, and saved decks are a format that must not change later.
 
 ```text
-Do step 9 of the card game Aetherfall 2b: effects and movements for every faction and keyword. What happens in a match can be seen: who hits whom, what heals, freezes, burns, dies or comes, and which faction did it. The plan is agreed, so build and do not plan again. No music and no new sounds yet, they come in step 12.
+Do step 10 of the card game Aetherfall 2b: the card browser and building a deck. A player looks through all 370 cards, finds some with filters, puts a deck together, gives it a name, saves it and plays with it. The plan is agreed, so build and do not plan again. No music and no new sounds yet, they come in step 12. The title screen and the menus come in step 11.
 
 WHERE
 - The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text or picture of Aetherfall goes into the engine, also not into its tests.
 - The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own.
 - csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. MatchScreen.Presentation.cs in src/CardGame.Game/Screens shows what it did at each event. Write our own code and our own effects, and do not translate it.
+- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. DeckBuilderScreen.cs, DeckSelectScreen.cs and DeckStore.cs in src/CardGame.Game show what it could do. Write our own code, and do not translate it.
 - .github/development/ is off-limits, except ClaudeOnly.
 
 WHAT IS THERE
-- The place "play" in src/Play of the game. PlaySpace leads it. TableControl says what a press does, and never has rules of its own. TableMap knows where everything lies: FindCard(card) gives the middle of a card on the table in the world, or null. TablePainter draws it. docs/dev/Plan.md of the game has the design of the cards and the table.
-- PlaySpace.GoOn gets every event of the match once, in its order. MatchEvent has Kind, Card, Serial, Side, Target, OtherPrinted and Amount where they make sense. PlaySpace.MoveCards gets what CardMovement says: a card set off, arrived or turned over. Both have a comment where effects belong.
-- MatchView shows the match AFTER the whole choice. So when GoOn sees that a creature took damage and was destroyed, the view already has it in the graveyard, and CardMovement sends it there at once. Effects that follow each other need the picture to wait: a list of things to show, each with its own moment, and until its moment comes, a card keeps its place, its numbers and its life. This is the hard part of this step. Nothing in the rules waits for it, a press of the player ends it at once (PlaySpace.CatchUp does that today), and PlaySpace.IsQuiet says when everything was shown. Tests use IsQuiet and CatchUp.
-- CardFaceNow has what changes on a card: numbers, marks, Strength, LightPlace and Seconds. Marks are parts in src/data/card-faces.json, so a frozen or shielded card already looks like it. The states of step 8 stay, and effects show how a state begins and ends.
-- Shvlchck.Effects plays effects from data files: EffectPlayer, Effect, EffectFeel, EffectSpot. The library of SFXEDTR has healing, fireball, breaking-shield, shield-honeycomb, creeping-frost, ice-crystals, poisoned, draining-beam, tear-in-the-air and many more. The command "effects" lists them and copies one into a game. The game does not have a reference to Shvlchck.Effects yet.
-- The table is a 3D table that leans a little, seen by a camera with perspective, and the cards lie almost flat. Cards and the table's bars are see-through for the engine and sorted by BeginTogether. Draw effects on a higher layer than the cards, and look at it when a large card is shown above.
-- A full table with 7 creatures on both sides takes 1.6 ms in 1920 x 1080 on csb's PC, and 4.1 to 4.6 ms in 4K, in a release build. There is room for effects, but measure it again.
+- CardCatalog has all cards as PrintedCard, with name, title, group, kind, cost, attack, health, keywords and text. CardCatalog.CheckDeck(names) says what is wrong with a deck: DeckMistake with a kind, a card and a count. The numbers, such as 40 cards and 3 of the same, are in the rules. CardDecksFile with DeckEntry is the format of the 11 ready-made decks: the title, a sentence, a group, and each card once with its number. Use the same format for the decks of players if it fits, so that a deck can become a ready-made one.
+- src/data/card-details of the game has what only this game knows of a card: rarity, subtype, flavor, set (the first or the second Aetherfall) and its picture. CardLooks in src/Cards makes the small and the large face of every card. Each face is made once and kept.
+- src/Pictures of the game is the place "Card pictures", with pages, arrow keys, the mouse, a gamepad and a large view. The browser takes its place, as the plan of the game says. TextureCache of the engine loads the pictures when they are drawn first and frees old ones.
+- src/Play/DeckChoice.cs lets a player choose a deck for both sides from the 11 before a match. Saved decks must come in there. src/Play/TableMap.cs, TableControl.cs and ButtonMap.cs show how the match can be used with the mouse, with keys only and with a gamepad. Everything in this step must work in these three ways too, and by dragging.
+- Shvlchck.Dragging moves things to places. Shvlchck.Panels has text fields, and its manual page says how typing works. The game has no reference to it yet. Its look is that of a tool, so look first whether only the typing can be used, and how a name is given with a gamepad.
+- PlayerFiles and SafePlayerFiles in Shvlchck.Core keep files of a player, also when the game is portable, and survive a crash while saving. Shvlchck.SavedGames has SaveSlots on top of it.
+- Effects: MatchShow in Shvlchck.CardMatchViews is for matches only. For the browser, play single effects with EffectPlayer from Shvlchck.Effects. MatchEffects reads the looks of the groups, and EffectVariant changes single values. The picture of the first use of an effect takes longer, so let EffectPlayer.Prepare and a first picture out of sight do that early.
+- The table and the browser draw cards that stand upright: CardPainter.IsTableUpright is for the table only.
 
 WHAT TO BUILD
-1. The order of showing, as above: attack, hit, damage, death, one after the other, short enough that nobody waits. A whole turn of the computer stays quick. What belongs together takes place together, such as the damage of two creatures that hit each other.
-2. Movements: an attacker rushes at its target and comes back, a blocker moves into its way, a card that is destroyed breaks or burns away from its edge, one that is sacrificed or sent back to the hand leaves in another way, a token appears, a copy splits off, a stolen creature crosses over, and a played card lands with weight.
-3. Each of the 7 groups (cinderborn, tidecallers, thornwild, gravesong, sunforged, riftborn, unbound) has effects of its own for playing a card, hitting, and its spells: fire, water, plants, music of the dead, light, rifts, plain shards. They use the colors of the group in card-faces.json. An effect is a data file with values that a group changes, and not 7 copies of everything.
-4. Each of the 13 keywords shows when it does something: Swift, Soar, Skyguard, Pierce, Lifebond, Veil, Venom, Regrow, Plated, Quick, Fury, Shade and Barrier. So does Overload. A keyword that only holds needs no more than its sign.
-5. Numbers that pop up for damage and healing, on creatures and players, and a hit on a player that one feels. Shards that are attached, used and become ready. The beginning of a turn, and the end of a match, won and lost.
-6. Champions, and mythic cards, come with more than others.
-7. Calm pictures, a setting of the game, means: no shaking, no flashes, short ways, and still a sign of each thing that happens. Never more than 3 flashes in a second, also without it.
-8. Which effect belongs to which event, group and keyword is in a data file with a schema, so that csb can change it. check must find a name that is not there.
-9. What another card game can use goes into the engine: at least the order of showing the events of a match. Say in a few words why each part is where it is. Effects that are good enough for other games can go into the library of SFXEDTR later. Do not do it in this step.
-10. OpenVFX in docs/dev/Plan.md of the game has ideas: summoning, burning a discarded card, a trail when drawing. Take ideas only, and write them into docs/dev/Inspiration.md of the engine.
+1. A grid of cards that fills the window in every shape, with the small faces. One can scroll or turn pages with the wheel, keys and a gamepad. Pointing at a card for a moment, or a button, shows the large one with what its keywords mean, as in a match. It stays smooth with 370 cards.
+2. Filters: the faction, the kind, the cost, the rarity, the keyword, the set, and a search in names, texts and subtypes. Several go together. It says how many cards fit, and one press takes all filters away. An order: by faction and cost, by name, by cost, or by rarity.
+3. Building a deck beside the grid: a click or dragging puts a card in, another takes it out, and the list shows each card once with its cost, name and number. A card of which the deck has enough is dark in the grid. What the deck lacks is said in words, from CheckDeck. One sees how many cards of each cost and of each kind it has.
+4. A button that fills the rest of the deck with good cards that go with those already in it. The original took the faction with the most cards, then cards without a faction, the ones that cost about 3 first. Do better where it is easy, such as by looking at how many cheap and expensive cards there are, and say what you chose.
+5. Decks: a new one, a copy of a ready-made or an own one, a name, saving, deleting after a question, and undoing the last change. An unfinished deck can be saved, but not played, and the game says why. Ready-made decks never change. A file that a player broke, or a card that is not there any more, never stops the game, and nothing is lost silently.
+6. The choice of decks before a match has the own ones too, and remembers the last choice. From a deck, one can go right into a match with it.
+7. What another card game can use goes into the engine: the grid with pages and its use with the mouse, keys and a gamepad, the filters over a CardCatalog with what a game adds to them, changing a deck with undo, and filling a deck. Think of a game without factions and with other kinds of cards. Say in a few words why each part is where it is. All texts of it come from the data of the game.
+8. Gum and Apos.Gui have ideas for grids and for moving through them with a gamepad, as docs/dev/Plan.md of the game says. Take ideas only, and write them into docs/dev/Inspiration.md of the engine.
 
 CSB MAY HAVE DECIDED MEANWHILE
-csb looks at step 8 before or while you work. Ask the coordinator whether csb wants something changed in the cards, the table, or the pictures and their movement, and do that first. Ask too: may Mirror Weaver copy itself when it is played alone, may Thorngrowth Elder give itself the bonus, and should the opponent block as badly as in the original? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Without an answer, leave all three.
+Ask the coordinator whether csb wants something changed in the cards, the table, the movement of the pictures, or the effects of step 9, and do that first. Three older questions may still be open: may Mirror Weaver copy itself when it is played alone, may Thorngrowth Elder give itself the bonus, and should the opponent block as badly as in the original? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Without an answer, leave all three.
 
 TESTS
-- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and Shvlchck.Spaces.Tests when drawing or effects change. Build them first, and then run them at the same time.
-- In the game: its tests and "check". The tests of step 8 play whole matches by hand with every deck, and must still pass. New ones: every kind of event that needs an effect has one, every group and keyword too. Everything that is shown comes to an end, also when a match ends in the middle of it, when the player presses on, pauses, or starts a new match. The picture at the end is the same as without effects.
-- Look at pictures without a window yourself: several moments of each effect, small and in the full table, all 7 groups beside each other, the calm setting. Improve them until they look like one game and one can read the cards meanwhile. Measure a full table with the most effects that can happen at once.
+- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and Shvlchck.Spaces.Tests when drawing changes. Build them first, and then run them at the same time.
+- In the game: its tests and "check". New ones: a whole deck is built, named, saved, found again after a new start, and played, three times: with the mouse only, with keys only, and with a gamepad. Every filter finds exactly the cards that it should, alone and together with others. Filling works from an empty deck, from each ready-made deck with cards taken out, and always gives a deck that CheckDeck accepts. Let the computer play some matches with filled decks, and say how often they win against the ready-made ones. A broken file, a deck with a card that is not there, two decks with the same name, a very long name, and a name with signs that a file cannot have.
+- Look at pictures without a window yourself: the browser in several shapes of window, with no card found, with a full deck and with an empty one. Improve it until it looks as good as the table. Measure it in 1920 x 1080 and in 4K in a release build, also while it scrolls for the first time.
 
 DOCUMENTS
 The pages of the systems that change in docs/dev/systems, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/man/README.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md, README.md and docs/man/README.md.
 
 WHEN IT IS DONE
-- Put the new status and the full prompt of step 10 (the card browser and building a deck) into docs/dev/Plan.md in the worktree, in the place of this one.
+- Put the new status and the full prompt of step 11 (the title screen and the menus) into docs/dev/Plan.md in the worktree, in the place of this one.
 - Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push. Before the commit in the game, look at the list of its files: nothing from card-art may be in it.
-- If the step is too big, finish the order of showing, the movements and the numbers, with one effect for each group, and say what is left.
+- If the step is too big, finish the grid, building and saving, and say what is left.
 
-Done when one can follow a match without reading the list of what happened, when each faction and keyword can be told by its effects, and when a full table stays smooth.
+Done when a player finds any card in a few seconds, builds a deck of 40 cards without reading the manual, and plays with it, each with the mouse, with keys or with a gamepad.
 
-csb looks at this step before step 10 begins. Report in a few plain lines: the command to play, what csb should look at first, which effects csb can change easily and how, and what step 10 has to know. Attach pictures.
+Report in a few plain lines: the command to open it, what csb should try first, how filling a deck chooses, and what step 11 has to know. Attach pictures.
 ```
 
 ***

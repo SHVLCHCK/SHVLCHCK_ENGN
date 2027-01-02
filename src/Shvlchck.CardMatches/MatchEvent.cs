@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Cards;
 
 namespace Shvlchck.CardMatches;
@@ -34,7 +34,10 @@ public readonly record struct MatchEvent
     /// <summary>Gets how much the health changed, for <see cref="MatchEventKind.NumbersChanged"/>.</summary>
     public int HealthAmount { get; init; }
 
-    /// <summary>Gets the keyword that a card got, or null.</summary>
+    /// <summary>Gets whether two cards hit each other, or a card hit a player, in a fight. Other damage comes from an ability.</summary>
+    public bool IsFromFight { get; init; }
+
+    /// <summary>Gets the keyword that a card got or that did something, or null.</summary>
     public CardKeyword? Keyword { get; init; }
 
     /// <summary>Gets the group of a new shard. Everybody sees it.</summary>
@@ -173,6 +176,19 @@ public enum MatchEventKind
 
     /// <summary>Abilities began each other without end, so the match stopped them. Change one of the cards.</summary>
     AbilitiesStopped,
+
+    /// <summary>
+    /// The keyword <see cref="MatchEvent.Keyword"/> of a card made a difference, such as armor that stopped <see cref="MatchEvent.Amount"/> damage.
+    /// <see cref="MatchEvent.Other"/> is the card with which it has to do, if there is one. What came of it has an event of its own.
+    /// </summary>
+    /// <remarks>
+    /// There is none for <see cref="CardKeyword.Shielded"/> and <see cref="CardKeyword.SurvivesOnce"/>, because <see cref="DamageStopped"/> and
+    /// <see cref="Survived"/> say it, and none for <see cref="CardKeyword.CannotBeChosen"/>, which only holds.
+    /// </remarks>
+    KeywordWorked,
+
+    /// <summary>The side played a card that keeps <see cref="MatchEvent.Amount"/> of its shards spent in its next turn.</summary>
+    ShardsLocked,
 
     /// <summary>The match is over, and the side has won.</summary>
     MatchEnded,

@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Cards;
 using Shvlchck.Core;
 
@@ -195,6 +195,20 @@ public sealed class CardMatch
         return new MatchView(this, side);
     }
 
+    /// <summary>
+    /// Makes something that shows what happens in this match one event after the other, for a picture that takes its time. The match itself never
+    /// waits for it.
+    /// </summary>
+    /// <param name="side">The side that looks, or null for somebody who only watches.</param>
+    /// <returns>It shows the match as it is now, and everything that happens from now on waits in it. Keep it as long as the match.</returns>
+    /// <exception cref="InvalidOperationException">Thrown for a copy, which has no events.</exception>
+    public ShownMatch CreateShownMatch(int? side)
+    {
+        return log is null
+            ? throw new InvalidOperationException("A copy has no events to show. Make this from the match itself.")
+            : new ShownMatch(this, log, side);
+    }
+
     /// <summary>Makes a copy for trying things out, with everything that is hidden. A computer player gets its copies from a view.</summary>
     /// <param name="seed">What chance brings in the copy. It knows nothing of what chance will bring in the match itself.</param>
     /// <returns>The copy. Keep it, and fill it again with <see cref="CopyFrom"/>, which makes no garbage.</returns>
@@ -259,6 +273,13 @@ public sealed class CardMatch
         return log is null
             ? throw new InvalidOperationException("A copy does not know its choices. Save the match itself.")
             : new SavedMatch { Start = start, Choices = [.. log.Choices] };
+    }
+
+    /// <summary>Makes this copy the same as a state of the match, with the moves of the cards.</summary>
+    internal void Follow(MatchState other)
+    {
+        State.Follow(other);
+        Version++;
     }
 
     private static ShvlchckException Refuse(string reason)
@@ -341,6 +362,15 @@ public sealed class CardMatch
         }
     }
 
+    private void LockShards(int card, int side, int count)
+    {
+        if (count > 0)
+        {
+            State.Sides[side].LockedShards += count;
+            table.Write(MatchEventKind.ShardsLocked, side, card, amount: count);
+        }
+    }
+
     private void PutShard(int card)
     {
         int side = Chooser;
@@ -376,7 +406,7 @@ public sealed class CardMatch
         table.Write(MatchEventKind.CardPlayed, side, card);
         table.Pay(side, State.GetCost(card));
         State.Sides[side].CardsPlayed++;
-        State.Sides[side].LockedShards += printed.LocksShards;
+        LockShards(card, side, printed.LocksShards);
 
         if (printed.KindRules.StaysOnTable)
         {

@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -660,7 +660,7 @@ public sealed class EffectPlayer
     {
         PlayingSlot slot = state.Slots[slotIndex];
 
-        if ((slot.Said ?? word.Text) is not string text)
+        if ((slot.Said ?? word.Text) is not { Length: > 0 } text)
         {
             return;
         }

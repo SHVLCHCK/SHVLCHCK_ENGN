@@ -1,5 +1,5 @@
-// 261230_code
-// 261228_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 
@@ -12,9 +12,10 @@ internal static class EffectReader
     /// <param name="data">The data.</param>
     /// <param name="name">The name of the file.</param>
     /// <param name="style">The style in which it will be drawn, or null for the one that it was made for.</param>
+    /// <param name="variant">What is different in it this time, or null.</param>
     /// <returns>The effect in that style, with its controls used.</returns>
     /// <exception cref="ShvlchckException">Thrown when the file is missing or has mistakes. The message lists all of them.</exception>
-    public static EffectFile Read(GameData data, string name, ArtStyleName? style)
+    public static EffectFile Read(GameData data, string name, ArtStyleName? style, EffectVariant? variant = null)
     {
         ArgumentNullException.ThrowIfNull(data);
 
@@ -22,7 +23,9 @@ internal static class EffectReader
         {
             // This finds mistakes in the values, and sounds that are missing.
             EffectFile file = data.Read(name, EffectFile.Format);
-            return Read(data.ReadBytes(name), data.Describe(name), style ?? file.Style);
+            byte[] contents = data.ReadBytes(name);
+            string displayName = data.Describe(name);
+            return Read(variant?.Use(contents, displayName, new DataFileIndex(data.FileNames)) ?? contents, displayName, style ?? file.Style);
         });
     }
 

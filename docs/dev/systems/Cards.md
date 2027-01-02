@@ -19,6 +19,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 | `Shvlchck.CardOpponents` | A computer player for any match, with what it likes in a data file | `CardMatches`, `Cards`, `Core` |
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D | `Cards`, `Core`, `Graphics` |
 | `Shvlchck.CardFaces` | What a card looks like: frames, a picture, texts that fit, signs, numbers and marks, from a data file | `Core`, `Graphics` |
+| `Shvlchck.CardMatchViews` | Shows a match one event after the other, with movements and effects, and a data file says which effect belongs to what | `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics`, `Particles` |
 | `Shvlchck.Dragging` | Moves things to places with the mouse, clicks, keys and a gamepad | `Core` |
 | `Shvlchck.Graphics` | Has the soft movements: values, turns and poses that follow a goal | `Core`, `Platform` |
 
@@ -28,11 +29,12 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **CardMatches, the data:** `CardRulesFile` with `DeckRules`, `EmptyDeck`, `HandRules`, `TurnRules`, `ShardRules`, `CardKindRules`, `FullRow` and `CardWorthRules`, `CardSetFile`, `CardEntry`, `CardKeyword`, `KeywordSet`, `CardCatalog`, `PrintedCard`, `DeckMistake`, `DeckMistakeKind`
 - **CardMatches, abilities:** `CardAbility` with `MomentAbility`, `UsedAbility` and `AlwaysAbility`, `AbilityMoment`, `AbilityCondition`, `AbilityCount`, `CardEffect` with a type for each effect, such as `DamageEffect`, `LastingEffect` with `LastingStrength`, `LastingKeyword` and `LastingCost`, `EffectTarget`, `CardTarget`, `LastingTarget`, `AffectedPlayer`
 - **CardMatches, words and decks:** `CardWords`, `CardWordsFile` with `JoinWords`, `MomentWords`, `PriceWords`, `TurnWords`, `CountWords`, `EffectWords`, `TargetWords`, `KindWords`, `LimitWords` and `CountedText`, `CardDecksFile`, `DeckEntry`
-- **CardMatches, a match:** `CardMatch`, `MatchStart`, `SavedMatch`, `IMatchChance`, `MatchChoice`, `MatchChoiceKind`, `MatchTarget`, `MatchBlock`, `MatchRefusal`, `MatchPhase`, `MatchEnd`, `MatchPlaces`, `MatchView`, `MatchJudge`, `MatchCard`, `MatchShard`, `MatchEvent`, `MatchEventKind`
+- **CardMatches, a match:** `CardMatch`, `MatchStart`, `SavedMatch`, `IMatchChance`, `MatchChoice`, `MatchChoiceKind`, `MatchTarget`, `MatchBlock`, `MatchRefusal`, `MatchPhase`, `MatchEnd`, `MatchPlaces`, `MatchView`, `MatchJudge`, `MatchCard`, `MatchShard`, `MatchEvent`, `MatchEventKind`, `ShownMatch`
 - **CardOpponents:** `CardOpponent`, `CardOpponentFile` with `FirstHandNumbers`, `ShardNumbers`, `ShardCardNumbers`, `PlayNumbers`, `PlayKindNumbers`, `EffectNumbers`, `FightNumbers` and `ReactionNumbers`
-- **CardViews:** `CardMovement`, `ShownCard`, `CardSpread`, `CardSize`, `CardMovementSettings`, `CardEvent`, `CardEventKind`, `CardCamera`, `FlatCard`
+- **CardViews:** `CardMovement`, `ShownCard`, `CardSpread`, `CardSize`, `CardMovementSettings`, `CardEvent`, `CardEventKind`, `CardCamera`, `FlatCard`, `CardActs`, `CardActSettings`
 - **CardFaces:** `CardPainter`, `CardFace`, `CardFaceContent`, `CardFaceNow`, `CardNumber`, `CardNumberState`
 - **CardFaces, the data:** `CardFacesFile` with `CardStyle`, `CardNumberLooks`, `CardNumberLook`, `CardMark` and `CardShadow`, `CardPart` with `CardReliefPart`, `CardPicturePart`, `CardTextPart`, `CardTextBlock` and `CardSignsPart`, `CardPartNeed`, `CardTextSource`
+- **CardMatchViews:** `MatchShow`, `MatchEffects`, `IMatchTable`, and the data: `MatchEffectsFile` with `MatchPace`, `MatchEffectEntry`, `MatchEffectOfGroup`, `MatchBeat`, `MatchEffectUse`, `MatchEffectPlace`, `MatchEffectGroup`, `MatchEffectWord` and `MatchEffectSide`
 - **Dragging:** `DragAndDrop`, `IDragGame`, `IDragMap`, `DragInput`, `DragKind`, `DragResult`, `DragEnd`, `DragSettings`
 - **Soft movements, in Graphics:** `SmoothedValue`, `SmoothedTurn`, `SmoothedPose`, `Pose`, `BlendedValue`
 
@@ -102,6 +104,22 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **A state is never only a color.** The file has a sign for each state of a number, and marks can add parts with other shapes.
 - **Cards are drawn from back to front, each one as a whole,** with `BeginTogether`.
 
+**Showing a match with effects**
+
+- **The rules never wait, and the picture is behind.** `ShownMatch` is a second state of the match, which takes one event after the other from the log of the real one. So the table, the numbers and the life are as they were at that moment, and a player can choose at any time. `Finish` catches up at once.
+- **It writes what one side may see,** from the same log as everything else. A hidden card has no name in it either.
+- **The last step takes the state of the real match.** So a mistake on the way can never stay, and a test compares both after whole matches.
+- **The order of showing is in the engine,** because every card game with these rules needs it. Which effect, how long and how large are data. The effects and the table itself belong to the game.
+- **Three libraries share the work.** `CardMatches` knows when, `CardViews` with `CardActs` knows how a card moves, and `CardMatchViews` connects them with the effects. So a game without effects can still use the first two.
+- **`CardActs` changes a pose and owns none.** `CardMovement` still decides where a card belongs, and a rush or a landing lies on top of it.
+- **Both hits of a fight are one moment.** The log has one after the other. `MatchClash` finds what belongs together, and the rest waits until the attacker is back.
+- **A whole card is a picture when something acts on it.** `CardStandIn` draws it once into a `DrawnPicture`. So any effect with a look can burn, break or hide it, and the card in the rules can be gone long before.
+- **One effect has variants, and not seven copies.** `EffectVariant` gives a group its colors and a few values while loading. A group may also name a file of its own.
+- **A keyword says when it did something,** with `KeywordWorked` in the log. A picture could not find that out by itself, such as for armor that stopped the last point of damage.
+- **An effect that goes on by itself is ended when it arrives.** A tail of light has no end of its own. A file with such an effect that never flies is a mistake.
+- **Calm means no shaking and no flash at all,** and not only less, because so much happens in a match.
+- **All effects are drawn once with the first picture, far too small to be seen.** The graphics card prepares itself for each style when it is drawn first, which stopped the first fight for up to 2 seconds.
+
 **Dragging**
 
 - **It is a library of its own,** because most games never drag anything. It knows no cards and no table. A game answers its questions through `IDragGame`.
@@ -140,7 +158,10 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - A guess does not remember a card that everybody saw when it went back to a hand.
 - Matches were played on a table by tests only, with the mouse, keys and a gamepad that a program pressed. csb has not played one yet.
 - The table on which a match is played is in Aetherfall 2b: what the mouse, keys and a gamepad do, where everything lies, and its painter. It moves into the engine with the last step of that game.
-- Common Ground does not show the faces of cards yet.
+- Common Ground does not show the faces of cards or a match with effects yet.
+- A lasting ability writes no event when it ends or begins to hold for a card. While several things are shown, such a number can be a moment behind.
+- A show works only on a flat table seen from straight above. It makes no sounds, but says when each event is shown.
+- csb has not judged the effects of Aetherfall 2b yet.
 - Places lie still: no hand that scrolls and no table that turns. A table cannot be saved as it is.
 - Flat texts cannot turn, so the plain cards of Common Ground lie in straight rows.
 - Call a Spade has its own, older cards. It is in the archive.
@@ -153,7 +174,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - [Card games](../../man/AI-Guide.md#card-games), [Drag things to places](../../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide, and the manual [Dragging](../../man/Dragging.md)
 - The rules for changing [cards](../../../.github/agents/SHVLCHCK-Cards.agent.md), and [dragging and soft movements](../../../.github/agents/SHVLCHCK-Dragging.agent.md)
 
-**History:** steps 2 to 6 of Aetherfall 2b, in their making-of files [2](../makingof/R27.01.01.02.md), [3](../makingof/R27.01.01.03.md), [4](../makingof/R27.01.01.04.md), [5](../makingof/R27.01.01.05.md) and [6](../makingof/R27.01.01.06.md), step 134 (F9), in [its making-of](../makingof/R27.01.00.09.md), and steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
+**History:** steps 2 to 9 of Aetherfall 2b, in their making-of files [2](../makingof/R27.01.01.02.md), [3](../makingof/R27.01.01.03.md), [4](../makingof/R27.01.01.04.md), [5](../makingof/R27.01.01.05.md), [6](../makingof/R27.01.01.06.md), [7](../makingof/R27.01.01.07.md), [8](../makingof/R27.01.01.08.md) and [9](../makingof/R27.01.01.09.md), step 134 (F9), in [its making-of](../makingof/R27.01.00.09.md), and steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
 
 ***
 

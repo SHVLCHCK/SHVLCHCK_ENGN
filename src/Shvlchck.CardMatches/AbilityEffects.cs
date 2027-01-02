@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.CardMatches;
 
 /// <summary>Does what the effects of abilities say. Each change itself is one of <see cref="MatchTable"/> or <see cref="MatchPiles"/>.</summary>
@@ -172,8 +172,8 @@ internal sealed class AbilityEffects(MatchTable table, AbilityTargets targets)
 
         int attack = state.GetAttack(fighter.Number);
         int otherAttack = state.GetAttack(other);
-        _ = table.DealDamage(fighter.Number, other, attack);
-        _ = table.DealDamage(other, fighter.Number, otherAttack);
+        table.HitCard(fighter.Number, other, attack);
+        table.HitCard(other, fighter.Number, otherAttack);
     }
 
     private void MakeTokens(PreparedEffect effect, int side)

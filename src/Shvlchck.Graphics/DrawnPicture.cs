@@ -1,5 +1,5 @@
-// 261228_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
 using Shvlchck.Graphics.Sdl3;
@@ -8,8 +8,8 @@ namespace Shvlchck.Graphics;
 
 /// <summary>A picture that a game draws itself and then uses like any other, such as a small map, a mirror or a card with a preview.</summary>
 /// <remarks>
-/// It has a world with a camera of its own, and everything that a <see cref="Frame"/> can do. It always is solid: what nothing covers has
-/// the color of <see cref="Frame.Clear"/>.<br/>
+/// It has a world with a camera of its own, and everything that a <see cref="Frame"/> can do. It is solid: what nothing covers has the
+/// color of <see cref="Frame.Clear"/>. One that is made to be see-through is empty there instead, such as for a card that burns away.<br/>
 /// It keeps what was drawn last until it is drawn again. Drawing it takes about as long as the same thing takes in the window.
 /// </remarks>
 public sealed unsafe class DrawnPicture : IDisposable
@@ -17,23 +17,26 @@ public sealed unsafe class DrawnPicture : IDisposable
     private readonly GraphicsDevice device;
     private readonly ScreenSize size;
     private readonly Frame frame;
+    private readonly bool isSeeThrough;
 
-    /// <summary>Makes a black picture. It stays on the graphics card until the game ends or <see cref="Dispose"/> frees it.</summary>
+    /// <summary>Makes a black picture, or an empty one. It stays on the graphics card until the game ends or <see cref="Dispose"/> frees it.</summary>
     /// <param name="device">The connection to the graphics card.</param>
     /// <param name="width">The width in pixels, from 1 to <see cref="Image.LargestSize"/>.</param>
     /// <param name="height">The height in pixels, from 1 to <see cref="Image.LargestSize"/>.</param>
     /// <param name="filter">How the picture looks when it is drawn larger, smaller or turned.</param>
+    /// <param name="isSeeThrough">Whether one sees through it where nothing is drawn. The color of <see cref="Frame.Clear"/> then makes no difference.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the width or height is outside its limits.
     /// </exception>
     /// <exception cref="ShvlchckException">
     /// Thrown when the graphics card cannot take the picture, for example because its memory is full.
     /// </exception>
-    public DrawnPicture(GraphicsDevice device, int width, int height, TextureFilter filter = TextureFilter.Smooth)
+    public DrawnPicture(GraphicsDevice device, int width, int height, TextureFilter filter = TextureFilter.Smooth, bool isSeeThrough = false)
     {
         ArgumentNullException.ThrowIfNull(device);
         this.device = device;
-        Texture = device.CreateDrawnTexture(width, height, filter);
+        this.isSeeThrough = isSeeThrough;
+        Texture = device.CreateDrawnTexture(width, height, filter, isSeeThrough);
         size = new ScreenSize(width, height);
         frame = new Frame(device);
         Draw(_ => { });
@@ -58,7 +61,7 @@ public sealed unsafe class DrawnPicture : IDisposable
         ObjectDisposedException.ThrowIf(Texture.IsFreed, this);
         frame.Begin(blend, size);
         draw(frame);
-        frame.Clear(frame.BackgroundColor with { Alpha = 1f });
+        frame.Clear(isSeeThrough ? new Color(0f, 0f, 0f, 0f) : frame.BackgroundColor with { Alpha = 1f });
         frame.ThrowIfWrong();
         frame.ThrowIfDrawnOnItself(Texture);
 

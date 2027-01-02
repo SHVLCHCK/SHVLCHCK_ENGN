@@ -1622,6 +1622,8 @@ flash.Step(time.StepSeconds);
 DoWhatEffectsWishFor();
 ```
 
+To change a few values of a file without a copy of it, give `Load` an `EffectVariant` with other colors, numbers or choices, such as `"ring.seconds"` for the seconds of the part `ring`.
+
 An effect never changes the game. It says what it would like, and the game does it or not. [`EffectFeel`](#make-a-hit-feel-strong) does all of it but the sounds, and `EffectSounds` in `Shvlchck.SoundMaking` plays those. To decide for yourself, read the wishes:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
@@ -2091,7 +2093,7 @@ Give it to `Effect.Load` for every effect. A game that changes more of a style c
 
 ### A picture that the game draws itself
 
-`DrawnPicture` is a texture that is filled like the window: with a camera, sprites, 3D shapes and light of its own. Use it for a small map, a mirror or a preview. Make it in `Load`, call its `Draw` with a method that fills it, and give its `Texture` to a `SpriteSheet`. It keeps what was drawn last. Every pixel is solid. `editors/SFXEDTR/src/Library/CardPictures.cs` draws the cards of the library in this way.
+`DrawnPicture` is a texture that is filled like the window: with a camera, sprites, 3D shapes and light of its own. Use it for a small map, a mirror or a preview. Make it in `Load`, call its `Draw` with a method that fills it, and give its `Texture` to a `SpriteSheet`. It keeps what was drawn last. Every pixel is solid, but with `isSeeThrough` only what you draw is there, so it can be one card that fades or burns. `editors/SFXEDTR/src/Library/CardPictures.cs` draws the cards of the library in this way.
 
 ### A picture that lives
 
@@ -5912,7 +5914,7 @@ public void Strike(in HitArea area, int damage, Fighter? boss)
 
 ## Card games
 
-Four parts help a game with cards. The first works without the others, and only the second one knows rules:
+Six parts help a game with cards. The first and the one for faces work without the others:
 
 | Part | What it does |
 |---|---|
@@ -5921,6 +5923,7 @@ Four parts help a game with cards. The first works without the others, and only 
 | `Shvlchck.CardOpponents` | [A computer opponent](#an-opponent-for-a-match) for any match with these rules, with what it likes in a data file |
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D |
 | `Shvlchck.CardFaces` | [What a card looks like](#draw-the-face-of-a-card): frames, pictures, texts that fit, signs and numbers, from a data file |
+| `Shvlchck.CardMatchViews` | [A match that one can follow](#show-a-match-with-effects): what happened is shown one after the other, with movements and effects from a data file |
 
 Each needs a line in the `.csproj` file, and so does [dragging](#drag-things-to-places):
 
@@ -6322,6 +6325,82 @@ What it likes is in a file with the schema `schemas/card-opponent.schema.json`, 
 - One `CardOpponent` can play any number of matches, and both sides of one. For several characters, load a file for each.
 - **To write an opponent of your own,** start with `view.ListChoices()`. `view.Judge` says what cards and targets are worth. `view.CreateGuess` makes a match in which everything hidden lies at random, and `FillWithGuess` deals it anew. Try a choice there and look at what comes of it. That is slower, but looks ahead.
 
+### Show a match with effects
+
+A match changes at once, also when one choice sets off ten things. `Shvlchck.CardMatchViews` shows them one after the other. A creature rushes at its target, the number pops up, and then the card burns away. Until its moment comes, a card keeps its place, its numbers and its life. It needs the four parts for matches, showing cards, `Shvlchck.Effects` and `Shvlchck.Particles` in the `.csproj` file.
+
+This game lets two computer players play the match from above. `Load` puts everything together:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenShow.cs -->
+```csharp
+MatchEffects effects = MatchEffects.Load(start.Data, match.Catalog.Rules, "garden-effects.json");
+ShownMatch shown = match.CreateShownMatch(side: 0);
+movement = new CardMovement(shown.View.Cards, CreateSpreads(), table.Size, table.Motion, stepsPerSecond);
+show = new MatchShow(shown, movement, table.Size, effects, table: this, devices.Graphics, faces.Font, stepsPerSecond);
+```
+
+`ShownMatch` is the match as one side saw it a moment ago. Make the `CardMovement` with its cards, and draw everything from `show.View`. The rules never wait for the picture, so `Update` may choose at any time. `show.Step` also steps the movement:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenShow.cs -->
+```csharp
+if (input.WasPressed("menu-select"))
+{
+    show!.Finish();
+}
+
+// The computer players could go on at once. They wait only so that one can follow them.
+if (!show!.IsShowing && !match.IsOver)
+{
+    MatchView chooser = views[match.Chooser];
+    match.Do(player.Choose(chooser));
+}
+
+show.Step();
+```
+
+`Finish` shows the rest at once. Call it when the player does something, so that nobody has to wait. While a card burns or appears, the show draws it. `Arrange` says where a card is while it attacks, blocks or lands:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenShow.cs -->
+```csharp
+else if (!show.IsHidden(number))
+{
+    DrawCard(frame, card, show.Arrange(number, pose, frame.Blend));
+}
+```
+
+After the table, `show.Draw` draws the effects. Your game tells it through `IMatchTable` where the players, shards and piles are, and draws a card when the show asks for it.
+
+**Which effect belongs to what** is in a data file with the schema `schemas/match-effects.schema.json`. First come the effects, with names of your own. Their files are [usual effects](#play-an-effect-from-the-library):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-show/garden-effects.json -->
+```json
+"effects": {
+  "ring": { "file": "effects/garden-ring.json", "groups": { "garden": { "changes": { "numbers": { "ring.seconds": 0.6 } } } } },
+  "number": { "file": "effects/garden-number.json" },
+  "gone": { "file": "effects/garden-gone.json" }
+},
+```
+
+Then comes what is shown for each kind of event, and how long the next one waits:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-show/garden-effects.json -->
+```json
+"destroyed": { "seconds": 0.5, "secondsToSame": 0.1, "shows": [{ "effect": "gone", "at": "card", "actsOnCard": true }] }
+```
+
+- **One effect looks different for each group of cards,** such as a faction. `colors` says which color of the group in the file with [the faces](#draw-the-face-of-a-card) replaces a color of the effect, such as `"light": "glow"`. `changes` gives a group other values, and `file` another effect.
+- **`at` and `to` say where it is,** such as at the card, the other card, the player or a pile. With `flySeconds`, the effect flies there. Without, it reaches there, as a beam does.
+- **`actsOnCard` lets the whole card burn, break or appear.** Such an effect needs a part of the kind `look`. Together with `to` and `flySeconds`, the card flies away.
+- **Conditions** keep a use for some events: `side`, `kinds`, `grades`, `tokens`, `least`, `most` and `calm`. So a rare card can come with more, and a hard hit can look harder. All uses that fit are shown.
+- **`keywords` has what is shown when a keyword does something,** by its name in your rules. A keyword that only holds never does.
+- **Words** of an effect say what `says` asks for: how much was lost or won, how attack and health changed, or the name of the keyword.
+- **When much happens, everything gets faster,** from `hurryFrom` events on and up to `mostSpeed`. What happens at the same time, such as both hits of a fight, is shown at the same time.
+- **Connect `IsCalm` with the setting for calm pictures.** Then nothing shakes or flashes, and ways are short. Everything still has its sign.
+- **For the log and the sounds of your game,** read `Events` after each step and call `ClearEvents`. They come when they are shown, and not when they happened.
+- **The first picture of a match takes longer.** The show uses it to get the graphics card ready for all effects.
+- **For a table seen from above in a flat picture,** stand it up with `Pose.StandUp` and `IsTableUpright` of the `CardPainter`. Then sparks fall down in the picture and not into the table.
+- A mistake is `SHV45001`. `check` finds them without starting the game, also effects, groups, colors and keywords that are not there.
+
 ### What the parts for card games cannot do
 
 - **An ability can do only what there is a block for,** and a game cannot add one in code. A player chooses one target for each card or ability, and never between two effects. An ability never asks the player something in the middle.
@@ -6330,6 +6409,7 @@ What it likes is in a file with the schema `schemas/card-opponent.schema.json`, 
 - A match has two sides, and shards are the only way to pay. Each side attacks once in a turn. A reaction is possible only against an attack.
 - [The opponent](#an-opponent-for-a-match) does not plan a turn ahead, never puts two blockers on one attacker, and does not foresee a shield or a card that survives once. It has no levels of strength. [The planner](#a-computer-opponent) can look ahead in any game with turns, when your game tells it the moves.
 - They play no sound. [The faces of the cards](#draw-the-face-of-a-card) come from your data, and the table around them is up to your game.
+- [A match is shown](#show-a-match-with-effects) on a flat table seen from above. On a table in 3D, effects would lie in the wrong plane. A number that an ability changes only for as long as it lasts can be wrong until everything was shown.
 - A deck for `CardTable` has at most 1,000 cards. A match has at most 1,000 too, with both decks and the tokens. There is no page for building a deck.
 - A place lies still. Tables that turn and hands that scroll are not there.
 - A table cannot be saved as it is. Keep the seed and what the players did, and play it again. A match does that for you.

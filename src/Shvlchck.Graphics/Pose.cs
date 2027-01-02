@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics;
@@ -18,6 +18,28 @@ public readonly record struct Pose(Vector3 Position, Quaternion Rotation, float 
     public Pose TurnOver()
     {
         return this with { Rotation = Rotation * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, MathF.PI) };
+    }
+
+    /// <summary>
+    /// Gives the same thing for a table that stands upright before the camera instead of lying on the ground: what was nearer to the player
+    /// is further down, and what was above the table is nearer to the camera.
+    /// </summary>
+    /// <remarks>
+    /// Games with a table often think with Y up from it, and effects and flat pictures with Y up in the picture. Turn everything with this,
+    /// the camera too, and the picture stays the same.
+    /// </remarks>
+    /// <returns>The pose after a quarter of a turn of the whole world around its X axis.</returns>
+    public Pose StandUp()
+    {
+        return new Pose(StandUp(Position), Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.PI / 2f) * Rotation, Scale);
+    }
+
+    /// <summary>Finds where a place of a lying table is when the table stands upright, as <see cref="StandUp()"/> does it.</summary>
+    /// <param name="place">The place, with Y up from the table and Z toward the player.</param>
+    /// <returns>The place, with Y up in the picture and Z toward the camera.</returns>
+    public static Vector3 StandUp(Vector3 place)
+    {
+        return new Vector3(place.X, -place.Z, place.Y);
     }
 
     /// <summary>Finds a place on the thing, wherever it is and however it is turned.</summary>

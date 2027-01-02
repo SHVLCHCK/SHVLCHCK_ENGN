@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.8.
+Versions after 27.1.1.0 to 27.1.1.9.
 
 ### Added
 
@@ -34,6 +34,12 @@ Versions after 27.1.1.0 to 27.1.1.8.
 - `Font.LoadSharp` for letters that stay sharp at every size. A `Text` can have an `Outline`, and with `Turn` it lies on something that is turned in the world.
 - `Frame.BeginTogether` and `EndTogether` keep the parts of a flat thing in the order in which they are drawn, also when it is tilted.
 - `LivingPicture.FindShine` tells a frame where the shine of its picture is, so that it can go on over the frame.
+- [A card match with effects](man/AI-Guide.md#show-a-match-with-effects), `Shvlchck.CardMatchViews`: everything that happens is shown one after the other, with cards that rush, land, burn, break and appear, numbers that pop up, and a calm setting. A data file says which effect belongs to what, each group of cards can have its own look of it, and `check` reads that file.
+- `ShownMatch` is a match as it was a moment ago, and goes on event by event. New events say when a keyword did something and when shards are locked, and `IsFromFight` tells the damage of a fight from that of an ability.
+- `CardActs` lets cards rush, land, be pushed, appear and step aside, on top of the movement to their places. `CardMovement.StartFrom` says where the way of a card begins.
+- `EffectVariant` changes some values of an effect while it is loaded, without a copy of its file.
+- `DrawnPicture` can be see-through, so that one card or figure can be a picture that fades or burns.
+- `Pose.StandUp` and `CardPainter.IsTableUpright` turn a table that is seen from above into an upright one, so that effects fall down in the picture.
 
 ### Changed
 

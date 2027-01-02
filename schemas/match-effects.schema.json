@@ -1,0 +1,596 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "match-effects",
+  "description": "Which effect belongs to what happens in a match with cards, how long each thing is shown, and what is different for each group of cards.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "cardFaces": {
+      "description": "The file with the faces of the cards. Its groups have the colors for 'colors', and its groups and grades are the ones of the game.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "colors": {
+      "description": "Which color of the group of a card each color of an effect becomes. First the name of the color in the effects, then the name in the groups of 'cardFaces'. Colors of an effect that are not here stay as they are.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "usualGroup": {
+      "description": "The group of 'cardFaces' for cards without a group, and for what is no card, such as the beginning of a turn.",
+      "type": "string"
+    },
+    "pace": {
+      "description": "How fast everything is shown, and what becomes quicker when much happens.",
+      "type": "object",
+      "properties": {
+        "hurryFrom": {
+          "description": "When more events than this wait to be shown, everything becomes quicker, so that nobody has to watch a long turn.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "mostSpeed": {
+          "description": "How many times as fast it becomes at most.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "attackStep": {
+          "description": "How far a card that attacks steps toward the other side until it is its turn, in units.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "blockGap": {
+          "description": "How far in front of the middle of an attacker its blocker stands, in units.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "blockSpacing": {
+          "description": "How far beside each other several blockers of the same attacker stand, in units.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "hurryFrom",
+        "mostSpeed",
+        "attackStep",
+        "blockGap",
+        "blockSpacing"
+      ],
+      "additionalProperties": false
+    },
+    "movement": {
+      "description": "How cards move while they attack, land and are hit.",
+      "type": "object",
+      "properties": {
+        "lungeSeconds": {
+          "description": "How long a card that attacks takes until it hits, in seconds. In the first third of it, it pulls back.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 5
+        },
+        "lungeBackSeconds": {
+          "description": "How long it takes to come back to its place, in seconds.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 5
+        },
+        "lungeGap": {
+          "description": "How far before the middle of its target it stops, in units, so that both can still be read.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "lungeLift": {
+          "description": "How high it comes up on the way, in units, so that it is above all others.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "landSeconds": {
+          "description": "How long a card that is played takes until it lands, in seconds. Sparks and dust should begin then.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 5
+        },
+        "landLift": {
+          "description": "From how high it falls down, in units. More looks heavier.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "recoilSeconds": {
+          "description": "How long a card that is hit moves, in seconds.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 5
+        },
+        "recoilDistance": {
+          "description": "How far a card that is hit is pushed away, in units.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "appearSeconds": {
+          "description": "How long a card takes that appears out of nothing, such as a token, in seconds.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 5
+        },
+        "stepSeconds": {
+          "description": "How far a card stays behind that steps somewhere and stays there, such as a blocker, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "calmShare": {
+          "description": "Which part of all ways is left for players who want calm pictures. 0 is no movement at all.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "lungeSeconds",
+        "lungeBackSeconds",
+        "lungeGap",
+        "lungeLift",
+        "landSeconds",
+        "landLift",
+        "recoilSeconds",
+        "recoilDistance",
+        "appearSeconds",
+        "stepSeconds",
+        "calmShare"
+      ],
+      "additionalProperties": false
+    },
+    "effects": {
+      "description": "The effects, by names of your own.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "description": "The file of the effect.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "groups": {
+            "description": "What is different for the cards of a group, by the names of the groups. The colors of 'colors' change without this.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "description": "Another effect for this group, when values are not enough. Left out, it is the same one.",
+                  "type": "string",
+                  "x-dataFile": ".json"
+                },
+                "changes": {
+                  "description": "Values of the effect that are different for this group.",
+                  "type": "object",
+                  "properties": {
+                    "colors": {
+                      "description": "Other colors, by the names that the effect has for them, such as light.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                        "format": "color-hex"
+                      }
+                    },
+                    "numbers": {
+                      "description": "Other numbers. First the place of the value, which is the id of a part, a dot and its name, such as sparks.gravity.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": -10000,
+                            "maximum": 10000
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": -10000,
+                              "maximum": 10000
+                            },
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "string"
+                              }
+                            ],
+                            "items": {
+                              "type": "number",
+                              "minimum": -10000,
+                              "maximum": 10000
+                            },
+                            "minItems": 2,
+                            "maxItems": 3
+                          }
+                        ]
+                      }
+                    },
+                    "choices": {
+                      "description": "Other names, such as of a pattern, a picture or a color. First the place of the value, such as ring.pattern.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "switches": {
+                      "description": "What is switched on or off. First the place of the value, such as sparks.isOff for a part that should not be seen.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "events": {
+      "description": "What is shown when something happens. The names are the kinds of events of a match, such as cardDamaged, and shardSpent and shardReady for single shards. What is missing is not shown and takes no time.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "description": "How long it takes until the next thing is shown, in seconds. The effects go on meanwhile. Left out, both come at the same moment.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "secondsToSame": {
+            "description": "The same when another event of the same kind comes next, such as for several cards that are destroyed. Left out, it is 'seconds'.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "shows": {
+            "description": "The effects that begin. Each one whose conditions fit is shown.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "effect": {
+                  "description": "The name of an effect from 'effects'.",
+                  "type": "string"
+                },
+                "at": {
+                  "description": "Where it is. Nothing is shown when there is no such place.",
+                  "enum": [
+                    "card",
+                    "other",
+                    "target",
+                    "player",
+                    "otherPlayer",
+                    "deck",
+                    "hand",
+                    "graveyard",
+                    "shard",
+                    "middle"
+                  ]
+                },
+                "to": {
+                  "description": "Where it flies to in 'flySeconds', or up to where it reaches without them, such as a beam. Nothing is shown when there is no such place.",
+                  "enum": [
+                    "card",
+                    "other",
+                    "target",
+                    "player",
+                    "otherPlayer",
+                    "deck",
+                    "hand",
+                    "graveyard",
+                    "shard",
+                    "middle"
+                  ]
+                },
+                "flySeconds": {
+                  "description": "How long it takes from 'at' to 'to', in seconds. An effect that goes on until something ends it, such as a tail of light, needs this, and is over when it arrives.",
+                  "type": "number",
+                  "minimum": 0.02,
+                  "maximum": 10
+                },
+                "wait": {
+                  "description": "How long it waits until it begins, in seconds, such as until a card lands.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "groupOf": {
+                  "description": "Whose group changes the effect: the card itself, or the other one, such as the one that hits. Left out, it is the card.",
+                  "enum": [
+                    "card",
+                    "other"
+                  ]
+                },
+                "says": {
+                  "description": "What the words of the effect say. Left out, they say what is in its file.",
+                  "enum": [
+                    "amount",
+                    "loss",
+                    "gain",
+                    "numbers",
+                    "keyword"
+                  ]
+                },
+                "actsOnCard": {
+                  "description": "True when the 'look' and 'pieces' of the effect act on the whole card, so that it can burn, break or appear. Until the effect is over, the card itself is not seen.",
+                  "type": "boolean"
+                },
+                "grows": {
+                  "description": "How many times as large the card becomes on its way, together with 'actsOnCard' and 'flySeconds'. Left out, it stays as it is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "size": {
+                  "description": "How many times as large the effect is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "side": {
+                  "description": "Only when it is about this side: the own one, the other one, or nobody, such as at the end of a match without a winner.",
+                  "enum": [
+                    "own",
+                    "other",
+                    "nobody"
+                  ]
+                },
+                "kinds": {
+                  "description": "Only for cards of these kinds from the rules.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "grades": {
+                  "description": "Only for cards of these grades from 'cardFaces', such as rare ones.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tokens": {
+                  "description": "True only for tokens and copies, and false only for cards from a deck.",
+                  "type": "boolean"
+                },
+                "least": {
+                  "description": "Only when it is at least this much, such as for a hard hit.",
+                  "type": "integer",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "most": {
+                  "description": "Only when it is at most this much.",
+                  "type": "integer",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "calm": {
+                  "description": "True only for players who chose calm pictures, and false only for the others.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "effect",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "keywords": {
+      "description": "What is shown when a keyword does something, by the names of the keywords in the rules. Keywords that only hold something never do.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "description": "How long it takes until the next thing is shown, in seconds. The effects go on meanwhile. Left out, both come at the same moment.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "secondsToSame": {
+            "description": "The same when another event of the same kind comes next, such as for several cards that are destroyed. Left out, it is 'seconds'.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "shows": {
+            "description": "The effects that begin. Each one whose conditions fit is shown.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "effect": {
+                  "description": "The name of an effect from 'effects'.",
+                  "type": "string"
+                },
+                "at": {
+                  "description": "Where it is. Nothing is shown when there is no such place.",
+                  "enum": [
+                    "card",
+                    "other",
+                    "target",
+                    "player",
+                    "otherPlayer",
+                    "deck",
+                    "hand",
+                    "graveyard",
+                    "shard",
+                    "middle"
+                  ]
+                },
+                "to": {
+                  "description": "Where it flies to in 'flySeconds', or up to where it reaches without them, such as a beam. Nothing is shown when there is no such place.",
+                  "enum": [
+                    "card",
+                    "other",
+                    "target",
+                    "player",
+                    "otherPlayer",
+                    "deck",
+                    "hand",
+                    "graveyard",
+                    "shard",
+                    "middle"
+                  ]
+                },
+                "flySeconds": {
+                  "description": "How long it takes from 'at' to 'to', in seconds. An effect that goes on until something ends it, such as a tail of light, needs this, and is over when it arrives.",
+                  "type": "number",
+                  "minimum": 0.02,
+                  "maximum": 10
+                },
+                "wait": {
+                  "description": "How long it waits until it begins, in seconds, such as until a card lands.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "groupOf": {
+                  "description": "Whose group changes the effect: the card itself, or the other one, such as the one that hits. Left out, it is the card.",
+                  "enum": [
+                    "card",
+                    "other"
+                  ]
+                },
+                "says": {
+                  "description": "What the words of the effect say. Left out, they say what is in its file.",
+                  "enum": [
+                    "amount",
+                    "loss",
+                    "gain",
+                    "numbers",
+                    "keyword"
+                  ]
+                },
+                "actsOnCard": {
+                  "description": "True when the 'look' and 'pieces' of the effect act on the whole card, so that it can burn, break or appear. Until the effect is over, the card itself is not seen.",
+                  "type": "boolean"
+                },
+                "grows": {
+                  "description": "How many times as large the card becomes on its way, together with 'actsOnCard' and 'flySeconds'. Left out, it stays as it is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "size": {
+                  "description": "How many times as large the effect is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "side": {
+                  "description": "Only when it is about this side: the own one, the other one, or nobody, such as at the end of a match without a winner.",
+                  "enum": [
+                    "own",
+                    "other",
+                    "nobody"
+                  ]
+                },
+                "kinds": {
+                  "description": "Only for cards of these kinds from the rules.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "grades": {
+                  "description": "Only for cards of these grades from 'cardFaces', such as rare ones.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tokens": {
+                  "description": "True only for tokens and copies, and false only for cards from a deck.",
+                  "type": "boolean"
+                },
+                "least": {
+                  "description": "Only when it is at least this much, such as for a hard hit.",
+                  "type": "integer",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "most": {
+                  "description": "Only when it is at most this much.",
+                  "type": "integer",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "calm": {
+                  "description": "True only for players who chose calm pictures, and false only for the others.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "effect",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "cardFaces",
+    "colors",
+    "usualGroup",
+    "pace",
+    "movement",
+    "effects",
+    "events"
+  ],
+  "additionalProperties": false
+}

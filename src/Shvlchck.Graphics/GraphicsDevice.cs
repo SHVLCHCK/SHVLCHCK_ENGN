@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -150,7 +150,7 @@ public sealed unsafe class GraphicsDevice : IDisposable
     }
 
     /// <summary>Makes the texture of a <see cref="DrawnPicture"/>, which the graphics card fills itself.</summary>
-    internal Texture CreateDrawnTexture(int width, int height, TextureFilter filter)
+    internal Texture CreateDrawnTexture(int width, int height, TextureFilter filter, bool isSeeThrough)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
@@ -160,7 +160,7 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
         if (!hasCard)
         {
-            return new Texture(this, null, width, height, filter, smallerCopies: 0, isSeeThrough: false);
+            return new Texture(this, null, width, height, filter, smallerCopies: 0, isSeeThrough);
         }
 
         SdlGpuTextureCreateInfo createInfo = new()
@@ -174,7 +174,7 @@ public sealed unsafe class GraphicsDevice : IDisposable
         };
         SdlGpuTexture* handle = SdlGpu.CreateTexture(Handle, in createInfo);
         SdlGpuError.ThrowIfNull(handle, $"Could not make a {width} by {height} picture to draw on.");
-        Texture texture = new(this, handle, width, height, filter, smallerCopies: 0, isSeeThrough: false);
+        Texture texture = new(this, handle, width, height, filter, smallerCopies: 0, isSeeThrough);
         textures.Add(texture);
         return texture;
     }

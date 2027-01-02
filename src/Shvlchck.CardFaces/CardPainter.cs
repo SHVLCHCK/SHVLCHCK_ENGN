@@ -38,6 +38,13 @@ public sealed class CardPainter : IDisposable
     /// <summary>Gets how high a card is for a width of 1.</summary>
     public float HeightOfWidth => file.Height / file.Width;
 
+    /// <summary>
+    /// Gets or sets whether the table stands upright in the world while poses, lights and viewers still say where things are on a lying
+    /// one. It is for effects, in which up is up in the picture. Turn the camera with <see cref="Pose.StandUp()"/> too, and the picture stays
+    /// the same.
+    /// </summary>
+    public bool IsTableUpright { get; set; }
+
     /// <summary>Gets the font of the cards, such as for texts beside them.</summary>
     public Font Font => font;
 
@@ -122,11 +129,14 @@ public sealed class CardPainter : IDisposable
         NumberCheck.ThrowIfNotAboveZero(now.Width, nameof(now.Width));
         NumberCheck.ThrowIfNotPart(now.Strength, nameof(now.Strength));
 
-        frame.BeginTogether(now.Pose.Position);
+        CardFaceNow shown = IsTableUpright
+            ? now with { Pose = now.Pose.StandUp(), LightPlace = now.LightPlace is Vector3 light ? Pose.StandUp(light) : null }
+            : now;
+        frame.BeginTogether(shown.Pose.Position);
 
         try
         {
-            partPainter.Draw(frame, face, now);
+            partPainter.Draw(frame, face, shown);
         }
         finally
         {
@@ -159,7 +169,7 @@ public sealed class CardPainter : IDisposable
         if (file.Shadow is CardShadow shadow)
         {
             CardStyleFinder style = new(fileName, file, signs, face.Content.Group, face.Content.Grade);
-            partPainter.DrawShadow(frame, shadow, style, now, tableHeight);
+            partPainter.DrawShadow(frame, shadow, style, now, tableHeight, IsTableUpright);
         }
     }
 

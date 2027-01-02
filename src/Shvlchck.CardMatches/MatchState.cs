@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Cards;
 
 namespace Shvlchck.CardMatches;
@@ -151,6 +151,18 @@ internal sealed class MatchState
     public void CopyFrom(MatchState other)
     {
         Table.CopyFrom(other.Table);
+        TakeNumbersFrom(other);
+    }
+
+    /// <summary>Becomes the same as another one, with the moves of its cards, so that a picture of this one shows them.</summary>
+    public void Follow(MatchState other)
+    {
+        Table.Follow(other.Table);
+        TakeNumbersFrom(other);
+    }
+
+    private void TakeNumbersFrom(MatchState other)
+    {
         other.Cards.CopyTo(Cards, 0);
         other.Sides.CopyTo(Sides, 0);
         other.Attackers.CopyTo(attackers);

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "A card burns away",
+  "about": "A card is destroyed and burns from its edge.",
+  "theme": "breakingAndChanging",
+  "group": "Cards",
+  "tags": ["burn", "destroyed"],
+  "views": ["2d"],
+  "style": "realistic",
+  "colors": { "light": "#ffb060" },
+  "parts": [{ "id": "burn", "kind": "look", "form": "dissolve", "color": "light", "seconds": 0.7 }]
+}

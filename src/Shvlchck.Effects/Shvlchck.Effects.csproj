@@ -10,6 +10,8 @@
          share the source of the Files folder instead, because this library needs SDL3. -->
     <InternalsVisibleTo Include="SFXEDTR" />
     <InternalsVisibleTo Include="SFXEDTR.Manual" />
+    <!-- The effects of a match with cards are read for each group of cards. -->
+    <InternalsVisibleTo Include="Shvlchck.CardMatchViews" />
     <!-- Sounds that are made while they play read the same files. -->
     <InternalsVisibleTo Include="Shvlchck.SoundMaking" />
     <InternalsVisibleTo Include="Shvlchck.SoundMaking.Tests" />
