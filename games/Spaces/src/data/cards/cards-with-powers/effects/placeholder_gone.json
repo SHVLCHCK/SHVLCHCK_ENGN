@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "A card goes",
+  "about": "A card falls into small squares and is gone.",
+  "theme": "breakingAndChanging",
+  "group": "Cards",
+  "tags": ["gone", "destroyed", "card"],
+  "views": ["2d"],
+  "style": "realistic",
+  "colors": { "light": "#ffffff" },
+  "parts": [{ "id": "gone", "kind": "look", "form": "dissolve", "color": "light", "seconds": 0.5 }]
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <None Include="../Shvlchck.CardMatches.Tests/Data/**" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/Starter/src/data/fonts/**" LinkBase="Data/fonts" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shvlchck.CardMatches.Tests/RandomMatches.cs" Link="RandomMatches.cs" />
+    <Compile Include="../Shvlchck.CardMatches.Tests/TestCards.cs" Link="TestCards.cs" />
+    <Compile Include="../Shvlchck.CardMatches.Tests/TestFolder.cs" Link="TestFolder.cs" />
+    <Compile Include="../Shvlchck.CardMatches.Tests/TestGames.cs" Link="TestGames.cs" />
+    <Compile Include="../Shvlchck.CardMatches.Tests/TestMatch.cs" Link="TestMatch.cs" />
+    <Compile Include="../Shvlchck.CardMatchViews.Tests/TestEffects.cs" Link="TestEffects.cs" />
+    <Compile Include="../Shvlchck.Graphics.Tests/GraphicsCard.cs" Link="GraphicsCard.cs" />
+    <ProjectReference Include="../../src/Shvlchck.CardOpponents/Shvlchck.CardOpponents.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.CardTables/Shvlchck.CardTables.csproj" />
+  </ItemGroup>
+
+</Project>

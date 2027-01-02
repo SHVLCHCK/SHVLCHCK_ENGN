@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 12 of 13 are done. About 1.5 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | All 13 steps are done. [Three rounds](#the-next-step) are left before its release |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -54,7 +54,7 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 10. The card browser and building a deck | Done | A deck of one's own | Opus 5.6 | high | 1.5 |
 | 11. The title screen and the menus | Done | A moving title picture | Opus 5.6 | high | 1 |
 | 12. The music and the sounds. **csb listens** | Done | Music that follows the match | Opus 5.6 | high | 1 |
-| 13. The table into the engine, a place in Common Ground, manual, export, trial | Next | A download to play | Opus 5.6 | high | 1.5 |
+| 13. The table into the engine, a place in Common Ground, manual, export, trial | Done | A download to play | Opus 5.6 | high | 1.5 |
 
 csb chose Opus 5.6 and high effort for every step on 2027-01-01. The original game, which steps 2, 5, 6 and 7 read, is in `D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II`. Nothing is changed, built or run there: steps 5 and 6 work on a copy.
 
@@ -72,60 +72,28 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 13: The table into the engine, a place in Common Ground, and a download
+### Release 27.1.2.0, with Aetherfall 2b
 
-Step 12 is done: the game has music that follows the match, and everything that one sees can be heard. [Its making-of](makingof/R27.01.01.12.md) has the numbers. This is the last step of the game. What any card game needs for its table moves into the engine, Common Ground shows it, and the game becomes a download.
+Step 13 is done: the table of a card match is in the engine, Common Ground shows it, and the game is a download. [Its making-of](makingof/R27.01.01.13.md) has the numbers. Three rounds come before the release, in the order that csb chose on 2027-01-01: [the code review, the refactoring and the documents](#before-every-release). csb plays Aetherfall II meanwhile.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The table gets public names on which other card games will rely.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the review covers all card libraries, whose public names others will rely on, and its finds have to be checked against the engine, because some will be wrong. ChatGPT does its two rounds with its own model.
 
 ```text
-Do step 13, the last one, of the card game Aetherfall 2b: the table of a match moves into the engine, Common Ground gets a place with a small card match, and the game gets its final manual, an export and a trial. The plan is agreed, so build and do not plan again.
+Prepare release 27.1.2.0 of SHVLCHCK, the one with the card game Aetherfall 2b. Work in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN on the branch development, and in the game's own repository D:\Repositories\SHVLCHCK\Aetherfall2b. Never push and never publish: csb does both.
 
-WHERE
-- The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text, picture, song or sound of Aetherfall goes into the engine, also not into its tests or into Common Ground.
-- The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own.
-- csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. This step should not need it.
-- .github/development/ is off-limits, except ClaudeOnly. Downloads: none.
+READ FIRST: AGENTS.md, docs/dev/Plan.md, docs/dev/systems/Cards.md, docs/dev/makingof/R27.01.01.01.md to the newest, .github/agents/SHVLCHCK-CodeReview.agent.md, SHVLCHCK-Refactoring.agent.md and SHVLCHCK-Documentation.agent.md, and "Publish a release" in docs/dev/DEVELOPMENT.md. .github/development/ is off-limits.
 
-WHAT IS THERE
-- The table is in src/Play of the game, about 3,000 lines. TableControl says what a press or a drag does and why something is refused, SpotPointer and ButtonMap join mouse, keys and gamepad, TableSpot and SpotList name everything that can be pressed, TableMap and TableFile say where everything lies, TablePainter, ButtonPainter and LargeCardPainter draw it, TableWriter with PlayWords has the texts, MatchTable tells the effects where everything is, MatchRun lets a player and the opponent take turns, CardTilt tilts cards, and DeckChoice chooses two decks. PlaySpace leads them all. The page with cards in src/Collection uses SpotPointer, ButtonMap and ButtonPainter too.
-- The numbers, places, colors and texts of the table are in src/data/play/play.json with a schema. It names the kinds creature, relic, location and champion, and the factions. An engine part gets kinds and groups from the rules of the game instead.
-- The engine has the rest: CardMatches (rules), CardOpponents, CardCollections, CardViews (movement, CardGrid), CardFaces (what a card looks like), CardMatchViews (effects and, since step 12, sounds: MatchSounds reads "sounds" and "plays" from the file of the effects), Dragging and Menus. docs/dev/systems/Cards.md has the decisions and what is still weak.
-- Music and sounds of pages are still in the game, on purpose: src/Play/MatchMusic.cs (77 lines) tells GameMusic what the match is like, from the picture and not from the rules, and src/Shared/PageSounds.cs plays the most important sound of a page once in a step. Look whether the table needs them when it moves. MatchMusic is a candidate: its moods (over, last stand, low life, fight, tense, won, lost) fit any card match, and its two limits are data.
-- SpotPointer.PointAt is for the player and is heard, LeadTo is for the page and is silent.
-- Common Ground has the dashed place "cards/cards-with-powers" in games/Spaces/src/SpaceList.cs. The example GardenShow in tests/Shvlchck.Samples.Tests/Guide plays a small match with effects and sounds, without a player.
-- MenuSounds of MenuFlow now covers the page with settings too, so every game with it is heard there.
+ChatGPT works in a silo, and csb carries its zips. So this step has parts with a wait between them. End your turn at each wait with what csb has to do, in a few plain lines, and go on when the zip is there.
 
-WHAT TO BUILD
-1. The table in the engine, as a library of its own or in parts where they fit, with the smallest public surface that works. A game gives it its rules, faces, effects, sounds and a data file, and gets a match that can be played by mouse, keys and gamepad, with refusals, targets, blocks, reactions, the choice of the first hand, graveyards and the large card. Say in a few words why each part is where it is. What is only Aetherfall's stays in the game.
-2. The game uses it. It looks, feels and sounds the same afterward: its saved pictures, its recorded matches and all its tests stay as they are. csb has to notice nothing.
-3. The place "Cards with powers" in Common Ground: a small match against the computer with plain blocks and lines, about 12 cards of its own, a few keywords and abilities, effects, and sounds from the engine's own. It uses only the engine, has its README and its tests, and the command "add" can copy it into a game.
-4. The manual of the game, read once from start to end and tried line by line, with pictures of the table, the page with decks and the title. Say in it what the music tells.
-5. An export for Windows with its icon, name, licenses and manual. Look at its size: the card pictures are 68 MB, the title about 10 and the sounds 4. Start the exported program once without a window or ask csb first when it needs the screen.
-6. The trial: play whole matches with each of the 11 decks through the exported data, by mouse, keys and the actions of a gamepad. Somebody who never saw the game must get from the title into a match and to its end with the manual alone.
-7. The cartridge, the list of games and the shelf, as the Prototypes agent says for a finished game in a repository of its own.
+1. CODE REVIEW. Write the prompt with which csb starts ChatGPT's review: everything since version 27.1.1.0, with the commit it starts from, the agent file, and the areas that matter most: the new libraries CardMatches, CardOpponents, CardCollections, CardFaces, CardMatchViews and CardTables, the raised looks and letters in Graphics, the title and menu looks in Menus, and what "check" says about card files. The code of Aetherfall 2b is a second, smaller part. Wait for the report.
+2. CHECK EACH FIND against the code, correct what is true with a test for each, and say why the others are not. One commit for each repository.
+3. REFACTORING of chunk 3, 2D worlds and pixel art, which is next in the cycle, as the Refactoring agent says. Another chunk only if csb asks for it. The Soundtrack Editor and Survive This! 3 bring nothing into development until the release is published.
+4. DOCUMENTS. Write the prompts for ChatGPT's documentation round: the manuals, the status documents in .github/status, and the API reference in docs/api, which needs the six card libraries. Wait for the zip, and check it against the code.
+5. THE RELEASE: all tests, the walk through the games with its pictures (every picture of the map changes, because it has one place more), version 27.1.2.0 with changelog and notes, the web pages of the manuals, and new downloads of SFXEDTR, IMGEDTR, Starter and ActionRoguelite in artifacts/for-release. Export Aetherfall 2b again with that engine. Its zip goes to a release in its own repository. Write the text for both releases.
 
-CSB MAY HAVE DECIDED MEANWHILE
-Ask the coordinator what csb said about the cards, the table, the effects, the page with decks, the title, and the music and sounds, and do that first. Nobody had listened to the music and the sounds when this was written. Claude only measured them. Decided on 2027-01-02, so do not ask again: Mirror Weaver never copies itself, the opponent stays better than the original one, and the title stays built around the original's painting. Thorngrowth Elder may still give itself its bonus.
+ASK CSB, in one message, only what they alone can decide: a picture of a cartridge for Aetherfall II, whether its repository is public when the release is, and what they want changed after playing.
 
-TESTS
-- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests, Shvlchck.Cli.Tests and Shvlchck.Spaces.Tests. Build them first, and then run them at the same time.
-- In the game: its tests and "check". They take about 5 minutes. Filters such as --filter-class "*MusicTests" take one class.
-- New ones: a whole match on the table of the engine by mouse, keys and gamepad, with other kinds of cards than Aetherfall's; the place in Common Ground; the exported game has every file that it needs.
-- Measure the table again: a full table took 1.5 ms at 1920 x 1080 and 5.5 ms in 4K, and mixing the sound of a fight 0.5 ms for each picture.
-
-DOCUMENTS
-docs/dev/systems/Cards.md, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md (also its table of what is missing), docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md when an idea came from another project, the Cards agent, the table in AGENTS.md when a library is new, and the README of Common Ground. In the game: docs/dev/Plan.md, README.md and docs/man/README.md.
-
-WHEN IT IS DONE
-- Put the new status into docs/dev/Plan.md in the worktree, and in the place of this prompt what comes next: the three things before every release, and then the release 27.1.2.0 with Aetherfall 2b.
-- Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push. Before the commit in the game, look at the list of its files: nothing from card-art may be in it.
-- If the step is too big, finish the table in the engine and the export, and say what is still missing.
-
-Done when csb can download the game, play it without a word from us, and a new card game needs only data, pictures and a few lines of code for its table.
-
-Report in a few plain lines: where the download is and how to start it, how to see the place in Common Ground, what csb should try first, and what is left before the release.
+WHEN DONE: the page docs/dev/Plan.md gets the next step. A short report in plain words: what csb pushes and uploads, in which order, and which links to try.
 ```
 
 ***
@@ -207,8 +175,9 @@ Then comes [the release](DEVELOPMENT.md#publish-a-release).
 | An arrow or a mark above the next goal | With the next game that needs one. Two of the three games of [the trial](systems/New-Games.md#the-trial) drew it themselves |
 | An engine sound for cars | With CarRacing2. [The roadmap](../ROADMAP.md#to-revisit) has an idea for it |
 | The map of Common Ground in two levels | When the map gets too full, because it is made for the 44 places of today. First it shows only Common Ground and its spaces, without subspaces. A click on a space lets it glide to the middle, and its subspaces open around it. Escape goes back out. csb likes the idea (2026-12-31) |
-| The five places of Common Ground that are still dashed | Each comes with a game that needs it: climbing and swimming, turns without a map, shops, turning obstacles, and cards with powers, which Aetherfall 2b brings |
-| ActionRoguelite moves to the archive | When the next game is finished. [The Prototypes agent](../../.github/agents/SHVLCHCK-Prototypes.agent.md#when-a-finished-game-leaves) says how |
+| The four places of Common Ground that are still dashed | Each comes with a game that needs it: climbing and swimming, turns without a map, shops, and turning obstacles |
+| Finished pages for choosing and building decks, like the table of a match | With the next card game. Aetherfall 2b draws its own, with the engine's search, decks and lists |
+| ActionRoguelite moves to the archive | Now that Aetherfall 2b is finished, as soon as csb says so, but after release 27.1.2.0, so that the release changes nothing else. [The Prototypes agent](../../.github/agents/SHVLCHCK-Prototypes.agent.md#when-a-finished-game-leaves) says how |
 | Effects that need a new part of the engine, such as cloth, ropes and breaking waves | [Adding effects](Adding-Effects.md#later-and-not-for-us) has the list |
 
 ***

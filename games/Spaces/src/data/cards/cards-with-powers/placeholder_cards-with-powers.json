@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/cards-with-powers.schema.json",
+  "formatVersion": 1,
+  "deck": "two-of-each",
+  "ownName": "You",
+  "otherName": "The computer",
+  "usualGroup": "none",
+  "kinds": { "block": "Block", "flag": "Flag", "trick": "Trick", "answer": "Answer" },
+  "helpText": "Click or drag cards, or use {card-next} and {use}.  Main button: {card-main}.  Back: {take-back}.  Calm: {card-calm}.  Map: {back-to-map}.",
+  "moveSound": "sounds/placeholder_menu-move.wav",
+  "chooseSound": "sounds/placeholder_menu-select.wav",
+  "refusedSound": "sounds/placeholder_locked.wav"
+}

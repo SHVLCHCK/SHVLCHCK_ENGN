@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../../schemas/card-set.schema.json",
+  "formatVersion": 1,
+  "cards": {
+    "pebble": { "title": "Pebble", "kind": "block", "group": "ground", "cost": 1, "attack": 1, "health": 2 },
+    "wall": { "title": "Wall", "kind": "block", "group": "ground", "cost": 2, "attack": 0, "health": 4, "keywords": ["Thick"] },
+    "boulder": { "title": "Boulder", "kind": "block", "group": "ground", "cost": 4, "attack": 4, "health": 5 },
+    "mason": {
+      "title": "Mason",
+      "kind": "block",
+      "group": "ground",
+      "cost": 3,
+      "attack": 1,
+      "health": 3,
+      "abilities": [{ "kind": "used", "shards": 1, "exhausts": true, "effects": [{ "do": "makeTokens", "token": "brick" }] }]
+    },
+    "flag": {
+      "title": "Flag",
+      "kind": "flag",
+      "group": "ground",
+      "cost": 2,
+      "abilities": [{ "kind": "always", "effects": [{ "do": "strengthen", "attack": 1, "target": "allAllies" }] }]
+    },
+    "mortar": {
+      "title": "Mortar",
+      "kind": "trick",
+      "group": "ground",
+      "cost": 1,
+      "abilities": [
+        {
+          "kind": "moment",
+          "when": "played",
+          "effects": [
+            { "do": "strengthen", "attack": 1, "health": 2, "target": "chosenAlly" },
+            { "do": "heal", "amount": 2, "target": "you" }
+          ]
+        }
+      ]
+    },
+    "dart": { "title": "Dart", "kind": "block", "group": "air", "cost": 1, "attack": 2, "health": 1, "keywords": ["Quick"] },
+    "balloon": { "title": "Balloon", "kind": "block", "group": "air", "cost": 2, "attack": 2, "health": 1, "keywords": ["High"] },
+    "soap": { "title": "Soap", "kind": "block", "group": "air", "cost": 2, "attack": 2, "health": 2, "keywords": ["Bubble"] },
+    "kite": {
+      "title": "Kite",
+      "kind": "block",
+      "group": "air",
+      "cost": 3,
+      "attack": 2,
+      "health": 2,
+      "keywords": ["High"],
+      "abilities": [{ "kind": "moment", "when": "played", "effects": [{ "do": "draw", "amount": 1 }] }]
+    },
+    "rocket": {
+      "title": "Rocket",
+      "kind": "trick",
+      "group": "air",
+      "cost": 2,
+      "abilities": [{ "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 2, "target": "chosenEnemyOrPlayer" }] }]
+    },
+    "gust": {
+      "title": "Gust",
+      "kind": "answer",
+      "group": "air",
+      "cost": 1,
+      "abilities": [{ "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 2, "target": "chosenAttacker" }] }]
+    },
+    "brick": { "title": "Brick", "kind": "block", "group": "ground", "isToken": true, "attack": 1, "health": 1 }
+  }
+}

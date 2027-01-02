@@ -11,6 +11,7 @@
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
     <InternalsVisibleTo Include="Shvlchck.CardMatchViews.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.CardTables.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Platform.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Videos.Tests" />

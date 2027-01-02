@@ -1,5 +1,6 @@
 // 270101_code
 // 261231_documentation
+using Shvlchck.Games.Spaces.Cards.CardsWithPowers;
 using Shvlchck.Games.Spaces.Cards.CountingCards;
 using Shvlchck.Games.Spaces.Cards.DeckAndHand;
 using Shvlchck.Games.Spaces.Effects;
@@ -105,7 +106,7 @@ internal static class SpaceList
             [
                 new("cards/deck-and-hand", "Deck and hand", "Shuffle, deal, and drag cards.", tools => new DeckAndHandSpace(tools)),
                 new("cards/counting-cards", "Counting cards", "Games such as Blackjack, where cards are numbers.", tools => new CountingSpace(tools)),
-                new("cards/cards-with-powers", "Cards with powers", "Games in which every card has rules of its own."),
+                new("cards/cards-with-powers", "Cards with powers", "A match in which every card has rules of its own.", tools => new CardMatchSpace(tools)),
             ],
         },
         new("racing", "Racing", "Cars and roads.")

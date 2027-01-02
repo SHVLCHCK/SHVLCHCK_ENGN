@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../../../schemas/card-opponent.schema.json",
+  "formatVersion": 1,
+  "firstHand": { "cheapCost": 2 },
+  "shards": { "alwaysBelow": 3, "mostlyBelow": 5, "cards": { "kinds": { "flag": -1 } } },
+  "plays": { "above": 1 },
+  "fights": { "caution": 0.4 }
+}

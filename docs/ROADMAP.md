@@ -273,7 +273,7 @@ It began with [the 187 pictures that we already have](man/Pictures.md), which [t
 
 ### Aetherfall 2b
 
-A card game with one of csb's old experiments as its model: 370 cards, the same rules, and a new look. It is our first game in a folder and a repository of its own, beside the engine. What any card game can use goes into the engine, such as turns, abilities made from building blocks, and building a deck. Everything about Aetherfall stays with the game. [The plan](dev/Plan.md#aetherfall-2b) has its steps.
+A card game with one of csb's old experiments as its model: 370 cards, the same rules, and a new look. It is our first game in a folder and a repository of its own, beside the engine. What any card game can use goes into the engine, such as turns, abilities made from building blocks, and building a deck. Everything about Aetherfall stays with the game. It is finished since 2027-01-02, and its download comes with release 27.1.2.0. What is left before that release is in [the plan](dev/Plan.md#the-next-step).
 
 ### The Soundtrack Editor
 

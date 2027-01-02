@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cards-with-powers",
+  "description": "Who plays with which deck, and what the place itself says.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "deck": {
+      "description": "The name of the deck with which both sides play, from the file with the decks.",
+      "type": "string"
+    },
+    "ownName": {
+      "description": "The name of the player, as the table shows it.",
+      "type": "string"
+    },
+    "otherName": {
+      "description": "The name of the other side, as the table shows it.",
+      "type": "string"
+    },
+    "usualGroup": {
+      "description": "The group from the file with the faces for the backs of cards, and for cards without a group.",
+      "type": "string"
+    },
+    "kinds": {
+      "description": "What a card says about its kind, by the names of the kinds.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {use}, become keys.",
+      "type": "string"
+    },
+    "moveSound": {
+      "description": "The sound when the keys go to something else.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "chooseSound": {
+      "description": "The sound when something is chosen or taken back.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "refusedSound": {
+      "description": "The sound when something is not possible.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "deck",
+    "ownName",
+    "otherName",
+    "usualGroup",
+    "kinds",
+    "helpText",
+    "moveSound",
+    "chooseSound",
+    "refusedSound"
+  ],
+  "additionalProperties": false
+}

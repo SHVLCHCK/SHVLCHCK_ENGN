@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.12.
+Versions after 27.1.1.0 to 27.1.1.13.
 
 ### Added
 
@@ -35,6 +35,7 @@ Versions after 27.1.1.0 to 27.1.1.12.
 - `Frame.BeginTogether` and `EndTogether` keep the parts of a flat thing in the order in which they are drawn, also when it is tilted.
 - `LivingPicture.FindShine` tells a frame where the shine of its picture is, so that it can go on over the frame.
 - [A card match with effects](man/AI-Guide.md#show-a-match-with-effects), `Shvlchck.CardMatchViews`: everything that happens is shown one after the other, with cards that rush, land, burn, break and appear, numbers that pop up, and a calm setting. A data file says which effect belongs to what, each group of cards can have its own look of it, and `check` reads that file.
+- [A whole table for a card match](man/AI-Guide.md#a-whole-table-for-a-match), `Shvlchck.CardTables`, for the mouse, keys and a gamepad. It shows targets, blocks and reactions, says why something is not possible, and has graveyards, a log and a large card to read. Its places, looks and texts are in a data file that `check` reads. The new place `cards/cards-with-powers` in Common Ground is a small game with it.
 - [Sounds for a card match](man/AI-Guide.md#show-a-match-with-effects), in the same file as its effects. `MatchSounds` plays each one when its event is seen, with other files for each group of cards, a limit of how many are heard at once, and an importance for each. A game without them stays silent, and `check` finds sounds that are not there.
 - `ShownMatch` is a match as it was a moment ago, and goes on event by event. New events say when a keyword did something and when shards are locked, and `IsFromFight` tells the damage of a fight from that of an ability.
 - `CardActs` lets cards rush, land, be pushed, appear and step aside, on top of the movement to their places. `CardMovement.StartFrom` says where the way of a card begins.

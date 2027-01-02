@@ -11,6 +11,7 @@
     <ProjectReference Include="../Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <!-- The check command shares the source of the Files folder, because the other parts need SDL3. -->
     <InternalsVisibleTo Include="Shvlchck.CardMatchViews.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.CardTables.Tests" />
   </ItemGroup>
 
 </Project>

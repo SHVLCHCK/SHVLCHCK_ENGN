@@ -128,9 +128,49 @@ public sealed class CardFilesCheckTests : IDisposable
         Assert.Contains($"data/{file}, line ", Assert.Single(FindProblems()), StringComparison.Ordinal);
     }
 
+    /// <summary>The table of the card match in Common Ground, in a folder beside its rules.</summary>
+    [Fact]
+    public void AGoodTableHasNoProblems()
+    {
+        WriteTable("\"life\"", "\"life\"");
+
+        Assert.Empty(FindProblems());
+    }
+
+    [Theory]
+    [InlineData("\"flag\": {", "\"banner\": {", "banner")]
+    [InlineData("\"look\": \"frame\"", "\"look\": \"fence\"", "'fence'")]
+    [InlineData("\"endTurn\":", "\"stopTurn\":", "stopTurn")]
+    [InlineData("\"ground\": \"#d09a62\"", "\"meadow\": \"#d09a62\"", "ground")]
+    public void ANameInATableThatDoesNotFitTheRulesIsFound(string from, string to, string expected)
+    {
+        WriteTable(from, to);
+
+        string[] problems = FindProblems();
+        Assert.NotEmpty(problems);
+        Assert.All(problems, problem => Assert.Contains("data/table/card-table.json, line ", problem, StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.Contains(expected, StringComparison.Ordinal));
+    }
+
     private string[] FindProblems()
     {
         return [.. DataFolderChecker.Check(Path.Combine(game.ProgramFolder, "data")).Problems.Select(problem => problem.ToString())];
+    }
+
+    private void WriteTable(string from, string to)
+    {
+        foreach (string name in FileNames)
+        {
+            game.DeleteData($"cards/{name}.json");
+        }
+
+        foreach ((string source, string target) in new[] { ("card-rules", "cards/card-rules"), ("cards", "cards/cards"), ("card-table", "table/card-table") })
+        {
+            string text = File.ReadAllText(Path.Combine(Repository, $"games/Spaces/src/data/cards/cards-with-powers/placeholder_{source}.json"));
+            text = text.Replace("../../../../../../schemas/", "../../../../schemas/", StringComparison.Ordinal);
+            Assert.True(source != "card-table" || text.Contains(from, StringComparison.Ordinal), $"The table has no {from}.");
+            game.WriteData($"{target}.json", source == "card-table" ? text.Replace(from, to, StringComparison.Ordinal) : text);
+        }
     }
 
     private void WriteEffects(params (string File, string From, string To)[] changes)

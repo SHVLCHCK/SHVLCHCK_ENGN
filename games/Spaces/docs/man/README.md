@@ -16,7 +16,7 @@ Common Ground is in the middle, the spaces are around it, and their subspaces ar
 | [Fights](../../src/Fights/README.md) | Fight red blocks with a sword, an arrow, a fireball and lightning, seen from above, from the side and in a 3D room, or in turns on a grid |
 | [Quests and things](../../src/QuestsAndThings/README.md) | Follow a quest to a chest with a key, put on things from a bag, and choose upgrades |
 | [Story](../../src/Story/README.md) | Talk to green blocks who remember what you say, watch a scene with large people, walk through painted places, and get tips when you need them |
-| [Cards](../../src/Cards/README.md) | Drag cards from your hand to places where they fit, and play a small game of 21 against a dealer |
+| [Cards](../../src/Cards/README.md) | Drag cards from your hand to places where they fit, play a small game of 21 against a dealer, and win a match with cards that have powers |
 | [Levels](../../src/Levels/README.md) | Build walls on a map, see a map as a room in 3D, and walk through rooms in an order that is new each time |
 | [Figures](../../src/Figures/README.md) | Let a figure of finished pictures and one with joints walk and wave |
 | [The computer's turn](../../src/TheComputersTurn/README.md) | Play a small board game against the computer and see its plan, or look for blocks with it in a house that nobody sees as a whole |
@@ -37,7 +37,7 @@ Press Escape after each visit. Click a place on the outside of the map to go str
 - In **Quests, keys and chests**, press E by the first chest. Its key opens both the door and the second chest.
 - In **Bag and things to wear**, press B. Pick something up with Enter, move to another square and press Enter to put it down. In **Upgrades**, walk over the yellow blocks and watch the count at the top.
 - In **Rooms in 3D**, press E to see the map that makes the room. Press E again to see the room. In **Levels that change**, walk through a door, then press E for a new plan. Look at the plan number above the room.
-- In **Deck and hand**, drag a card onto one of the same color or number. Press F to take a card.
+- In **Deck and hand**, drag a card onto one of the same color or number. Press F to take a card. In **Cards with powers**, press **Keep hand**. Then click a card and turn it into a coin, or play it when its cost is not above your coins. End your turn with T.
 - In **A race**, wait for the countdown. Hold Up to drive, steer with Left and Right and press E to get back on the road. A race takes two laps.
 - In **Painted places**, click a thing, press Q for a darker view and C to go on. In **First-time tips**, press E to read a tip. Press C twice to turn tips off and start them over.
 - In **Saving and best results**, collect the yellow blocks against the clock. Press E to see the best times.
@@ -67,6 +67,10 @@ Press Escape after each visit. Click a place on the outside of the map to go str
 | Carry a card | Left and right arrow keys, or A and D, then Enter or Space | Drag it, or click it and then the place | Left stick or direction buttons, then the bottom button |
 | Take a card | F | Click the deck | Left face button |
 | Take no more cards | T | Click the cards of the dealer | Right face button |
+| Next or previous card or button in **Cards with powers** | Tab and Q, or the arrow keys | Point at it | Right and left shoulder buttons, left stick or direction buttons |
+| Use it in **Cards with powers** | Enter, Space or E | Click, or drag a card | Bottom button |
+| The main button in **Cards with powers**, such as **End turn** | T | Click it | Top button |
+| Calm movements in **Cards with powers** | C | | Left face button |
 | Deal anew, or the next round | G | Click the deck when it is empty or the round is over | Right shoulder button |
 | Change the weather, the water, the rain, the size of the crowd, how cards move or what you see, go to the next painted place, or turn the tips off | C | | Top button |
 | Back to the map | Escape | | Back button |

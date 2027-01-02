@@ -9,6 +9,7 @@
     <Project Path="src/Shvlchck.CardMatches/Shvlchck.CardMatches.csproj" />
     <Project Path="src/Shvlchck.CardMatchViews/Shvlchck.CardMatchViews.csproj" />
     <Project Path="src/Shvlchck.CardOpponents/Shvlchck.CardOpponents.csproj" />
+    <Project Path="src/Shvlchck.CardTables/Shvlchck.CardTables.csproj" />
     <Project Path="src/Shvlchck.Cards/Shvlchck.Cards.csproj" />
     <Project Path="src/Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
     <Project Path="src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
@@ -101,6 +102,7 @@
     <Project Path="tests/Shvlchck.CardMatches.Tests/Shvlchck.CardMatches.Tests.csproj" />
     <Project Path="tests/Shvlchck.CardMatchViews.Tests/Shvlchck.CardMatchViews.Tests.csproj" />
     <Project Path="tests/Shvlchck.CardOpponents.Tests/Shvlchck.CardOpponents.Tests.csproj" />
+    <Project Path="tests/Shvlchck.CardTables.Tests/Shvlchck.CardTables.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cards.Tests/Shvlchck.Cards.Tests.csproj" />
     <Project Path="tests/Shvlchck.CardViews.Tests/Shvlchck.CardViews.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cars.Tests/Shvlchck.Cars.Tests.csproj" />

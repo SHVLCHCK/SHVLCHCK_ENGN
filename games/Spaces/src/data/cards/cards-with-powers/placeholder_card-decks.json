@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../../../schemas/card-decks.schema.json",
+  "formatVersion": 1,
+  "decks": {
+    "two-of-each": {
+      "title": "Two of each",
+      "cards": {
+        "pebble": 2, "wall": 2, "boulder": 2, "mason": 2, "flag": 2, "mortar": 2, "dart": 2, "balloon": 2, "soap": 2, "kite": 2, "rocket": 2, "gust": 2
+      }
+    }
+  }
+}

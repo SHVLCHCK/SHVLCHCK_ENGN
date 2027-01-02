@@ -261,3 +261,4 @@ A card game in a repository of its own. What any card game can use goes into the
 - [27.1.1.10](R27.01.01.10.md): step 10, looking for cards, building decks and keeping them, for any card game.
 - [27.1.1.11](R27.01.01.11.md): step 11, a title with a painting that lives, menus with a look of their own, and raised letters, for any game.
 - [27.1.1.12](R27.01.01.12.md): step 12, sounds for everything that one sees in a card match, and two songs that follow it.
+- [27.1.1.13](R27.01.01.13.md): step 13, a finished table for a card match, its place in Common Ground, and Aetherfall II as a download.

@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../../../schemas/match-effects.schema.json",
+  "formatVersion": 1,
+  "cardFaces": "cards/cards-with-powers/placeholder_card-faces.json",
+  "colors": { "light": "edge" },
+  "usualGroup": "none",
+  "pace": { "hurryFrom": 8, "mostSpeed": 3, "attackStep": 0.2, "blockGap": 1.5, "blockSpacing": 0.9 },
+  "movement": {
+    "lungeSeconds": 0.18,
+    "lungeBackSeconds": 0.22,
+    "lungeGap": 0.9,
+    "lungeLift": 0.5,
+    "landSeconds": 0.3,
+    "landLift": 0.6,
+    "recoilSeconds": 0.3,
+    "recoilDistance": 0.15,
+    "appearSeconds": 0.3,
+    "stepSeconds": 0.07,
+    "calmShare": 0.25
+  },
+  "effects": {
+    "ring": { "file": "cards/cards-with-powers/effects/placeholder_ring.json" },
+    "number": { "file": "cards/cards-with-powers/effects/placeholder_number.json" },
+    "gone": { "file": "cards/cards-with-powers/effects/placeholder_gone.json" }
+  },
+  "sounds": {
+    "most": 6,
+    "secondsToSame": 0.1,
+    "panPerUnit": 0.05,
+    "named": {
+      "card": { "files": ["sounds/placeholder_menu-move.wav"], "volume": 0.6, "pitchRange": 0.05 },
+      "attack": { "files": ["sounds/placeholder_sword.wav"], "volume": 0.6, "pitchRange": 0.05 },
+      "hit": { "files": ["sounds/placeholder_hit.wav"], "volume": 0.7, "pitchRange": 0.05, "importance": 1 },
+      "hurt": { "files": ["sounds/placeholder_hurt.wav"], "volume": 0.8, "importance": 2 },
+      "gone": { "files": ["sounds/placeholder_beaten.wav"], "volume": 0.7, "importance": 1 },
+      "magic": { "files": ["sounds/placeholder_magic-burst.wav"], "volume": 0.5 }
+    }
+  },
+  "events": {
+    "cardDrawn": { "seconds": 0.12, "plays": [{ "sound": "card", "at": "deck" }] },
+    "shardPut": { "seconds": 0.3, "shows": [{ "effect": "ring", "at": "shard", "size": 0.4 }], "plays": [{ "sound": "card", "at": "card" }] },
+    "cardPlayed": { "seconds": 0.35, "plays": [{ "sound": "magic", "at": "card", "kinds": ["trick", "answer"] }] },
+    "cardEntered": {
+      "seconds": 0.3,
+      "shows": [{ "effect": "ring", "at": "card", "wait": 0.28 }],
+      "plays": [{ "sound": "card", "at": "card", "wait": 0.28 }]
+    },
+    "attacked": { "seconds": 0.25, "plays": [{ "sound": "attack", "at": "card" }] },
+    "blocked": { "seconds": 0.25 },
+    "cardDamaged": {
+      "seconds": 0.35,
+      "shows": [{ "effect": "number", "at": "card", "says": "loss" }],
+      "plays": [{ "sound": "hit", "at": "card" }]
+    },
+    "damageStopped": { "seconds": 0.35, "shows": [{ "effect": "ring", "at": "card" }], "plays": [{ "sound": "hit", "at": "card" }] },
+    "playerDamaged": {
+      "seconds": 0.4,
+      "shows": [{ "effect": "number", "at": "player", "says": "loss" }, { "effect": "ring", "at": "player", "groupOf": "other" }],
+      "plays": [{ "sound": "hurt", "at": "player" }]
+    },
+    "playerHealed": { "seconds": 0.35, "shows": [{ "effect": "number", "at": "player", "says": "gain" }] },
+    "numbersChanged": { "seconds": 0.3, "shows": [{ "effect": "number", "at": "card", "says": "numbers", "size": 0.8 }] },
+    "destroyed": {
+      "seconds": 0.5,
+      "secondsToSame": 0.1,
+      "shows": [{ "effect": "gone", "at": "card", "actsOnCard": true }],
+      "plays": [{ "sound": "gone", "at": "card" }]
+    }
+  }
+}

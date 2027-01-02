@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/card-rules.schema.json",
+  "formatVersion": 1,
+  "life": 12,
+  "deck": { "cards": 24, "mostCopies": 2, "whenEmpty": "loses" },
+  "hand": { "atStart": 4, "timesPutBack": 1, "most": 7 },
+  "turns": { "cardsDrawn": 1, "firstPlayerDraws": false, "healsAtEnd": true, "lastTurn": 60 },
+  "shards": { "inEachTurn": 1, "most": 6 },
+  "kinds": {
+    "block": { "staysOnTable": true, "fights": true, "most": 5 },
+    "flag": { "staysOnTable": true, "most": 1, "whenFull": "oldestLeaves" },
+    "trick": { "staysOnTable": false },
+    "answer": { "staysOnTable": false, "isReaction": true }
+  },
+  "keywords": { "Quick": "attacksAtOnce", "High": "flies", "Thick": "armored", "Bubble": "shielded" },
+  "mostTokens": 6,
+  "worth": { "forAttack": 1.5, "forHealth": 1, "forAbility": 2, "forOtherCard": 3, "keywords": { "High": 2 } }
+}

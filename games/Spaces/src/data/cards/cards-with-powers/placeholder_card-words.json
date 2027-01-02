@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../../../schemas/card-words.schema.json",
+  "formatVersion": 1,
+  "joins": { "list": "{first}, {second}", "then": "{first}, then {second}", "and": "{first} and {second}", "sentence": "{text}." },
+  "keywords": {
+    "Quick": "It can attack in the turn it comes.",
+    "High": "Only High blocks can block it.",
+    "Thick": "It takes 1 less damage from everything.",
+    "Bubble": "The first damage only breaks its bubble."
+  },
+  "moments": [{ "when": "played", "text": "when you play it, {effects}" }],
+  "price": { "text": "{price}: {Effects}", "shards": { "one": "pay a coin", "many": "pay {amount} coins" }, "exhausts": "tire it" },
+  "effects": {
+    "damage": { "one": "deal {amount} damage to {target}" },
+    "heal": { "one": "heal {target} by {amount}" },
+    "strengthen": { "one": "{target} gets {attack}/{health} for good" },
+    "strengthenAlways": { "many": "{target} have {attack}/{health}", "one": "{target} has {attack}/{health}" },
+    "makeTokens": { "one": "build {token}", "many": "build {amount} {token}" },
+    "draw": { "one": "draw a card", "many": "draw {amount} cards" }
+  },
+  "targets": [
+    { "target": "you", "text": "you" },
+    { "target": "chosenAlly", "text": "one of your blocks" },
+    { "target": "allAllies", "text": "your blocks", "isMany": true },
+    { "target": "chosenEnemyOrPlayer", "text": "a block or the other side" },
+    { "target": "chosenAttacker", "text": "an attacker" }
+  ],
+  "tokens": { "brick": { "one": "a Brick", "many": "Bricks" } }
+}

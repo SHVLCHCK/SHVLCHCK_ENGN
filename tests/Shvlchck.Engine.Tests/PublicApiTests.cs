@@ -10,6 +10,7 @@ using Shvlchck.CardFaces;
 using Shvlchck.CardMatches;
 using Shvlchck.CardMatchViews;
 using Shvlchck.CardOpponents;
+using Shvlchck.CardTables;
 using Shvlchck.Cards;
 using Shvlchck.CardViews;
 using Shvlchck.Cars;
@@ -92,6 +93,7 @@ public sealed class PublicApiTests
     private static readonly Assembly CardCollectionsLibrary = typeof(CardSearch).Assembly;
     private static readonly Assembly CardFacesLibrary = typeof(CardPainter).Assembly;
     private static readonly Assembly CardMatchViewsLibrary = typeof(MatchShow).Assembly;
+    private static readonly Assembly CardTablesLibrary = typeof(CardMatchTable).Assembly;
     private static readonly Assembly CardViewsLibrary = typeof(CardMovement).Assembly;
     private static readonly Assembly CarsLibrary = typeof(Car).Assembly;
     private static readonly Assembly ChaseCamerasLibrary = typeof(ChaseCamera).Assembly;
@@ -157,7 +159,7 @@ public sealed class PublicApiTests
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
             FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, MapViewsLibrary, BattleViewsLibrary, StoryMapsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
             NumbersLibrary, LevelPlansLibrary, InventoryLibrary, InventoryViewsLibrary, JointedFiguresLibrary, MapRoomsLibrary, TrapsLibrary, TrapViewsLibrary,
-            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardCollectionsLibrary, CardFacesLibrary, CardMatchesLibrary, CardMatchViewsLibrary, CardOpponentsLibrary, CardViewsLibrary, PaintedPlacesLibrary, TipsLibrary, PlaceholdersLibrary,
+            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardCollectionsLibrary, CardFacesLibrary, CardMatchesLibrary, CardMatchViewsLibrary, CardOpponentsLibrary, CardTablesLibrary, CardViewsLibrary, PaintedPlacesLibrary, TipsLibrary, PlaceholdersLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -215,6 +217,12 @@ public sealed class PublicApiTests
         Assert.Equal(
             ["Shvlchck.Audio", "Shvlchck.CardMatches", "Shvlchck.CardViews", "Shvlchck.Cards", "Shvlchck.Core", "Shvlchck.Effects", "Shvlchck.Graphics", "Shvlchck.Particles"],
             GetEngineReferences(CardMatchViewsLibrary));
+        Assert.Equal(
+            [
+                "Shvlchck.CardFaces", "Shvlchck.CardMatchViews", "Shvlchck.CardMatches", "Shvlchck.CardViews", "Shvlchck.Cards", "Shvlchck.Core",
+                "Shvlchck.Dragging", "Shvlchck.Graphics", "Shvlchck.Music",
+            ],
+            GetEngineReferences(CardTablesLibrary));
 
         // A painted place knows no scene, and a tip knows no menu. The game connects them.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Particles"], GetEngineReferences(PaintedPlacesLibrary));

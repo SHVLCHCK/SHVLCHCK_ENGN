@@ -1,5 +1,6 @@
 // 270101_code
 // 261231_documentation
+using Shvlchck.Games.Spaces.Cards.CardsWithPowers;
 using Shvlchck.Games.Spaces.Cards.CountingCards;
 using Shvlchck.Games.Spaces.Cards.DeckAndHand;
 using Shvlchck.Games.Spaces.Effects;
@@ -82,6 +83,7 @@ public sealed class SchemaTests
             (HiddenGameFile.Format.CreateSchema(), $"{Folder}/what-each-side-has-seen.schema.json"),
             (DrivingFile.Format.CreateSchema(), $"{Folder}/driving.schema.json"),
             (RaceFile.Format.CreateSchema(), $"{Folder}/a-race.schema.json"),
+            (CardsWithPowersFile.Format.CreateSchema(), $"{Folder}/cards-with-powers.schema.json"),
             (DeckAndHandFile.Format.CreateSchema(), $"{Folder}/deck-and-hand.schema.json"),
             (CountingFile.Format.CreateSchema(), $"{Folder}/counting-cards.schema.json"),
             (BallsFile.Format.CreateSchema(), $"{Folder}/balls.schema.json"),

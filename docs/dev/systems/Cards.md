@@ -21,6 +21,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row, a pile or a grid that scrolls, and how they are dealt, move and turn over, flat or in 3D | `Cards`, `Core`, `Graphics` |
 | `Shvlchck.CardFaces` | What a card looks like: frames, a picture, texts that fit, signs, numbers and marks, from a data file | `Core`, `Graphics` |
 | `Shvlchck.CardMatchViews` | Shows a match one event after the other, with movements, effects and sounds, and a data file says which of them belong to what | `Audio`, `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics`, `Particles` |
+| `Shvlchck.CardTables` | The finished table for a match: it puts the others together, draws the table, and turns what a player presses into choices. Places, looks and texts are in a data file | `CardFaces`, `CardMatches`, `CardMatchViews`, `CardViews`, `Cards`, `Core`, `Dragging`, `Graphics`, `Music` |
 | `Shvlchck.Dragging` | Moves things to places with the mouse, clicks, keys and a gamepad | `Core` |
 | `Shvlchck.Graphics` | Has the soft movements: values, turns and poses that follow a goal | `Core`, `Platform` |
 
@@ -37,6 +38,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **CardFaces:** `CardPainter`, `CardFace`, `CardFaceContent`, `CardFaceNow`, `CardNumber`, `CardNumberState`
 - **CardFaces, the data:** `CardFacesFile` with `CardStyle`, `CardNumberLooks`, `CardNumberLook`, `CardMark` and `CardShadow`, `CardPart` with `CardReliefPart`, `CardPicturePart`, `CardTextPart`, `CardTextBlock` and `CardSignsPart`, `CardPartNeed`, `CardTextSource`
 - **CardMatchViews:** `MatchShow`, `MatchEffects`, `MatchSounds`, `IMatchTable`, and the data: `MatchEffectsFile` with `MatchPace`, `MatchEffectEntry`, `MatchEffectOfGroup`, `MatchBeat`, `MatchEffectUse`, `MatchSoundSettings`, `MatchSoundEntry`, `MatchSoundUse`, `MatchEffectPlace`, `MatchEffectGroup`, `MatchEffectWord` and `MatchEffectSide`
+- **CardTables:** `CardMatchTable`, `MatchCardLooks`, `MatchCardPrint`, `TableInput`, `TableWish`, `TableSound`, `TableSpot`, for pages of a game `TablePage`, `TableList`, `TableButton`, `TableButtonNames`, `TablePointer`, `TableWriter`, `TableButtonPainter`, `LargeCardPainter` and `CardTilt`, for tests `CardTablePlayer`, and the data: `CardTableFile` with `TableSide`, `TableBar`, `TableArea`, `TableStone`, `TableCardPage`, `TableTexts`, `TableEventText` and `TableMusicLimits`
 - **Dragging:** `DragAndDrop`, `IDragGame`, `IDragMap`, `DragInput`, `DragKind`, `DragResult`, `DragEnd`, `DragSettings`
 - **Soft movements, in Graphics:** `SmoothedValue`, `SmoothedTurn`, `SmoothedPose`, `Pose`, `BlendedValue`
 
@@ -123,7 +125,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **The rules never wait, and the picture is behind.** `ShownMatch` is a second state of the match, which takes one event after the other from the log of the real one. So the table, the numbers and the life are as they were at that moment, and a player can choose at any time. `Finish` catches up at once.
 - **It writes what one side may see,** from the same log as everything else. A hidden card has no name in it either.
 - **The last step takes the state of the real match.** So a mistake on the way can never stay, and a test compares both after whole matches.
-- **The order of showing is in the engine,** because every card game with these rules needs it. Which effect, how long and how large are data. The effects and the table itself belong to the game.
+- **The order of showing is in the engine,** because every card game with these rules needs it. Which effect, how long and how large are data. The effects belong to the game.
 - **Three libraries share the work.** `CardMatches` knows when, `CardViews` with `CardActs` knows how a card moves, and `CardMatchViews` connects them with the effects. So a game without effects can still use the first two.
 - **`CardActs` changes a pose and owns none.** `CardMovement` still decides where a card belongs, and a rush or a landing lies on top of it.
 - **Both hits of a fight are one moment.** The log has one after the other. `MatchClash` finds what belongs together, and the rest waits until the attacker is back.
@@ -138,6 +140,18 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **A limit is part of the system.** One spell can hit 14 cards. So a number of sounds at once, an importance for each, and a time in which the same one is not heard again belong to every card game.
 - **What was skipped stays silent.** Otherwise 20 sounds would come at once when a player does not wait. Only what the file marks, such as the end of the match, is heard.
 - **The sounds choose with random numbers of their own,** so they never change a match.
+
+**The finished table**
+
+- **It came from a game, which still looks and plays the same with it.** Recorded matches and saved pictures of Aetherfall 2b were compared before and after, pixel by pixel.
+- **A library of its own, above all the others.** A game with a table in 3D, or one that shows a match in its own way, does not need it. What such a game could still want is in the library below it.
+- **The whole table is one file.** Places, looks, colors, texts, refusals and the lines of the log are data, so a second game needs no code for them. The place `cards/cards-with-powers` in Common Ground has other kinds of cards, other places and plain boxes with the same code.
+- **The player is always at the bottom, as side 0.** The other side is a function that chooses, so the library knows no opponent, and two players at one screen are not possible.
+- **Mouse, keys and gamepad press the same spots.** A `TableSpot` is a card, a player, a pile or a button. The pointer finds it from a place on the screen or from a direction, and `MatchControl` knows only spots. So whatever can be clicked can also be reached with keys.
+- **The table says what the player wants and plays no sound for it.** `TableWish` and `TableSound` leave it to the game what comes after a match and how a button sounds.
+- **The parts for buttons and texts are public,** because a game has pages beside the table, such as for choosing a deck. They should look the same and work the same.
+- **`CardTablePlayer` plays whole matches in tests.** Every card game needs such a test, and the order in which buttons come and go is knowledge of the table and not of a game.
+- **Pages for choosing and building decks stay in the game for now.** Only one game has them. They move when a second game needs them.
 
 **Dragging**
 

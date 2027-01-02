@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "A ring",
+  "about": "A plain ring grows around a card.",
+  "theme": "hits",
+  "group": "Cards",
+  "tags": ["ring", "card"],
+  "views": ["2d"],
+  "style": "realistic",
+  "colors": { "light": "#ffffff" },
+  "parts": [{ "id": "ring", "kind": "shape", "form": "ring", "color": "light", "size": ["grow", 2.4], "opacity": ["fade", 0.9], "seconds": 0.4 }]
+}

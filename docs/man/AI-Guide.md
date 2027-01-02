@@ -5977,7 +5977,7 @@ public void Strike(in HitArea area, int damage, Fighter? boss)
 
 ## Card games
 
-Seven parts help a game with cards. The first and the one for faces work without the others:
+Eight parts help a game with cards. The first and the one for faces work without the others. For a whole match, begin with [the finished table](#a-whole-table-for-a-match):
 
 | Part | What it does |
 |---|---|
@@ -5988,6 +5988,7 @@ Seven parts help a game with cards. The first and the one for faces work without
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row, a pile or a grid that scrolls, and how they are dealt, move and turn over, flat or in 3D |
 | `Shvlchck.CardFaces` | [What a card looks like](#draw-the-face-of-a-card): frames, pictures, texts that fit, signs and numbers, from a data file |
 | `Shvlchck.CardMatchViews` | [A match that one can follow](#show-a-match-with-effects): what happened is shown one after the other, with movements and effects from a data file |
+| `Shvlchck.CardTables` | [A whole table](#a-whole-table-for-a-match) for a match, which a player uses with the mouse, keys or a gamepad. It puts all the others but `CardCollections` together |
 
 Each needs a line in the `.csproj` file, and so does [dragging](#drag-things-to-places):
 
@@ -6562,6 +6563,84 @@ Then comes what is shown for each kind of event, and how long the next one waits
 - **For a table seen from above in a flat picture,** stand it up with `Pose.StandUp` and `IsTableUpright` of the `CardPainter`. Then sparks fall down in the picture and not into the table.
 - A mistake is `SHV45001`. `check` finds them without starting the game, also effects, groups, colors and keywords that are not there.
 
+### A whole table for a match
+
+`Shvlchck.CardTables` is the table itself: two sides with hands, rows, decks and graveyards, the buttons, and everything that a player does with the mouse, with keys or with a gamepad. It puts the other parts for card games together, so a new card game needs its data, its pictures and a few lines of code. The place `cards/cards-with-powers` in [Common Ground](../../games/Spaces/src/Cards/README.md) is such a game, and all examples here are from it. This copies it into your game:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- add cards/cards-with-powers games/StarCatch
+```
+
+First come [the rules, the cards and a deck](#a-match-with-rules), and [the opponent](#an-opponent-for-a-match):
+
+<!-- from games/Spaces/src/Cards/CardsWithPowers/CardMatchSpace.cs -->
+```csharp
+CardRulesFile rules = CardRulesFile.Load(data, "cards/cards-with-powers/placeholder_card-rules.json");
+catalog = CardCatalog.Load(data, rules, "cards/cards-with-powers/placeholder_cards.json");
+deck = CardDecksFile.Load(data, catalog, "cards/cards-with-powers/placeholder_card-decks.json").Decks[file.Deck].ListCards();
+opponent = new CardOpponent(catalog, CardOpponentFile.Load(data, catalog, "cards/cards-with-powers/placeholder_card-opponent.json"));
+```
+
+`MatchCardLooks` connects the cards with [their faces](#draw-the-face-of-a-card). `Describe` says what the rules do not know, such as the line with the kind and the rarity. With `FindPicture`, each card gets its picture:
+
+<!-- from games/Spaces/src/Cards/CardsWithPowers/CardMatchSpace.cs -->
+```csharp
+CardWords words = CardWords.Load(data, catalog, "cards/cards-with-powers/placeholder_card-words.json");
+looks = new MatchCardLooks(data, catalog, words, "cards/cards-with-powers/placeholder_card-faces.json", tools.Graphics)
+{
+    UsualGroup = file.UsualGroup,
+    Describe = card => new MatchCardPrint { KindLine = file.Kinds[card.Kind] },
+};
+MatchEffects effects = MatchEffects.Load(data, rules, "cards/cards-with-powers/placeholder_match-effects.json");
+MatchSounds sounds = MatchSounds.Load(data, effects, tools.Mixer);
+```
+
+Then the table takes all of it:
+
+<!-- from games/Spaces/src/Cards/CardsWithPowers/CardMatchSpace.cs -->
+```csharp
+CardTableFile table = CardTableFile.Load(data, catalog, "cards/cards-with-powers/placeholder_card-table.json");
+Table = new CardMatchTable(table, looks, words, effects, sounds, tools.Graphics, tools.StepsPerSecond);
+```
+
+A match begins with `Begin`. The player is always side 0, at the bottom. The function chooses for the other side, and gets only what that side may see:
+
+<!-- from games/Spaces/src/Cards/CardsWithPowers/CardMatchSpace.cs -->
+```csharp
+CardMatch match = new(catalog, new MatchStart { Deck = deck, OtherDeck = deck, Seed = tools.Random.NextInteger(0, int.MaxValue - 1) });
+Table.Begin(match, opponent.Choose, file.OwnName, file.OtherName);
+```
+
+In each step, give the table what the player does. `Step` says when the player wants something that only your game can do, which is another match or leaving:
+
+<!-- from games/Spaces/src/Cards/CardsWithPowers/CardMatchSpace.cs -->
+```csharp
+if (Table.Step(ReadInput(input)) == TableWish.PlayAgain)
+{
+    BeginMatch();
+}
+```
+
+`TableInput.Read(input)` fills in the input when your game has actions with the names `press`, `use`, `main-button`, `go-back`, `next-page`, `previous-page`, `move-left`, `move-right`, `move-up` and `move-down`. With other names, fill a `TableInput` yourself, as this place does. Then `Table.Draw(frame, blend)` draws everything.
+
+**Everything else is in the data file of the table,** with the schema `schemas/card-table.schema.json`: where the hands, rows, decks and buttons are, the plates and stones with their looks and colors, and each text. It also has the reason for each refusal:
+
+<!-- from games/Spaces/src/data/cards/cards-with-powers/placeholder_card-table.json -->
+```json
+"tooFewShards": "You need more coins. Turn a card into one.",
+```
+
+- **The faces of the cards need some names,** because the table uses them. The marks are `chosen`, `pointed`, `playable`, `attacking`, `blocking`, `shielded`, `tired`, `frozen`, `fresh` and `target`. The signs are `heart`, `deck`, `grave`, `hand` and each keyword in small letters. The faces are `small`, `large` and `back`. The table names what is missing when it is made.
+- **Give each mark a shape,** and not only a color, so that nobody has to tell colors apart.
+- **The table plays nothing for its buttons.** `Sounds` says after each step what the player did, such as moving on or a refusal, and your game plays a sound.
+- **`Interrupt`** puts a carried card back. Call it when your game pauses.
+- **Music follows the match** when your game calls `LeadMusic` in each step. It sets the moods `over`, `lastStand`, `lowLife`, `fight` and `tense`, and plays the tunes `won` and `lost` of [your music](#music-that-follows-the-game). `music` in the file of the table says from which life on they begin.
+- **`IsCalm`** belongs to the setting for calm pictures. Then no card tilts, and ways are short.
+- **`IsQuiet`** is true when everything was shown. Wait for it in tests, and use `FindOnScreen` to find the place of a card for the mouse. `Message` has what the player reads.
+- **Test whole matches with `CardTablePlayer`.** A function chooses, such as that of the opponent, and the test says how something is pressed. `CardsWithPowersTests.cs` of this place does it with the mouse and with keys, and `add` copies it too.
+- **For pages of your own in the same look,** such as one for choosing a deck, use `TablePage`, `TableList`, `TablePointer`, `TableWriter` and `TableButtonPainter`. They can be used with the mouse, keys and a gamepad, too.
+- A mistake in the file is `SHV47001`. `check` finds it without starting the game.
+
 **Sounds are in the same file.** Each one is heard when its event is seen. Give the `MatchSounds` to the show, as above. Without them, the match is silent, and so is an event without `plays`. First come the sounds, with names of your own:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/card-show/garden-effects.json -->
@@ -6602,7 +6681,8 @@ An event or a keyword then plays them. The card lands after 0.28 seconds, and th
 - Without an end, abilities that set each other off are cut off after 5,000. An event says so. Loading finds only the simple ones.
 - A match has two sides, and shards are the only way to pay. Each side attacks once in a turn. A reaction is possible only against an attack.
 - [The opponent](#an-opponent-for-a-match) does not plan a turn ahead, never puts two blockers on one attacker, and does not foresee a shield or a card that survives once. It has no levels of strength. [The planner](#a-computer-opponent) can look ahead in any game with turns, when your game tells it the moves.
-- Only [the match that is shown](#show-a-match-with-effects) plays sounds. Dealing and dragging cards of any other game is silent, and says what can be heard. [The faces of the cards](#draw-the-face-of-a-card) come from your data, and the table around them is up to your game.
+- Only [the match that is shown](#show-a-match-with-effects) plays sounds. Dealing and dragging cards of any other game is silent, and says what can be heard. [The faces of the cards](#draw-the-face-of-a-card) come from your data.
+- [The finished table](#a-whole-table-for-a-match) is for one player at the bottom against one other side, on one screen. It lies flat, and the picture of each side has one place for each kind of card. A page for choosing or building decks is up to your game.
 - [A match is shown](#show-a-match-with-effects) on a flat table seen from above. On a table in 3D, effects would lie in the wrong plane. A number that an ability changes only for as long as it lasts can be wrong until everything was shown.
 - A deck for `CardTable` has at most 1,000 cards. A match has at most 1,000 too, with both decks and the tokens.
 - [The parts for building decks](#look-for-cards-and-build-a-deck) draw no page, and know nothing of cards that a player owns or buys. Filling a deck looks at numbers and shared keywords, and does not know which cards work well together.

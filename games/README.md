@@ -27,6 +27,10 @@ The downloads of these games are on [the Releases page](https://github.com/SHVLC
 | <a href="prototypes/ActionRoguelite/README.md"><img src="prototypes/ActionRoguelite/img/ActionRoguelite-Cartridge.png" alt="ActionRoguelite" width="192"></a> | A dungeon game with a village, with drawn people in a 3D world. A heroine goes down through three kinds of tunnel that are different every night, and fights five kinds of enemies with three tools, jars and holes that she digs. After each fight she chooses an upgrade, and a bag holds what she finds and can wear, and hats and boots show on her. What she brings home builds up the village. Below everything waits the Landlord, who pushes the walls of his hall | [Manual](prototypes/ActionRoguelite/docs/man/README.md) | [Source](prototypes/ActionRoguelite/src) | [Releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases) |
 | <a href="Starter/README.md"><img src="Starter/img/Starter-Cartridge.png" alt="Starter" width="192"></a> | A small finished game, as an example: a title screen, a ball to steer until the time is up, a pause menu and a result screen | [Manual](Starter/docs/man/README.md) | [Source](Starter/src) | [Download](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/Starter.zip) |
 
+## In a repository of its own
+
+**Aetherfall II: Shardwake** is a card game for one player against the computer, with 370 cards, 11 ready-made decks and a page for building your own. It is the first game that we made outside this folder, in [a repository of its own](https://github.com/SHVLCHCK/Aetherfall2b), which has its manual and source. Its download comes with release 27.1.2.0. Of what it brought, [the place "Cards with powers"](Spaces/src/Cards/README.md) in Common Ground is the part to copy from.
+
 ## How the folders work
 
 | Folder | What is in it |

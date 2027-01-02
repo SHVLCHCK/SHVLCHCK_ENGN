@@ -6,6 +6,7 @@ using Shvlchck.CardCollections;
 using Shvlchck.CardMatches;
 using Shvlchck.CardMatchViews;
 using Shvlchck.CardOpponents;
+using Shvlchck.CardTables;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 
@@ -22,8 +23,9 @@ internal sealed partial class CardFilesChecker
     private const string OpponentFormat = "card-opponent";
     private const string FillingFormat = "deck-filling";
     private const string EffectsFormat = "match-effects";
+    private const string TableFormat = "card-table";
 
-    private static readonly string[] FormatNames = [RulesFormat, CardsFormat, WordsFormat, DecksFormat, OpponentFormat, FillingFormat, EffectsFormat];
+    private static readonly string[] FormatNames = [RulesFormat, CardsFormat, WordsFormat, DecksFormat, OpponentFormat, FillingFormat, EffectsFormat, TableFormat];
 
     /// <summary>The files that the effects of a match name. Mistakes in them are reported where they are.</summary>
     private static readonly string[] FormatsOfPictures = ["card-faces", "effect"];
@@ -81,8 +83,8 @@ internal sealed partial class CardFilesChecker
             .Where(folder => file.Folder.StartsWith(folder, StringComparison.Ordinal))
             .MaxBy(folder => folder.Length);
 
-        // Effects belong to the pictures of a game, so they often lie beside the folder with its cards.
-        return above is null && file.Format == EffectsFormat && allRules.Length == 1 ? allRules[0].Folder : above;
+        // Effects and tables belong to the pictures of a game, so they often lie beside the folder with its cards.
+        return above is null && (file.Format is EffectsFormat or TableFormat) && allRules.Length == 1 ? allRules[0].Folder : above;
     }
 
     private IReadOnlyList<DataProblem> FindMistakes(GameData data, CardFile rulesFile, CardFile[] group)
@@ -108,6 +110,7 @@ internal sealed partial class CardFilesChecker
             : [
                 .. Find(group, EffectsFormat).Where(file => !file.HasMistakes && !havePicturesMistakes)
                     .SelectMany(file => Try(() => MatchEffectsReader.Read(data, rules!, file.Name, style: null))),
+                .. Find(group, TableFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardTableCheck.Check(data, catalog, file.Name))),
                 .. Find(group, WordsFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardWords.Load(data, catalog, file.Name))),
                 .. Find(group, DecksFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardDecksFile.Load(data, catalog, file.Name))),
                 .. Find(group, OpponentFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardOpponentFile.Load(data, catalog, file.Name))),

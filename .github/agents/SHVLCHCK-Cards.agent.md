@@ -15,19 +15,20 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.Cards`, `src/Shvlchck.CardMatches`, `src/Shvlchck.CardOpponents`, `src/Shvlchck.CardCollections`, `src/Shvlchck.CardViews`, `src/Shvlchck.CardFaces` and `src/Shvlchck.CardMatchViews` with their test projects. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. Picking cards up is [dragging](SHVLCHCK-Dragging.agent.md), which has rules of its own. A game that only uses these parts needs the guide and not this file: [Card games](../../docs/man/AI-Guide.md#card-games).
+Own `src/Shvlchck.Cards`, `src/Shvlchck.CardMatches`, `src/Shvlchck.CardOpponents`, `src/Shvlchck.CardCollections`, `src/Shvlchck.CardViews`, `src/Shvlchck.CardFaces`, `src/Shvlchck.CardMatchViews` and `src/Shvlchck.CardTables` with their test projects. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. Picking cards up is [dragging](SHVLCHCK-Dragging.agent.md), which has rules of its own. A game that only uses these parts needs the guide and not this file: [Card games](../../docs/man/AI-Guide.md#card-games).
 
 [Cards](../../docs/dev/systems/Cards.md) has the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 
-- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, `CardOpponents` only on these three, `CardCollections` only on `CardMatches` and `Core`, `CardViews` only on `Cards`, `Core` and `Graphics`, `CardFaces` only on `Core` and `Graphics`, and `CardMatchViews` on `Audio`, `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics` and `Particles`.** `PublicApiTests` checks it. `CardMatchViews` does not know `CardFaces`: it only reads the groups, colors and grades of its file.
-- **None of them knows dragging.** A game connects them: it says what is carried, and answers the questions of `IDragGame` with `FindCard` and `FindPlace`.
+- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, `CardOpponents` only on these three, `CardCollections` only on `CardMatches` and `Core`, `CardViews` only on `Cards`, `Core` and `Graphics`, `CardFaces` only on `Core` and `Graphics`, `CardMatchViews` on `Audio`, `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics` and `Particles`, and `CardTables` on `CardFaces`, `CardMatches`, `CardMatchViews`, `CardViews`, `Cards`, `Core`, `Dragging`, `Graphics` and `Music`.** `PublicApiTests` checks it. `CardMatchViews` does not know `CardFaces`: it only reads the groups, colors and grades of its file.
+- **Only `CardTables` knows dragging,** because it is a finished table. Otherwise, a game connects them: it says what is carried, and answers the questions of `IDragGame` with `FindCard` and `FindPlace`.
 - **`Cards` and `CardViews` know no rules.** No turns, no points, no money, and nothing that a card can do. What an ace counts belongs to the game.
 - **`CardMatches` knows rules, but no game.** Every number and every limit is in the data of the game, and so are the names of kinds and keywords. No name of a card or of a game is in its code, its tests or its texts.
 - **`CardOpponents` uses only public names of `CardMatches`.** So it cannot see more than a player. `InternalsVisibleTo` is there only for its tests, and never for the library.
 - **`CardCollections` has no list of traits, and no words.** What only a game knows, such as a rarity, comes in as a `CardTrait`. What is wrong with a deck is a value, and the game says it.
-- **Only `CardFaces` and `CardMatchViews` draw, and only `CardMatchViews` plays sounds.** It is silent when a game gives it no `MatchSounds`. `CardViews` says where each card is and what can be heard. `CardFaces` knows no faction, rarity or keyword by name: they are groups, grades and signs in the data of the game.
+- **`CardTables` only puts the others together.** What a second game could want without the whole table belongs in one of them. The table knows no opponent: a game gives it a function that chooses. It has no word, color or place of its own, because all of them are in the file of the table.
+- **Only `CardFaces`, `CardMatchViews` and `CardTables` draw, and only `CardMatchViews` plays sounds.** It is silent when a game gives it no `MatchSounds`. `CardViews` says where each card is and what can be heard. `CardFaces` knows no faction, rarity or keyword by name: they are groups, grades and signs in the data of the game.
 
 ## Rules to keep
 
@@ -75,4 +76,4 @@ Each of these has tests.
 
 ## Verification
 
-Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardMatches.Tests`, `tests/Shvlchck.CardOpponents.Tests`, `tests/Shvlchck.CardCollections.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.CardFaces.Tests`, `tests/Shvlchck.CardMatchViews.Tests`, `tests/Shvlchck.Graphics.Tests` when cards are drawn in another way, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for both places in Common Ground. Then look at pictures of both, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade, which is in the archive, has its own, older cards.
+Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardMatches.Tests`, `tests/Shvlchck.CardOpponents.Tests`, `tests/Shvlchck.CardCollections.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.CardFaces.Tests`, `tests/Shvlchck.CardMatchViews.Tests`, `tests/Shvlchck.CardTables.Tests`, `tests/Shvlchck.Graphics.Tests` when cards are drawn in another way, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for the places in Common Ground. Then look at pictures of them, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade, which is in the archive, has its own, older cards.

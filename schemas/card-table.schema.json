@@ -1,0 +1,2145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "card-table",
+  "description": "The table of a card match: where everything lies, how it looks and moves, and what it says.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "viewHeight": {
+      "description": "How much of the table one sees from top to bottom, in units.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "viewWidth": {
+      "description": "How much of the table one sees at least from left to right, also in a narrow window.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "viewDegrees": {
+      "description": "How wide the view opens, in degrees. More makes tilted cards look deeper.",
+      "type": "number",
+      "minimum": 5,
+      "maximum": 90
+    },
+    "leanDegrees": {
+      "description": "How far the camera leans, in degrees. 0 looks straight down.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "cardSize": {
+      "description": "How large a card is.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "The width of a card, in units of the world.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of the printed side, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "thickness": {
+          "description": "How thick a card is, so how much higher a pile gets with each one, in units.",
+          "type": "number",
+          "minimum": 0.0001,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "thickness"
+      ],
+      "additionalProperties": false
+    },
+    "motion": {
+      "description": "How cards move.",
+      "type": "object",
+      "properties": {
+        "secondsBehind": {
+          "description": "How far a card stays behind when it makes room or comes up, in seconds. It is there after about three times as long.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "flySeconds": {
+          "description": "The same for a card on the way from one place to another.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "hop": {
+          "description": "How much higher a card flies for each unit that it still has to go. 0 is a straight way.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "pauseSeconds": {
+          "description": "How long the next card waits when several set off together, such as while they are dealt, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "mostPauseSeconds": {
+          "description": "How long it takes at most until all cards that move together have set off, in seconds. A whole deck then has shorter pauses.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "carrySeconds": {
+          "description": "How far a card stays behind the mouse that carries it, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "carryHeight": {
+          "description": "How high above the table the mouse carries a card, in units.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "carryTilt": {
+          "description": "How far a carried card leans toward the eye of the player, in degrees.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "leanDegrees": {
+          "description": "How far the air tilts a carried card at a speed of one unit each second, in degrees.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90
+        },
+        "mostLeanDegrees": {
+          "description": "How far the air tilts a carried card at most, in degrees.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90
+        },
+        "pointedLift": {
+          "description": "How far a card comes up when the player points at it, in units.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "chosenLift": {
+          "description": "How far a card comes up that was picked up with a click, a key or a gamepad, in units.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "calmShare": {
+          "description": "Which part of the usual time movements take for players who chose calm ones. They do not fly in an arc then either.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "secondsBehind",
+        "flySeconds",
+        "hop",
+        "pauseSeconds",
+        "mostPauseSeconds",
+        "carrySeconds",
+        "carryHeight",
+        "carryTilt",
+        "leanDegrees",
+        "mostLeanDegrees",
+        "pointedLift",
+        "chosenLift",
+        "calmShare"
+      ],
+      "additionalProperties": false
+    },
+    "dragging": {
+      "description": "How dragging feels.",
+      "type": "object",
+      "properties": {
+        "clickDistance": {
+          "description": "How far the mouse can move with the button down and still only click, as a share of the height of the picture.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+        }
+      },
+      "required": [
+        "clickDistance"
+      ],
+      "additionalProperties": false
+    },
+    "own": {
+      "description": "Where the cards of the player lie.",
+      "type": "object",
+      "properties": {
+        "hand": {
+          "description": "The cards in the hand.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far to the right the middle of the place is, in units.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "scale": {
+              "description": "How large the cards are here. 1 is their usual size.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "spacing": {
+              "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "mostWidth": {
+              "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1000
+            },
+            "fan": {
+              "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "tilt": {
+              "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "scale",
+            "spacing",
+            "fan",
+            "tilt"
+          ],
+          "additionalProperties": false
+        },
+        "deck": {
+          "description": "The deck.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far to the right the middle of the place is, in units.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "scale": {
+              "description": "How large the cards are here. 1 is their usual size.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "spacing": {
+              "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "mostWidth": {
+              "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1000
+            },
+            "fan": {
+              "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "tilt": {
+              "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "scale",
+            "spacing",
+            "fan",
+            "tilt"
+          ],
+          "additionalProperties": false
+        },
+        "graveyard": {
+          "description": "The graveyard.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far to the right the middle of the place is, in units.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "scale": {
+              "description": "How large the cards are here. 1 is their usual size.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "spacing": {
+              "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "mostWidth": {
+              "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1000
+            },
+            "fan": {
+              "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "tilt": {
+              "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "scale",
+            "spacing",
+            "fan",
+            "tilt"
+          ],
+          "additionalProperties": false
+        },
+        "shards": {
+          "description": "The shards. Only cards on their way there are drawn. The gems of the bar show the others. Leave it out when the rules have no shards.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far to the right the middle of the place is, in units.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "scale": {
+              "description": "How large the cards are here. 1 is their usual size.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "spacing": {
+              "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "mostWidth": {
+              "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1000
+            },
+            "fan": {
+              "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "tilt": {
+              "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "scale",
+            "spacing",
+            "fan",
+            "tilt"
+          ],
+          "additionalProperties": false
+        },
+        "rows": {
+          "description": "How each kind of card lies that stays on the table, by the names of the rules. A kind that counts as another one lies in the row of that one.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How far to the right the middle of the place is, in units.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "scale": {
+                "description": "How large the cards are here. 1 is their usual size.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 100
+              },
+              "spacing": {
+                "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "mostWidth": {
+                "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 1000
+              },
+              "fan": {
+                "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "tilt": {
+                "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z",
+              "scale",
+              "spacing",
+              "fan",
+              "tilt"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "hand",
+        "deck",
+        "graveyard",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "other": {
+      "description": "Where the cards of the other side lie.",
+      "type": "object",
+      "properties": {
+        "hand": {
+          "description": "The cards in the hand.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far to the right the middle of the place is, in units.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "scale": {
+              "description": "How large the cards are here. 1 is their usual size.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "spacing": {
+              "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "mostWidth": {
+              "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1000
+            },
+            "fan": {
+              "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "tilt": {
+              "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "scale",
+            "spacing",
+            "fan",
+            "tilt"
+          ],
+          "additionalProperties": false
+        },
+        "deck": {
+          "description": "The deck.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far to the right the middle of the place is, in units.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "scale": {
+              "description": "How large the cards are here. 1 is their usual size.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "spacing": {
+              "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "mostWidth": {
+              "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1000
+            },
+            "fan": {
+              "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "tilt": {
+              "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "scale",
+            "spacing",
+            "fan",
+            "tilt"
+          ],
+          "additionalProperties": false
+        },
+        "graveyard": {
+          "description": "The graveyard.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far to the right the middle of the place is, in units.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "scale": {
+              "description": "How large the cards are here. 1 is their usual size.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "spacing": {
+              "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "mostWidth": {
+              "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1000
+            },
+            "fan": {
+              "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "tilt": {
+              "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "scale",
+            "spacing",
+            "fan",
+            "tilt"
+          ],
+          "additionalProperties": false
+        },
+        "shards": {
+          "description": "The shards. Only cards on their way there are drawn. The gems of the bar show the others. Leave it out when the rules have no shards.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far to the right the middle of the place is, in units.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "scale": {
+              "description": "How large the cards are here. 1 is their usual size.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "spacing": {
+              "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "mostWidth": {
+              "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1000
+            },
+            "fan": {
+              "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "tilt": {
+              "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "scale",
+            "spacing",
+            "fan",
+            "tilt"
+          ],
+          "additionalProperties": false
+        },
+        "rows": {
+          "description": "How each kind of card lies that stays on the table, by the names of the rules. A kind that counts as another one lies in the row of that one.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How far to the right the middle of the place is, in units.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "scale": {
+                "description": "How large the cards are here. 1 is their usual size.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 100
+              },
+              "spacing": {
+                "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "mostWidth": {
+                "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 1000
+              },
+              "fan": {
+                "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "tilt": {
+                "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z",
+              "scale",
+              "spacing",
+              "fan",
+              "tilt"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "hand",
+        "deck",
+        "graveyard",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "ownBar": {
+      "description": "Where the life, the shards and the number of cards of the player are.",
+      "type": "object",
+      "properties": {
+        "life": {
+          "description": "The heart with the life.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "shards": {
+          "description": "The row with the shards. Leave it out when the rules have no shards.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "deckCount": {
+          "description": "The number of cards in the deck.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "graveyardCount": {
+          "description": "The number of cards in the graveyard.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "handCount": {
+          "description": "The number of cards in the hand.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "name": {
+          "description": "The name of the side, such as of its deck. It glows while this side has its turn.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "life",
+        "deckCount",
+        "graveyardCount",
+        "handCount",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "otherBar": {
+      "description": "Where the life, the shards and the number of cards of the other side are.",
+      "type": "object",
+      "properties": {
+        "life": {
+          "description": "The heart with the life.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "shards": {
+          "description": "The row with the shards. Leave it out when the rules have no shards.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "deckCount": {
+          "description": "The number of cards in the deck.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "graveyardCount": {
+          "description": "The number of cards in the graveyard.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "handCount": {
+          "description": "The number of cards in the hand.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "name": {
+          "description": "The name of the side, such as of its deck. It glows while this side has its turn.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "life",
+        "deckCount",
+        "graveyardCount",
+        "handCount",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "stones": {
+      "description": "The plates and stones of the table, from the lowest to the highest. The first one is the table itself.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "description": "Where it is and how large.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How far its middle is to the right of the middle of the table, in units.",
+                "type": "number",
+                "minimum": -100,
+                "maximum": 100
+              },
+              "z": {
+                "description": "How far its middle is toward the player, in units.",
+                "type": "number",
+                "minimum": -100,
+                "maximum": 100
+              },
+              "width": {
+                "description": "How wide it is, in units.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 100
+              },
+              "height": {
+                "description": "How high it is, in units.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "x",
+              "z",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          },
+          "look": {
+            "description": "The name of its look.",
+            "type": "string"
+          },
+          "color": {
+            "description": "The name of its color.",
+            "type": "string"
+          },
+          "secondColor": {
+            "description": "The name of the color in its pattern. Left out, it is black.",
+            "type": "string"
+          },
+          "glowColor": {
+            "description": "The name of the color in which its pattern glows. Left out, it is white.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "place",
+          "look",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "looks": {
+      "description": "The looks of the stones, buttons and gems, by their names. The table needs some of them, and you can add others.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "shape": {
+            "description": "Its form.",
+            "enum": [
+              "box",
+              "cutBox",
+              "oval",
+              "hexagon",
+              "diamond",
+              "shield",
+              "banner",
+              "sign"
+            ]
+          },
+          "material": {
+            "description": "What it is made of.",
+            "enum": [
+              "metal",
+              "stone",
+              "gem",
+              "paper",
+              "glass",
+              "wood",
+              "light",
+              "shadow"
+            ]
+          },
+          "pattern": {
+            "description": "What is cut into it. Left out, it is plain.",
+            "enum": [
+              "none",
+              "cracks",
+              "scales",
+              "waves",
+              "rays",
+              "cells",
+              "lines",
+              "veins"
+            ]
+          },
+          "corner": {
+            "description": "How large the round or cut corners are. 0 leaves them sharp. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "border": {
+            "description": "How wide it is from its outer to its inner edge, for a frame. 0 is for a shape without a hole. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "bevel": {
+            "description": "How wide the edge is that slopes down. 0 makes it flat. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "depth": {
+            "description": "How steep that edge is. 1 is about 45 degrees. Left out, it is 1.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "patternSize": {
+            "description": "How large one piece of the pattern is. Left out, it is 10.",
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1000
+          },
+          "patternStrength": {
+            "description": "How deep the pattern is cut, and how much one sees of its color. Left out, it is 0.5.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "patternGlow": {
+            "description": "How much the pattern glows in the color of the glow, such as fire in the cracks of a stone. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "gloss": {
+            "description": "How brightly it mirrors light, from 0 for dull to 1 for polished. Left out, it is 0.5.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "foil": {
+            "description": "How much it shimmers in all colors when it is tilted, like foil. Left out, it does not.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "reach": {
+            "description": "How far it goes on beyond its shape and gets softer. It is only for the materials light and shadow. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "shape",
+          "material"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "colors": {
+      "description": "The colors of the stones, buttons and texts, by their names. Each group of cards needs one too, for its shards.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+        "format": "color-hex"
+      }
+    },
+    "colorWithoutGroup": {
+      "description": "The name of the color of a shard that belongs to no group. Leave it out when every card has a group, or when the rules have no shards.",
+      "type": "string"
+    },
+    "turnButtons": {
+      "description": "Where the buttons for the whole turn are, the most important one first. There are at least two.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "description": "How far its middle is to the right of the middle of the table, in units.",
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "z": {
+            "description": "How far its middle is toward the player, in units.",
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "width": {
+            "description": "How wide it is, in units.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          },
+          "height": {
+            "description": "How high it is, in units.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "x",
+          "z",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cardButton": {
+      "description": "The first button of the small menu beside a card. Its place is how far it is from the card.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far its middle is to the right of the middle of the table, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "z": {
+          "description": "How far its middle is toward the player, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "width": {
+          "description": "How wide it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "height": {
+          "description": "How high it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "x",
+        "z",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "message": {
+      "description": "Where the message is that says what to do now.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far its middle is to the right of the middle of the table, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "z": {
+          "description": "How far its middle is toward the player, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "width": {
+          "description": "How wide it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "height": {
+          "description": "How high it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "x",
+        "z",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "endMessage": {
+      "description": "Where it says who has won.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far its middle is to the right of the middle of the table, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "z": {
+          "description": "How far its middle is toward the player, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "width": {
+          "description": "How wide it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "height": {
+          "description": "How high it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "x",
+        "z",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "lineGap": {
+      "description": "How far from the middle of a card the lines to it end, such as from a blocker to its attacker, in units.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "log": {
+      "description": "Where the last things that happened are written.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far its middle is to the right of the middle of the table, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "z": {
+          "description": "How far its middle is toward the player, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "width": {
+          "description": "How wide it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "height": {
+          "description": "How high it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "x",
+        "z",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "logLines": {
+      "description": "How many lines of them there are.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "reading": {
+      "description": "Where the large card is when the player points at a card on the left. It is on the other side for a card on the right.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far its middle is to the right of the middle of the table, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "z": {
+          "description": "How far its middle is toward the player, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "width": {
+          "description": "How wide it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "height": {
+          "description": "How high it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "x",
+        "z",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "readingSeconds": {
+      "description": "How long the player points at a card before it is shown large, in seconds.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "graveyardTitle": {
+      "description": "The title of the page with the cards of a graveyard.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far its middle is to the right of the middle of the table, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "z": {
+          "description": "How far its middle is toward the player, in units.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "width": {
+          "description": "How wide it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "height": {
+          "description": "How high it is, in units.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "x",
+        "z",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "graveyardPage": {
+      "description": "The page with the cards of a graveyard.",
+      "type": "object",
+      "properties": {
+        "area": {
+          "description": "The dark area behind the page.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its middle is to the right of the middle of the table, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "z": {
+              "description": "How far its middle is toward the player, in units.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "width": {
+              "description": "How wide it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high it is, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "columns": {
+          "description": "How many cards are beside each other.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "rows": {
+          "description": "How many rows there are.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "columnWidth": {
+          "description": "How far the middles of two columns are apart, in units.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "rowHeight": {
+          "description": "How far the middles of two rows are apart, in units.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "scale": {
+          "description": "How large the cards are.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "area",
+        "columns",
+        "rows",
+        "columnWidth",
+        "rowHeight",
+        "scale"
+      ],
+      "additionalProperties": false
+    },
+    "tiltDegrees": {
+      "description": "How far a card at which the player points tilts toward the mouse at most, in degrees.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 45
+    },
+    "lightHeight": {
+      "description": "How high the light is above the mouse, in units.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 20
+    },
+    "attackStep": {
+      "description": "How far a card that was chosen for the attack comes forward, in units.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "tiredDegrees": {
+      "description": "How far an exhausted card is turned, in degrees.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 90
+    },
+    "otherPause": {
+      "description": "How long the other side waits before each choice, in seconds.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "showSeconds": {
+      "description": "How long a card that the other side played is shown large, in seconds.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "effectPause": {
+      "description": "How long everything waits after the other side played a card, before the card does something, in seconds. So one can read it.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "music": {
+      "description": "When the music of a match changes. Leave it out for a game without music, or with the same music all the time.",
+      "type": "object",
+      "properties": {
+        "lowLife": {
+          "description": "With this much life or less, the mood lowLife is true for the player.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "fullTable": {
+          "description": "With this many cards that fight on both sides together or more, the mood tense is true.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        }
+      },
+      "required": [
+        "lowLife",
+        "fullTable"
+      ],
+      "additionalProperties": false
+    },
+    "texts": {
+      "description": "What the table says.",
+      "type": "object",
+      "properties": {
+        "firstHand": {
+          "description": "What to do with the first hand.",
+          "type": "string"
+        },
+        "ownTurn": {
+          "description": "What to do in the own turn.",
+          "type": "string"
+        },
+        "nothingLeft": {
+          "description": "What to do when nothing is left that the player could do in the own turn.",
+          "type": "string"
+        },
+        "attacking": {
+          "description": "What to do while cards are chosen for an attack.",
+          "type": "string"
+        },
+        "reacting": {
+          "description": "What to do when the player can react to an attack.",
+          "type": "string"
+        },
+        "blocking": {
+          "description": "What to do when the player can block.",
+          "type": "string"
+        },
+        "chooseAttacker": {
+          "description": "What to do while a blocker waits for its attacker. {card} is its name.",
+          "type": "string"
+        },
+        "chooseAction": {
+          "description": "What to do while the small menu beside a card is open. {card} is its name.",
+          "type": "string"
+        },
+        "chooseTarget": {
+          "description": "What to do while a card waits for its target. {card} is its name.",
+          "type": "string"
+        },
+        "won": {
+          "description": "Said when the player has won.",
+          "type": "string"
+        },
+        "lost": {
+          "description": "Said when the other side has won.",
+          "type": "string"
+        },
+        "draw": {
+          "description": "Said when nobody has won.",
+          "type": "string"
+        },
+        "ownGraveyard": {
+          "description": "The title of the page with the own graveyard.",
+          "type": "string"
+        },
+        "otherGraveyard": {
+          "description": "The title of the page with the graveyard of the other side.",
+          "type": "string"
+        },
+        "hiddenCard": {
+          "description": "A hidden card in a sentence.",
+          "type": "string"
+        },
+        "you": {
+          "description": "The player in a sentence, as a target.",
+          "type": "string"
+        },
+        "enemy": {
+          "description": "The other side in a sentence, as a target.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "firstHand",
+        "ownTurn",
+        "nothingLeft",
+        "attacking",
+        "reacting",
+        "blocking",
+        "chooseAttacker",
+        "chooseAction",
+        "chooseTarget",
+        "won",
+        "lost",
+        "draw",
+        "ownGraveyard",
+        "otherGraveyard",
+        "hiddenCard",
+        "you",
+        "enemy"
+      ],
+      "additionalProperties": false
+    },
+    "buttons": {
+      "description": "What the buttons say, by their names. {attackers}, {blockers}, {cost} and {ability} are filled in where they make sense. Without 'leave', there is no button that leaves the table after a match.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "refusals": {
+      "description": "Why something is not possible now, by the names of MatchRefusal, such as notNow.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "events": {
+      "description": "What is written when something happens, by the names of MatchEventKind, such as cardPlayed. Events that are not here are not written. {card}, {target}, {other} and {amount} are filled in.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "own": {
+            "description": "When it is about the player.",
+            "type": "string"
+          },
+          "other": {
+            "description": "When it is about the other side.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "own",
+          "other"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ends": {
+      "description": "Why a match ended, by the names of MatchEnd, such as noLife. It is about the side that lost.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "own": {
+            "description": "When it is about the player.",
+            "type": "string"
+          },
+          "other": {
+            "description": "When it is about the other side.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "own",
+          "other"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "viewHeight",
+    "viewWidth",
+    "viewDegrees",
+    "leanDegrees",
+    "cardSize",
+    "motion",
+    "dragging",
+    "own",
+    "other",
+    "ownBar",
+    "otherBar",
+    "stones",
+    "looks",
+    "colors",
+    "turnButtons",
+    "cardButton",
+    "message",
+    "endMessage",
+    "lineGap",
+    "log",
+    "logLines",
+    "reading",
+    "readingSeconds",
+    "graveyardTitle",
+    "graveyardPage",
+    "tiltDegrees",
+    "lightHeight",
+    "attackStep",
+    "tiredDegrees",
+    "otherPause",
+    "showSeconds",
+    "effectPause",
+    "texts",
+    "buttons",
+    "refusals",
+    "events",
+    "ends"
+  ],
+  "additionalProperties": false
+}
