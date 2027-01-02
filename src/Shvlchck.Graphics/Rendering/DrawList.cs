@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -20,6 +20,7 @@ internal sealed class DrawList
     private readonly List<PatternInstance> patterns = [];
     private readonly List<GuiseInstance> guises = [];
     private readonly List<WaterInstance> waters = [];
+    private readonly List<LivingPicture> livingPictures = [];
 
     /// <summary>Stays empty until a sprite is a part of a figure, so that other games do not fill it.</summary>
     private readonly List<Vector3> figurePlaces = [];
@@ -58,6 +59,8 @@ internal sealed class DrawList
     public ReadOnlySpan<GuiseInstance> Guises => CollectionsMarshal.AsSpan(guises);
 
     public ReadOnlySpan<WaterInstance> Waters => CollectionsMarshal.AsSpan(waters);
+
+    public ReadOnlySpan<LivingPicture> LivingPictures => CollectionsMarshal.AsSpan(livingPictures);
 
     /// <summary>Where the figures stand whose parts are in the list. Parts that follow each other share a place.</summary>
     public ReadOnlySpan<Vector3> FigurePlaces => CollectionsMarshal.AsSpan(figurePlaces);
@@ -181,6 +184,12 @@ internal sealed class DrawList
         waters.Add(water);
     }
 
+    public void Add(in LivingPicture picture)
+    {
+        items.Add(new DrawItem(DrawKind.LivingPicture, livingPictures.Count, picture.Layer));
+        livingPictures.Add(picture);
+    }
+
     public void Add(in CopiedMesh mesh, in WindPose wind)
     {
         AddFoliage(mesh.Layer).Add(mesh, wind);
@@ -255,6 +264,14 @@ internal sealed class DrawList
             }
         }
 
+        foreach (ref readonly LivingPicture picture in LivingPictures)
+        {
+            if (picture.Texture == texture)
+            {
+                return true;
+            }
+        }
+
         return foliage?.Uses(texture) == true || flat?.Uses(texture) == true;
     }
 
@@ -271,6 +288,7 @@ internal sealed class DrawList
         patterns.Clear();
         guises.Clear();
         waters.Clear();
+        livingPictures.Clear();
         figurePlaces.Clear();
         foliage?.Clear();
         flat?.Clear();

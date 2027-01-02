@@ -274,7 +274,7 @@ In a real game the speed and the colors belong in a data file. `GameStart` gives
 
 ## Draw
 
-Pictures are PNG files. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`. For a plain square, box or line, `devices.Graphics.White` is one white pixel that is always there. Never free it.
+Pictures are PNG or JPG files. Take JPG for painted pictures and photos without see-through parts, because it is about a tenth as large, and PNG for everything else. A JPG must not be progressive, which the message says too. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`. For a plain square, box or line, `devices.Graphics.White` is one white pixel that is always there. Never free it.
 
 <!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
@@ -2093,6 +2093,74 @@ Give it to `Effect.Load` for every effect. A game that changes more of a style c
 
 `DrawnPicture` is a texture that is filled like the window: with a camera, sprites, 3D shapes and light of its own. Use it for a small map, a mirror or a preview. Make it in `Load`, call its `Draw` with a method that fills it, and give its `Texture` to a `SpriteSheet`. It keeps what was drawn last. Every pixel is solid. `editors/SFXEDTR/src/Library/CardPictures.cs` draws the cards of the library in this way.
 
+### A picture that lives
+
+A painted picture on a card, behind a title or of somebody who speaks looks better when it moves a little. `LivingPictures` moves it: the view goes slowly over it, water ripples, a light breathes, bubbles or sparks drift by, eyes glow, and a shine sweeps over. What moves is in a data file. This game shows one picture twice:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LivingPictureGame.cs -->
+```csharp
+protected override void Load(GameDevices devices)
+{
+    pictures = new TextureCache(devices.Graphics, start.Data);
+    living = LivingPictures.Load(start.Data, "living-pictures.json");
+}
+
+protected override void Update(StepTime time, InputState input)
+{
+    pictures!.Update();
+    living!.IsCalm = IsCalm;
+    living.Step(stepSeconds);
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LivingPictureGame.cs -->
+```csharp
+private void DrawPicture(Frame frame, string name, Vector3 place)
+{
+    // It is null for the moment until the picture is there.
+    if (pictures!.Find("cave.jpg") is Texture texture)
+    {
+        frame.Draw(living!.Create(name, texture, PictureSize, look: "sea", shine: "golden") with { Position = place });
+    }
+}
+```
+
+The file has looks and shines with names of your own, and the places of the eyes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/living-pictures/living-pictures.json -->
+```json
+"sea": {
+  "view": { "leastZoom": 1.03, "greatestZoom": 1.11, "speed": 1 },
+  "ripple": { "form": "water", "strength": 0.006, "waves": 1.6, "speed": 0.3 },
+  "glow": { "color": "#3cc8ff", "least": 0.02, "most": 0.26, "seconds": 4.6, "reach": 0.6 },
+  "bits": { "form": "bubble", "way": "up", "color": "#f0fcff", "edgeColor": "#9fe6ff", "count": 10, "size": 0.016, "speed": 0.09, "strength": 0.75 },
+  "eyeColor": "#7ce4ff"
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/living-pictures/living-pictures.json -->
+```json
+"cave": [{ "x": 0.363, "y": 0.646, "size": 0.03 }, { "x": 0.418, "y": 0.646, "size": 0.03 }]
+```
+
+- **The name** finds the eyes of a picture, and decides where its movements begin. So two pictures with the same look are never in step.
+- **Every part can be left out.** `ripple` has the forms `water`, `heat` and `sway`, and `bits` has `spark`, `bubble`, `leaf` and `wisp`, which go `up`, `down`, `aside` or `inward`.
+- **The view never shows anything beside the picture,** but it hides a little at the edges. With `greatestZoom` 1.11, the middle 80 % is always seen, and with 1.2 the middle 67 %.
+- **Eyes** are at most 4 for each picture. `x` and `y` go from 0 to 1, from the top left corner.
+- **Connect `IsCalm`** to [the setting](#a-page-for-settings) of the player. Then only the light breathes.
+- **It works in the world and on the screen,** also turned, with a `Tint`, and in [bright light](#light-that-is-brighter-than-white). Like a sprite, it has a `Layer`. A mistake in the file is `SHV2008`.
+- **32 of them, each 300 pixels wide,** took about 1.5 ms on a fast graphics card.
+
+### Many large pictures
+
+A game with hundreds of pictures cannot load all of them at the start. `TextureCache`, as in the example above, loads a picture when it is drawn first, without stopping the game, and lets go of those that nobody has drawn for the longest time.
+
+- **Call `Find` in every frame,** and `Update` once in each step, also while the game is paused. Never free its textures or keep them.
+- **Until a picture is there, `Find` gives null.** Draw something plain in its place. `IsLoading` says whether something is on its way.
+- **Tests and `run` wait for each picture,** so their screenshots are always complete.
+- **`TextureCacheSettings`** has the limit for memory, 256 MB when you say nothing. A picture of 1024 by 768 pixels takes about 4 MB with its smaller copies. What is on the screen at once must fit.
+- **Save painted pictures as JPG.** One of 1024 by 768 pixels has about 180 KB, and nearly 2 MB as a PNG.
+
 ### Smooth edges
 
 The slanted edges of 3D shapes have small steps. Add `"smoothEdges": true` to `data/game.json` to smooth them, in the window and in screenshots. The graphics card then works harder. Without the value it is off, which suits 2D games.
@@ -3517,7 +3585,7 @@ internal sealed class ManualGame : Game
 - Step the page **or** the game in one `Update`, never both. The game stands still behind the page, and goes on where it was.
 - Bold words have a color, `bold` in `manual-page.json`, so one font is enough.
 - A table that is too wide for the page becomes a small block of lines for each row, for example with the largest texts.
-- Of an animation, the page shows the first picture. JPEG pictures cannot be shown, so save them as PNG.
+- Of an animation, the page shows the first picture. JPG pictures are shown too, but not progressive ones.
 - **check** finds what the page could not show: a character that the font does not have, a missing picture, a link that leads nowhere, and Markdown that the engine does not know. An export stops at the same mistakes.
 - In a script, use `press menu-down`, `press menu-right` and `press menu-select`. The state report has `manualPage`, `selectedLink` and `askedAddress`. Without a window no browser opens: `OpenedWebPages` of the `HeadlessGame` lists what would have.
 - The page plays no animations and has no search.
@@ -5946,6 +6014,7 @@ foreach (ShownCard card in cards.FromBelow)
 - `Events` says what can be heard: a card set off, arrived or was turned over. Play the sounds, then call `ClearEvents`.
 - `CountLying(place)` is how many cards a pile shows. That is not always what the rules count.
 - `IsCalm` is for players who want less movement. Cards then move faster and straight.
+- Painted pictures on the cards can [move a little by themselves](#a-picture-that-lives). [Load them when they are needed](#many-large-pictures) when there are many.
 
 ### Drag a card
 

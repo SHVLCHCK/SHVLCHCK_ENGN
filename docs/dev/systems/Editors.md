@@ -62,7 +62,7 @@ None. Editors are programs, and games never use their code.
 - **The pictures of the manual are made by `editors/IMGEDTR/manual`,** with a small library of its own, so a new picture in the library does not change them. It shares the files that draw with the manual program of SFXEDTR. F1 opens the page about what is on the screen.
 - **The button does what the command does, with the same code.** A copy and a swap are in `Shvlchck.PictureLibrary`, and tests compare the files. Only reserved pictures differ: the button asks first, and the command needs `--reserved`.
 - **A swap takes no main character,** as the command takes none.
-- **A file from outside is only read.** `Adding/` in `PictureLibrary` checks it, guesses its card and copies its bytes. One PNG at a time, up to 4096 pixels in each direction.
+- **A file from outside is only read.** `Adding/` in `PictureLibrary` checks it, guesses its card and copies its bytes. One PNG at a time, and no JPG, because the library has see-through pictures. Up to 4096 pixels in each direction.
 - **A picture of one's own is one finished picture,** without a recipe. It has no pieces for a map, because they would need a tile size and a footprint, which are two questions more.
 - **A new picture is marked `isNew`,** when somebody adds it or saves it in other colors. The tab New shows them, and Keep takes the mark away. Wishes of Redo are in `redo` on the card.
 - **Remove takes only a picture that is marked as new,** and only the files of its folder. The editor keeps them in memory until it closes, so that they can come back.

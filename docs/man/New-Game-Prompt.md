@@ -178,7 +178,7 @@ The engine has a library of pictures for any game: people, animals, houses, plan
   dotnet run --project engine -- placeholders
 
 RULES:
-- The files that are listed under RESOURCES are in the folder "resources" of the game. Look at each one before you begin, and use it only for what it says. Draw in the style of an example of the art style as closely as the engine allows. Copy a file to be used in the game into src/data: the engine reads PNG pictures, WAV sounds and .song files, and no MP3 or OGG. If you cannot open, hear or use a file, say so at the end.
+- The files that are listed under RESOURCES are in the folder "resources" of the game. Look at each one before you begin, and use it only for what it says. Draw in the style of an example of the art style as closely as the engine allows. Copy a file to be used in the game into src/data: the engine reads PNG and JPG pictures, WAV sounds and .song files, and no MP3 or OGG. If you cannot open, hear or use a file, say so at the end.
 - The engine is read-only. If it has a bug, do not work around it by changing the engine. Say what is wrong, and suggest a simpler way for the game.
 - Do not add packages or other libraries, and do not copy code or art from other projects.
 - Keep speeds, sizes, colors and texts in the game's data files.
@@ -360,7 +360,7 @@ Players read `docs/man/README.md` inside the game, often with a gamepad and from
 - **Short pages.** What fits on one screen is read. A long page scrolls.
 - **Tables with two to four narrow columns.** A wider one is shown as a list of small blocks when the text is large.
 - **The keys of a new player.** The game adds a table with the keys that this player has now at the top of the page **Controls**.
-- **Pictures as PNG, only where they help.** They make the game larger. Of an animation, only the first picture is seen.
+- **Pictures as PNG or JPG, only where they help.** They make the game larger. Of an animation, only the first picture is seen.
 - **Few links to web pages.** The game has to open a browser for them, and asks before it does.
 
 ## What the AI agent cannot do

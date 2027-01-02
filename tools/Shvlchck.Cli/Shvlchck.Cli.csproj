@@ -27,6 +27,7 @@
     <!-- The check command reads pictures and fonts with the engine's own code. It is shared as source, because the Graphics library
          needs SDL3, which may not be installed yet. -->
     <Compile Include="../../src/Shvlchck.Graphics/Png/*.cs" LinkBase="Data/Png" />
+    <Compile Include="../../src/Shvlchck.Graphics/Jpg/*.cs" LinkBase="Data/Jpg" />
     <Compile Include="../../src/Shvlchck.Graphics/Fonts/TrueType*.cs" LinkBase="Data/Fonts" />
     <Compile Include="../../src/Shvlchck.Graphics/Fonts/OutlinePainter.cs" Link="Data/Fonts/OutlinePainter.cs" />
     <Compile Include="../../src/Shvlchck.Graphics/Fonts/CoverageMap.cs" Link="Data/Fonts/CoverageMap.cs" />

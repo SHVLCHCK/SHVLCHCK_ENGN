@@ -115,6 +115,20 @@ public sealed partial class DataFormatTests
         Assert.Contains(expected ?? "", problem?.Message ?? "");
     }
 
+    [Theory]
+    [InlineData("art/wall.png", null)]
+    [InlineData("art/wall.jpg", null)]
+    [InlineData("art/wall.gif", "the name of a .png or .jpg file in the data folder, such as folder/name.png. Name a file that ends in .png or .jpg.")]
+    public void APlaceForAPngPictureTakesAJpgPictureToo(string name, string? expected)
+    {
+        DataFileIndex files = new(["art/wall.png", "art/wall.jpg", "art/wall.gif"]);
+        byte[] contents = Encoding.UTF8.GetBytes(LevelFile.Good.Replace("art/wall.png", name));
+        DataProblem? problem = DataFileChecker.Check(contents, "level.json", LevelFile.Format.Shape, files).SingleOrDefault();
+
+        Assert.Equal(expected is null, problem is null);
+        Assert.Contains(expected ?? "", problem?.Message ?? "");
+    }
+
     /// <summary>Players keep saved games for years, so a new version has to read the older ones too.</summary>
     [Theory]
     [InlineData(1, "from 2 to 4")]

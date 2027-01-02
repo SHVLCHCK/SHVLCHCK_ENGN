@@ -113,7 +113,7 @@ Fields with * have to be filled in. The boxes grow with the window.
 **Files for the game.** Drop them on the window, or click the box and choose one. The circle with the **i** lists the kinds of files. For each file, say what it is for: an example of the art style, a file to use in the game, music or a sound, a design document, or something else. A note says more, such as "the calm colors". The files are copied into a folder `resources` in the game's folder when you copy the prompt, and the prompt lists them. No file is written over.
 
 - AI agents match an art style only roughly, and most cannot listen to music.
-- A game takes PNG pictures, WAV sounds and `.song` files of the Soundtrack Editor. JPG, GIF, BMP, WEBP, MP3, OGG, FLAC, M4A and MIDI files are fine as examples, but a game cannot use them.
+- A game takes PNG and JPG pictures, WAV sounds and `.song` files of the Soundtrack Editor. GIF, BMP, WEBP, MP3, OGG, FLAC, M4A and MIDI files are fine as examples, but a game cannot use them.
 - Only add files that you are allowed to use.
 
 ## Common Ground

@@ -78,6 +78,12 @@ public sealed unsafe class GraphicsDevice : IDisposable
     /// </summary>
     public Texture White => white ??= CreateWhite();
 
+    /// <summary>
+    /// Whether a <see cref="TextureCache"/> has to wait for its pictures. The engine says so when nobody plays, because screenshots would
+    /// otherwise depend on how fast the computer is.
+    /// </summary>
+    internal bool WaitsForPictures { get; set; }
+
     /// <summary>How many textures and meshes the game has freed. A frame compares it to notice that one was freed too early.</summary>
     internal int FreedCount { get; private set; }
 
@@ -110,30 +116,36 @@ public sealed unsafe class GraphicsDevice : IDisposable
         ArgumentNullException.ThrowIfNull(image);
         ArgumentOutOfRangeException.ThrowIfNegative(smallerCopies);
         ObjectDisposedException.ThrowIf(isDisposed, this);
-        int copies = Math.Min(smallerCopies, SmallerCopy.CountPossible(image.Width, image.Height));
+        return CreatePreparedTexture(PreparedPicture.From(image, smallerCopies), filter);
+    }
+
+    /// <summary>Copies a picture to the graphics card that another thread may have prepared.</summary>
+    internal Texture CreatePreparedTexture(PreparedPicture picture, TextureFilter filter)
+    {
+        ObjectDisposedException.ThrowIf(isDisposed, this);
 
         if (!hasCard)
         {
-            return new Texture(this, null, image.Width, image.Height, filter, copies, IsSeeThrough(image));
+            return new Texture(this, null, picture.Width, picture.Height, filter, picture.SmallerCopies, picture.IsSeeThrough);
         }
 
         SdlGpuTextureCreateInfo createInfo = new()
         {
             Format = SdlGpuTextureFormat.Rgba8,
             Usage = SdlGpuTextureUsages.Sampler,
-            Width = (uint)image.Width,
-            Height = (uint)image.Height,
+            Width = (uint)picture.Width,
+            Height = (uint)picture.Height,
             LayerCountOrDepth = 1,
-            LevelCount = (uint)copies + 1,
+            LevelCount = (uint)picture.Levels.Count,
         };
 
         SdlGpuTexture* handle = SdlGpu.CreateTexture(Handle, in createInfo);
-        SdlGpuError.ThrowIfNull(handle, $"Could not make a {image.Width} by {image.Height} texture.");
+        SdlGpuError.ThrowIfNull(handle, $"Could not make a {picture.Width} by {picture.Height} texture.");
 
         // The device owns the texture from here on, so a failure further on does not leak it.
-        Texture texture = new(this, handle, image.Width, image.Height, filter, copies, IsSeeThrough(image));
+        Texture texture = new(this, handle, picture.Width, picture.Height, filter, picture.SmallerCopies, picture.IsSeeThrough);
         textures.Add(texture);
-        GpuUpload.ToTexture(this, texture, image);
+        GpuUpload.ToTexture(this, texture, picture);
         return texture;
     }
 
@@ -396,21 +408,6 @@ public sealed unsafe class GraphicsDevice : IDisposable
         Image pixel = new(1, 1);
         pixel.SetPixel(0, 0, Color.White);
         return CreateTexture(pixel);
-    }
-
-    private static bool IsSeeThrough(Image image)
-    {
-        ReadOnlySpan<byte> pixels = image.Pixels;
-
-        for (int alphaIndex = Image.BytesPerPixel - 1; alphaIndex < pixels.Length; alphaIndex += Image.BytesPerPixel)
-        {
-            if (pixels[alphaIndex] < byte.MaxValue)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void ReleaseBuffers(Mesh mesh)

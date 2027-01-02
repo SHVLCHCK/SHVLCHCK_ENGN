@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Text;
 using Shvlchck.Core;
@@ -49,9 +49,21 @@ public sealed class GameManualTests
     public void APictureThatTheEngineCannotDrawIsAMistake()
     {
         using ManualFolder folder = new("![Box](a.jpg)");
+        File.WriteAllBytes(folder.PathTo("docs", "man", "a.jpg"), [0xFF, 0xD8, 0xFF, 0xC2, 0x00, 0x08, 8, 0x00, 0x07, 0x01, 0x2C, 3]);
+
+        Assert.Contains("'a.jpg' is not a PNG, a GIF or an ordinary JPG", Assert.Throws<ShvlchckException>(folder.Open).Message);
+    }
+
+    [Fact]
+    public void AnOrdinaryJpgCanBeInAManualAndKeepsItsKindInAPack()
+    {
+        using ManualFolder folder = new("![Box](a.jpg)");
         File.WriteAllBytes(folder.PathTo("docs", "man", "a.jpg"), [0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x08, 8, 0x00, 0x07, 0x01, 0x2C, 3]);
 
-        Assert.Contains("'a.jpg' is not a PNG or a GIF", Assert.Throws<ShvlchckException>(folder.Open).Message);
+        folder.Open();
+        using GameData data = folder.Pack();
+
+        Assert.Contains(data.FileNames, name => name.EndsWith(".jpg", StringComparison.Ordinal));
     }
 
     [Fact]

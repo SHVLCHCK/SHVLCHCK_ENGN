@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Text;
 using System.Text.Json.Serialization;
@@ -107,13 +107,12 @@ internal sealed class PackedManual : IManualSource
         foreach (PictureText picture in MarkdownWalk.FindTexts(page.Blocks).OfType<PictureText>())
         {
             byte[] content = source.ReadPicture(page, picture);
-            bool isGif = GifPicture.IsGif(content);
-            content = isGif ? GifPicture.KeepFirst(content) : content;
+            content = GifPicture.IsGif(content) ? GifPicture.KeepFirst(content) : content;
             string checksum = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content));
 
             if (!namesByContent.TryGetValue(checksum, out string? name))
             {
-                name = $"{FolderName}picture-{namesByContent.Count + 1}.{(isGif ? "gif" : "png")}";
+                name = $"{FolderName}picture-{namesByContent.Count + 1}.{FindExtension(content)}";
                 namesByContent.Add(checksum, name);
                 files.Add(name, content);
             }
@@ -122,6 +121,16 @@ internal sealed class PackedManual : IManualSource
         }
 
         return names;
+    }
+
+    private static string FindExtension(byte[] content)
+    {
+        return PictureFile.ReadSize(content)?.ContentType switch
+        {
+            "image/gif" => "gif",
+            "image/jpeg" => "jpg",
+            _ => "png",
+        };
     }
 }
 

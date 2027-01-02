@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -189,7 +189,7 @@ internal sealed partial class ShelfProgram : Game
 
         try
         {
-            return new SpriteSheet(graphics.CreateTexture(Image.FromPng(File.ReadAllBytes(path), name)), pixelsPerUnit: 1f);
+            return new SpriteSheet(graphics.CreateTexture(Image.Read(File.ReadAllBytes(path), name)), pixelsPerUnit: 1f);
         }
         catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)
         {

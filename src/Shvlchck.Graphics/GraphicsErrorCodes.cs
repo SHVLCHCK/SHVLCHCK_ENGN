@@ -9,7 +9,7 @@ internal static class GraphicsErrorCodes
 
     public const string DrawingFailed = "SHV2002";
 
-    public const string UnreadablePng = "SHV2003";
+    public const string UnreadablePicture = "SHV2003";
 
     public const string MissingCharacter = "SHV2004";
 
@@ -18,4 +18,6 @@ internal static class GraphicsErrorCodes
     public const string NoSmoothEdges = "SHV2006";
 
     public const string WrongPiece = "SHV2007";
+
+    public const string WrongLivingPicture = "SHV2008";
 }

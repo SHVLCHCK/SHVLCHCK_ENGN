@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 6 of 13 are done. About 10 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 7 of 13 are done. About 9 hours are left |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -48,8 +48,8 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 4. All cards and decks as data files, and the text of each card | Done | 370 cards that `check` accepts | Opus 5.6 | high | 1 |
 | 5. The same matches in the original and the new game, then the mistakes that csb chose to fix | Done | A list of matches that agree | Opus 5.6 | high | 1.5 |
 | 6. The computer opponent | Done | The computer plays a whole match | Opus 5.6 | high | 1 |
-| 7. csb's new card pictures and their movement | Next | Every card with its picture | Opus 5.6 | high | 1 |
-| 8. The card design and the table. **csb looks** | Waiting | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
+| 7. csb's new card pictures and their movement | Done | Every card with its picture | Opus 5.6 | high | 1 |
+| 8. The card design and the table. **csb looks** | Next | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
 | 9. Effects and movements for every faction and keyword. **csb looks** | Waiting | A match with all its effects | Opus 5.6 | high | 2 |
 | 10. The card browser and building a deck | Waiting | A deck of one's own | Opus 5.6 | high | 1.5 |
 | 11. The title screen and the menus | Waiting | A moving title picture | Opus 5.6 | high | 1 |
@@ -72,67 +72,69 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 7: The card pictures and their movement
+### Aetherfall 2b, step 8: The card design and the table
 
-Step 6 is done: the computer plays whole matches, and chooses as in the original wherever the original makes no mistake. [Its making-of](makingof/R27.01.01.06.md) has the numbers, and what csb still decides. Now the cards get csb's new pictures.
+Step 7 is done: each of the 384 cards has its picture, and the pictures live. [Its making-of](makingof/R27.01.01.07.md) has the numbers. Now the cards get their design, and the table on which a match takes place.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The engine gets a second format for pictures and a way to let pictures move, and other games will rely on both.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The look of a card decides how the whole game looks, and the engine gets card faces that other games will use.
 
 ```text
-Do step 7 of the card game Aetherfall 2b: csb's 384 new card pictures, and their movement. Each card shows its picture, and the picture lives: a slow camera, ripples, embers or bubbles, glowing eyes, and a shine on rare cards. The plan is agreed, so build and do not plan again.
+Do step 8 of the card game Aetherfall 2b: the card design and the table. Cards tilt, glow and shine, and a card can be seen large. One match can be played by hand from its first turn to its end, still without the effects of step 9. The plan is agreed, so build and do not plan again.
 
 WHERE
 - The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text or picture of Aetherfall goes into the engine, also not into its tests.
 - The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own.
-- csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. CardAnim.cs in src/CardGame.Game/Gfx moves the pictures. Its method Living is the one for a single painting. Write our own code, and do not translate it.
+- csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists. The game uses the copies in src/data/card-pictures, which tools/make-card-pictures.ps1 makes.
+- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. CardRenderer.cs in src/CardGame.Game/Gfx shows what is on a card, and MatchScreen.cs and MatchScreen.Presentation.cs in Screens what the player sees and can do. Write our own code and our own design, and do not translate it.
 - .github/development/ is off-limits, except ClaudeOnly.
 
-WHAT IS KNOWN
-- There are 384 JPG files with 1152 x 864 points, all baseline and with 3 colors, 296 MB together. Each file name is the title of one card or token, when only letters and digits count. A test of the game, EveryCardHasOnePictureWithItsName, checks it.
-- The engine reads only PNG (src/Shvlchck.Graphics/Png). As PNG with 1024 x 768, one picture has about 2 MB, so all would have nearly 800 MB. That is too much for Git and for a download. So the engine needs a smaller format.
-- Suggestion: a reader for baseline JPG in Shvlchck.Graphics, in our own code from the public standard, without a new package. Any game can use it then. Everything that reads a PNG by its name should take a JPG too: the loader, check, the library of pictures where it makes sense, and files that players change. A JPG that the reader cannot read, such as a progressive one, gets an error that says what to do.
-- On this PC, System.Drawing in PowerShell makes smaller JPG copies. Python and ImageMagick are not installed.
-- The name of a card in the data, such as "abyss-cartographer", follows from its title. CardDetails in src/Cards has what only this game knows about a card, with its rarity.
-- The opponent is GameCards.Opponent. This step does not need it.
+WHAT IS THERE
+- CardPictures in src/Cards of the game: Find(card, size) gives the living picture of a card, or null for the moment until it is loaded. Call Step() once in each step, and Load() in Step and in Rest, so that it goes on loading in a pause. SpaceTools has it as Pictures, and the cards as Cards. So a picture is loaded only once for all places.
+- A LivingPicture has Position, Rotation, Tint and Layer, and can be turned in every direction in 3D. All pictures are 4:3. The view hides a little at the edges, and the middle 80 % is always seen.
+- src/data/living-pictures.json has a look for each faction, one named "unbound" for cards without one, and the shines "rare" and "mythic". 32 pictures of 300 pixels take about 1.5 ms of the graphics card in a window of 2560 x 1440, and a page with 32 new ones is there after about 0.7 seconds.
+- GameCards: GetDetails(card) has the rarity, the subtype and the flavor text. Words writes the text of a card. Opponent plays for the computer, and a choice takes about 0.01 ms.
+- Shvlchck.CardMatches: CardMatch, MatchView, MatchChoice and the events. Shvlchck.CardViews: where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, as poses in 3D, and as FlatCard for flat ones. Shvlchck.Dragging: picking up with the mouse, clicks, keys and a gamepad. docs/dev/systems/Cards.md has the decisions.
+- The place "pictures" of the game shows all pictures on 12 pages. Step 10 takes its place. Leave it.
 
-WHAT CSB WANTS
-"The card pictures" in docs/dev/Plan.md of the game. In short: a smaller copy of each picture for the game, the data of each card says which picture it has, and the pictures move as in the original. The slow camera hides the edges, so what matters is in the middle 80 %. The window of a card is 4:3.
+WHAT IS MISSING IN THE ENGINE
+- A text cannot be turned or tilted, and has one color. A card that tilts needs its name, numbers and text on it. Look at the ways first: texts that take a rotation, or a face that DrawnPicture draws once and that is then a texture. Numbers and texts must stay sharp on a small card and on a large one. 30 cards must stay cheap.
+- Card faces: a frame, the cost, attack and health, the line with the kind, the text that wraps, the flavor text, and the window for the picture. Where each part is belongs in a data file, also which one a kind of card has. This is a system, so it goes into the engine, for flat cards and for cards in 3D.
 
-PART 1: THE PICTURES
-1. Measure first: how large all copies are with 1024 x 768 and with a smaller size, at two or three qualities, and how long one takes to load. Choose a size that looks good in the large view of a card, and keep all together well below 150 MB. Write the numbers down.
-2. Make the copies with a small program or script that stays in the game, so that csb can change a picture and run it again. It reads card-art, writes into src/data, and says which picture is missing or has a name that fits no card.
-3. A picture is loaded when it is needed, and not all 384 at the start. Loading must not stop the game: a page with 20 cards and a match with about 30 have to stay smooth. Look for what the engine has already. If it has nothing, build a general part that keeps the last ones and lets go of the others, with a limit for memory.
+PART 1: THE CARD
+1. One look, and a really fancy one. Suggestions: a frame of metal and stone in the color of the faction, a gem for the cost, a crest for each faction, and richer frames from common to mythic. Draw it with the tools of the repository or with shaders. Take no picture from the internet.
+2. A small card for the hand and the table with only what matters there: the picture, the name, the cost, attack, health and the signs of the keywords. A large one with everything, also the flavor text. Long texts get smaller letters, never an end that is missing. A test measures all 384 cards on both.
+3. Changed numbers of a match look different: higher, lower, and damaged. So do cards that are tired, frozen, new, shielded, chosen, possible as a target, attacking or blocking, and cards that can be played now. Never tell two of them apart by color alone.
+4. The card tilts toward the mouse, its light moves with it, and rare and mythic cards shine on their frame too, with the same colors as in living-pictures.json. OpenVFX and three.js in docs/dev/Plan.md of the game have ideas for it. Take ideas only, and write them into docs/dev/Inspiration.md of the engine.
+5. A back of the card, which is the same for all.
 
-PART 2: THE MOVEMENT
-1. A general part of the engine: a picture that lives, for cards, title screens and portraits. What moves and how much is data of the game, and the engine knows no faction. Look first at Shvlchck.PaintedPlaces, Shvlchck.Effects and the ripples and shines that Shvlchck.Graphics has, and use them where they fit.
-2. What the original does, by faction: the camera moves and zooms slowly, always within the picture. Tidecallers ripple most, like water. Cinderborn shimmer fast and weakly, like heat. Gravesong and Thornwild sway slowly. All others hardly move. A glow in the color of the faction breathes in the middle. Small things drift by: embers, bubbles, leaves, wisps. Rare and mythic cards have a shine that sweeps over them, and mythic ones a golden one.
-3. Glowing eyes need their place in each picture. Look at the pictures on sheets with many small ones, and write the places down for those cards where it looks good, such as champions and mythic ones. Not every card needs it. Say how many have it.
-4. Two cards with the same movement never move in step.
-5. Calm movements, a setting of the engine, leave only the soft glow. A picture that is small or far away can do less.
-6. 30 moving pictures at once must not cost much. Measure it with the tool of the engine.
-
-PART 3: TO SEE IT
-The card design comes in step 8 and the card browser in step 10. So make only a plain page in the game for now, on which csb can look through all pictures with their names and see them move. Step 10 takes its place. Look at pictures of it yourself, made without a window, for each faction and each rarity.
+PART 2: THE TABLE
+1. The place "play" shows a match: both hands, both rows, relics, location, champion, shards, decks, graveyards and life. Which space is 3D and which is flat is your choice. It has to work at 16:9, 16:10 and 21:9, and at 1280 x 720 all numbers must be readable.
+2. The player does everything by hand, with the mouse by dragging or clicking, and with keys or a gamepad: put back the first hand, place a shard, play a card and choose its target, use an ability, attack, block, react, and end the turn. What can be done now can be seen. The place asks the MatchView what is allowed, and never has rules of its own.
+3. The opponent plays with a short pause between its choices, so that one can follow.
+4. A card under the mouse or chosen with keys shows large after a short moment, also cards of the other side and in a graveyard.
+5. Before the match, a plain line to choose one of the 11 ready-made decks for each side is enough. Step 10 and step 11 make the real pages. After it, one sees who won and why, and can play again.
+6. Calm movements, a setting of the game, means: no tilt by itself, no shine, shorter ways.
+7. No effects yet, and no sounds beyond the plain ones. Step 9 and step 12 bring them. But say in the code where they belong: the events of the match already say what happened.
 
 CSB MAY HAVE DECIDED MEANWHILE
-Ask the coordinator: may Mirror Weaver copy itself when it is played alone, and may Thorngrowth Elder give itself the bonus? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Should the opponent block as badly as in the original? Without an answer, leave all three.
+Ask the coordinator: may Mirror Weaver copy itself when it is played alone, and may Thorngrowth Elder give itself the bonus? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Should the opponent block as badly as in the original? Without an answer, leave all three. Ask too whether csb wants something changed in the pictures or their movement.
 
 TESTS
-- In the engine: those of Shvlchck.Graphics, with small JPG files that the tests or you made, also broken ones, and those of every library that changes. Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests. Build them first, and then run them at the same time. Because games draw with the changed parts, run the tests of games/Spaces too.
-- In the game: its tests and "check". Every card has a picture, and every picture has a card.
+- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and those of games/Spaces when drawing changes. Build them first, and then run them at the same time.
+- In the game: its tests and "check". One test plays a whole match through the place "play" with keys only, and one with the mouse only. No text leaves its card, for all 384 cards, small and large.
+- Look at pictures without a window yourself: one card of each faction and each rarity, small and large, a champion, a token, a spell, the longest text, the back, a full table with 7 creatures on both sides, and the states of a card. Compare them with each other and improve them until they look like one game. Measure how long a full table takes.
 
 DOCUMENTS
-The pages of the systems that change in docs/dev/systems, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/man/README.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md when an idea comes from elsewhere, and the table in AGENTS.md when a library is new. Search the documents for "PNG", because some say that the engine reads nothing else. In the game: docs/dev/Plan.md and README.md.
+The pages of the systems that change in docs/dev/systems, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/man/README.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md, README.md, and docs/man/README.md with how to play by hand.
 
 WHEN IT IS DONE
-- Put the new status and the full prompt of step 8 (the card design and the table) into docs/dev/Plan.md in the worktree, in the place of this one.
+- Put the new status and the full prompt of step 9 (effects and movements for every faction and keyword) into docs/dev/Plan.md in the worktree, in the place of this one.
 - Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push. Before the commit in the game, look at the list of its files: nothing from card-art may be in it.
-- If the step is too big, finish part 1 and a page that shows the pictures, and say what is left.
+- If the step is too big, finish part 1 with a page that shows each card small and large, and say what is left. It is better to end with cards that look great than with a table that is half done.
 
-Done when each of the 384 cards shows its moving picture on the page, when the game stays smooth with 30 of them, and when card-art is as it was.
+Done when csb can play a whole match by hand against the computer, when every card is readable small and large, and when a full table stays smooth.
 
-Report in a few plain lines: the command to see the pictures, how large they are together, how long loading takes, which cards csb should look at, and what step 8 has to know.
+csb looks at this step before step 9 begins. Report in a few plain lines: the command to play, the keys, what csb should look at first, which choices of the design csb can change easily, and what step 9 has to know. Attach pictures.
 ```
 
 ***

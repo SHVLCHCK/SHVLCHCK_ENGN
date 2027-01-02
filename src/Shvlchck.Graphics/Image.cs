@@ -1,6 +1,7 @@
 // 270101_code
 // 270101_documentation
 using Shvlchck.Core;
+using Shvlchck.Graphics.Jpg;
 using Shvlchck.Graphics.Png;
 
 namespace Shvlchck.Graphics;
@@ -42,17 +43,37 @@ public sealed class Image
     /// <summary>All pixels as red, green, blue and alpha bytes, in rows from left to right that start at the top.</summary>
     internal Span<byte> Pixels => pixels;
 
-    /// <summary>Reads a PNG picture from the game's data.</summary>
+    /// <summary>Reads a PNG or JPG picture from the game's data.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="fileName">The name of the PNG file, such as "art/ball.png".</param>
-    /// <returns>The picture.</returns>
+    /// <param name="fileName">The name of the file, such as "art/ball.png" or "art/castle.jpg".</param>
+    /// <returns>The picture. A JPG picture is never see-through.</returns>
     /// <exception cref="ShvlchckException">
-    /// Thrown when the file is missing, is damaged, is not a PNG picture, or is larger than <see cref="LargestSize"/>.
+    /// Thrown when the file is missing, is damaged, is neither a PNG nor an ordinary JPG picture, or is larger than
+    /// <see cref="LargestSize"/>.
     /// </exception>
     public static Image Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return data.ReadChecked(() => FromPng(data.ReadBytes(fileName), fileName));
+        return data.ReadChecked(() => Read(data.ReadBytes(fileName), fileName));
+    }
+
+    /// <summary>Reads a PNG or JPG picture that is not in the game's data. What is in the file decides, and not its name.</summary>
+    /// <remarks>
+    /// Every kind of PNG works, as <see cref="FromPng"/> says. Of JPG, the ordinary kind works, which is called baseline, in
+    /// color or in gray. A progressive JPG does not work, and neither does one with the colors of a printer. Color profiles
+    /// are ignored, and so is the note of a camera that a photo lies on its side.
+    /// </remarks>
+    /// <param name="contents">The contents of the file.</param>
+    /// <param name="fileName">The file's name, which error messages mention.</param>
+    /// <returns>The picture. A JPG picture is never see-through.</returns>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the contents are damaged, are neither a PNG nor an ordinary JPG picture, or are larger than
+    /// <see cref="LargestSize"/>.
+    /// </exception>
+    public static Image Read(ReadOnlySpan<byte> contents, string fileName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        return JpgFormat.IsJpg(contents) ? JpgDecoder.Decode(contents, fileName) : PngDecoder.Decode(contents, fileName);
     }
 
     /// <summary>Reads a PNG picture that is not in the game's data, such as one that a test compares a screenshot with.</summary>

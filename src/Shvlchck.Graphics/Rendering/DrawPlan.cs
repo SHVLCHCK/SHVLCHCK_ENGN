@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -93,6 +93,7 @@ internal sealed class DrawPlan
                 DrawKind.Guise => CreateGuiseKey(list, list.Guises[item.Index], item, camera),
                 DrawKind.Silhouette => CreateSilhouetteKey(list, list.Silhouettes[item.Index], item, camera),
                 DrawKind.Painting => CreatePaintingKey(list, list.Paintings[item.Index], item.Layer, camera),
+                DrawKind.LivingPicture => CreateLivingPictureKey(list, list.LivingPictures[item.Index], camera),
                 DrawKind.Pattern => CreatePatternKey(list, list.Patterns[item.Index], item.Layer, camera),
                 _ => CreateSpriteKey(list, list.Sprites[item.Index], item, camera),
             };
@@ -128,6 +129,11 @@ internal sealed class DrawPlan
     private static ulong CreatePaintingKey(DrawList list, in PaintingInstance painting, int layer, in CameraPose camera)
     {
         return CreateSeeThroughKey(list, layer, painting.Center, camera.GetDistance(painting.Center), camera);
+    }
+
+    private static ulong CreateLivingPictureKey(DrawList list, in LivingPicture picture, in CameraPose camera)
+    {
+        return CreateSeeThroughKey(list, picture.Layer, picture.Position, camera.GetDistance(picture.Position), camera);
     }
 
     /// <summary>A figure in a shield is behind its front, so a ball counts as near as its nearest place.</summary>
@@ -302,6 +308,11 @@ internal sealed class DrawPlan
         {
             ref readonly PatternInstance pattern = ref list.Patterns[item.Index];
             RememberPaintedGlow(pattern.Heat, pattern.Halo);
+        }
+        else if (item.Kind == DrawKind.LivingPicture)
+        {
+            ref readonly LivingPicture picture = ref list.LivingPictures[item.Index];
+            RememberPaintedGlow(picture.Brightness, picture.Halo);
         }
         else if (item.Kind == DrawKind.FlatThing)
         {

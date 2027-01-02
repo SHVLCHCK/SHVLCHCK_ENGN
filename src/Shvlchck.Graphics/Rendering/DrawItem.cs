@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What a <see cref="DrawItem"/> or a <see cref="DrawBatch"/> draws.</summary>
@@ -48,6 +48,9 @@ internal enum DrawKind : byte
 
     /// <summary>Fog, snow on a ledge, slime, jelly, or drops in a flat view.</summary>
     FlatThing,
+
+    /// <summary>A painted picture that moves a little by itself.</summary>
+    LivingPicture,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>

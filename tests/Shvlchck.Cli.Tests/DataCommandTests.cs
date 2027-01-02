@@ -1,5 +1,5 @@
 // 270101_code
-// 261228_documentation
+// 270101_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -117,6 +117,26 @@ public sealed class DataCommandTests : IDisposable
         Assert.Contains("data/sounds/hit.wav: SHV5001:", report);
         Assert.Contains("data/fonts/letters.ttf: SHV2005:", report);
         Assert.Contains("data/Notes.txt: 'Notes.txt' is not a name that a data file can have.", report);
+    }
+
+    /// <summary>The library for pictures has tests of its own for what a JPG can be. Here it only matters that the command reads it.</summary>
+    [Fact]
+    public void AJpgPictureIsReadAndCanBeNamedWhereAPngCanBe()
+    {
+        game.WriteData("bricks/red.json", """
+            { "$schema": "../../../../schemas/brick.schema.json", "formatVersion": 1,
+              "hits": 1,
+              "picture": "art/red.jpg" }
+            """);
+        File.WriteAllBytes(Path.Combine(game.ProgramFolder, "data", "bricks", "half.jpg"), [0xFF, 0xD8, 0xFF, 0xC2, 0, 2]);
+
+        Assert.Equal(ExitCode.Failed, Check());
+
+        string report = errors.ToString();
+        Assert.Contains("There is no data file 'art/red.jpg'.", report);
+        Assert.DoesNotContain("ends in .png", report);
+        Assert.Contains("data/bricks/half.jpg: SHV2003:", report);
+        Assert.Contains("progressive", report);
     }
 
     [Fact]

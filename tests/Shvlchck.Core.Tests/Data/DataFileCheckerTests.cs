@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Text;
 using Shvlchck.Core.Data;
@@ -41,7 +41,7 @@ public sealed class DataFileCheckerTests
     [InlineData("\"mood\": \"veryCalm\"", "\"mood\": 0", 8, "Write one of the names in double quotes.")]
     [InlineData("art/wall.png", "art/wal.png", 9, "There is no data file 'art/wal.png'. Did you mean 'art/wall.png'?")]
     [InlineData("art/wall.png", "art/Wall.png", 9, "Use 'art/wall.png'.")]
-    [InlineData("art/wall.png", "levels/first.json", 9, "Name a file that ends in .png.")]
+    [InlineData("art/wall.png", "levels/first.json", 9, "Name a file that ends in .png or .jpg.")]
     [InlineData("#2B2b2b80", "#2b2b2", 10, "'background' is \"#2b2b2\". It must be a color such as \"#2b2b2b\"")]
     [InlineData("#2B2b2b80", "2b2b2b", 10, "It must be a color such as \"#2b2b2b\"")]
     [InlineData("#2B2b2b80", "red", 10, "It must be a color such as \"#2b2b2b\"")]

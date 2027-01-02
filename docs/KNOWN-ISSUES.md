@@ -67,11 +67,14 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A game cannot add its own rules to `check`, such as a paddle that must fit the field or a map whose rows need the same length. Those mistakes are only found by the game's own tests, or when the game starts.
 - A game made with `new` is a skeleton: its round has no goal, and its ball, sound and texts are there to be replaced.
 - A game with [a folder of its own](man/README.md#where-a-game-can-be) builds a copy of the engine's libraries, about 15 seconds for the first build. An editor shows errors for the engine's names until then. Such games have not been tried on a Mac.
-- The `sounds` command makes only simple sounds from tones and noise. For pictures there is [the library](man/Pictures.md), whose pictures are drawn from text files. It has no realistic ones and no cartoon people seen from above, and its water does not move yet.
+- The `sounds` command makes only simple sounds from tones and noise. For pictures there is [the library](man/Pictures.md), whose pictures are drawn from text files. It takes no JPG. It has no realistic ones and no cartoon people seen from above, and its water does not move yet.
 
 ## Drawing
 
 - No model files can be loaded.
+- Of JPG files, only the ordinary kind can be read, not progressive ones. Those with four colors for printing do not work either.
+- [Pictures that live](man/AI-Guide.md#a-picture-that-lives) have been tried on one computer with an NVIDIA card. A picture has at most 4 glowing eyes, and somebody has to write down where they are.
+- [Pictures that load when they are needed](man/AI-Guide.md#many-large-pictures) stay unpacked on the graphics card, so 60 large ones take about 256 MB.
 - 3D shapes have one light from a direction, and lamps. Only the light from a direction throws shadows. See-through models throw no shadow.
 - [Lamps](man/AI-Guide.md#lamps-in-a-world-with-depth) throw no shadows. In a world with depth, their light goes through walls and below things, so it can appear on the other side of a wall, and things that stand on the ground can seem to float a little. In a flat world, walls do not stop it either, and it does not light one side of a sprite more than the other.
 - A world with depth shows 32 lamps at once. The others go out softly.

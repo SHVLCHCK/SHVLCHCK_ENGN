@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schemas/living-pictures.schema.json",
+  "formatVersion": 1,
+  "looks": {
+    "sea": {
+      "view": { "leastZoom": 1.03, "greatestZoom": 1.11, "speed": 1 },
+      "ripple": { "form": "water", "strength": 0.006, "waves": 1.6, "speed": 0.3 },
+      "glow": { "color": "#3cc8ff", "least": 0.02, "most": 0.26, "seconds": 4.6, "reach": 0.6 },
+      "bits": { "form": "bubble", "way": "up", "color": "#f0fcff", "edgeColor": "#9fe6ff", "count": 10, "size": 0.016, "speed": 0.09, "strength": 0.75 },
+      "eyeColor": "#7ce4ff"
+    }
+  },
+  "shines": {
+    "golden": { "color": "#ffc050", "strength": 0.7, "width": 0.2, "seconds": 1.5, "secondsBetween": 5 }
+  },
+  "eyes": {
+    "cave": [{ "x": 0.363, "y": 0.646, "size": 0.03 }, { "x": 0.418, "y": 0.646, "size": 0.03 }]
+  }
+}

@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
@@ -35,6 +35,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private FoliageRenderer? foliageRenderer;
     private WeatherRenderer? weatherRenderer;
     private FlatRenderer? flatRenderer;
+    private LivingPictureRenderer? livingPictureRenderer;
     private GroundMemoryRenderer? memoryRenderer;
     private SurroundingsRenderer? surroundingsRenderer;
 
@@ -84,6 +85,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         changeRenderer?.Dispose();
         looksRenderer?.Dispose();
         surroundingsRenderer?.Dispose();
+        livingPictureRenderer?.Dispose();
         flatRenderer?.Dispose();
         memoryRenderer?.Dispose();
         weatherRenderer?.Dispose();
@@ -158,7 +160,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
             PrepareFoliage(commandBuffer, frame),
             FindWeather(frame),
             PrepareMemory(commandBuffer, frame),
-            PrepareFlatThings(commandBuffer, frame, targetSize));
+            PrepareFlatThings(commandBuffer, frame, targetSize),
+            PrepareLivingPictures(frame, targetSize));
         world.Foliage?.UseMemory(world.Memory);
         LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
         PrepareWeather(commandBuffer, frame, world, targetSize);
@@ -305,6 +308,19 @@ internal sealed unsafe class SceneRenderer : IDisposable
         flatRenderer ??= new FlatRenderer(device, targetFormat, sampleCount);
         flatRenderer.Prepare(commandBuffer, frame.DrawList.Flat!, frame.CameraPose, size);
         return flatRenderer;
+    }
+
+    /// <summary>Gives what draws pictures that move a little by themselves, or null when there are none on this frame.</summary>
+    private LivingPictureRenderer? PrepareLivingPictures(Frame frame, ScreenSize size)
+    {
+        if (frame.DrawList.LivingPictures.IsEmpty)
+        {
+            return null;
+        }
+
+        livingPictureRenderer ??= new LivingPictureRenderer(device, targetFormat, sampleCount);
+        livingPictureRenderer.Prepare(frame.CameraPose, size.Height);
+        return livingPictureRenderer;
     }
 
     private static void PrepareWeather(SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world, ScreenSize size)
@@ -505,7 +521,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null, Weather: null, Memory: null, Flat: null);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null, Weather: null, Memory: null, Flat: null, LivingPictures: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

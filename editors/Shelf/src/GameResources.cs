@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261228_documentation
 namespace Shvlchck.Editors.Shelf;
 
@@ -16,7 +16,7 @@ internal enum ResourcePurpose
 internal sealed class GameResource
 {
     /// <summary>The kinds of files that a game of the engine can read.</summary>
-    private static readonly string[] GameEndings = [".png", ".wav", ".song"];
+    private static readonly string[] GameEndings = [".png", ".jpg", ".wav", ".song"];
 
     private static readonly string[] MusicOrSoundEndings = [".wav", ".song", ".mp3", ".ogg", ".flac", ".m4a", ".mid"];
 
@@ -70,7 +70,7 @@ internal sealed class GameResource
         }
 
         return purpose == ResourcePurpose.UseInGame && !GameEndings.Contains(Ending)
-            ? "A game cannot use this file. It takes PNG pictures, WAV sounds and .song files."
+            ? "A game cannot use this file. It takes PNG and JPG pictures, WAV sounds and .song files."
             : "";
     }
 

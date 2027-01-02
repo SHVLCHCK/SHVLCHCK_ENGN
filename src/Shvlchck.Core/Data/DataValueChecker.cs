@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Globalization;
 using System.Text.Json;
@@ -45,8 +45,9 @@ internal static class DataValueChecker
             return "Change it to fit.";
         }
 
-        string endings = shape.OtherFileExtension is null ? $"{shape.FileExtension}" : $"{shape.FileExtension} or {shape.OtherFileExtension}";
-        return shape.FileExtension is null || shape.NamesFile(text) ? null : $"Name a file that ends in {endings}.";
+        return shape.FileExtension is null || shape.NamesFile(text)
+            ? null
+            : $"Name a file that ends in {string.Join(" or ", shape.FileExtensions)}.";
     }
 
     private static bool IsWholeMatch(string text, string pattern)

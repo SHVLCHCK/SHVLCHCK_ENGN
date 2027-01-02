@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -114,6 +114,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
                 graphics = GraphicsDevice.CreateWithoutCard();
             }
 
+            graphics.WaitsForPictures = true;
             frame = new Frame(graphics);
             SoundMixer mixer = CreateMixer();
             speakers = new SilentSpeakers(mixer, settings.StepsPerSecond);

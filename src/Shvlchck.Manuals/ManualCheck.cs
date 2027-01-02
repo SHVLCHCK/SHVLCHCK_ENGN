@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Text;
 
@@ -76,12 +76,12 @@ internal static class ManualCheck
     private static ManualException? FindWrongKind(IManualSource source, ManualPage page, PictureText picture)
     {
         byte[] content = source.ReadPicture(page, picture);
-        return PictureFile.ReadSize(content)?.ContentType is "image/png" or "image/gif"
+        return PictureFile.ReadSize(content)?.CanBeDrawn == true
             ? null
             : ManualException.At(
                 source.Manual.Describe(page),
                 picture.Line,
-                $"'{picture.Source}' is not a PNG or a GIF, and a page inside a program can show only these. Save the picture as a PNG.");
+                $"'{picture.Source}' is not a PNG, a GIF or an ordinary JPG, and a page inside a program can show only these. Save the picture as a PNG, or as a JPG that is not progressive.");
     }
 
     private static ManualException? FindMistake(Action look)

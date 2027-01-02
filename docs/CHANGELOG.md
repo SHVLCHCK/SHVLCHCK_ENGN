@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.6.
+Versions after 27.1.1.0 to 27.1.1.7.
 
 ### Added
 
@@ -25,10 +25,18 @@ Versions after 27.1.1.0 to 27.1.1.6.
 - `MatchView.Judge` says what cards and targets are worth in a match, for games that write an opponent of their own.
 - `check` reads the rules, cards, words, decks and opponents of a card game together, and finds what a schema cannot, such as a token that is not there.
 - `CardTable.Exchange` lets two cards change places.
+- [JPG pictures](man/AI-Guide.md#draw) everywhere where a game names a picture, also in `check`, in manuals and in files that players change. A painted picture is about a tenth as large as its PNG.
+- [Painted pictures that live](man/AI-Guide.md#a-picture-that-lives), for cards, title screens and portraits: a slow view, ripples, a breathing light, drifting sparks or bubbles, glowing eyes and a sweeping shine, all from a data file. `LivingPictures` draws them.
+- [`TextureCache`](man/AI-Guide.md#many-large-pictures) loads large pictures when a game draws them first, without stopping it, and frees those that nobody needs.
+
+### Changed
+
+- A picture with smaller copies goes to the graphics card in about half the time.
 
 ### Fixed
 
 - A game in a folder of its own no longer ends with "Could not load file" when it was built before the engine got a new library.
+- [`add`](man/Command-Line.md#add) no longer copies pictures of rooms that a place does not use. This happened when Git had given the engine's files Windows line endings.
 
 ## [27.1.1.0] - 2027-01-01
 

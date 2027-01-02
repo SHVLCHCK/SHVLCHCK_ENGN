@@ -1,4 +1,4 @@
-// 261230_code
+// 270102_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Panels;
@@ -41,8 +41,8 @@ internal sealed partial class ShelfProgram
 
     private const string ResourceKinds =
         "• Design documents (.txt, .pdf)\n"
-            + "• Items the engine can use directly (.png / .wav, .song)\n"
-            + "• Items the engine can use as examples (.jpg, .gif, .bmp, .webp / .mp3, .ogg, .flac, .m4a, .mid)\n\n"
+            + "• Items the engine can use directly (.png, .jpg / .wav, .song)\n"
+            + "• Items the engine can use as examples (.gif, .bmp, .webp / .mp3, .ogg, .flac, .m4a, .mid)\n\n"
             + "Details can be specified via notes (e.g., \"The mood of the sky, for the last level\")";
 
     private const string FirstVersion = "1.0.0.0";

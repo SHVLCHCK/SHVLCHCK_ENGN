@@ -1,0 +1,166 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_LivingNumbers
+{
+    float4 Region;
+    float4 Inside;
+    float4 View;
+    float4 Ripple;
+    float4 Tint;
+    float4 GlowColor;
+    float4 Numbers;
+    float4 ShineColor;
+    float4 ShinePlace;
+    float4 BitColor;
+    float4 BitEdgeColor;
+    float4 Eyes[4];
+    float4 EyeColors[4];
+    float4 Bits[16];
+};
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_LivingNumbers& LivingNumbers [[buffer(2)]], texture2d<float> PictureTexture [[texture(0)]], sampler PictureSampler [[sampler(0)]])
+{
+    main0_out out = {};
+    float2 _199;
+    do
+    {
+        int _124 = int(LivingNumbers.Ripple.x);
+        if (_124 == 2)
+        {
+            float _134 = 1.0 - in.in_var_TEXCOORD0.y;
+            float _141 = sin((LivingNumbers.Ripple.w - (_134 * LivingNumbers.Ripple.z)) + (in.in_var_TEXCOORD0.x * 1.2999999523162841796875));
+            _199 = float2((_141 * _134) * _134, (0.119999997317790985107421875 * _141) * _134);
+            break;
+        }
+        if (_124 == 1)
+        {
+            float _152 = in.in_var_TEXCOORD0.x * LivingNumbers.Ripple.z;
+            float _160 = in.in_var_TEXCOORD0.y * LivingNumbers.Ripple.z;
+            float _163 = sin((_160 + LivingNumbers.Ripple.w) + (sin((_152 * 0.699999988079071044921875) + (LivingNumbers.Ripple.w * 0.310000002384185791015625)) * 1.89999997615814208984375));
+            float _169 = sin(((_160 * 2.2999999523162841796875) + (LivingNumbers.Ripple.w * 1.7000000476837158203125)) - (_152 * 1.10000002384185791015625));
+            _199 = float2((_163 * 0.64999997615814208984375) + (_169 * 0.3499999940395355224609375), (_163 * _169) * 0.5);
+            break;
+        }
+        float _184 = sin(((in.in_var_TEXCOORD0.y * LivingNumbers.Ripple.z) + LivingNumbers.Ripple.w) + (in.in_var_TEXCOORD0.x * 2.099999904632568359375));
+        float _191 = sin((((in.in_var_TEXCOORD0.x * 0.800000011920928955078125) - (in.in_var_TEXCOORD0.y * 0.60000002384185791015625)) * LivingNumbers.Ripple.z) - (LivingNumbers.Ripple.w * 0.730000019073486328125));
+        _199 = float2((_184 * 0.699999988079071044921875) + (_191 * 0.300000011920928955078125), (_191 * 0.60000002384185791015625) + (_184 * 0.20000000298023223876953125));
+        break;
+    } while(false);
+    float2 _203 = (LivingNumbers.View.xy + ((in.in_var_TEXCOORD0 - float2(0.5)) * LivingNumbers.View.z)) + (_199 * LivingNumbers.Ripple.y);
+    float4 _218 = PictureTexture.sample(PictureSampler, fast::clamp(LivingNumbers.Region.xy + (_203 * LivingNumbers.Region.zw), LivingNumbers.Inside.xy, LivingNumbers.Inside.zw));
+    float _220 = _218.w;
+    float3 _223 = _218.xyz / float3(precise::max(_220, 9.9999997473787516355514526367188e-05));
+    float2 _225 = float2(LivingNumbers.View.w, 1.0);
+    float _232 = fast::clamp(1.0 - (length((_203 - float2(0.5)) * _225) / LivingNumbers.Numbers.x), 0.0, 1.0);
+    float3 _248;
+    _248 = float3(0.0);
+    float3 _249;
+    for (int _251 = 0; _251 < 4; _248 = _249, _251++)
+    {
+        if (LivingNumbers.Eyes[_251].w > 0.0)
+        {
+            float _267 = length((_203 - LivingNumbers.Eyes[_251].xy) * _225) / LivingNumbers.Eyes[_251].z;
+            float _269 = fast::clamp(1.0 - _267, 0.0, 1.0);
+            float _272 = fast::clamp(1.0 - (_267 * 0.2857142984867095947265625), 0.0, 1.0);
+            _249 = _248 + (((LivingNumbers.EyeColors[_251].xyz * ((_269 * 0.800000011920928955078125) + (((_272 * _272) * _272) * 0.449999988079071044921875))) + float3((_269 * _269) * 0.3499999940395355224609375)) * LivingNumbers.Eyes[_251].w);
+        }
+        else
+        {
+            _249 = _248;
+        }
+    }
+    float2 _294 = float2(in.in_var_TEXCOORD0.x * LivingNumbers.View.w, 1.0 - in.in_var_TEXCOORD0.y);
+    float3 _296;
+    float3 _299;
+    _296 = _248;
+    _299 = _223 + ((LivingNumbers.GlowColor.xyz * (((LivingNumbers.GlowColor.w * _232) * _232) * (3.0 - (2.0 * _232)))) * (float3(1.0) - _223));
+    float3 _297;
+    float3 _300;
+    for (int _301 = 0; _301 < int(LivingNumbers.BitEdgeColor.w); _296 = _297, _299 = _300, _301++)
+    {
+        float2 _316 = (_294 - LivingNumbers.Bits[_301].xy) / float2(LivingNumbers.Bits[_301].z);
+        float3 _460;
+        float4 _461;
+        do
+        {
+            int _322 = int(LivingNumbers.BitColor.w);
+            float _323 = length(_316);
+            if (_322 == 1)
+            {
+                float _329 = precise::max(fwidth(_316.x), 0.07999999821186065673828125);
+                _460 = (LivingNumbers.BitEdgeColor.xyz * ((smoothstep(0.550000011920928955078125, 0.949999988079071044921875 - _329, _323) * (1.0 - smoothstep(1.0 - _329, 1.0, _323))) * 0.75)) + (LivingNumbers.BitColor.xyz * (fast::clamp(1.0 - (length(_316 - float2(-0.37999999523162841796875, 0.4199999868869781494140625)) * 4.0), 0.0, 1.0) + (0.100000001490116119384765625 * step(_323, 1.0))));
+                _461 = float4(0.0);
+                break;
+            }
+            if (_322 == 2)
+            {
+                float _358 = float(_301);
+                float _360 = (LivingNumbers.Numbers.w * 0.89999997615814208984375) + (_358 * 2.400000095367431640625);
+                float _361 = sin(_360);
+                float _362 = cos(_360);
+                float _363 = _316.x;
+                float _365 = _316.y;
+                float _367 = (_363 * _362) + (_365 * _361);
+                float _379 = (0.5 * precise::max(abs(sin((_360 * 1.2999999523162841796875) + _358)), 0.25)) * (1.0 - (_367 * _367));
+                float _381 = precise::max(fwidth(_363), 0.0500000007450580596923828125);
+                float _382 = abs((_365 * _362) - (_363 * _361));
+                _460 = float3(0.0);
+                _461 = float4(mix(LivingNumbers.BitColor.xyz, LivingNumbers.BitEdgeColor.xyz, float3(precise::max(fast::clamp(1.0 - (_382 / (_381 * 1.2000000476837158203125)), 0.0, 1.0) * 0.60000002384185791015625, _382 / precise::max(_379, 0.00999999977648258209228515625)))), 1.0) * (fast::clamp((_379 - _382) / _381, 0.0, 1.0) * step(abs(_367), 1.0));
+                break;
+            }
+            if (_322 == 3)
+            {
+                float _411 = _316.y;
+                float _431;
+                if (_411 > 0.0)
+                {
+                    _431 = _411;
+                }
+                else
+                {
+                    _431 = _411 * 0.3300000131130218505859375;
+                }
+                float _435 = fast::clamp(1.0 - length(float2(_316.x + ((sin(((_411 * 1.60000002384185791015625) + (LivingNumbers.Numbers.w * 2.0)) + float(_301)) * 0.3499999940395355224609375) * precise::max(-_411, 0.0)), _431)), 0.0, 1.0);
+                _460 = mix(LivingNumbers.BitEdgeColor.xyz, LivingNumbers.BitColor.xyz, float3(_435)) * (_435 * _435);
+                _461 = float4(0.0);
+                break;
+            }
+            float _448 = fast::clamp(1.0 - (_323 * 0.3333333432674407958984375), 0.0, 1.0);
+            _460 = (LivingNumbers.BitColor.xyz * smoothstep(0.0, 0.699999988079071044921875, fast::clamp(1.0 - _323, 0.0, 1.0))) + (LivingNumbers.BitEdgeColor.xyz * (((_448 * _448) * _448) * 0.5));
+            _461 = float4(0.0);
+            break;
+        } while(false);
+        _300 = mix(_299, _461.xyz / float3(precise::max(_461.w, 9.9999997473787516355514526367188e-05)), float3(_461.w * LivingNumbers.Bits[_301].w));
+        _297 = _296 + (_460 * LivingNumbers.Bits[_301].w);
+    }
+    float3 _515;
+    if (LivingNumbers.ShineColor.w > 0.0)
+    {
+        float _486 = dot(_294 - float2(LivingNumbers.View.w * 0.5, 0.5), LivingNumbers.ShinePlace.xy) - LivingNumbers.ShinePlace.z;
+        float _492 = fast::clamp(1.0 - (abs(_486) / LivingNumbers.ShinePlace.w), 0.0, 1.0);
+        _515 = _296 + (LivingNumbers.ShineColor.xyz * ((LivingNumbers.ShineColor.w * (((_492 * _492) * (3.0 - (2.0 * _492))) + (fast::clamp(1.0 - (abs(_486 + (LivingNumbers.ShinePlace.w * 1.25)) / (LivingNumbers.ShinePlace.w * 0.20000000298023223876953125)), 0.0, 1.0) * 0.3499999940395355224609375))) * (0.449999988079071044921875 + (0.550000011920928955078125 * dot(_299, float3(0.2989999949932098388671875, 0.58700001239776611328125, 0.114000000059604644775390625))))));
+    }
+    else
+    {
+        _515 = _296;
+    }
+    float3 _519 = _299 * LivingNumbers.Tint.xyz;
+    float3 _521 = fast::clamp(_515, float3(0.0), float3(1.0)) * LivingNumbers.Tint.xyz;
+    float _524 = _220 * LivingNumbers.Tint.w;
+    out.out_var_SV_Target0 = float4((mix(powr((precise::max(_519, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _519 * float3(0.077399380505084991455078125), step(_519, float3(0.040449999272823333740234375))) + (mix(powr((precise::max(_521, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _521 * float3(0.077399380505084991455078125), step(_521, float3(0.040449999272823333740234375))) * precise::max(LivingNumbers.Numbers.y, 1.0))) * _524, _524);
+    return out;
+}
+

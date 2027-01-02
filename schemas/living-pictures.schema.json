@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "living-pictures",
+  "description": "How painted pictures move a little by themselves, such as on cards, behind a title and as portraits.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "looks": {
+      "description": "What moves in a picture, by names of your own, such as sea.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "description": "How the view moves over the picture. It never shows anything beside it. Left out, one sees all of the picture, and the view stands still.",
+            "type": "object",
+            "properties": {
+              "leastZoom": {
+                "description": "How large the picture is when one sees the most of it. 1 shows all of it, and then leaves no room to move.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "greatestZoom": {
+                "description": "How large the picture is when one sees the least of it. It is never less than 'leastZoom'.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "speed": {
+                "description": "How fast the view moves. At 1, it takes about 20 seconds to the side and back.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "leastZoom",
+              "greatestZoom",
+              "speed"
+            ],
+            "additionalProperties": false
+          },
+          "ripple": {
+            "description": "How the picture bends, such as in water. Left out, it does not.",
+            "type": "object",
+            "properties": {
+              "form": {
+                "description": "In which way the picture bends.",
+                "enum": [
+                  "water",
+                  "heat",
+                  "sway"
+                ]
+              },
+              "strength": {
+                "description": "How far it bends, as a part of the picture. 0.01 is easy to see, and a face stands it.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.10000000149011612
+              },
+              "waves": {
+                "description": "How many waves are on the picture from the top to the bottom.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "speed": {
+                "description": "How many waves go by in a second.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "form",
+              "strength",
+              "waves",
+              "speed"
+            ],
+            "additionalProperties": false
+          },
+          "glow": {
+            "description": "A soft light that gets stronger and weaker. It is all that is left when movements are calm. Left out, there is none.",
+            "type": "object",
+            "properties": {
+              "color": {
+                "description": "The color of the light.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "least": {
+                "description": "How strong the light is when it is weakest.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "most": {
+                "description": "How strong the light is when it is strongest.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "seconds": {
+                "description": "How long one breath takes, in seconds.",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "reach": {
+                "description": "How far it reaches from the middle of the picture, as a part of the height of the picture.",
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 2
+              }
+            },
+            "required": [
+              "color",
+              "least",
+              "most",
+              "seconds",
+              "reach"
+            ],
+            "additionalProperties": false
+          },
+          "bits": {
+            "description": "Small things that drift by, such as embers. Left out, there are none.",
+            "type": "object",
+            "properties": {
+              "form": {
+                "description": "What they look like.",
+                "enum": [
+                  "spark",
+                  "bubble",
+                  "leaf",
+                  "wisp"
+                ]
+              },
+              "way": {
+                "description": "Where they go.",
+                "enum": [
+                  "up",
+                  "down",
+                  "aside",
+                  "inward"
+                ]
+              },
+              "color": {
+                "description": "Their color, or the color in their middle.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "edgeColor": {
+                "description": "The color at their edge. Left out, it is the same.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "count": {
+                "description": "How many there are at the same time.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16
+              },
+              "size": {
+                "description": "How large they are from the middle to the edge, as a part of the height of the picture. Each is a little larger or smaller.",
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 0.5
+              },
+              "speed": {
+                "description": "How many heights of the picture they go in a second. Each is a little faster or slower.",
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 5
+              },
+              "strength": {
+                "description": "How much one sees of them.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "form",
+              "way",
+              "color",
+              "count",
+              "size",
+              "speed",
+              "strength"
+            ],
+            "additionalProperties": false
+          },
+          "eyeColor": {
+            "description": "The color of glowing eyes that have none of their own. Left out, those do not glow.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "shines": {
+      "description": "Lights that sweep over a picture from time to time, by names of your own, such as golden. Any picture can have any of them.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The color of the light.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "strength": {
+            "description": "How strong the light is.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "width": {
+            "description": "How wide the band is, as a part of the height of the picture.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1
+          },
+          "seconds": {
+            "description": "How long it takes from one side to the other, in seconds.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 60
+          },
+          "secondsBetween": {
+            "description": "How long it takes from the beginning of one to the beginning of the next, in seconds.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 600
+          }
+        },
+        "required": [
+          "color",
+          "strength",
+          "width",
+          "seconds",
+          "secondsBetween"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "eyes": {
+      "description": "The places that glow, such as eyes and gems, by the names that the game gives its pictures. A picture can have four.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is from the left side, as a part of the width of the picture.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "description": "How far it is from the top, as a part of the height of the picture.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "size": {
+              "description": "How large it is from the middle to the edge, as a part of the height of the picture.",
+              "type": "number",
+              "minimum": 0.002,
+              "maximum": 0.5
+            },
+            "color": {
+              "description": "Its color. Left out, it is the 'eyeColor' of the look.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "looks"
+  ],
+  "additionalProperties": false
+}

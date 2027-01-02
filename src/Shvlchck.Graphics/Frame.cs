@@ -1,5 +1,5 @@
 // 270101_code
-// 261229_documentation
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -518,6 +518,18 @@ public sealed class Frame
     {
         painting.ThrowIfImpossible();
         DrawList.Add(PatternInstance.From(painting, calmPose), painting.Layer, IsInSpace);
+    }
+
+    /// <summary>Draws a painted picture that moves a little by itself, such as on a card.</summary>
+    /// <param name="picture">The picture.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when it has no texture, or when one of its numbers is not possible.
+    /// </exception>
+    public void Draw(in LivingPicture picture)
+    {
+        picture.ThrowIfImpossible();
+        DrawableCheck.ThrowIfUnusable(picture.Texture, device);
+        DrawList.Add(picture);
     }
 
     /// <summary>Draws a mixed pattern on a band, such as a beam. It has a bright middle in the hot color, and the pattern runs along it.</summary>

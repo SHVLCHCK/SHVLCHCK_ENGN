@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
@@ -463,7 +463,8 @@ public sealed class AgentFormTests : IDisposable
     }
 
     [Theory]
-    [InlineData("hero.jpg", "UseInGame", "A game cannot use this file")]
+    [InlineData("hero.jpg", "UseInGame", "")]
+    [InlineData("hero.webp", "UseInGame", "A game cannot use this file")]
     [InlineData("boss.mp3", "MusicOrSound", "A game cannot play this file")]
     [InlineData("hero.png", "UseInGame", "")]
     [InlineData("hero.jpg", "ArtStyle", "")]

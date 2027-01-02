@@ -171,7 +171,7 @@ internal sealed class StandInSwap(GameSources project, GameData library)
         return extension switch
         {
             ".json" => "The game asks for movements here, so choose somebody who moves, such as smith.",
-            ".png" => "Choose a picture.",
+            ".png" or ".jpg" => "Choose a picture.",
             _ => $"Put a {extension} file into the data folder of the game, and name it here.",
         };
     }

@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using Shvlchck.Core;
 
@@ -10,7 +10,7 @@ internal readonly record struct PngErrors(string FileName)
     public ShvlchckException Create(string problem, Exception? innerException = null)
     {
         return new ShvlchckException(
-            GraphicsErrorCodes.UnreadablePng,
+            GraphicsErrorCodes.UnreadablePicture,
             $"Could not read the picture '{FileName}'. {problem} Save it again as a PNG file from an image editor.",
             innerException);
     }

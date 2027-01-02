@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
@@ -259,6 +259,12 @@ internal static unsafe class BatchDrawer
         if (batch.Kind is DrawKind.Guise or DrawKind.Shimmer)
         {
             scene.Guises!.Draw(commandBuffer, renderPass, canvas, scene.List.Guises[batch.First], hasShadowMap);
+            return;
+        }
+
+        if (batch.Kind == DrawKind.LivingPicture)
+        {
+            scene.LivingPictures!.Draw(commandBuffer, renderPass, scene.List.LivingPictures[batch.First]);
             return;
         }
 

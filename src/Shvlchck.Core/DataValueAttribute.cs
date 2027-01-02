@@ -1,5 +1,5 @@
 // 261229_code
-// 261229_documentation
+// 270101_documentation
 namespace Shvlchck.Core;
 
 /// <summary>Describes one value in a data file, and says what is allowed. Every property of a data type needs it.</summary>
@@ -31,7 +31,7 @@ public sealed class DataValueAttribute(string description) : Attribute
 
     /// <summary>
     /// Gets or sets the kind of file that the text names, such as ".png". The file must be in the data folder, and the
-    /// text is its path from there, such as "art/ball.png".
+    /// text is its path from there, such as "art/ball.png". Where a ".png" can be, a ".jpg" can be too.
     /// </summary>
     public string? FileExtension { get; set; }
 

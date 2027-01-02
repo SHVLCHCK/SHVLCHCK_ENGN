@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 270102_code
+// 270102_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Graphics.Sdl3;
 
@@ -8,20 +8,26 @@ namespace Shvlchck.Graphics.Rendering;
 /// <summary>Copies things to the graphics card once, before they are drawn.</summary>
 internal static unsafe class GpuUpload
 {
-    /// <summary>Copies a picture with its smaller copies, and scales its colors by their alpha on the way.</summary>
-    public static void ToTexture(GraphicsDevice device, Texture texture, Image image)
+    /// <summary>Copies a picture with its smaller copies, all at once, because each trip to the graphics card takes time of its own.</summary>
+    public static void ToTexture(GraphicsDevice device, Texture texture, PreparedPicture picture)
     {
-        PackedColor[] pixels = Premultiply(MemoryMarshal.Cast<byte, PackedColor>(image.Pixels));
-        int width = image.Width;
-        int height = image.Height;
-        ToTexture(device, texture, level: 0, pixels, width, height);
+        int length = CountBytes(picture);
+        SdlGpuTransferBuffer* transferBuffer = device.CreateTransferBuffer(SdlGpuTransferBufferUsage.Upload, length);
 
-        for (int level = 1; level <= texture.SmallerCopies; level++)
+        try
         {
-            pixels = SmallerCopy.Create(pixels, width, height);
-            width = SmallerCopy.Halve(width);
-            height = SmallerCopy.Halve(height);
-            ToTexture(device, texture, level, pixels, width, height);
+            CopyLevels(picture, Map(device, transferBuffer, length));
+            SdlGpu.UnmapTransferBuffer(device.Handle, transferBuffer);
+
+            SdlGpuCommandBuffer* commandBuffer = device.StartCommands();
+            SdlGpuCopyPass* copyPass = SdlGpu.BeginCopyPass(commandBuffer);
+            AddLevels(copyPass, transferBuffer, texture, picture);
+            SdlGpu.EndCopyPass(copyPass);
+            Submit(commandBuffer);
+        }
+        finally
+        {
+            SdlGpu.ReleaseTransferBuffer(device.Handle, transferBuffer);
         }
     }
 
@@ -70,24 +76,40 @@ internal static unsafe class GpuUpload
         return new Span<byte>(memory, length);
     }
 
-    /// <param name="device">The graphics card.</param>
-    /// <param name="texture">Where the pixels go.</param>
-    /// <param name="level">The number of the copy. 0 is the whole picture, and each next one is half as wide and high.</param>
-    /// <param name="pixels">The rows of this copy.</param>
-    /// <param name="width">The width of this copy.</param>
-    /// <param name="height">The height of this copy.</param>
-    private static void ToTexture(
-        GraphicsDevice device, Texture texture, int level, ReadOnlySpan<PackedColor> pixels, int width, int height)
+    private static int CountBytes(PreparedPicture picture)
     {
-        ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes(pixels);
-        SdlGpuTransferBuffer* transferBuffer = device.CreateTransferBuffer(SdlGpuTransferBufferUsage.Upload, bytes.Length);
+        int length = 0;
 
-        try
+        foreach (PackedColor[] level in picture.Levels)
         {
-            bytes.CopyTo(Map(device, transferBuffer, bytes.Length));
-            SdlGpu.UnmapTransferBuffer(device.Handle, transferBuffer);
+            length += level.Length * Image.BytesPerPixel;
+        }
 
-            SdlGpuTextureTransferInfo source = new() { TransferBuffer = transferBuffer };
+        return length;
+    }
+
+    /// <summary>Writes the picture and its smaller copies one after the other.</summary>
+    private static void CopyLevels(PreparedPicture picture, Span<byte> memory)
+    {
+        foreach (PackedColor[] level in picture.Levels)
+        {
+            ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes(level.AsSpan());
+            bytes.CopyTo(memory);
+            memory = memory[bytes.Length..];
+        }
+    }
+
+    /// <summary>Adds the commands that take each copy from its place in the transfer buffer.</summary>
+    private static void AddLevels(
+        SdlGpuCopyPass* copyPass, SdlGpuTransferBuffer* transferBuffer, Texture texture, PreparedPicture picture)
+    {
+        int offset = 0;
+        int width = picture.Width;
+        int height = picture.Height;
+
+        for (int level = 0; level < picture.Levels.Count; level++)
+        {
+            SdlGpuTextureTransferInfo source = new() { TransferBuffer = transferBuffer, Offset = (uint)offset };
             SdlGpuTextureRegion destination = new()
             {
                 Texture = texture.Handle,
@@ -97,28 +119,11 @@ internal static unsafe class GpuUpload
                 Depth = 1,
             };
 
-            SdlGpuCommandBuffer* commandBuffer = device.StartCommands();
-            SdlGpuCopyPass* copyPass = SdlGpu.BeginCopyPass(commandBuffer);
             SdlGpu.UploadToTexture(copyPass, in source, in destination, cycle: false);
-            SdlGpu.EndCopyPass(copyPass);
-            Submit(commandBuffer);
+            offset += picture.Levels[level].Length * Image.BytesPerPixel;
+            width = SmallerCopy.Halve(width);
+            height = SmallerCopy.Halve(height);
         }
-        finally
-        {
-            SdlGpu.ReleaseTransferBuffer(device.Handle, transferBuffer);
-        }
-    }
-
-    private static PackedColor[] Premultiply(ReadOnlySpan<PackedColor> source)
-    {
-        PackedColor[] pixels = new PackedColor[source.Length];
-
-        for (int index = 0; index < source.Length; index++)
-        {
-            pixels[index] = source[index].Premultiply();
-        }
-
-        return pixels;
     }
 
     private static void Submit(SdlGpuCommandBuffer* commandBuffer)

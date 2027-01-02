@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What belongs together: the things to draw, their order, and what of them is on the graphics card.</summary>
@@ -16,6 +16,7 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Weather">What draws rain, snow and what they do to the world, or null when there is no weather and nothing else needs it.</param>
 /// <param name="Memory">What shows marks in the ground, trodden grass and opened fog, or null when there is no memory of the ground.</param>
 /// <param name="Flat">What draws the things that only a flat view shows, or null when there are none.</param>
+/// <param name="LivingPictures">What draws pictures that move a little by themselves, or null when there are none.</param>
 internal readonly record struct Scene(
     DrawList List,
     DrawPlan Plan,
@@ -29,7 +30,8 @@ internal readonly record struct Scene(
     FoliageRenderer? Foliage,
     WeatherRenderer? Weather,
     GroundMemoryRenderer? Memory,
-    FlatRenderer? Flat)
+    FlatRenderer? Flat,
+    LivingPictureRenderer? LivingPictures)
 {
     /// <summary>Whether a mesh is ground that shows marks on this frame.</summary>
     public bool ShowsMarks(in MeshInstance mesh)

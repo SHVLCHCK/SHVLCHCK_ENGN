@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 using System.Text.RegularExpressions;
 
@@ -47,7 +47,7 @@ internal static partial class GameCode
     [GeneratedRegex(@"\w+")]
     private static partial Regex Words();
 
-    [GeneratedRegex(@"(?m)^\[JsonSerializable\(typeof\((?<type>\w+)\)\)\]\n")]
+    [GeneratedRegex(@"(?m)^\[JsonSerializable\(typeof\((?<type>\w+)\)\)\]\r?\n")]
     private static partial Regex SerializableLines();
 
     [GeneratedRegex(@"(?m)^ *<ProjectReference Include=""[^""]*/(?<library>Shvlchck\.\w+)\.csproj"" />\n")]

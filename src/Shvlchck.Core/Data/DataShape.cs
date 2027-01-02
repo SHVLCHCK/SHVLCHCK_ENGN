@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Globalization;
 
 namespace Shvlchck.Core.Data;
@@ -19,6 +19,9 @@ internal abstract record DataShape
 internal sealed record TextShape(
     string? Pattern = null, string? PatternMeaning = null, string? FileExtension = null, string? EditorHint = null) : DataShape
 {
+    private const string PngExtension = ".png";
+    private const string JpgExtension = ".jpg";
+
     /// <summary>A color. The hint makes some code editors show it, with a way to pick another one.</summary>
     public static TextShape Color { get; } =
         new(DataColorConverter.Pattern, DataColorConverter.PatternMeaning, EditorHint: "color-hex");
@@ -32,20 +35,28 @@ internal sealed record TextShape(
     /// <summary>Gets whether the text is the name of a voice.</summary>
     public bool IsVoiceName { get; init; }
 
+    /// <summary>Gets all kinds of files that the text can name. A place for a PNG picture takes a JPG picture too.</summary>
+    public IReadOnlyList<string> FileExtensions
+    {
+        get
+        {
+            string?[] extensions = [FileExtension, FileExtension == PngExtension ? JpgExtension : null, OtherFileExtension];
+            return [.. extensions.OfType<string>()];
+        }
+    }
+
     public override string Expected => (PatternMeaning, FileExtension) switch
     {
         (string meaning, _) => meaning,
-        (_, string extension) when OtherFileExtension is not null =>
-            $"the name of a {extension} or {OtherFileExtension} file in the data folder, such as folder/name{extension}",
-        (_, string extension) => $"the name of a {extension} file in the data folder, such as folder/name{extension}",
+        (_, string extension) =>
+            $"the name of a {string.Join(" or ", FileExtensions)} file in the data folder, such as folder/name{extension}",
         _ => "text in double quotes",
     };
 
     /// <summary>Whether a text ends as one of the files that it can name.</summary>
     public bool NamesFile(string text)
     {
-        return (FileExtension is not null && text.EndsWith(FileExtension, StringComparison.Ordinal))
-            || (OtherFileExtension is not null && text.EndsWith(OtherFileExtension, StringComparison.Ordinal));
+        return FileExtensions.Any(extension => text.EndsWith(extension, StringComparison.Ordinal));
     }
 }
 

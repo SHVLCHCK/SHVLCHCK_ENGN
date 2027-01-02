@@ -156,6 +156,7 @@ To bring that place into your own game, use [add](Command-Line.md#add) with the 
 | Deal a hand | [Card games](AI-Guide.md#card-games) | `cards/deck-and-hand` |
 | Play a card game with turns and fights | [A match with rules](AI-Guide.md#a-match-with-rules) | The guide has a small example |
 | Let the computer play a card game | [An opponent for a match](AI-Guide.md#an-opponent-for-a-match) | The guide has a small example |
+| Let a painted picture move a little, such as on a card | [A picture that lives](AI-Guide.md#a-picture-that-lives) | The guide has a small example |
 | Light a painted background | [Painted places](AI-Guide.md#painted-places) | `story/painted-places` |
 | Remember which tips a player has read | [Tips for the first time](AI-Guide.md#tips-for-the-first-time) | `story/first-time-tips` |
 | Connect the settings and other menus | [From one menu to the next](AI-Guide.md#from-one-menu-to-the-next) | `menus/settings-and-keys` |
@@ -207,7 +208,7 @@ Use `JumpTo` after a sudden change of place. When a texture looks restless in th
 
 [The page with pictures](Pictures.md) shows houses, trees, people, animals, ground and things that your game can use.
 
-Pictures are PNG files. Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
+Pictures are PNG or JPG files. A painted one can [move a little by itself](AI-Guide.md#a-picture-that-lives), and hundreds of large ones can [load when they are needed](AI-Guide.md#many-large-pictures). Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
 
 One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on [smooth edges](AI-Guide.md#smooth-edges) for its 3D shapes, or [pixel art](AI-Guide.md#pixel-art), which stays crisp in a window of any size. A flat world can be dark, with [lamps and things that glow](AI-Guide.md#night-lamps-and-glow), and so can [a world with depth](AI-Guide.md#lamps-in-a-world-with-depth), with street lamps and torches. [Light can be brighter than white](AI-Guide.md#light-that-is-brighter-than-white), so that the sun dazzles and hot metal glows. [The background can be blurred](AI-Guide.md#blur-the-background-and-bend-the-picture), and hot air or a blast can bend the picture. Dust, sparks and smoke can fly, and [the view can shake](AI-Guide.md#particles-and-shaking) for a moment. The particles are in a library of their own, `Shvlchck.Particles`, so a game without them does not carry it.
 

@@ -21,7 +21,8 @@ Drawing puts sprites, 3D models and texts into one picture. A flat game and a 3D
 | Group | Names |
 |---|---|
 | The picture | `Frame`, `GraphicsDevice`, `ScreenArea` |
-| Pictures | `Texture`, `TextureFilter`, `Image`, `PixelRegion`, `PicturePart`, `DrawnPicture`, `PicturePieces`, `PicturePiecesFile`, `PicturePiece` |
+| Pictures | `Texture`, `TextureFilter`, `Image`, `PixelRegion`, `PicturePart`, `DrawnPicture`, `PicturePieces`, `PicturePiecesFile`, `PicturePiece`, `TextureCache`, `TextureCacheSettings` |
+| Pictures that live | `LivingPictures`, `LivingPicture`, `LivingPicturesFile`, `LivingPictureLook`, `LivingShine`, `LivingEye`, and the parts of a look |
 | Sprites | `Sprite`, `SpriteFacing`, `SpriteSheet`, `SpriteFigure`, `SoftSpot` |
 | 3D shapes | `Mesh`, `MeshData`, `MeshVertex`, `MeshInstance` |
 | Cameras | `Camera`, `CameraView`, `FollowCamera`, `FollowCameraSettings`, `LevelCamera`, `LevelCameraSettings`, `CameraWaitingArea`, `CameraLookAhead`, `ViewShake` |
@@ -29,7 +30,7 @@ Drawing puts sprites, 3D models and texts into one picture. A flat game and a 3D
 | Texts | `Text`, `TextAlignment`, `Font` |
 | Movements | `SmoothedValue`, `SmoothedTurn`, `SmoothedPose`, `Pose`, `BlendedValue` |
 
-Errors: `SHV2001` to `SHV2006`.
+Errors: `SHV2001` to `SHV2008`.
 
 ## Decisions that hold
 
@@ -49,6 +50,27 @@ Errors: `SHV2001` to `SHV2006`.
 - **Drawing without a window uses the same code** and writes into an image.
 - **Sprites with the same picture that follow each other are one command.** Use few sheets.
 - **Freed pictures and shapes are noticed.** Drawing one is an error that says what to do, also without a graphics card.
+
+**Picture files**
+
+- **PNG and ordinary JPG, both read by our own code.** `Image.Load` looks at the first bytes, not at the name. Everything that names a PNG in a data file takes a JPG too, because `DataShape` has one list of endings that count as pictures.
+- **A progressive JPG is an error** that says how to save it again. Nearly every program writes ordinary ones.
+- **The library of pictures stays with PNG,** because its pictures are see-through and have exact colors. So IMGEDTR takes only PNG.
+
+**Many large pictures** (`TextureCache`)
+
+- **`Find` gives a picture or null, and remembers that somebody wanted it.** Other threads read the file and make its smaller copies. `Update` then gives the graphics card a few in each step, and frees those that nobody has wanted for the longest time.
+- **What was drawn in this or the last step is never freed,** also above the limit for memory.
+- **Without a window, `Find` waits.** A screenshot must not depend on how fast the computer is.
+- **A picture with its smaller copies goes to the graphics card in one trip.** That takes about 1.6 ms for 1024 by 768 pixels. Four trips took twice as long.
+
+**Pictures that live** (`LivingPictures`)
+
+- **One rectangle with one shader does everything:** the view, the ripples, the light, the small things, the eyes and the shine. So a picture is one command, and the small things cost no particles.
+- **The file has looks, and the game says which one a picture gets.** The engine knows no faction and no rarity.
+- **The name of a picture decides where its movement begins,** on every computer in the same way.
+- **`IsCalm` leaves only the breathing light.**
+- **A mode of its own, not a part of `PaintedPlaces`.** A painted place has one light for the whole window and things to click on. A card has a picture of 300 pixels, 30 times at once.
 
 **Smooth edges** (`"smoothEdges": true` in `game.json`)
 
@@ -74,6 +96,7 @@ Errors: `SHV2001` to `SHV2006`.
 ## What is still weak
 
 - Model files, such as glTF, cannot be read. Shapes come from code or from data files.
+- Each living picture is one command for the graphics card. 30 are nothing, and thousands would be too many.
 - Two see-through things that pass through each other can look wrong.
 - Texts have no outline and no colored words, letters do not move closer in pairs, and right-to-left languages are missing.
 - Four cameras follow something, in three libraries: in 3D, in a level from the side, over a map that the player moves, and behind a car. Their methods have the same names. They stay apart: each follows in its own way, and only one line of arithmetic is the same.

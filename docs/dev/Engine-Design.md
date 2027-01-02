@@ -67,7 +67,7 @@ What belongs to all of them, or to none:
 | Page | What it is for |
 |---|---|
 | [The base of the engine](systems/Engine-Base.md) | The window, the loop, input, data files, the player's files, runs without a window |
-| [Drawing](systems/Drawing.md) | Sprites, 3D shapes, cameras, texts, pixel art |
+| [Drawing](systems/Drawing.md) | Sprites, 3D shapes, cameras, texts, pixel art, large pictures that load when they are needed, and painted pictures that live |
 | [New games](systems/New-Games.md) | The nearly empty game, the places that it takes from Common Ground, and the stand-ins for pictures and sounds |
 | [Exporting](systems/Exporting.md) | The commands, one program from a game, manuals, the intro, portable games |
 | [The editors](systems/Editors.md) | SFXEDTR, IMGEDTR and the shelf |

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -93,7 +93,7 @@ internal sealed class ManualPictures(GameManual manual, GraphicsDevice graphics)
     {
         if (!GifPicture.IsGif(content))
         {
-            return Image.FromPng(content, name);
+            return Image.Read(content, name);
         }
 
         PicturePixels pixels = GifPicture.Read(content);

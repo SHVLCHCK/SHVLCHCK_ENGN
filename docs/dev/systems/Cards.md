@@ -107,6 +107,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 
 **Pictures of cards**
 
+- **The picture on a card can live.** That is `LivingPictures` on the page [Drawing](Drawing.md), because title screens and portraits use it too.
 - **Keep the edges of all cards in one color.** Smaller copies of a picture mix neighbors at the edges.
 - **A picture with clear pixels makes everything that uses it see-through.** It is then drawn later and throws no shadow. So a sheet with cards has no clear pixels.
 

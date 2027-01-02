@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 namespace Shvlchck.Graphics.Rendering;
 
@@ -106,6 +106,11 @@ internal static class DrawableCheck
             {
                 ThrowIfFreed(guise.Mesh.Mesh, Remedy);
             }
+        }
+
+        foreach (ref readonly LivingPicture picture in list.LivingPictures)
+        {
+            ThrowIfFreed(picture.Texture, Remedy);
         }
 
         if (list.HasFlatThings)

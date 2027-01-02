@@ -425,7 +425,7 @@ dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR artifacts/manu
 - The command knows headings, paragraphs, lists, tables, bold and slanted words, code, quotes, pictures, links, lines across the page, and the centered block with a picture at the top. Anything else is a mistake with the file and the line, so nothing is ever left out unnoticed.
 - A link to a page or a heading that does not exist is a mistake too.
 - A link to a file outside the manual leads to its page on GitHub.
-- Pictures are PNG, GIF or JPEG files, and each one needs a text that says what it shows. A manual that a program shows inside itself can have only PNG and GIF, which `check` tells you.
+- Pictures are PNG, GIF or JPEG files, and each one needs a text that says what it shows. A manual that a program shows inside itself cannot have progressive JPEG files, which `check` tells you.
 
 ## shaders
 

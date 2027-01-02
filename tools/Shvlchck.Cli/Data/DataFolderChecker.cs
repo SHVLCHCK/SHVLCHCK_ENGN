@@ -97,7 +97,7 @@ internal sealed class DataFolderChecker
             ".json" when VoiceBank.IsVoicesFile(name) =>
                 CheckByReading(name, contents => voices.AddVoices(contents, name, Describe(name))),
             ".json" => CheckJson(name, source.Read(name)),
-            ".png" => CheckByReading(name, contents => ReadPicture(contents, name)),
+            ".png" or ".jpg" => CheckByReading(name, contents => ReadPicture(contents, name)),
             ".ttf" => CheckByReading(name, contents => TrueTypePainter.PaintFile(contents, name, FontCheckHeight)),
             ".wav" => CheckByReading(name, contents => Sound.FromWav(contents, name)),
             Song.FileExtension => CheckByReading(name, contents => Song.Read(contents, name, Describe(name))),
@@ -109,7 +109,7 @@ internal sealed class DataFolderChecker
 
     private void ReadPicture(byte[] contents, string name)
     {
-        Image picture = Image.FromPng(contents, name);
+        Image picture = Image.Read(contents, name);
 
         if (name == iconName && GameIcon.FindMistake(picture) is string mistake)
         {

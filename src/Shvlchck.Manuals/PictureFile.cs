@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Buffers.Binary;
 
 namespace Shvlchck.Manuals;
@@ -11,6 +11,9 @@ namespace Shvlchck.Manuals;
 /// <param name="ContentType">What a browser calls the kind of picture, such as "image/png".</param>
 internal sealed record PictureFile(string FullPath, int Width, int Height, string ContentType)
 {
+    /// <summary>Gets whether the engine can draw it too, and not only a browser. Of JPEG it reads only the ordinary kind.</summary>
+    public bool CanBeDrawn { get; private init; } = true;
+
     private const int PngWidthPlace = 16;
     private const int PngHeadLength = 24;
     private const int GifWidthPlace = 6;
@@ -87,7 +90,10 @@ internal sealed record PictureFile(string FullPath, int Width, int Height, strin
                     fullPath,
                     BinaryPrimitives.ReadUInt16BigEndian(content[(part + HeightPlace + sizeof(ushort))..]),
                     BinaryPrimitives.ReadUInt16BigEndian(content[(part + HeightPlace)..]),
-                    "image/jpeg");
+                    "image/jpeg")
+                {
+                    CanBeDrawn = kind is 0xC0 or 0xC1,
+                };
             }
 
             part += 2 + BinaryPrimitives.ReadUInt16BigEndian(content[(part + 2)..]);
