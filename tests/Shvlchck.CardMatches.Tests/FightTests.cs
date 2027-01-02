@@ -212,20 +212,28 @@ public sealed class FightTests
         Assert.Equal(0, game.Look(turtle).Damage);
     }
 
-    /// <summary>The attacker thinks that 1 damage is enough for everybody, and the armor stops just that.</summary>
+    /// <summary>The armor stops 1 damage, so a blocker with armor needs 2, and each of the others 1.</summary>
     [Fact]
-    public void APoisonousAttackerForgetsTheArmorOfTheFirstBlocker()
+    public void APoisonousAttackerThinksOfTheArmorOfABlocker()
     {
-        Assert.True(KeptMistakes.DeadlyForgetsArmor);
         int attacker = game.PutOnTable(0, "bear", CardKeyword.Deadly);
         int turtle = game.PutOnTable(1, "turtle");
         int giant = game.PutOnTable(1, "giant");
         int wolf = game.PutOnTable(1, "wolf");
         game.Fight(attacker, turtle, giant, wolf);
 
-        Assert.True(game.IsOnTable(turtle));
-        Assert.True(game.IsInGraveyard(giant, side: 1));
-        Assert.True(game.IsInGraveyard(wolf, side: 1));
+        Assert.All([turtle, giant, wolf], blocker => Assert.True(game.IsInGraveyard(blocker, side: 1)));
+    }
+
+    [Fact]
+    public void APoisonousAttackerThatPiercesKeepsWhatTheArmorDoesNotNeed()
+    {
+        int attacker = game.PutOnTable(0, "bear", CardKeyword.Deadly, CardKeyword.Pierces);
+        int turtle = game.PutOnTable(1, "turtle");
+        game.Fight(attacker, turtle);
+
+        Assert.True(game.IsInGraveyard(turtle, side: 1));
+        Assert.Equal(18, game.LifeOfDefender);
     }
 
     [Fact]

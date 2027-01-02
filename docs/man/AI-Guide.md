@@ -6007,6 +6007,7 @@ cards.Step(view);
 
 - **Shards pay for cards.** A player puts a card from the hand down as a shard. Each one pays for 1 in every turn. Leave `shards` out, and cards cost nothing.
 - **The kinds are yours.** A kind stays on the table or is used up, fights or does not, and can be a reaction that only the attacked side plays. Without a kind that fights, the game has no fights.
+- **`most` says how many of a kind one side can have on the table.** With `whenFull` as `oldestLeaves`, the oldest one goes away when one more is played or taken over. With `cannotBeCopied`, no ability copies cards of this kind.
 - **A keyword is your name for something that the engine can do.** There are 13 of them, in `CardKeyword`.
 
 The cards are in files of their own, with the schema `schemas/card-set.schema.json`. A game can have several:

@@ -162,17 +162,15 @@ internal sealed class MatchTable
     /// <summary>Says whether a card could come onto the table of a side, where the oldest one may leave for it.</summary>
     public bool HasRoom(PrintedCard printed, int side)
     {
-        bool isReplacement = printed.KindRules.DoesOldestLeave && CountKind(side, printed.KindNumber) >= printed.KindRules.Most;
-
-        if (!printed.KindRules.DoesOldestLeave && CountKind(side, printed.KindNumber) >= printed.KindRules.Most)
+        if (CountKind(side, printed.KindNumber) >= printed.KindRules.Most)
         {
-            return false;
+            // The one that leaves makes room in the whole row too.
+            return printed.KindRules.DoesOldestLeave;
         }
 
         return printed.KindRules.CountsAs is not string row
             || Rules.Kinds[row].DoesOldestLeave
-            || !(Cards.Count(state.Places.GetRowOfKind(side, printed.KindNumber)) >= Rules.Kinds[row].Most)
-            || (isReplacement && !KeptMistakes.FullRowRefusesReplacement);
+            || !(Cards.Count(state.Places.GetRowOfKind(side, printed.KindNumber)) >= Rules.Kinds[row].Most);
     }
 
     /// <summary>Puts a card onto the table of a side, from wherever it is. Ask <see cref="HasRoom"/> before.</summary>
@@ -212,16 +210,25 @@ internal sealed class MatchTable
         return Make(state.GetPrinted(original), side, original);
     }
 
-    /// <summary>Gives a card on the table to the other side, as it is. It does not attack any more, and is like one that came in this turn.</summary>
+    /// <summary>
+    /// Gives a card on the table to the other side, as it is. It does not attack any more, and is like one that came in this turn. The oldest one
+    /// may leave for it, as for a card that is played.
+    /// </summary>
     public bool TakeOver(int card, int side)
     {
-        if (!state.IsOnTable(card) || state.FindSide(card) == side || !HasRoomToTake(state.GetPrinted(card), side))
+        PrintedCard printed = state.GetPrinted(card);
+
+        if (!state.IsOnTable(card) || state.FindSide(card) == side || !HasRoom(printed, side))
         {
             return false;
         }
 
         _ = state.RemoveAttacker(card);
-        Cards.Move(card, state.Places.GetRowOfKind(side, state.GetPrinted(card).KindNumber));
+
+        // It is on no side while another one leaves for it. Its abilities do not see that, as those of a card in the hand would not.
+        Cards.Move(card, state.Places.Outside);
+        MakeRoom(printed, side);
+        Cards.Move(card, state.Places.GetRowOfKind(side, printed.KindNumber));
         state.Cards[card].EnteredTurn = state.Turn;
         Write(MatchEventKind.SideChanged, side, card);
         return true;
@@ -509,13 +516,6 @@ internal sealed class MatchTable
         }
 
         throw new InvalidOperationException("The row has no such card.");
-    }
-
-    private bool HasRoomToTake(PrintedCard printed, int side)
-    {
-        int? most = printed.KindRules.CountsAs is string parent ? Rules.Kinds[parent].Most : printed.KindRules.Most;
-        bool hasRoomInRow = !(Cards.Count(state.Places.GetRowOfKind(side, printed.KindNumber)) >= most);
-        return KeptMistakes.TakenCardsIgnoreTheirOwnLimit ? hasRoomInRow : hasRoomInRow && HasRoom(printed, side);
     }
 
     private int? Make(PrintedCard printed, int side, int original)

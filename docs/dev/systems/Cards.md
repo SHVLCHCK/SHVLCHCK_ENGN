@@ -65,7 +65,9 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **A waiting ability knows its card by number and serial, and keeps what was printed on it.** The number of a token that is gone can belong to another one when its turn comes.
 - **A player who names a wrong target gets one answer, whatever was wrong.** So the refusal says nothing about a hidden card.
 - **All damage of a round is worked out before any of it is dealt.** The match still ends with the first hit that takes the last life, so the order of the hits can decide.
-- **`KeptMistakes` has three mistakes of csb's first Aetherfall,** each used in one place. They stay until step 5 has compared the matches of both games. That a copy of the own captain takes the place of its original stays for the same reason.
+- **Whether a card can be copied is a choice of its kind,** `cannotBeCopied`. Such a card is no target for an ability that copies, also when that ability does something else to it first. Without this, a copy of a card of which there is only one takes the place of its original.
+- **A card that is taken over finds its room as a played one does,** with `HasRoom` and `MakeRoom`. It is outside of the match while the oldest one leaves for it. So its abilities do not see that, as those of a card from the hand would not.
+- **The rules were compared with those of csb's first Aetherfall,** in 30,000 matches and after every choice. 30 of them are in the tests of Aetherfall 2b. They fail when a change of the engine lets a match go in another way.
 
 **Showing cards**
 
@@ -104,6 +106,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - `randomOtherAlly` has one text for all cards. "Another random ally" would be wrong on a spell, and "a random ally" does not say that it is never the card itself.
 - An ability has one chosen target and no choice between effects, and it cannot ask the player something in the middle. No ability lets a player look at cards and take one.
 - The choice of a target looks only at the first effect that has one.
+- A card that is played while nobody is there to choose may choose itself, because it is on the table when its ability takes place. A creature that copies an ally then fills the row with copies of itself. The first Aetherfall does the same, and csb decides whether it stays.
 - Common Ground has no place for a match yet.
 - A match always has two sides, one attack in each turn, and shards as the only way to pay. Reactions are possible only against an attack.
 - The pause for a reaction tells the attacker that the other side can play one. The first Aetherfall does the same.
@@ -121,7 +124,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - [Card games](../../man/AI-Guide.md#card-games), [Drag things to places](../../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide, and the manual [Dragging](../../man/Dragging.md)
 - The rules for changing [cards](../../../.github/agents/SHVLCHCK-Cards.agent.md), and [dragging and soft movements](../../../.github/agents/SHVLCHCK-Dragging.agent.md)
 
-**History:** steps 2, 3 and 4 of Aetherfall 2b, in [their](../makingof/R27.01.01.02.md) [making-of](../makingof/R27.01.01.03.md) [files](../makingof/R27.01.01.04.md), step 134 (F9), in [its making-of](../makingof/R27.01.00.09.md), and steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
+**History:** steps 2 to 5 of Aetherfall 2b, in their making-of files [2](../makingof/R27.01.01.02.md), [3](../makingof/R27.01.01.03.md), [4](../makingof/R27.01.01.04.md) and [5](../makingof/R27.01.01.05.md), step 134 (F9), in [its making-of](../makingof/R27.01.00.09.md), and steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
 
 ***
 

@@ -31,14 +31,26 @@ public sealed class TableTests
         Assert.Equal(game.Match.Places.GetRow(0, "creature"), game.Match.Places.GetRow(0, "captain"));
     }
 
-    /// <summary>The old captain would make room, but the row is full before it goes.</summary>
     [Fact]
-    public void AFullRowRefusesANewCaptain()
+    public void TheOldCaptainMakesRoomInAFullRow()
     {
-        Assert.True(KeptMistakes.FullRowRefusesReplacement);
         TestMatch game = new();
-        _ = game.PutOnTable(0, "queen");
+        int queen = game.PutOnTable(0, "queen");
         PutManyOnTable(game, 6);
+        game.PutShards(0, "giant", 3);
+        int king = game.PutInHand(0, "king");
+        game.Do(MatchChoice.Play(king));
+
+        Assert.True(game.IsInGraveyard(queen, side: 0));
+        Assert.Equal(7, game.GetNames(0).Count);
+        Assert.Equal("king", game.GetNames(0)[^1]);
+    }
+
+    [Fact]
+    public void AFullRowRefusesTheFirstCaptain()
+    {
+        TestMatch game = new();
+        PutManyOnTable(game, 7);
         game.PutShards(0, "giant", 3);
 
         Assert.Equal(MatchRefusal.NoRoomOnTable, game.Match.Check(MatchChoice.Play(game.PutInHand(0, "king"))));
@@ -141,14 +153,31 @@ public sealed class TableTests
     }
 
     [Fact]
-    public void TakingLooksOnlyAtTheRoomInTheRow()
+    public void ACaptainThatIsTakenReplacesTheOwnOne()
     {
-        Assert.True(KeptMistakes.TakenCardsIgnoreTheirOwnLimit);
         TestMatch game = new();
-        _ = game.PutOnTable(0, "queen");
-        Assert.True(game.Match.Table.TakeOver(game.PutOnTable(1, "king"), 0));
-        PutManyOnTable(game, 5);
+        int queen = game.PutOnTable(0, "queen");
+        PutManyOnTable(game, 6);
+        int king = game.PutOnTable(1, "king");
+        game.State.Cards[king].AddedAttack = 2;
+        Assert.True(game.Match.Table.TakeOver(king, 0));
+
+        Assert.True(game.IsInGraveyard(queen, side: 0));
+        Assert.Equal((0, 6), (game.Look(king).Side, game.Look(king).Attack));
+        Assert.Equal(7, game.GetNames(0).Count);
+        Assert.Equal(
+            [MatchEventKind.Sacrificed, MatchEventKind.SideChanged],
+            game.GetEvents().Select(happened => happened.Kind).Where(kind => kind is MatchEventKind.Sacrificed or MatchEventKind.SideChanged));
+    }
+
+    [Fact]
+    public void AFullRowKeepsNobodyWhoIsTaken()
+    {
+        TestMatch game = new();
+        PutManyOnTable(game, 7);
+
         Assert.False(game.Match.Table.TakeOver(game.PutOnTable(1, "wolf"), 0));
+        Assert.False(game.Match.Table.TakeOver(game.PutOnTable(1, "king"), 0));
     }
 
     [Fact]

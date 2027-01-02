@@ -222,7 +222,7 @@ internal sealed class MatchFight(MatchTable table, MatchPermissions permissions)
     {
         int forArmor = state.Has(blocker, CardKeyword.Armored) ? 1 : 0;
         return state.Has(attacker, CardKeyword.Deadly)
-            ? 1 + (KeptMistakes.DeadlyForgetsArmor ? 0 : forArmor)
+            ? 1 + forArmor
             : Math.Max(1, state.GetHealthLeft(blocker) + forArmor);
     }
 }

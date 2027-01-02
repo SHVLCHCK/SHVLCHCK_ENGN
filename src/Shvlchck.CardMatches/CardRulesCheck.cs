@@ -51,6 +51,7 @@ internal static class CardRulesCheck
             foreach ((string value, bool isThere) in new[]
             {
                 ("fights", kind.Fights == true), ("countsAs", kind.CountsAs is not null), ("most", kind.Most is not null), ("whenFull", kind.WhenFull is not null),
+                ("cannotBeCopied", kind.CannotBeCopied == true),
             })
             {
                 if (isThere)

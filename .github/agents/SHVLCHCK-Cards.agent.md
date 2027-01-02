@@ -45,7 +45,7 @@ Each of these has tests.
 - **All chance of a match goes through `MatchTable.Choose`.** The order of the questions is a promise: first the decks of side 0 and side 1, then who begins.
 - **What is offered is accepted,** and what is refused changes nothing.
 - **The same start and the same choices give the same match.** A change of the rules therefore breaks matches that were saved. Say so in the changelog.
-- **The mistakes in `KeptMistakes` stay** until csb's old and new game have been compared. Each is used in one place.
+- **The rules are compared with csb's old game,** and 30 recorded matches in the tests of Aetherfall 2b hold them in place. Run those tests too when a change can touch how a match goes. When they fail and the change is wanted, ask csb first.
 - **A hidden card has no number in the picture** as soon as its back is up.
 - **The same seed shuffles the same way,** on every computer. `Gather` therefore restores the order of the deck.
 - **The movement never changes the game, and the rules never wait for it.** `Finish` puts everything into its place at once, but for what is carried.

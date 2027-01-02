@@ -20,7 +20,9 @@ internal sealed record PreparedAbility
 
     public required PreparedEffect[] Effects { get; init; }
 
-    /// <summary>The first effect with a chosen target, or null. All others with one have the same target.</summary>
+    /// <summary>
+    /// The first effect with a chosen target, or null. All others with one have the same target, so it is as strict as all of them together.
+    /// </summary>
     public PreparedEffect? Chosen { get; init; }
 }
 
@@ -104,6 +106,9 @@ internal sealed record PreparedEffect
 
     public bool NeedsSameGroup { get; init; }
 
+    /// <summary>Whether a card that cannot be copied is no target.</summary>
+    public bool NeedsCopyable { get; init; }
+
     public bool IsChosen => IsChosenTarget(Target);
 
     public static bool IsChosenTarget(TargetGroup target)
@@ -115,5 +120,11 @@ internal sealed record PreparedEffect
     public bool Fits(PrintedCard printed)
     {
         return (Kinds is null || Kinds[printed.KindNumber]) && !(printed.Cost > MostCost);
+    }
+
+    /// <summary>Says whether a card on the table can be a target at all, whoever chooses it.</summary>
+    public bool CanReach(PrintedCard printed)
+    {
+        return !NeedsCopyable || printed.KindRules.CannotBeCopied != true;
     }
 }

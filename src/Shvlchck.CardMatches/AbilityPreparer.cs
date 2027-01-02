@@ -24,8 +24,14 @@ internal sealed class AbilityPreparer(CardCatalog catalog)
             Use = ability as UsedAbility,
             IsLasting = ability is AlwaysAbility,
             Effects = effects,
-            Chosen = Array.Find(effects, effect => effect.IsChosen),
+            Chosen = FindChosen(effects),
         };
+    }
+
+    private static PreparedEffect? FindChosen(PreparedEffect[] effects)
+    {
+        PreparedEffect? first = Array.Find(effects, effect => effect.IsChosen);
+        return first is null ? null : first with { NeedsCopyable = Array.Exists(effects, effect => effect.IsChosen && effect.NeedsCopyable) };
     }
 
     private PreparedEffect Prepare(CardEffect effect)
@@ -118,7 +124,7 @@ internal sealed class AbilityPreparer(CardCatalog catalog)
             FreezeEffect => new PreparedEffect { Action = EffectAction.Freeze },
             LeaveFightEffect => new PreparedEffect { Action = EffectAction.LeaveFight },
             TakeOverEffect => new PreparedEffect { Action = EffectAction.TakeOver },
-            CopyEffect => new PreparedEffect { Action = EffectAction.Copy },
+            CopyEffect => new PreparedEffect { Action = EffectAction.Copy, NeedsCopyable = true },
             FightEffect => new PreparedEffect { Action = EffectAction.Fight },
             _ => throw new InvalidOperationException($"A match does not know {effect.GetType().Name}."),
         };

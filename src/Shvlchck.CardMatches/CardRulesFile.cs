@@ -227,6 +227,12 @@ public sealed record CardKindRules
             + "Leave it out for 'isRefused'.")]
     public FullRow? WhenFull { get; init; }
 
+    /// <summary>Gets whether no copy can be made of it.</summary>
+    [DataValue(
+        "Put true when no ability can copy cards of this kind, such as a champion of which there is only one. They are no target for a copy then. "
+            + "Only for kinds that stay on the table.")]
+    public bool? CannotBeCopied { get; init; }
+
     internal bool DoesOldestLeave => WhenFull == FullRow.OldestLeaves;
 }
 

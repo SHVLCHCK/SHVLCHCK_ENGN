@@ -134,7 +134,23 @@ public sealed class AbilityEffectTests
         Assert.Equal(["bear", "bear"], game.GetNames(0));
     }
 
-    /// <summary>The copy takes the place of its own original, which is one of the mistakes that are kept for now.</summary>
+    /// <summary>A card that is played does not see who leaves for it, so one that is taken does not either.</summary>
+    [Fact]
+    public void ATakenCaptainDoesNotSeeWhoLeavesForIt()
+    {
+        string abilities = When("enemyDies", Draw) + "," + When("allyDies", Draw);
+        string duke = $$""" "duke": { "title": "A", "kind": "captain", "attack": 2, "health": 2, "abilities": [{{abilities}}] } """;
+        TestMatch game = new(Trick("charm", Do("takeOver", "chosenEnemy")) + "," + duke);
+        int queen = game.PutOnTable(0, "queen");
+        int taken = game.PutOnTable(1, "duke");
+        _ = game.Play(0, "charm", MatchTarget.OfCard(taken));
+
+        Assert.True(game.IsInGraveyard(queen, side: 0));
+        Assert.Equal(["duke"], game.GetNames(0));
+        Assert.Equal((0, 0), (game.CountHand(0), game.CountHand(1)));
+    }
+
+    /// <summary>That is so while the rules allow a copy of it.</summary>
     [Fact]
     public void ACopyOfTheOwnCaptainTakesItsPlace()
     {
@@ -144,6 +160,39 @@ public sealed class AbilityEffectTests
 
         Assert.True(game.IsInGraveyard(queen, side: 0));
         Assert.Equal(["queen"], game.GetNames(0));
+    }
+
+    [Fact]
+    public void ACardThatCannotBeCopiedIsNoTargetForACopy()
+    {
+        TestMatch game = new(TestGames.Add(
+            Trick("mirror", Strengthen(1, 1, "chosenAlly") + "," + Do("copy", "chosenAlly") + "," + Draw)
+            + "," + Trick("song", Strengthen(1, 1, "chosenAlly")) + "," + Trick("echo", Do("copy", "allAllies")),
+            WithoutCopiesOfCaptains));
+        int queen = game.PutOnTable(0, "queen");
+        int mirror = game.PutInHand(0, "mirror");
+        Assert.Equal(MatchRefusal.CannotBeTarget, game.Match.Check(MatchChoice.Play(mirror, MatchTarget.OfCard(queen))));
+        int wolf = game.PutOnTable(0, "wolf");
+        Assert.Equal(MatchRefusal.CannotBeTarget, game.Match.Check(MatchChoice.Play(mirror, MatchTarget.OfCard(queen))));
+        game.Do(MatchChoice.Play(mirror, MatchTarget.OfCard(wolf)));
+        _ = game.Play(0, "song", MatchTarget.OfCard(queen));
+        _ = game.Play(0, "echo");
+
+        Assert.Equal(["queen", "wolf", "wolf", "wolf", "wolf"], game.GetNames(0));
+        Assert.Equal((4, 1), (game.Look(queen).Attack, game.CountHand(0)));
+    }
+
+    /// <summary>The rest of the card still happens, as for every card without a target.</summary>
+    [Fact]
+    public void ACopyWithoutATargetCanBePlayedAllTheSame()
+    {
+        TestMatch game = new(TestGames.Add(Trick("mirror", Do("copy", "chosenAlly") + "," + Draw), WithoutCopiesOfCaptains));
+        int queen = game.PutOnTable(0, "queen");
+        _ = game.Play(0, "mirror");
+
+        Assert.Equal(["queen"], game.GetNames(0));
+        Assert.True(game.IsOnTable(queen));
+        Assert.Equal(1, game.CountHand(0));
     }
 
     [Fact]
@@ -360,5 +409,14 @@ public sealed class AbilityEffectTests
         _ = game.Play(0, "reader");
 
         Assert.Equal(2, game.CountHand(0));
+    }
+
+    private static CardRulesFile WithoutCopiesOfCaptains(CardRulesFile rules)
+    {
+        return rules with
+        {
+            Kinds = rules.Kinds.ToDictionary(
+                kind => kind.Key, kind => kind.Key == "captain" ? kind.Value with { CannotBeCopied = true } : kind.Value),
+        };
     }
 }

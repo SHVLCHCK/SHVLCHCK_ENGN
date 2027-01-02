@@ -48,6 +48,7 @@ public sealed class CardFilesTests
     [InlineData("\"countsAs\": \"creature\"", "\"countsAs\": \"tool\"", "Only one of 'captain' and 'tool' fights")]
     [InlineData("\"countsAs\": \"creature\"", "\"countsAs\": \"trick\"", "does not stay on the table")]
     [InlineData("\"trick\": { \"staysOnTable\": false }", "\"trick\": { \"staysOnTable\": false, \"most\": 2 }", "only for cards that stay")]
+    [InlineData("\"trick\": { \"staysOnTable\": false }", "\"trick\": { \"staysOnTable\": false, \"cannotBeCopied\": true }", "'cannotBeCopied' is only for cards that stay")]
     [InlineData("\"fights\": true, \"most\": 7", "\"fights\": true, \"whenFull\": \"oldestLeaves\"", "there is always room")]
     [InlineData("\"Wings\": \"flies\"", "\"Wings\": \"pierces\"", "are the same keyword")]
     [InlineData("\"Twice\": 3 }", "\"Gills\": 3 }", "There is no keyword 'Gills'")]

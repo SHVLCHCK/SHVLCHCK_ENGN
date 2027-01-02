@@ -56,7 +56,7 @@ internal sealed class AbilityEffects(MatchTable table, AbilityTargets targets)
     private void DoToTargets(PreparedEffect effect, in WaitingPower power, int chosen, int times)
     {
         // Who is reached is decided now. Somebody who is gone before their turn comes is left out by the change itself.
-        foreach (int target in FindTargets(effect.Target, power, chosen))
+        foreach (int target in FindTargets(effect, power, chosen))
         {
             if (state.IsOver)
             {
@@ -74,9 +74,11 @@ internal sealed class AbilityEffects(MatchTable table, AbilityTargets targets)
         }
     }
 
-    private ReadOnlySpan<int> FindTargets(TargetGroup group, in WaitingPower power, int chosen)
+    private ReadOnlySpan<int> FindTargets(PreparedEffect effect, in WaitingPower power, int chosen)
     {
-        if (PreparedEffect.IsChosenTarget(group))
+        TargetGroup group = effect.Target;
+
+        if (effect.IsChosen)
         {
             return targets.GetAlone(chosen);
         }
@@ -86,7 +88,7 @@ internal sealed class AbilityEffects(MatchTable table, AbilityTargets targets)
             return targets.GetAlone(TargetNumber.OfPlayer(group == TargetGroup.You ? power.Side : 1 - power.Side));
         }
 
-        ReadOnlySpan<int> found = targets.FindGroup(group, power);
+        ReadOnlySpan<int> found = targets.FindGroup(effect, power);
         bool isByChance = group is TargetGroup.RandomEnemy or TargetGroup.RandomOtherAlly;
         return isByChance && found.Length > 1 ? targets.GetAlone(found[table.Choose(found.Length)]) : found;
     }
