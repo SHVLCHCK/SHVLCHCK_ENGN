@@ -155,9 +155,11 @@ To bring that place into your own game, use [add](Command-Line.md#add) with the 
 | Race against other cars | [A race against computer drivers](AI-Guide.md#a-race-against-computer-drivers) | `racing/a-race` |
 | Deal a hand | [Card games](AI-Guide.md#card-games) | `cards/deck-and-hand` |
 | Design a card | [Draw the face of a card](AI-Guide.md#draw-the-face-of-a-card) | `cards/cards-with-powers` |
-| Show what happens in a card game, with effects | [Show a match with effects](AI-Guide.md#show-a-match-with-effects) | The guide has a small example |
+| Show what happens in a card game, with effects | [Show a match with effects](AI-Guide.md#show-a-match-with-effects) | `cards/cards-with-powers`. The guide has a small example |
 | Play a card game with turns and fights | [A whole table for a match](AI-Guide.md#a-whole-table-for-a-match) and [a match with rules](AI-Guide.md#a-match-with-rules) | `cards/cards-with-powers` |
 | Let the computer play a card game | [An opponent for a match](AI-Guide.md#an-opponent-for-a-match) | `cards/cards-with-powers` |
+| Find cards and change a deck | [Look for cards and build a deck](AI-Guide.md#look-for-cards-and-build-a-deck) | The guide shows how to build your own page |
+| Draw a menu over a moving painting | [A title with a painting that lives](AI-Guide.md#a-title-with-a-painting-that-lives) | [The painting, its guide and the menu](../../tests/Shvlchck.Samples.Tests/Guide/painted-title) |
 | Let a painted picture move a little, such as on a card | [A picture that lives](AI-Guide.md#a-picture-that-lives) | The guide has a small example |
 | Light a painted background | [Painted places](AI-Guide.md#painted-places) | `story/painted-places` |
 | Remember which tips a player has read | [Tips for the first time](AI-Guide.md#tips-for-the-first-time) | `story/first-time-tips` |
@@ -383,7 +385,7 @@ Eight libraries are for games with cards:
 - **Building decks,** `Shvlchck.CardCollections`: looking for cards with filters and words, changing a deck with undo, filling the rest of it with good cards, and keeping the decks of the player beside the ready-made ones of your game.
 - **Showing cards,** `Shvlchck.CardViews`: where cards lie in a hand, a row, a pile or a grid that scrolls. It deals them one after the other, moves them softly and turns them over, for flat pictures and for a table in 3D.
 - **The faces of cards,** `Shvlchck.CardFaces`: frames of metal, stone and gems that catch the light, a picture that can live, texts that fit by themselves, signs, and numbers that show when they changed. The whole design is in a data file, and a faction or a rarity changes its colors and frames.
-- **Showing a match,** `Shvlchck.CardMatchViews`: everything that happens is shown one after the other, with movements, numbers and effects. A data file says which effect belongs to what, and each faction can have its own look of it.
+- **Showing a match,** `Shvlchck.CardMatchViews`: everything that happens is shown one after the other, with movements, numbers and effects. A data file says which effect belongs to what, and each faction can have its own look of it. The same file says which sounds to play when the player sees each event.
 - **The table,** `Shvlchck.CardTables`: a finished table for such a match, which puts the others together. The player uses it with the mouse, keys or a gamepad. Where everything lies, what it looks like and every text are in a data file, so a new card game needs little code of its own.
 
 [Card games](AI-Guide.md#card-games) builds a small game on a table in 3D with them, and [Common Ground](../../games/Spaces/src/Cards/README.md) has flat cards to drag, a tiny game of 21, and a match against the computer with cards that have powers. Call a Spade in [our archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) is a whole card game, which is older than these libraries.

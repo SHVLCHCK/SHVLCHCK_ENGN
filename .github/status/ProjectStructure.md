@@ -2,7 +2,7 @@
 
 SHVLCHCK is a .NET toolkit for building 2D and 3D games. The runtime lives in `src/`, playable projects in `games/`, graphical editors in `editors/`, and command-line utilities in `tools/`. Start with [the repository overview](../../OVERVIEW.md) for examples of how these parts work together.
 
-The lists cover the tracked files in the named folders at 27.1.1.0. The list for `.github/` covers only the entries named below and `copilot-instructions.md`. The list for `docs/` leaves out the separately maintained API reference. Local build and test output varies by machine.
+The lists cover the tracked files in the named folders at 27.1.1.15 (`0c8bbfac`). The list for `.github/` covers only the entries named below and `copilot-instructions.md`. The list for `docs/` leaves out the separately maintained API reference. Local build and test output varies by machine.
 
 ## Contents
 
@@ -161,7 +161,7 @@ Engine manuals, API reference, release history, and development records.
 | `rn/` | Release notes. |
 
 <details>
-<summary>Files (409)</summary>
+<summary>Files (424)</summary>
 
 ```text
 CHANGELOG.md
@@ -335,6 +335,21 @@ dev/makingof/R27.01.00.24.md
 dev/makingof/R27.01.00.25.md
 dev/makingof/R27.01.00.26.md
 dev/makingof/R27.01.01.00.md
+dev/makingof/R27.01.01.01.md
+dev/makingof/R27.01.01.02.md
+dev/makingof/R27.01.01.03.md
+dev/makingof/R27.01.01.04.md
+dev/makingof/R27.01.01.05.md
+dev/makingof/R27.01.01.06.md
+dev/makingof/R27.01.01.07.md
+dev/makingof/R27.01.01.08.md
+dev/makingof/R27.01.01.09.md
+dev/makingof/R27.01.01.10.md
+dev/makingof/R27.01.01.11.md
+dev/makingof/R27.01.01.12.md
+dev/makingof/R27.01.01.13.md
+dev/makingof/R27.01.01.14.md
+dev/makingof/R27.01.01.15.md
 dev/makingof/README.md
 dev/platformer/hero-reference.png
 dev/systems/Cards.md
@@ -2575,7 +2590,7 @@ The games that live beside the engine. The older ones are in [an archive](https:
 | `Starter/` | The ball game with a clock and a result screen. |
 
 <details>
-<summary>Files (919)</summary>
+<summary>Files (936)</summary>
 
 ```text
 Blank/docs/man/README.md
@@ -2647,6 +2662,7 @@ Spaces/docs/man/img/a-race.png
 Spaces/docs/man/img/bag-and-things-to-wear.png
 Spaces/docs/man/img/balls-and-platforms.png
 Spaces/docs/man/img/buttons-for-editors.png
+Spaces/docs/man/img/cards-with-powers.png
 Spaces/docs/man/img/counting-cards.png
 Spaces/docs/man/img/deck-and-hand.png
 Spaces/docs/man/img/driving.png
@@ -2683,6 +2699,8 @@ Spaces/docs/man/img/what-each-side-has-seen.png
 Spaces/docs/man/img/with-joints.png
 Spaces/engine-version.json
 Spaces/img/CommonGround-Cartridge.png
+Spaces/src/Cards/CardsWithPowers/CardMatchSpace.cs
+Spaces/src/Cards/CardsWithPowers/CardsWithPowersFile.cs
 Spaces/src/Cards/CountingCards/CountingFile.cs
 Spaces/src/Cards/CountingCards/CountingRound.cs
 Spaces/src/Cards/CountingCards/CountingSpace.cs
@@ -2807,6 +2825,19 @@ Spaces/src/TheCrowd/CrowdFile.cs
 Spaces/src/TheCrowd/CrowdSpace.cs
 Spaces/src/TheCrowd/FrameClock.cs
 Spaces/src/TheCrowd/README.md
+Spaces/src/data/cards/cards-with-powers/effects/placeholder_gone.json
+Spaces/src/data/cards/cards-with-powers/effects/placeholder_number.json
+Spaces/src/data/cards/cards-with-powers/effects/placeholder_ring.json
+Spaces/src/data/cards/cards-with-powers/placeholder_card-decks.json
+Spaces/src/data/cards/cards-with-powers/placeholder_card-faces.json
+Spaces/src/data/cards/cards-with-powers/placeholder_card-opponent.json
+Spaces/src/data/cards/cards-with-powers/placeholder_card-rules.json
+Spaces/src/data/cards/cards-with-powers/placeholder_card-signs.json
+Spaces/src/data/cards/cards-with-powers/placeholder_card-table.json
+Spaces/src/data/cards/cards-with-powers/placeholder_card-words.json
+Spaces/src/data/cards/cards-with-powers/placeholder_cards-with-powers.json
+Spaces/src/data/cards/cards-with-powers/placeholder_cards.json
+Spaces/src/data/cards/cards-with-powers/placeholder_match-effects.json
 Spaces/src/data/cards/counting-cards/placeholder_counting-cards.json
 Spaces/src/data/cards/counting-cards/placeholder_deck.json
 Spaces/src/data/cards/deck-and-hand/placeholder_deck-and-hand.json
@@ -3001,6 +3032,7 @@ Spaces/src/schemas/area.schema.json
 Spaces/src/schemas/bag-map.schema.json
 Spaces/src/schemas/balls.schema.json
 Spaces/src/schemas/between-areas.schema.json
+Spaces/src/schemas/cards-with-powers.schema.json
 Spaces/src/schemas/counting-cards.schema.json
 Spaces/src/schemas/crowd.schema.json
 Spaces/src/schemas/deck-and-hand.schema.json
@@ -3520,7 +3552,7 @@ EngineIntroVideo/SHVLCHCK_ENGN-Intro-Short.mp4
 JSON Schema definitions for authored game data, including manifests, input, effects, scenes, and settings.
 
 <details>
-<summary>Files (52)</summary>
+<summary>Files (65)</summary>
 
 ```text
 animations.schema.json
@@ -3529,8 +3561,16 @@ battle.schema.json
 block-figure.schema.json
 boss-bar.schema.json
 car.schema.json
+card-decks.schema.json
+card-faces.schema.json
+card-opponent.schema.json
+card-rules.schema.json
+card-set.schema.json
+card-table.schema.json
+card-words.schema.json
 cards.schema.json
 conversation.schema.json
+deck-filling.schema.json
 effect.schema.json
 enemies.schema.json
 engine-version.schema.json
@@ -3548,12 +3588,15 @@ inventory-look.schema.json
 inventory.schema.json
 jointed-figure.schema.json
 jointed-movements.schema.json
+living-pictures.schema.json
 manual-page.schema.json
 map-ground.schema.json
+match-effects.schema.json
 models.schema.json
 moves.schema.json
 music.schema.json
 painted-places.schema.json
+painted-view.schema.json
 panels.schema.json
 picture-pieces.schema.json
 placeholder-blocks.schema.json
@@ -3564,12 +3607,14 @@ platformer.schema.json
 pronunciations.schema.json
 quests.schema.json
 race.schema.json
+raised-letters.schema.json
 records.schema.json
 scene.schema.json
 screen-text.schema.json
 settings-page.schema.json
 settings.schema.json
 side-ground.schema.json
+signs.schema.json
 sound.schema.json
 story.schema.json
 tips.schema.json
@@ -3590,13 +3635,19 @@ Engine runtime and supporting libraries. `Shvlchck.Engine` hosts games and the o
 | `Shvlchck.Audio/` | Sound playback and mixing. |
 | `Shvlchck.Battles/` | Battles in turns on a grid. |
 | `Shvlchck.BattleViews/` | Drawing battles and their steps. |
+| `Shvlchck.CardCollections/` | Card searches, deck editing, filling and saved decks. |
+| `Shvlchck.CardFaces/` | Card frames, artwork, signs and fitted text. |
+| `Shvlchck.CardMatches/` | Two-sided matches, rules, abilities and card text. |
+| `Shvlchck.CardMatchViews/` | Match events, movement, effects and sounds. |
+| `Shvlchck.CardOpponents/` | Computer players for card matches. |
+| `Shvlchck.CardTables/` | A playable match table with mouse, keyboard and gamepad controls. |
 | `Shvlchck.Cards/` | Decks, hands, dealing and who sees a card. |
-| `Shvlchck.CardViews/` | Card layouts, movement and turning cards over. |
+| `Shvlchck.CardViews/` | Card layouts, scrolling grids, movement and turning cards over. |
 | `Shvlchck.Cars/` | Vehicle movement and driving simulation. |
 | `Shvlchck.ChaseCameras/` | Camera behavior for following targets. |
 | `Shvlchck.Composing/` | Making songs from seeds. |
 | `Shvlchck.Conversations/` | Dialogue data and conversation flow. |
-| `Shvlchck.Core/` | Shared engine primitives and utilities. |
+| `Shvlchck.Core/` | Shared engine primitives, data and text editing. |
 | `Shvlchck.Courses/` | Clocks, laps and checkpoints. |
 | `Shvlchck.Dragging/` | Drag interactions and smooth motion toward a target. |
 | `Shvlchck.Effects/` | Special-effect recipes, validation, and playback. |
@@ -3607,7 +3658,7 @@ Engine runtime and supporting libraries. `Shvlchck.Engine` hosts games and the o
 | `Shvlchck.Figures/` | Figure definitions, poses, and movement. |
 | `Shvlchck.Finds/` | Keys, doors, chests and checks for blocked paths. |
 | `Shvlchck.Floating/` | Floating motion and buoyancy utilities. |
-| `Shvlchck.Graphics/` | 2D and 3D rendering, GPU resources, and shaders. |
+| `Shvlchck.Graphics/` | 2D and 3D rendering, living pictures, raised letters, GPU resources and shaders. |
 | `Shvlchck.Grids/` | Grid navigation and visibility support. |
 | `Shvlchck.Inventory/` | Bags, equipment and storage. |
 | `Shvlchck.InventoryViews/` | The page for moving and wearing things. |
@@ -3616,10 +3667,10 @@ Engine runtime and supporting libraries. `Shvlchck.Engine` hosts games and the o
 | `Shvlchck.Manuals/` | Reads and prepares manual pages, pictures and links. |
 | `Shvlchck.MapRooms/` | Rooms in 3D from tile maps. |
 | `Shvlchck.MapViews/` | Drawing maps and their contents. |
-| `Shvlchck.Menus/` | Reusable game menu behavior. |
+| `Shvlchck.Menus/` | Game menus and their customizable appearance. |
 | `Shvlchck.Music/` | Song data and music playback. |
 | `Shvlchck.Numbers/` | Values that change with equipment and upgrades. |
-| `Shvlchck.PaintedPlaces/` | Painted backgrounds, lights and places to click. |
+| `Shvlchck.PaintedPlaces/` | Painted backgrounds, moving views, lights and places to click. |
 | `Shvlchck.Panels/` | Editor controls, input handling, and panel rendering. |
 | `Shvlchck.Particles/` | Particle simulation and drawing support. |
 | `Shvlchck.Physics/` | Motion, collisions, and bodies. |
@@ -3647,7 +3698,7 @@ Engine runtime and supporting libraries. `Shvlchck.Engine` hosts games and the o
 | `Shvlchck.Voices/` | Voice synthesis, expression, and timing. |
 
 <details>
-<summary>Files (2249)</summary>
+<summary>Files (2514)</summary>
 
 ```text
 Directory.Build.props
@@ -3753,8 +3804,166 @@ Shvlchck.Battles/SavedBattle.cs
 Shvlchck.Battles/SavedBattleReader.cs
 Shvlchck.Battles/Shvlchck.Battles.csproj
 Shvlchck.Battles/WayTable.cs
+Shvlchck.CardCollections/CardCollectionErrorCodes.cs
+Shvlchck.CardCollections/CardCollectionsJson.cs
+Shvlchck.CardCollections/CardOrder.cs
+Shvlchck.CardCollections/CardSearch.cs
+Shvlchck.CardCollections/CardTrait.cs
+Shvlchck.CardCollections/CardWorth.cs
+Shvlchck.CardCollections/DeckChoicesFile.cs
+Shvlchck.CardCollections/DeckDraft.cs
+Shvlchck.CardCollections/DeckFiller.cs
+Shvlchck.CardCollections/DeckFillingFile.cs
+Shvlchck.CardCollections/DeckShelf.cs
+Shvlchck.CardCollections/Shvlchck.CardCollections.csproj
+Shvlchck.CardFaces/CardFace.cs
+Shvlchck.CardFaces/CardFaceContent.cs
+Shvlchck.CardFaces/CardFaceErrorCodes.cs
+Shvlchck.CardFaces/CardFaceNow.cs
+Shvlchck.CardFaces/CardFacesChecker.cs
+Shvlchck.CardFaces/CardFacesFile.cs
+Shvlchck.CardFaces/CardPainter.cs
+Shvlchck.CardFaces/CardPart.cs
+Shvlchck.CardFaces/CardPartPainter.cs
+Shvlchck.CardFaces/CardStyleFinder.cs
+Shvlchck.CardFaces/FittedText.cs
+Shvlchck.CardFaces/ReadyPart.cs
+Shvlchck.CardFaces/Shvlchck.CardFaces.csproj
+Shvlchck.CardMatchViews/CardStandIn.cs
+Shvlchck.CardMatchViews/CardStandIns.cs
+Shvlchck.CardMatchViews/EffectRehearsal.cs
+Shvlchck.CardMatchViews/Files/CardGroupColors.cs
+Shvlchck.CardMatchViews/Files/CardMatchViewErrorCodes.cs
+Shvlchck.CardMatchViews/Files/CardMatchViewsJson.cs
+Shvlchck.CardMatchViews/Files/MatchEffectsFile.cs
+Shvlchck.CardMatchViews/Files/MatchEffectsReader.cs
+Shvlchck.CardMatchViews/Files/MatchSoundSettings.cs
+Shvlchck.CardMatchViews/IMatchTable.cs
+Shvlchck.CardMatchViews/MatchClash.cs
+Shvlchck.CardMatchViews/MatchConditions.cs
+Shvlchck.CardMatchViews/MatchEffectQueue.cs
+Shvlchck.CardMatchViews/MatchEffectWords.cs
+Shvlchck.CardMatchViews/MatchEffects.cs
+Shvlchck.CardMatchViews/MatchPlaceFinder.cs
+Shvlchck.CardMatchViews/MatchShow.cs
+Shvlchck.CardMatchViews/MatchSoundQueue.cs
+Shvlchck.CardMatchViews/MatchSounds.cs
+Shvlchck.CardMatchViews/ShardWatch.cs
+Shvlchck.CardMatchViews/Shvlchck.CardMatchViews.csproj
+Shvlchck.CardMatches/AbilityCounts.cs
+Shvlchck.CardMatches/AbilityEffects.cs
+Shvlchck.CardMatches/AbilityPreparer.cs
+Shvlchck.CardMatches/AbilityTargets.cs
+Shvlchck.CardMatches/CardAbility.cs
+Shvlchck.CardMatches/CardAbilityCheck.cs
+Shvlchck.CardMatches/CardCatalog.cs
+Shvlchck.CardMatches/CardDecksCheck.cs
+Shvlchck.CardMatches/CardDecksFile.cs
+Shvlchck.CardMatches/CardEffect.cs
+Shvlchck.CardMatches/CardIdentity.cs
+Shvlchck.CardMatches/CardKeyword.cs
+Shvlchck.CardMatches/CardMatch.cs
+Shvlchck.CardMatches/CardMatchErrorCodes.cs
+Shvlchck.CardMatches/CardMatchesJson.cs
+Shvlchck.CardMatches/CardMistakes.cs
+Shvlchck.CardMatches/CardRulesCheck.cs
+Shvlchck.CardMatches/CardRulesFile.cs
+Shvlchck.CardMatches/CardSetCheck.cs
+Shvlchck.CardMatches/CardSetFile.cs
+Shvlchck.CardMatches/CardTextTemplate.cs
+Shvlchck.CardMatches/CardTextWriter.cs
+Shvlchck.CardMatches/CardWords.cs
+Shvlchck.CardMatches/CardWordsCheck.cs
+Shvlchck.CardMatches/CardWordsFile.cs
+Shvlchck.CardMatches/EffectPhrase.cs
+Shvlchck.CardMatches/EffectTarget.cs
+Shvlchck.CardMatches/EffectWords.cs
+Shvlchck.CardMatches/IMatchChance.cs
+Shvlchck.CardMatches/KeywordSet.cs
+Shvlchck.CardMatches/LastingEffect.cs
+Shvlchck.CardMatches/LastingEffects.cs
+Shvlchck.CardMatches/MatchCard.cs
+Shvlchck.CardMatches/MatchChoice.cs
+Shvlchck.CardMatches/MatchChoiceList.cs
+Shvlchck.CardMatches/MatchEvent.cs
+Shvlchck.CardMatches/MatchFight.cs
+Shvlchck.CardMatches/MatchGuess.cs
+Shvlchck.CardMatches/MatchJudge.cs
+Shvlchck.CardMatches/MatchLog.cs
+Shvlchck.CardMatches/MatchPermissions.cs
+Shvlchck.CardMatches/MatchPhase.cs
+Shvlchck.CardMatches/MatchPiles.cs
+Shvlchck.CardMatches/MatchPlaces.cs
+Shvlchck.CardMatches/MatchPowers.cs
+Shvlchck.CardMatches/MatchRefusal.cs
+Shvlchck.CardMatches/MatchReport.cs
+Shvlchck.CardMatches/MatchStart.cs
+Shvlchck.CardMatches/MatchState.cs
+Shvlchck.CardMatches/MatchTable.cs
+Shvlchck.CardMatches/MatchTarget.cs
+Shvlchck.CardMatches/MatchTurns.cs
+Shvlchck.CardMatches/MatchView.cs
+Shvlchck.CardMatches/PreparedAbility.cs
+Shvlchck.CardMatches/PrintedCard.cs
+Shvlchck.CardMatches/ShownMatch.cs
+Shvlchck.CardMatches/Shvlchck.CardMatches.csproj
+Shvlchck.CardMatches/TableRoom.cs
+Shvlchck.CardMatches/TargetChooser.cs
+Shvlchck.CardMatches/TargetNumber.cs
+Shvlchck.CardOpponents/AbilityJudge.cs
+Shvlchck.CardOpponents/AttackPlanner.cs
+Shvlchck.CardOpponents/BlockPlanner.cs
+Shvlchck.CardOpponents/CardEffectJudge.cs
+Shvlchck.CardOpponents/CardLabels.cs
+Shvlchck.CardOpponents/CardOpponent.cs
+Shvlchck.CardOpponents/CardOpponentCheck.cs
+Shvlchck.CardOpponents/CardOpponentErrorCodes.cs
+Shvlchck.CardOpponents/CardOpponentFile.cs
+Shvlchck.CardOpponents/CardOpponentsJson.cs
+Shvlchck.CardOpponents/EffectReach.cs
+Shvlchck.CardOpponents/FightForecast.cs
+Shvlchck.CardOpponents/FirstHandPlanner.cs
+Shvlchck.CardOpponents/LifeEffectJudge.cs
+Shvlchck.CardOpponents/OwnSight.cs
+Shvlchck.CardOpponents/PlayPlanner.cs
+Shvlchck.CardOpponents/PlayerEffectJudge.cs
+Shvlchck.CardOpponents/ReactionPlanner.cs
+Shvlchck.CardOpponents/ShardPlanner.cs
+Shvlchck.CardOpponents/Shvlchck.CardOpponents.csproj
+Shvlchck.CardTables/CardMatchTable.cs
+Shvlchck.CardTables/CardTableFile.cs
+Shvlchck.CardTables/CardTablePlayer.cs
+Shvlchck.CardTables/CardTilt.cs
+Shvlchck.CardTables/Files/CardTableCheck.cs
+Shvlchck.CardTables/Files/CardTableErrorCodes.cs
+Shvlchck.CardTables/Files/TableButtonNames.cs
+Shvlchck.CardTables/Files/TableRows.cs
+Shvlchck.CardTables/LargeCardPainter.cs
+Shvlchck.CardTables/MatchCardLooks.cs
+Shvlchck.CardTables/MatchControl.cs
+Shvlchck.CardTables/MatchMusic.cs
+Shvlchck.CardTables/MatchPainter.cs
+Shvlchck.CardTables/MatchWords.cs
+Shvlchck.CardTables/ShownTable.cs
+Shvlchck.CardTables/Shvlchck.CardTables.csproj
+Shvlchck.CardTables/TableButton.cs
+Shvlchck.CardTables/TableButtonPainter.cs
+Shvlchck.CardTables/TableInput.cs
+Shvlchck.CardTables/TableList.cs
+Shvlchck.CardTables/TableMap.cs
+Shvlchck.CardTables/TableNow.cs
+Shvlchck.CardTables/TablePage.cs
+Shvlchck.CardTables/TablePointer.cs
+Shvlchck.CardTables/TableSound.cs
+Shvlchck.CardTables/TableSpot.cs
+Shvlchck.CardTables/TableWish.cs
+Shvlchck.CardTables/TableWriter.cs
+Shvlchck.CardViews/CardActSettings.cs
+Shvlchck.CardViews/CardActs.cs
 Shvlchck.CardViews/CardCamera.cs
 Shvlchck.CardViews/CardEvent.cs
+Shvlchck.CardViews/CardGrid.cs
+Shvlchck.CardViews/CardGridSettings.cs
 Shvlchck.CardViews/CardMovement.cs
 Shvlchck.CardViews/CardMovementSettings.cs
 Shvlchck.CardViews/CardSize.cs
@@ -3973,6 +4182,7 @@ Shvlchck.Core/ScreenSize.cs
 Shvlchck.Core/Shvlchck.Core.csproj
 Shvlchck.Core/ShvlchckException.cs
 Shvlchck.Core/StepTime.cs
+Shvlchck.Core/TextEditor.cs
 Shvlchck.Core/TypingMode.cs
 Shvlchck.Core/VoiceMode.cs
 Shvlchck.Core/WindowSize.cs
@@ -4006,6 +4216,7 @@ Shvlchck.Effects/Files/EffectReader.cs
 Shvlchck.Effects/Files/EffectShelf.cs
 Shvlchck.Effects/Files/EffectText.cs
 Shvlchck.Effects/Files/EffectTimes.cs
+Shvlchck.Effects/Files/EffectVariant.cs
 Shvlchck.Effects/Files/EffectsJson.cs
 Shvlchck.Effects/Files/GameEffects.cs
 Shvlchck.Effects/Files/GrassValues.cs
@@ -4283,6 +4494,8 @@ Shvlchck.Graphics/ColorFringes.cs
 Shvlchck.Graphics/ColorMood.cs
 Shvlchck.Graphics/CopiedMesh.cs
 Shvlchck.Graphics/DangerAtEdges.cs
+Shvlchck.Graphics/Deep/DeepPicture.cs
+Shvlchck.Graphics/Deep/DeepPictureLook.cs
 Shvlchck.Graphics/DrawnPicture.cs
 Shvlchck.Graphics/EdgeSmoothing.cs
 Shvlchck.Graphics/EyeAdaptation.cs
@@ -4295,9 +4508,11 @@ Shvlchck.Graphics/FollowCamera.cs
 Shvlchck.Graphics/FollowCameraSettings.cs
 Shvlchck.Graphics/Font.cs
 Shvlchck.Graphics/Fonts/CoverageMap.cs
+Shvlchck.Graphics/Fonts/EdgeDistances.cs
 Shvlchck.Graphics/Fonts/FontCharacter.cs
 Shvlchck.Graphics/Fonts/FontFile.cs
 Shvlchck.Graphics/Fonts/OutlinePainter.cs
+Shvlchck.Graphics/Fonts/SharpPicture.cs
 Shvlchck.Graphics/Fonts/TextDrawer.cs
 Shvlchck.Graphics/Fonts/TextLines.cs
 Shvlchck.Graphics/Fonts/TrueTypeFont.cs
@@ -4323,6 +4538,15 @@ Shvlchck.Graphics/Image.cs
 Shvlchck.Graphics/ImageRenderer.cs
 Shvlchck.Graphics/Jelly.cs
 Shvlchck.Graphics/JellyWobble.cs
+Shvlchck.Graphics/Jpg/JpgBitReader.cs
+Shvlchck.Graphics/Jpg/JpgBlockTransform.cs
+Shvlchck.Graphics/Jpg/JpgCodeTable.cs
+Shvlchck.Graphics/Jpg/JpgComponent.cs
+Shvlchck.Graphics/Jpg/JpgDecoder.cs
+Shvlchck.Graphics/Jpg/JpgErrors.cs
+Shvlchck.Graphics/Jpg/JpgFormat.cs
+Shvlchck.Graphics/Jpg/JpgFrame.cs
+Shvlchck.Graphics/Jpg/JpgPainter.cs
 Shvlchck.Graphics/Lamp.cs
 Shvlchck.Graphics/LampFlicker.cs
 Shvlchck.Graphics/Ledge.cs
@@ -4330,6 +4554,10 @@ Shvlchck.Graphics/LevelCamera.cs
 Shvlchck.Graphics/LevelCameraSettings.cs
 Shvlchck.Graphics/LevelViewSettings.cs
 Shvlchck.Graphics/Light.cs
+Shvlchck.Graphics/Living/LivingPicture.cs
+Shvlchck.Graphics/Living/LivingPictureLook.cs
+Shvlchck.Graphics/Living/LivingPictures.cs
+Shvlchck.Graphics/Living/LivingPicturesFile.cs
 Shvlchck.Graphics/Material.cs
 Shvlchck.Graphics/MaterialPattern.cs
 Shvlchck.Graphics/Mesh.cs
@@ -4369,6 +4597,9 @@ Shvlchck.Graphics/Png/PngRowFilter.cs
 Shvlchck.Graphics/Pose.cs
 Shvlchck.Graphics/PuddleArea.cs
 Shvlchck.Graphics/RainOnLens.cs
+Shvlchck.Graphics/Reliefs/RaisedPart.cs
+Shvlchck.Graphics/Reliefs/Relief.cs
+Shvlchck.Graphics/Reliefs/ReliefLook.cs
 Shvlchck.Graphics/Rendering/AirRenderer.cs
 Shvlchck.Graphics/Rendering/AirUniforms.cs
 Shvlchck.Graphics/Rendering/BackgroundBlurPose.cs
@@ -4397,6 +4628,8 @@ Shvlchck.Graphics/Rendering/CopiesUniforms.cs
 Shvlchck.Graphics/Rendering/CopyGroup.cs
 Shvlchck.Graphics/Rendering/CopySorter.cs
 Shvlchck.Graphics/Rendering/DayColors.cs
+Shvlchck.Graphics/Rendering/DeepPictureRenderer.cs
+Shvlchck.Graphics/Rendering/DeepPictureUniforms.cs
 Shvlchck.Graphics/Rendering/DentLayer.cs
 Shvlchck.Graphics/Rendering/DistancePainter.cs
 Shvlchck.Graphics/Rendering/DistanceRenderer.cs
@@ -4427,6 +4660,8 @@ Shvlchck.Graphics/Rendering/FoliageInstance.cs
 Shvlchck.Graphics/Rendering/FoliageLightUniforms.cs
 Shvlchck.Graphics/Rendering/FoliageRenderer.cs
 Shvlchck.Graphics/Rendering/FourVectors.cs
+Shvlchck.Graphics/Rendering/FreeSpriteInstance.cs
+Shvlchck.Graphics/Rendering/FreeSpriteRenderer.cs
 Shvlchck.Graphics/Rendering/GlareRenderer.cs
 Shvlchck.Graphics/Rendering/GlowBuffer.cs
 Shvlchck.Graphics/Rendering/GlowPainter.cs
@@ -4463,6 +4698,8 @@ Shvlchck.Graphics/Rendering/LightPose.cs
 Shvlchck.Graphics/Rendering/LightRenderer.cs
 Shvlchck.Graphics/Rendering/LightUniforms.cs
 Shvlchck.Graphics/Rendering/LitPipelines.cs
+Shvlchck.Graphics/Rendering/LivingPictureRenderer.cs
+Shvlchck.Graphics/Rendering/LivingPictureUniforms.cs
 Shvlchck.Graphics/Rendering/LumpsPicture.cs
 Shvlchck.Graphics/Rendering/MaterialRenderer.cs
 Shvlchck.Graphics/Rendering/MaterialUniforms.cs
@@ -4493,8 +4730,11 @@ Shvlchck.Graphics/Rendering/PieceMovement.cs
 Shvlchck.Graphics/Rendering/PipelineFactory.cs
 Shvlchck.Graphics/Rendering/PipelineSettings.cs
 Shvlchck.Graphics/Rendering/PixelArtGrid.cs
+Shvlchck.Graphics/Rendering/PreparedPicture.cs
 Shvlchck.Graphics/Rendering/RadixSorter.cs
 Shvlchck.Graphics/Rendering/ReadablePicture.cs
+Shvlchck.Graphics/Rendering/ReliefInstance.cs
+Shvlchck.Graphics/Rendering/ReliefRenderer.cs
 Shvlchck.Graphics/Rendering/ResizableTexture.cs
 Shvlchck.Graphics/Rendering/RibbonBuilder.cs
 Shvlchck.Graphics/Rendering/RingPicture.cs
@@ -4579,20 +4819,26 @@ Shvlchck.Graphics/Shaders/Blur.frag.hlsl
 Shvlchck.Graphics/Shaders/BlurResult.frag.hlsl
 Shvlchck.Graphics/Shaders/BlurSource.frag.hlsl
 Shvlchck.Graphics/Shaders/BlurSpread.frag.hlsl
+Shvlchck.Graphics/Shaders/BrightDeepPicture.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightEffects.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightFalling.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightFlatFalling.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightFogBank.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightFoliage.frag.hlsl
+Shvlchck.Graphics/Shaders/BrightFreeSprite.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlass.frag.hlsl
+Shvlchck.Graphics/Shaders/BrightGlowingDeepPicture.frag.hlsl
+Shvlchck.Graphics/Shaders/BrightGlowingFreeSprite.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingGuise.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingJelly.frag.hlsl
+Shvlchck.Graphics/Shaders/BrightGlowingLivingPicture.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingMaterial.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingMesh.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingMeshGuise.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingMeshPatternSilhouette.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingPainting.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingPatternPainting.frag.hlsl
+Shvlchck.Graphics/Shaders/BrightGlowingRelief.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingSilhouette.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingSlime.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightGlowingSprite.frag.hlsl
@@ -4605,6 +4851,7 @@ Shvlchck.Graphics/Shaders/BrightLitMesh.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightLitPainting.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightLitSprite.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightLitSurfacePainting.frag.hlsl
+Shvlchck.Graphics/Shaders/BrightLivingPicture.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightMarkedMaterial.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightMarkedMesh.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightMarkedWeatheredMaterial.frag.hlsl
@@ -4618,6 +4865,7 @@ Shvlchck.Graphics/Shaders/BrightPaintedSky.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightPainting.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightPatternPainting.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightPatternedWater.frag.hlsl
+Shvlchck.Graphics/Shaders/BrightRelief.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightRiver.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightSea.frag.hlsl
 Shvlchck.Graphics/Shaders/BrightSideWater.frag.hlsl
@@ -4655,6 +4903,8 @@ Shvlchck.Graphics/Shaders/Converted/BlurSource.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BlurSource.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BlurSpread.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BlurSpread.frag.msl
+Shvlchck.Graphics/Shaders/Converted/BrightDeepPicture.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/BrightDeepPicture.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightEffects.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightEffects.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightFalling.frag.dxil
@@ -4665,12 +4915,20 @@ Shvlchck.Graphics/Shaders/Converted/BrightFogBank.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightFogBank.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightFoliage.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightFoliage.frag.msl
+Shvlchck.Graphics/Shaders/Converted/BrightFreeSprite.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/BrightFreeSprite.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightGlass.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightGlass.frag.msl
+Shvlchck.Graphics/Shaders/Converted/BrightGlowingDeepPicture.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/BrightGlowingDeepPicture.frag.msl
+Shvlchck.Graphics/Shaders/Converted/BrightGlowingFreeSprite.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/BrightGlowingFreeSprite.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingGuise.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingGuise.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingJelly.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingJelly.frag.msl
+Shvlchck.Graphics/Shaders/Converted/BrightGlowingLivingPicture.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/BrightGlowingLivingPicture.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingMaterial.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingMaterial.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingMesh.frag.dxil
@@ -4683,6 +4941,8 @@ Shvlchck.Graphics/Shaders/Converted/BrightGlowingPainting.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingPainting.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingPatternPainting.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingPatternPainting.frag.msl
+Shvlchck.Graphics/Shaders/Converted/BrightGlowingRelief.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/BrightGlowingRelief.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingSilhouette.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingSilhouette.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightGlowingSlime.frag.dxil
@@ -4707,6 +4967,8 @@ Shvlchck.Graphics/Shaders/Converted/BrightLitSprite.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightLitSprite.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightLitSurfacePainting.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightLitSurfacePainting.frag.msl
+Shvlchck.Graphics/Shaders/Converted/BrightLivingPicture.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/BrightLivingPicture.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightMarkedMaterial.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightMarkedMaterial.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightMarkedMesh.frag.dxil
@@ -4731,6 +4993,8 @@ Shvlchck.Graphics/Shaders/Converted/BrightPatternPainting.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightPatternPainting.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightPatternedWater.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightPatternedWater.frag.msl
+Shvlchck.Graphics/Shaders/Converted/BrightRelief.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/BrightRelief.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightRiver.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/BrightRiver.frag.msl
 Shvlchck.Graphics/Shaders/Converted/BrightSea.frag.dxil
@@ -4765,6 +5029,8 @@ Shvlchck.Graphics/Shaders/Converted/DarkMesh.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/DarkMesh.frag.msl
 Shvlchck.Graphics/Shaders/Converted/DarkSea.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/DarkSea.frag.msl
+Shvlchck.Graphics/Shaders/Converted/DeepPicture.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/DeepPicture.frag.msl
 Shvlchck.Graphics/Shaders/Converted/Effects.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/Effects.frag.msl
 Shvlchck.Graphics/Shaders/Converted/Falling.frag.dxil
@@ -4785,6 +5051,10 @@ Shvlchck.Graphics/Shaders/Converted/FogBank.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/FogBank.frag.msl
 Shvlchck.Graphics/Shaders/Converted/Foliage.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/Foliage.frag.msl
+Shvlchck.Graphics/Shaders/Converted/FreeSprite.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/FreeSprite.frag.msl
+Shvlchck.Graphics/Shaders/Converted/FreeSprite.vert.dxil
+Shvlchck.Graphics/Shaders/Converted/FreeSprite.vert.msl
 Shvlchck.Graphics/Shaders/Converted/GlareGrow.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/GlareGrow.frag.msl
 Shvlchck.Graphics/Shaders/Converted/GlareShrink.frag.dxil
@@ -4793,10 +5063,16 @@ Shvlchck.Graphics/Shaders/Converted/GlareSource.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/GlareSource.frag.msl
 Shvlchck.Graphics/Shaders/Converted/Glass.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/Glass.frag.msl
+Shvlchck.Graphics/Shaders/Converted/GlowingDeepPicture.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/GlowingDeepPicture.frag.msl
+Shvlchck.Graphics/Shaders/Converted/GlowingFreeSprite.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/GlowingFreeSprite.frag.msl
 Shvlchck.Graphics/Shaders/Converted/GlowingGuise.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/GlowingGuise.frag.msl
 Shvlchck.Graphics/Shaders/Converted/GlowingJelly.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/GlowingJelly.frag.msl
+Shvlchck.Graphics/Shaders/Converted/GlowingLivingPicture.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/GlowingLivingPicture.frag.msl
 Shvlchck.Graphics/Shaders/Converted/GlowingMeshGuise.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/GlowingMeshGuise.frag.msl
 Shvlchck.Graphics/Shaders/Converted/GlowingMeshPatternSilhouette.frag.dxil
@@ -4805,6 +5081,8 @@ Shvlchck.Graphics/Shaders/Converted/GlowingPainting.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/GlowingPainting.frag.msl
 Shvlchck.Graphics/Shaders/Converted/GlowingPatternPainting.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/GlowingPatternPainting.frag.msl
+Shvlchck.Graphics/Shaders/Converted/GlowingRelief.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/GlowingRelief.frag.msl
 Shvlchck.Graphics/Shaders/Converted/GlowingSideWater.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/GlowingSideWater.frag.msl
 Shvlchck.Graphics/Shaders/Converted/GlowingSilhouette.frag.dxil
@@ -4867,6 +5145,10 @@ Shvlchck.Graphics/Shaders/Converted/LitSprite.vert.dxil
 Shvlchck.Graphics/Shaders/Converted/LitSprite.vert.msl
 Shvlchck.Graphics/Shaders/Converted/LitSurfacePainting.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/LitSurfacePainting.frag.msl
+Shvlchck.Graphics/Shaders/Converted/LivingPicture.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/LivingPicture.frag.msl
+Shvlchck.Graphics/Shaders/Converted/LivingPicture.vert.dxil
+Shvlchck.Graphics/Shaders/Converted/LivingPicture.vert.msl
 Shvlchck.Graphics/Shaders/Converted/MarkedMaterial.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/MarkedMaterial.frag.msl
 Shvlchck.Graphics/Shaders/Converted/MarkedMesh.frag.dxil
@@ -4923,6 +5205,10 @@ Shvlchck.Graphics/Shaders/Converted/PicturePiece.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/PicturePiece.frag.msl
 Shvlchck.Graphics/Shaders/Converted/PicturePiece.vert.dxil
 Shvlchck.Graphics/Shaders/Converted/PicturePiece.vert.msl
+Shvlchck.Graphics/Shaders/Converted/Relief.frag.dxil
+Shvlchck.Graphics/Shaders/Converted/Relief.frag.msl
+Shvlchck.Graphics/Shaders/Converted/Relief.vert.dxil
+Shvlchck.Graphics/Shaders/Converted/Relief.vert.msl
 Shvlchck.Graphics/Shaders/Converted/River.frag.dxil
 Shvlchck.Graphics/Shaders/Converted/River.frag.msl
 Shvlchck.Graphics/Shaders/Converted/River.vert.dxil
@@ -4996,6 +5282,7 @@ Shvlchck.Graphics/Shaders/CopiedMesh.vert.hlsl
 Shvlchck.Graphics/Shaders/CopiedMeshPlace.vert.hlsl
 Shvlchck.Graphics/Shaders/DarkMesh.frag.hlsl
 Shvlchck.Graphics/Shaders/DarkSea.frag.hlsl
+Shvlchck.Graphics/Shaders/DeepPicture.frag.hlsl
 Shvlchck.Graphics/Shaders/Distance.hlsli
 Shvlchck.Graphics/Shaders/Effects.frag.hlsl
 Shvlchck.Graphics/Shaders/Falling.frag.hlsl
@@ -5012,16 +5299,22 @@ Shvlchck.Graphics/Shaders/Foam.hlsli
 Shvlchck.Graphics/Shaders/FogBank.frag.hlsl
 Shvlchck.Graphics/Shaders/Foliage.frag.hlsl
 Shvlchck.Graphics/Shaders/FoliageCorner.hlsli
+Shvlchck.Graphics/Shaders/FreeSprite.frag.hlsl
+Shvlchck.Graphics/Shaders/FreeSprite.vert.hlsl
 Shvlchck.Graphics/Shaders/GlareGrow.frag.hlsl
 Shvlchck.Graphics/Shaders/GlareShrink.frag.hlsl
 Shvlchck.Graphics/Shaders/GlareSource.frag.hlsl
 Shvlchck.Graphics/Shaders/Glass.frag.hlsl
+Shvlchck.Graphics/Shaders/GlowingDeepPicture.frag.hlsl
+Shvlchck.Graphics/Shaders/GlowingFreeSprite.frag.hlsl
 Shvlchck.Graphics/Shaders/GlowingGuise.frag.hlsl
 Shvlchck.Graphics/Shaders/GlowingJelly.frag.hlsl
+Shvlchck.Graphics/Shaders/GlowingLivingPicture.frag.hlsl
 Shvlchck.Graphics/Shaders/GlowingMeshGuise.frag.hlsl
 Shvlchck.Graphics/Shaders/GlowingMeshPatternSilhouette.frag.hlsl
 Shvlchck.Graphics/Shaders/GlowingPainting.frag.hlsl
 Shvlchck.Graphics/Shaders/GlowingPatternPainting.frag.hlsl
+Shvlchck.Graphics/Shaders/GlowingRelief.frag.hlsl
 Shvlchck.Graphics/Shaders/GlowingSideWater.frag.hlsl
 Shvlchck.Graphics/Shaders/GlowingSilhouette.frag.hlsl
 Shvlchck.Graphics/Shaders/GlowingSlime.frag.hlsl
@@ -5062,6 +5355,8 @@ Shvlchck.Graphics/Shaders/LitSprite.frag.hlsl
 Shvlchck.Graphics/Shaders/LitSprite.hlsli
 Shvlchck.Graphics/Shaders/LitSprite.vert.hlsl
 Shvlchck.Graphics/Shaders/LitSurfacePainting.frag.hlsl
+Shvlchck.Graphics/Shaders/LivingPicture.frag.hlsl
+Shvlchck.Graphics/Shaders/LivingPicture.vert.hlsl
 Shvlchck.Graphics/Shaders/MarkedMaterial.frag.hlsl
 Shvlchck.Graphics/Shaders/MarkedMesh.frag.hlsl
 Shvlchck.Graphics/Shaders/MarkedWeatheredMaterial.frag.hlsl
@@ -5106,6 +5401,11 @@ Shvlchck.Graphics/Shaders/PictureNoise.hlsli
 Shvlchck.Graphics/Shaders/PicturePiece.frag.hlsl
 Shvlchck.Graphics/Shaders/PicturePiece.vert.hlsl
 Shvlchck.Graphics/Shaders/RainRings.hlsli
+Shvlchck.Graphics/Shaders/Relief.frag.hlsl
+Shvlchck.Graphics/Shaders/Relief.vert.hlsl
+Shvlchck.Graphics/Shaders/ReliefCorner.hlsli
+Shvlchck.Graphics/Shaders/ReliefPatterns.hlsli
+Shvlchck.Graphics/Shaders/ReliefShapes.hlsli
 Shvlchck.Graphics/Shaders/River.frag.hlsl
 Shvlchck.Graphics/Shaders/River.vert.hlsl
 Shvlchck.Graphics/Shaders/ScreenLight.hlsli
@@ -5156,6 +5456,11 @@ Shvlchck.Graphics/Shaders/WorldLight.hlsli
 Shvlchck.Graphics/Shaders/WorldLighting.hlsli
 Shvlchck.Graphics/Shvlchck.Graphics.csproj
 Shvlchck.Graphics/SideWater.cs
+Shvlchck.Graphics/Signs/RaisedLetters.cs
+Shvlchck.Graphics/Signs/RaisedLettersFile.cs
+Shvlchck.Graphics/Signs/SignPath.cs
+Shvlchck.Graphics/Signs/SignSheet.cs
+Shvlchck.Graphics/Signs/SignsFile.cs
 Shvlchck.Graphics/Silhouette.cs
 Shvlchck.Graphics/SilhouettePattern.cs
 Shvlchck.Graphics/Sky.cs
@@ -5184,6 +5489,8 @@ Shvlchck.Graphics/Sway.cs
 Shvlchck.Graphics/Text.cs
 Shvlchck.Graphics/TextAlignment.cs
 Shvlchck.Graphics/Texture.cs
+Shvlchck.Graphics/TextureCache.cs
+Shvlchck.Graphics/TextureCacheSettings.cs
 Shvlchck.Graphics/TextureFilter.cs
 Shvlchck.Graphics/TimeOfDay.cs
 Shvlchck.Graphics/VideoPlanes.cs
@@ -5353,6 +5660,8 @@ Shvlchck.Menus/MenuBox.cs
 Shvlchck.Menus/MenuErrorCodes.cs
 Shvlchck.Menus/MenuFlow.cs
 Shvlchck.Menus/MenuInput.cs
+Shvlchck.Menus/MenuLook.cs
+Shvlchck.Menus/MenuLookPainter.cs
 Shvlchck.Menus/MenuPainter.cs
 Shvlchck.Menus/MenuScreen.cs
 Shvlchck.Menus/MenuStyle.cs
@@ -5385,6 +5694,7 @@ Shvlchck.Menus/SettingsScreen.cs
 Shvlchck.Menus/SettingsScreenCheck.cs
 Shvlchck.Menus/SettingsValues.cs
 Shvlchck.Menus/Shvlchck.Menus.csproj
+Shvlchck.Menus/TextStyle.cs
 Shvlchck.Music/Arranging/Arrangement.cs
 Shvlchck.Music/Arranging/Arranger.cs
 Shvlchck.Music/Arranging/Fingerprint.cs
@@ -5471,6 +5781,13 @@ Shvlchck.PaintedPlaces/ShownAir.cs
 Shvlchck.PaintedPlaces/ShownLight.cs
 Shvlchck.PaintedPlaces/ShownThing.cs
 Shvlchck.PaintedPlaces/Shvlchck.PaintedPlaces.csproj
+Shvlchck.PaintedPlaces/Views/PaintedView.cs
+Shvlchck.PaintedPlaces/Views/PaintedViewCheck.cs
+Shvlchck.PaintedPlaces/Views/PaintedViewFile.cs
+Shvlchck.PaintedPlaces/Views/ShownViewAir.cs
+Shvlchck.PaintedPlaces/Views/ShownViewThing.cs
+Shvlchck.PaintedPlaces/Views/ViewAim.cs
+Shvlchck.PaintedPlaces/Views/ViewRound.cs
 Shvlchck.Panels/AreaOptions.cs
 Shvlchck.Panels/AreaSide.cs
 Shvlchck.Panels/ChangeHistory.cs
@@ -5491,7 +5808,6 @@ Shvlchck.Panels/ProgramBar.cs
 Shvlchck.Panels/Region.cs
 Shvlchck.Panels/Shapes.cs
 Shvlchck.Panels/Shvlchck.Panels.csproj
-Shvlchck.Panels/TextEditor.cs
 Shvlchck.Panels/TextLines.cs
 Shvlchck.Panels/ToolLook.cs
 Shvlchck.Panels/ToolScreen.Areas.cs
@@ -5946,6 +6262,12 @@ Automated coverage for engine libraries, games, editors, samples, and developmen
 | `Shvlchck.Battles.Tests/` | Automated checks for Battles. |
 | `Shvlchck.BattleViews.Tests/` | Automated checks for BattleViews. |
 | `Shvlchck.Blank.Tests/` | Automated checks for Blank. |
+| `Shvlchck.CardCollections.Tests/` | Automated checks for CardCollections. |
+| `Shvlchck.CardFaces.Tests/` | Automated checks for CardFaces. |
+| `Shvlchck.CardMatches.Tests/` | Automated checks for CardMatches. |
+| `Shvlchck.CardMatchViews.Tests/` | Automated checks for CardMatchViews. |
+| `Shvlchck.CardOpponents.Tests/` | Automated checks for CardOpponents. |
+| `Shvlchck.CardTables.Tests/` | Automated checks for CardTables. |
 | `Shvlchck.Cards.Tests/` | Automated checks for Cards. |
 | `Shvlchck.CardViews.Tests/` | Automated checks for CardViews. |
 | `Shvlchck.Cars.Tests/` | Automated checks for Cars. |
@@ -6011,7 +6333,7 @@ Automated coverage for engine libraries, games, editors, samples, and developmen
 | `Shvlchck.Walk.Tests/` | Automated checks for Walk. |
 
 <details>
-<summary>Files (1445)</summary>
+<summary>Files (1576)</summary>
 
 ```text
 Directory.Build.props
@@ -6166,6 +6488,72 @@ Shvlchck.Blank.Tests/SchemaTests.cs
 Shvlchck.Blank.Tests/Shvlchck.Blank.Tests.csproj
 Shvlchck.Blank.Tests/SpaceGames.cs
 Shvlchck.Blank.Tests/VillageTests.cs
+Shvlchck.CardCollections.Tests/CardSearchTests.cs
+Shvlchck.CardCollections.Tests/DeckDraftTests.cs
+Shvlchck.CardCollections.Tests/DeckFillerTests.cs
+Shvlchck.CardCollections.Tests/DeckShelfTests.cs
+Shvlchck.CardCollections.Tests/Shvlchck.CardCollections.Tests.csproj
+Shvlchck.CardFaces.Tests/CardPainterTests.cs
+Shvlchck.CardFaces.Tests/Shvlchck.CardFaces.Tests.csproj
+Shvlchck.CardFaces.Tests/TestFaces.cs
+Shvlchck.CardMatchViews.Tests/MatchEffectChoiceTests.cs
+Shvlchck.CardMatchViews.Tests/MatchEffectsTests.cs
+Shvlchck.CardMatchViews.Tests/MatchShowTests.cs
+Shvlchck.CardMatchViews.Tests/MatchSoundsTests.cs
+Shvlchck.CardMatchViews.Tests/Shvlchck.CardMatchViews.Tests.csproj
+Shvlchck.CardMatchViews.Tests/TestEffects.cs
+Shvlchck.CardMatchViews.Tests/TestShow.cs
+Shvlchck.CardMatches.Tests/AbilityEffectTests.cs
+Shvlchck.CardMatches.Tests/AbilityFileTests.cs
+Shvlchck.CardMatches.Tests/AbilityMomentTests.cs
+Shvlchck.CardMatches.Tests/AbilityQueueTests.cs
+Shvlchck.CardMatches.Tests/AbilityTargetTests.cs
+Shvlchck.CardMatches.Tests/CardDecksTests.cs
+Shvlchck.CardMatches.Tests/CardFilesTests.cs
+Shvlchck.CardMatches.Tests/CardWordsTests.cs
+Shvlchck.CardMatches.Tests/Data/Crowns/card-rules.json
+Shvlchck.CardMatches.Tests/Data/Crowns/cards.json
+Shvlchck.CardMatches.Tests/Data/card-rules.json
+Shvlchck.CardMatches.Tests/Data/card-words.json
+Shvlchck.CardMatches.Tests/Data/cards.json
+Shvlchck.CardMatches.Tests/Data/lines.json
+Shvlchck.CardMatches.Tests/Data/powers.json
+Shvlchck.CardMatches.Tests/FightTests.cs
+Shvlchck.CardMatches.Tests/MatchJudgeTests.cs
+Shvlchck.CardMatches.Tests/MatchPictureTests.cs
+Shvlchck.CardMatches.Tests/RandomMatchTests.cs
+Shvlchck.CardMatches.Tests/RandomMatches.cs
+Shvlchck.CardMatches.Tests/SavedMatchTests.cs
+Shvlchck.CardMatches.Tests/SecretTests.cs
+Shvlchck.CardMatches.Tests/ShownMatchTests.cs
+Shvlchck.CardMatches.Tests/Shvlchck.CardMatches.Tests.csproj
+Shvlchck.CardMatches.Tests/TableTests.cs
+Shvlchck.CardMatches.Tests/TargetChoiceTests.cs
+Shvlchck.CardMatches.Tests/TestCards.cs
+Shvlchck.CardMatches.Tests/TestFolder.cs
+Shvlchck.CardMatches.Tests/TestGames.cs
+Shvlchck.CardMatches.Tests/TestMatch.cs
+Shvlchck.CardMatches.Tests/TestText.cs
+Shvlchck.CardMatches.Tests/TurnTests.cs
+Shvlchck.CardOpponents.Tests/CardOpponentFileTests.cs
+Shvlchck.CardOpponents.Tests/EffectPointsTests.cs
+Shvlchck.CardOpponents.Tests/FightTests.cs
+Shvlchck.CardOpponents.Tests/FirstChoicesTests.cs
+Shvlchck.CardOpponents.Tests/OpponentGames.cs
+Shvlchck.CardOpponents.Tests/OpponentTest.cs
+Shvlchck.CardOpponents.Tests/PlayTests.cs
+Shvlchck.CardOpponents.Tests/Shvlchck.CardOpponents.Tests.csproj
+Shvlchck.CardOpponents.Tests/WholeMatchTests.cs
+Shvlchck.CardTables.Tests/CardMatchTableTests.cs
+Shvlchck.CardTables.Tests/CardTableFileTests.cs
+Shvlchck.CardTables.Tests/Data/card-faces.json
+Shvlchck.CardTables.Tests/Data/card-table.json
+Shvlchck.CardTables.Tests/Data/signs.json
+Shvlchck.CardTables.Tests/Shvlchck.CardTables.Tests.csproj
+Shvlchck.CardTables.Tests/TableHand.cs
+Shvlchck.CardTables.Tests/TestTable.cs
+Shvlchck.CardViews.Tests/CardActsTests.cs
+Shvlchck.CardViews.Tests/CardGridTests.cs
 Shvlchck.CardViews.Tests/CardMovementTests.cs
 Shvlchck.CardViews.Tests/CardSpreadTests.cs
 Shvlchck.CardViews.Tests/ShownTable.cs
@@ -6187,6 +6575,7 @@ Shvlchck.ChaseCameras.Tests/Shvlchck.ChaseCameras.Tests.csproj
 Shvlchck.Cli.Tests/AddCommandTests.cs
 Shvlchck.Cli.Tests/AllPlacesInOneGameTests.cs
 Shvlchck.Cli.Tests/CMakeFinderTests.cs
+Shvlchck.Cli.Tests/CardFilesCheckTests.cs
 Shvlchck.Cli.Tests/CommandLinePageTests.cs
 Shvlchck.Cli.Tests/CommandLineTests.cs
 Shvlchck.Cli.Tests/ComposeCommandTests.cs
@@ -6200,6 +6589,7 @@ Shvlchck.Cli.Tests/FakePrograms.cs
 Shvlchck.Cli.Tests/FakeSdl3Build.cs
 Shvlchck.Cli.Tests/FiguresCommandTests.cs
 Shvlchck.Cli.Tests/FolderPicture.cs
+Shvlchck.Cli.Tests/GameCodeTests.cs
 Shvlchck.Cli.Tests/GameDetailsTests.cs
 Shvlchck.Cli.Tests/GameIconTests.cs
 Shvlchck.Cli.Tests/GuideCommandTests.cs
@@ -6303,6 +6693,7 @@ Shvlchck.Core.Tests/SavedSchemaTests.cs
 Shvlchck.Core.Tests/Shvlchck.Core.Tests.csproj
 Shvlchck.Core.Tests/ShvlchckExceptionTests.cs
 Shvlchck.Core.Tests/StepTimeTests.cs
+Shvlchck.Core.Tests/TextEditorTests.cs
 Shvlchck.Courses.Tests/CourseClockTests.cs
 Shvlchck.Courses.Tests/Shvlchck.Courses.Tests.csproj
 Shvlchck.Dragging.Tests/DragAndDropTests.cs
@@ -6322,6 +6713,7 @@ Shvlchck.Effects.Tests/EffectSamples.cs
 Shvlchck.Effects.Tests/EffectSkyTests.cs
 Shvlchck.Effects.Tests/EffectSoundTests.cs
 Shvlchck.Effects.Tests/EffectSurfaceTests.cs
+Shvlchck.Effects.Tests/EffectVariantTests.cs
 Shvlchck.Effects.Tests/EffectWaterTests.cs
 Shvlchck.Effects.Tests/EffectWeatherTests.cs
 Shvlchck.Effects.Tests/EffectWindTests.cs
@@ -6455,13 +6847,16 @@ Shvlchck.Graphics.Tests/BrightLightDrawingTests.cs
 Shvlchck.Graphics.Tests/BrightLightTests.cs
 Shvlchck.Graphics.Tests/CameraPoseTests.cs
 Shvlchck.Graphics.Tests/CameraTests.cs
+Shvlchck.Graphics.Tests/CardFacesDrawingTests.cs
 Shvlchck.Graphics.Tests/CartoonVillageTests.cs
+Shvlchck.Graphics.Tests/DeepPictureDrawingTests.cs
 Shvlchck.Graphics.Tests/DeviceWithoutCardTests.cs
 Shvlchck.Graphics.Tests/DistanceDrawingTests.cs
 Shvlchck.Graphics.Tests/DrawPlanTests.cs
 Shvlchck.Graphics.Tests/DrawingTest.cs
 Shvlchck.Graphics.Tests/DrawingTests.cs
 Shvlchck.Graphics.Tests/DrawnPictureTests.cs
+Shvlchck.Graphics.Tests/EdgeDistancesTests.cs
 Shvlchck.Graphics.Tests/EffectsDrawingTests.cs
 Shvlchck.Graphics.Tests/EffectsTests.cs
 Shvlchck.Graphics.Tests/FakeGraphics.cs
@@ -6483,11 +6878,15 @@ Shvlchck.Graphics.Tests/GuiseDrawingTests.cs
 Shvlchck.Graphics.Tests/HardHitDrawingTests.cs
 Shvlchck.Graphics.Tests/ImageTests.cs
 Shvlchck.Graphics.Tests/JellyWobbleTests.cs
+Shvlchck.Graphics.Tests/JpgDecoderTests.cs
+Shvlchck.Graphics.Tests/JpgFileBuilder.cs
 Shvlchck.Graphics.Tests/LampChooserTests.cs
 Shvlchck.Graphics.Tests/LampsInSpaceDrawingTests.cs
 Shvlchck.Graphics.Tests/LevelCameraTests.cs
 Shvlchck.Graphics.Tests/LightDrawingTests.cs
 Shvlchck.Graphics.Tests/LightTests.cs
+Shvlchck.Graphics.Tests/LivingPictureDrawingTests.cs
+Shvlchck.Graphics.Tests/LivingPicturesTests.cs
 Shvlchck.Graphics.Tests/MapGroundDrawingTests.cs
 Shvlchck.Graphics.Tests/MapRoomDrawingTests.cs
 Shvlchck.Graphics.Tests/MaterialDrawingTests.cs
@@ -6512,7 +6911,11 @@ Shvlchck.Graphics.Tests/PlaceholdersDrawingTests.cs
 Shvlchck.Graphics.Tests/PngDecoderTests.cs
 Shvlchck.Graphics.Tests/PngEncoderTests.cs
 Shvlchck.Graphics.Tests/PngFileBuilder.cs
+Shvlchck.Graphics.Tests/PoseTests.cs
 Shvlchck.Graphics.Tests/RaceViewsDrawingTests.cs
+Shvlchck.Graphics.Tests/RaisedLettersTests.cs
+Shvlchck.Graphics.Tests/ReliefDrawingTests.cs
+Shvlchck.Graphics.Tests/ReliefOnScreenTests.cs
 Shvlchck.Graphics.Tests/ResizingRenderer.cs
 Shvlchck.Graphics.Tests/RibbonTests.cs
 Shvlchck.Graphics.Tests/RiverTests.cs
@@ -6524,7 +6927,9 @@ Shvlchck.Graphics.Tests/SdlGpuLayoutTests.cs
 Shvlchck.Graphics.Tests/SeaWavesTests.cs
 Shvlchck.Graphics.Tests/ShadowPoseTests.cs
 Shvlchck.Graphics.Tests/ShakenViewTests.cs
+Shvlchck.Graphics.Tests/SharpTextDrawingTests.cs
 Shvlchck.Graphics.Tests/Shvlchck.Graphics.Tests.csproj
+Shvlchck.Graphics.Tests/SignSheetTests.cs
 Shvlchck.Graphics.Tests/SilhouetteDrawingTests.cs
 Shvlchck.Graphics.Tests/SkyAndHazeDrawingTests.cs
 Shvlchck.Graphics.Tests/SkyAndHazeTests.cs
@@ -6541,6 +6946,7 @@ Shvlchck.Graphics.Tests/SurfaceMarkTests.cs
 Shvlchck.Graphics.Tests/TestFonts.cs
 Shvlchck.Graphics.Tests/TestImages.cs
 Shvlchck.Graphics.Tests/TextTests.cs
+Shvlchck.Graphics.Tests/TextureCacheTests.cs
 Shvlchck.Graphics.Tests/TimeOfDayTests.cs
 Shvlchck.Graphics.Tests/TrapViewDrawingTests.cs
 Shvlchck.Graphics.Tests/TrueTypeFontTests.cs
@@ -6695,6 +7101,7 @@ Shvlchck.Numbers.Tests/Shvlchck.Numbers.Tests.csproj
 Shvlchck.Numbers.Tests/UpgradeOffersTests.cs
 Shvlchck.Numbers.Tests/UpgradesCheckTests.cs
 Shvlchck.PaintedPlaces.Tests/PaintedPlaceSetTests.cs
+Shvlchck.PaintedPlaces.Tests/PaintedViewTests.cs
 Shvlchck.PaintedPlaces.Tests/PlaceShowTests.cs
 Shvlchck.PaintedPlaces.Tests/Shvlchck.PaintedPlaces.Tests.csproj
 Shvlchck.PaintedPlaces.Tests/TestPlaces.cs
@@ -6920,6 +7327,8 @@ Shvlchck.Samples.Tests/Guide/BreakGame.cs
 Shvlchck.Samples.Tests/Guide/BreakGameTests.cs
 Shvlchck.Samples.Tests/Guide/BumpWorld.cs
 Shvlchck.Samples.Tests/Guide/BuzzGame.cs
+Shvlchck.Samples.Tests/Guide/CardFaceGame.cs
+Shvlchck.Samples.Tests/Guide/CardFaceGameTests.cs
 Shvlchck.Samples.Tests/Guide/CardGame.cs
 Shvlchck.Samples.Tests/Guide/CardGameFile.cs
 Shvlchck.Samples.Tests/Guide/CardGameTests.cs
@@ -6950,6 +7359,13 @@ Shvlchck.Samples.Tests/Guide/FireworkGameTests.cs
 Shvlchck.Samples.Tests/Guide/ForestGame.cs
 Shvlchck.Samples.Tests/Guide/ForgeGame.cs
 Shvlchck.Samples.Tests/Guide/ForgeGameTests.cs
+Shvlchck.Samples.Tests/Guide/GardenDecks.cs
+Shvlchck.Samples.Tests/Guide/GardenDecksTests.cs
+Shvlchck.Samples.Tests/Guide/GardenDuel.cs
+Shvlchck.Samples.Tests/Guide/GardenDuelTests.cs
+Shvlchck.Samples.Tests/Guide/GardenShow.cs
+Shvlchck.Samples.Tests/Guide/GardenShowTests.cs
+Shvlchck.Samples.Tests/Guide/GardenTableFile.cs
 Shvlchck.Samples.Tests/Guide/GateGame.cs
 Shvlchck.Samples.Tests/Guide/GateGameTests.cs
 Shvlchck.Samples.Tests/Guide/GiftStory.cs
@@ -6979,6 +7395,8 @@ Shvlchck.Samples.Tests/Guide/LevelGame.cs
 Shvlchck.Samples.Tests/Guide/LevelGameTests.cs
 Shvlchck.Samples.Tests/Guide/LiftGame.cs
 Shvlchck.Samples.Tests/Guide/LiftGameTests.cs
+Shvlchck.Samples.Tests/Guide/LivingPictureGame.cs
+Shvlchck.Samples.Tests/Guide/LivingPictureGameTests.cs
 Shvlchck.Samples.Tests/Guide/ManualGame.cs
 Shvlchck.Samples.Tests/Guide/ManualGameTests.cs
 Shvlchck.Samples.Tests/Guide/MarketFiles.cs
@@ -7053,6 +7471,8 @@ Shvlchck.Samples.Tests/Guide/StepsGameTests.cs
 Shvlchck.Samples.Tests/Guide/StepsMap.cs
 Shvlchck.Samples.Tests/Guide/StepsSight.cs
 Shvlchck.Samples.Tests/Guide/StepsSightTests.cs
+Shvlchck.Samples.Tests/Guide/TitleGame.cs
+Shvlchck.Samples.Tests/Guide/TitleGameTests.cs
 Shvlchck.Samples.Tests/Guide/TrailGame.cs
 Shvlchck.Samples.Tests/Guide/TrailGameTests.cs
 Shvlchck.Samples.Tests/Guide/TreasureGame.cs
@@ -7100,8 +7520,25 @@ Shvlchck.Samples.Tests/Guide/break-game/input.json
 Shvlchck.Samples.Tests/Guide/break-game/sounds/burn-away.wav
 Shvlchck.Samples.Tests/Guide/break-game/sounds/clay-break.wav
 Shvlchck.Samples.Tests/Guide/break-game/sounds/paper-burn.wav
+Shvlchck.Samples.Tests/Guide/card-faces/card-faces.json
+Shvlchck.Samples.Tests/Guide/card-faces/card-signs.json
 Shvlchck.Samples.Tests/Guide/card-game/cards.json
 Shvlchck.Samples.Tests/Guide/card-game/table.json
+Shvlchck.Samples.Tests/Guide/card-match/card-decks.json
+Shvlchck.Samples.Tests/Guide/card-match/card-opponent.json
+Shvlchck.Samples.Tests/Guide/card-match/card-rules.json
+Shvlchck.Samples.Tests/Guide/card-match/card-words.json
+Shvlchck.Samples.Tests/Guide/card-match/deck-filling.json
+Shvlchck.Samples.Tests/Guide/card-match/garden-cards.json
+Shvlchck.Samples.Tests/Guide/card-show/effects/garden-gone.json
+Shvlchck.Samples.Tests/Guide/card-show/effects/garden-number.json
+Shvlchck.Samples.Tests/Guide/card-show/effects/garden-ring.json
+Shvlchck.Samples.Tests/Guide/card-show/garden-effects.json
+Shvlchck.Samples.Tests/Guide/card-show/garden-faces.json
+Shvlchck.Samples.Tests/Guide/card-show/garden-signs.json
+Shvlchck.Samples.Tests/Guide/card-show/garden-table.json
+Shvlchck.Samples.Tests/Guide/card-show/sounds/heavy-hit.wav
+Shvlchck.Samples.Tests/Guide/card-show/sounds/wood-knock.wav
 Shvlchck.Samples.Tests/Guide/cellar-game/cellar.json
 Shvlchck.Samples.Tests/Guide/cellar-game/finds.json
 Shvlchck.Samples.Tests/Guide/cellar-game/quests.json
@@ -7157,6 +7594,8 @@ Shvlchck.Samples.Tests/Guide/level-game/game.json
 Shvlchck.Samples.Tests/Guide/level-game/input.json
 Shvlchck.Samples.Tests/Guide/level-game/level.json
 Shvlchck.Samples.Tests/Guide/level-game/walker.json
+Shvlchck.Samples.Tests/Guide/living-pictures/cave.jpg
+Shvlchck.Samples.Tests/Guide/living-pictures/living-pictures.json
 Shvlchck.Samples.Tests/Guide/manual-game-docs/Keys.md
 Shvlchck.Samples.Tests/Guide/manual-game-docs/README.md
 Shvlchck.Samples.Tests/Guide/manual-game/manual-page.json
@@ -7175,6 +7614,11 @@ Shvlchck.Samples.Tests/Guide/meadow-game/moves.json
 Shvlchck.Samples.Tests/Guide/menu-game/input.json
 Shvlchck.Samples.Tests/Guide/menu-game/menus.json
 Shvlchck.Samples.Tests/Guide/menu-game/settings.json
+Shvlchck.Samples.Tests/Guide/painted-title/letters.json
+Shvlchck.Samples.Tests/Guide/painted-title/menus.json
+Shvlchck.Samples.Tests/Guide/painted-title/painting-guide.png
+Shvlchck.Samples.Tests/Guide/painted-title/painting.png
+Shvlchck.Samples.Tests/Guide/painted-title/title-view.json
 Shvlchck.Samples.Tests/Guide/picture-kinds/side.json
 Shvlchck.Samples.Tests/Guide/pixel-art-game/game.json
 Shvlchck.Samples.Tests/Guide/rat-game/boss-bar.json
@@ -7257,18 +7701,25 @@ Shvlchck.Samples.Tests/HoverWorldTests.cs
 Shvlchck.Samples.Tests/PictureComparisonTests.cs
 Shvlchck.Samples.Tests/Pictures/Bag.png
 Shvlchck.Samples.Tests/Pictures/BarnBattle.png
+Shvlchck.Samples.Tests/Pictures/CalmPictures.png
+Shvlchck.Samples.Tests/Pictures/CalmTitle.png
+Shvlchck.Samples.Tests/Pictures/CardFace.png
+Shvlchck.Samples.Tests/Pictures/CardFaceLeaning.png
 Shvlchck.Samples.Tests/Pictures/Cards.png
 Shvlchck.Samples.Tests/Pictures/Drive.png
 Shvlchck.Samples.Tests/Pictures/Farm.png
 Shvlchck.Samples.Tests/Pictures/Forest-Flat.png
 Shvlchck.Samples.Tests/Pictures/Forest-Perspective.png
+Shvlchck.Samples.Tests/Pictures/GardenShow.png
 Shvlchck.Samples.Tests/Pictures/Level.png
+Shvlchck.Samples.Tests/Pictures/LivingPictures.png
 Shvlchck.Samples.Tests/Pictures/Manual-Scrolled.png
 Shvlchck.Samples.Tests/Pictures/Manual.png
 Shvlchck.Samples.Tests/Pictures/Market.png
 Shvlchck.Samples.Tests/Pictures/Meadow.png
 Shvlchck.Samples.Tests/Pictures/MeadowBoxes.png
 Shvlchck.Samples.Tests/Pictures/PaintedPlace.png
+Shvlchck.Samples.Tests/Pictures/PaintedTitle.png
 Shvlchck.Samples.Tests/Pictures/PictureKinds.png
 Shvlchck.Samples.Tests/Pictures/PictureSide.png
 Shvlchck.Samples.Tests/Pictures/PixelArt-1000x600.png
@@ -7278,6 +7729,7 @@ Shvlchck.Samples.Tests/Pictures/Race.png
 Shvlchck.Samples.Tests/Pictures/RatFight.png
 Shvlchck.Samples.Tests/Pictures/RidgeFight.png
 Shvlchck.Samples.Tests/Pictures/Steps.png
+Shvlchck.Samples.Tests/Pictures/TitleInFont.png
 Shvlchck.Samples.Tests/Pictures/Village.png
 Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj
 Shvlchck.Samples.Tests/SystemPagesTests.cs
@@ -7323,6 +7775,7 @@ Shvlchck.SoundMaking.Tests/Shvlchck.SoundMaking.Tests.csproj
 Shvlchck.SoundMaking.Tests/SoundMakerTests.cs
 Shvlchck.SoundMaking.Tests/SoundsInRoomsTests.cs
 Shvlchck.Spaces.Tests/ButtonsOfASpaceTests.cs
+Shvlchck.Spaces.Tests/Cards/CardsWithPowersTests.cs
 Shvlchck.Spaces.Tests/Cards/CountingCardsTests.cs
 Shvlchck.Spaces.Tests/Cards/DeckAndHandTests.cs
 Shvlchck.Spaces.Tests/ChangedFilesTests.cs
@@ -7480,22 +7933,26 @@ Development utilities for setting up, validating, running, measuring, and prepar
 | `Shvlchck.Walk/` | Playing through Common Ground and Starter in windows. |
 
 <details>
-<summary>Files (491)</summary>
+<summary>Files (492)</summary>
 
 ```text
 Shvlchck.CartoonArt/CartoonCopying.cs
 Shvlchck.CartoonArt/CartoonFigure.cs
 Shvlchck.CartoonArt/CartoonFigureFile.cs
+Shvlchck.CartoonArt/CartoonLook.cs
 Shvlchck.CartoonArt/CartoonMotions.cs
 Shvlchck.CartoonArt/CartoonMotionsFile.cs
 Shvlchck.CartoonArt/CartoonPainter.cs
 Shvlchck.CartoonArt/CartoonPartBuilder.cs
+Shvlchck.CartoonArt/CartoonPicture.cs
 Shvlchck.CartoonArt/CartoonSheet.cs
+Shvlchck.CartoonArt/CartoonSight.cs
 Shvlchck.CartoonArt/CartoonThings.cs
 Shvlchck.CartoonArt/Flat/Canvas.cs
 Shvlchck.CartoonArt/Flat/SceneryArt.cs
 Shvlchck.CartoonArt/Flat/Shape.cs
 Shvlchck.CartoonArt/FlatShapes.cs
+Shvlchck.CartoonArt/ImageParts.cs
 Shvlchck.CartoonArt/Maps/CartoonMapFile.cs
 Shvlchck.CartoonArt/Maps/CartoonMapGround.cs
 Shvlchck.CartoonArt/Maps/CartoonMapGroundFile.cs
@@ -7510,6 +7967,7 @@ Shvlchck.CartoonArt/Textures/RepeatingNoise.cs
 Shvlchck.CartoonArt/Textures/SurfacePainter.cs
 Shvlchck.CartoonArt/Textures/SurfacesFile.cs
 Shvlchck.Cli/CommandLine.cs
+Shvlchck.Cli/Data/CardFilesChecker.cs
 Shvlchck.Cli/Data/CheckCommand.cs
 Shvlchck.Cli/Data/DataFolderChecker.cs
 Shvlchck.Cli/Data/DataProblemsException.cs
@@ -7705,7 +8163,6 @@ Shvlchck.PixelArt/Files/PuppetFile.cs
 Shvlchck.PixelArt/Files/SolidPart.cs
 Shvlchck.PixelArt/Files/ThingsFile.cs
 Shvlchck.PixelArt/FrameSize.cs
-Shvlchck.PixelArt/GameArt.cs
 Shvlchck.PixelArt/IFigureTrack.cs
 Shvlchck.PixelArt/IKeyedMotion.cs
 Shvlchck.PixelArt/IMotionTiming.cs
@@ -7744,6 +8201,7 @@ Shvlchck.PixelArt/Puppets/SkeletonBuilder.cs
 Shvlchck.PixelArt/Puppets/SwingingHair.cs
 Shvlchck.PixelArt/Puppets/View.cs
 Shvlchck.PixelArt/Scenery/GroundPattern.cs
+Shvlchck.PixelArt/Scenery/GroundSheet.cs
 Shvlchck.PixelArt/Scenery/LaidGround.cs
 Shvlchck.PixelArt/Scenery/PieceShading.cs
 Shvlchck.PixelArt/Scenery/QuarterEdge.cs
@@ -7751,9 +8209,7 @@ Shvlchck.PixelArt/Scenery/Shimmer.cs
 Shvlchck.PixelArt/Scenery/StampSpreader.cs
 Shvlchck.PixelArt/Scenery/ThingPicture.cs
 Shvlchck.PixelArt/Scenery/WallMaterial.cs
-Shvlchck.PixelArt/Scenery/WorldArt.cs
 Shvlchck.PixelArt/Scenery/WorldArtCheck.cs
-Shvlchck.PixelArt/Scenery/WorldText.cs
 Shvlchck.PixelArt/Shading.cs
 Shvlchck.PixelArt/Shvlchck.PixelArt.csproj
 Shvlchck.PixelArt/Side/Drawing/PuppetPainter.cs
@@ -7790,8 +8246,6 @@ Shvlchck.PixelArt/Side/Scenery/ITileMaterial.cs
 Shvlchck.PixelArt/Side/Scenery/LedgeMaterial.cs
 Shvlchck.PixelArt/Side/Scenery/LooseEarthMaterial.cs
 Shvlchck.PixelArt/Side/Scenery/TileSheet.cs
-Shvlchck.PixelArt/Side/Scenery/TileText.cs
-Shvlchck.PixelArt/Side/Scenery/WorldArt.cs
 Shvlchck.PixelArt/Side/Scenery/WorldArtCheck.cs
 Shvlchck.PixelArt/Solids/ISolid.cs
 Shvlchck.PixelArt/Solids/LayeredSolid.cs

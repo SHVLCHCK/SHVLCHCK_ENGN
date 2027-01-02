@@ -263,4 +263,4 @@ A card game in a repository of its own. What any card game can use goes into the
 - [27.1.1.12](R27.01.01.12.md): step 12, sounds for everything that one sees in a card match, and two songs that follow it.
 - [27.1.1.13](R27.01.01.13.md): step 13, a finished table for a card match, its place in Common Ground, and Aetherfall II as a download.
 - [27.1.1.14](R27.01.01.14.md): what ChatGPT's code review before release 27.1.2.0 found, eleven mistakes, all corrected.
-- [27.1.1.15](R27.01.01.15.md): the refactoring round of 2D worlds and pixel art. What only finished games used is gone, and much that existed twice is shared.
+- [27.1.1.15](R27.01.01.15.md): the refactoring round of 2D worlds and pixel art. What only finished games used is gone, and much that existed twice is shared. ChatGPT reviewed the documents.

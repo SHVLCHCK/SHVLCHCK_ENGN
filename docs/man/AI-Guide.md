@@ -274,7 +274,7 @@ In a real game the speed and the colors belong in a data file. `GameStart` gives
 
 ## Draw
 
-Pictures are PNG or JPG files. Take JPG for painted pictures and photos without see-through parts, because it is about a tenth as large, and PNG for everything else. A JPG must not be progressive, which the message says too. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`. For a plain square, box or line, `devices.Graphics.White` is one white pixel that is always there. Never free it.
+Pictures are PNG or JPG files. Where game data wants the path of a `.png`, a `.jpg` can be too. Take JPG for painted pictures and photos without see-through parts, because it is about a tenth as large, and PNG for everything else. Save a JPG as baseline, in color or gray. A progressive one does not work, and the message says so. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`. For a plain square, box or line, `devices.Graphics.White` is one white pixel that is always there. Never free it.
 
 <!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
@@ -2097,7 +2097,7 @@ Give it to `Effect.Load` for every effect. A game that changes more of a style c
 
 ### A picture that lives
 
-A painted picture on a card, behind a title or of somebody who speaks looks better when it moves a little. `LivingPictures` moves it: the view goes slowly over it, water ripples, a light breathes, bubbles or sparks drift by, eyes glow, and a shine sweeps over. What moves is in a data file. This game shows one picture twice:
+A painted picture on a card, behind a title or of somebody who speaks looks better when it moves a little. `LivingPictures` moves it: the view goes slowly over it, water ripples, a light breathes, bubbles or sparks drift by, eyes glow, and a shine sweeps over. What moves is in a data file. Call `Step` once per update on the shared `LivingPictures`, even if several cards show the same painting. Use `Create` for each place you draw it. This game shows one picture twice:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/LivingPictureGame.cs -->
 ```csharp
@@ -2601,7 +2601,7 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
 - Players can [choose their own keys](#let-players-choose-their-keys) on a page for it. A game made with `new` has that page.
 - `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
-- For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you. In a game that draws its own field, `TextEditor` does the typing: give each keystroke to `Take`, and draw its `Text` and `Cursor`.
+- For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you. In a game that draws its own field, `TextEditor` does the typing: give each keystroke to `Take`, and draw its `Text` and `Cursor`. Call `Start` with the initial text when editing begins. For a selection, use `MarkedStart` and `MarkedLength`. When `Take` returns text in `copied`, put it on the clipboard. Set `HasLines` for a field with several lines.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window. A program with several pages can name the open one in the title bar with `TitleBarText`, where null shows the title of the game again.
 
 ### Make the gamepad vibrate
@@ -3165,7 +3165,7 @@ protected override void Draw(Frame frame)
 
 - **Use `MenuPainter.Load`** and not the constructor, because a look has files of its own.
 - **`heading`, `panel`, `row`, `selectedRow`, `mark`, `sliderEmpty` and `sliderFull`** are made of raised parts, which lie on each other from the back to the front. Their looks are those of a [`Relief`](#metal-stone-gems-and-signs), and all lengths are in the unit of the menu. `outline` puts a dark line around all texts.
-- **The letters of headings** are outlines in a file with the schema `schemas/raised-letters.schema.json`. A heading with a letter that is not in it is written in the font. `painter.WriteRaised` writes other words with them, such as a second name of the game.
+- **The letters of headings** are outlines in a file with the schema `schemas/raised-letters.schema.json`. A heading with a letter that is not in it is written in the font. `painter.WriteRaised` writes other words with them, such as a second name of the game. Check the letters in that name first. A direct call to `WriteRaised` throws `InvalidOperationException` if even one letter is missing. Only the heading switches to the ordinary font for you.
 - **A menu can stand at the side:** give its screen `left` and `rowWidth`. Its own `shade` and `panel` can leave the painting free.
 
 ### Lines above and below the game
@@ -3926,7 +3926,7 @@ Nothing is really written then. In a test, `WrittenFiles` of `HeadlessGame` has 
 
 ### What the controls cannot do
 
-- A field has one line. There are no tables, trees of files, progress bars, pictures on buttons, or menus with a right click.
+- `TextField` and `SearchField` have one line. Use `TextArea` for several lines. There are no tables, trees of files, progress bars, pictures on buttons, or menus with a right click.
 - A gamepad does not reach the controls. Nothing can be dragged from one list to another, but [your own things can](#drag-things-to-places).
 - Letters go from left to right. The fonts have Latin, Greek and Cyrillic letters. Others are shown as an empty box, but are kept.
 
@@ -6306,7 +6306,7 @@ View = match.CreateView(side: 0);
 return View.GetCard(card)?.Printed is PrintedCard printed ? $"{printed.Title}\n{words.Describe(printed)}" : null;
 ```
 
-The command `check` reads these files together, and finds the same mistakes without starting the game. Keep them in one folder, or the cards, words, decks and [opponents](#an-opponent-for-a-match) in folders below the rules.
+The command `check` reads these files together, and finds the same mistakes without starting the game. Keep them in one folder, or the cards, words, decks and [opponents](#an-opponent-for-a-match) in folders below the rules. Put each set of rules in its own folder so [check](Command-Line.md#check) can match the files.
 
 Everything that somebody does is a `MatchChoice`. Ask the view first, and then let the match do it:
 
@@ -6384,6 +6384,7 @@ What it likes is in a file with the schema `schemas/card-opponent.schema.json`, 
 ```
 
 - **It cannot peek.** It gets only the `MatchView` of its side, which hides the same as from a player.
+- **Ask for one choice at a time.** Use the same catalog for the opponent and the match. Call `Choose` only while its view says `IsChoosing`. During its turn it tries a shard first, then a play, then an attack. If none of them gives a choice, it ends the turn.
 - **It gives points to each choice and takes the best one.** It does not think ahead, so a choice takes far less than 1 ms, and the same situation always leads to the same choice. To let the player watch, wait a moment before each `Do`.
 - **What a card on the table is worth** is in `worth` in the rules, because the match needs it too. Change it there when the opponent fights for the wrong cards.
 - `labels` in `shards` keeps cards in the hand for a reason that only your game knows, such as how rare they are. Give `CardOpponent` a function as `getLabel` that says which label a card has.
@@ -6453,7 +6454,7 @@ if (grid.Find(place) is int index && Draft.Add(search.Found[index]))
 - `FindObstacle` says why a card cannot be added, such as because there are enough copies. `Mistakes` is what `CheckDeck` says about the whole deck. Both are values and not texts, because the words belong to your game.
 - `Undo` and `Redo` take back and repeat whole changes. `Lines`, `CountCosts` and `CountKind` are for the list and its numbers.
 - **An unfinished deck can be saved.** Ask `IsReady` of the `ShelfDeck` before a match begins.
-- `Choose` and `GetChoice` remember the last deck for a purpose, such as for the player and for the enemy.
+- `Choose` and `GetChoice` remember the last deck for a purpose, such as for the player and for the enemy. If `GetChoice` gives `null`, let the player choose again. This happens when the old deck was deleted, even if another deck has taken its place.
 - A damaged file is left as it is, and `UnreadableFiles` names it. A card that your game no longer has stays in its deck as a line without a `Card`, until the player takes it out.
 - A title can have any signs, and two decks can have the same one. The files are called `deck-1.json` and so on, in the folder `decks` of the player.
 
@@ -6501,7 +6502,7 @@ MatchSounds sounds = MatchSounds.Load(start.Data, effects, devices.Mixer);
 show = new MatchShow(shown, movement, table.Size, effects, table: this, devices.Graphics, faces.Font, stepsPerSecond, sounds);
 ```
 
-`ShownMatch` is the match as one side saw it a moment ago. Make the `CardMovement` with its cards, and draw everything from `show.View`. When the picture ends before the match, dispose both, or `ShownMatch` goes on remembering every event. The rules never wait for the picture, so `Update` may choose at any time. `show.Step` also steps the movement:
+`ShownMatch` is the match as one side saw it a moment ago. Make the `CardMovement` with its cards, and draw everything from `show.View`. When the picture ends before the match, call `show.Dispose()` and `shown.Dispose()`. Keep both objects until then. Disposing the show alone leaves `ShownMatch` remembering every event. The rules never wait for the picture, so `Update` may choose at any time. `show.Step` also steps the movement:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/GardenShow.cs -->
 ```csharp
@@ -6571,6 +6572,8 @@ Then comes what is shown for each kind of event, and how long the next one waits
 dotnet run --project tools/Shvlchck.Cli -- add cards/cards-with-powers games/StarCatch
 ```
 
+For a first change, open your copy of [the cards](../../games/Spaces/src/data/cards/cards-with-powers/placeholder_cards.json) and change the attack of Pebble. Keep its key `pebble` so the deck still finds it. The example gives both sides the same deck, so both get the change. The coins on this table are the shards of the rules.
+
 First come [the rules, the cards and a deck](#a-match-with-rules), and [the opponent](#an-opponent-for-a-match):
 
 <!-- from games/Spaces/src/Cards/CardsWithPowers/CardMatchSpace.cs -->
@@ -6581,7 +6584,7 @@ deck = CardDecksFile.Load(data, catalog, "cards/cards-with-powers/placeholder_ca
 opponent = new CardOpponent(catalog, CardOpponentFile.Load(data, catalog, "cards/cards-with-powers/placeholder_card-opponent.json"));
 ```
 
-`MatchCardLooks` connects the cards with [their faces](#draw-the-face-of-a-card). `Describe` says what the rules do not know, such as the line with the kind and the rarity. With `FindPicture`, each card gets its picture:
+`MatchCardLooks` connects the cards with [their faces](#draw-the-face-of-a-card). `Describe` says what the rules do not know, such as the line with the kind and the rarity. With `FindPicture`, each card gets its picture. Give the face a `picture` part as well, so it has somewhere to draw it. Common Ground uses signs instead, so it leaves out `FindPicture`:
 
 <!-- from games/Spaces/src/Cards/CardsWithPowers/CardMatchSpace.cs -->
 ```csharp
@@ -6678,6 +6681,7 @@ An event or a keyword then plays them. The card lands after 0.28 seconds, and th
 
 - **An ability can do only what there is a block for,** and a game cannot add one in code. A player chooses one target for each card or ability, and never between two effects. An ability never asks the player something in the middle.
 - The text of a card is plain, without colors, bold words or pictures. It says what is printed on the card, and not how its numbers changed in a match. Parts are put together in one order, which fits English and may not fit every language.
+- Each side can play cards and use abilities a total of 100 times per turn. Reactions count too. Both counts start again at the next turn. This stops a player from using an ability forever when another gives its price back.
 - Without an end, abilities that set each other off are cut off after 5,000. An event says so. Loading finds only the simple ones.
 - A match has two sides, and shards are the only way to pay. Each side attacks once in a turn. A reaction is possible only against an attack.
 - [The opponent](#an-opponent-for-a-match) does not plan a turn ahead, never puts two blockers on one attacker, and does not foresee a shield or a card that survives once. It has no levels of strength. [The planner](#a-computer-opponent) can look ahead in any game with turns, when your game tells it the moves.

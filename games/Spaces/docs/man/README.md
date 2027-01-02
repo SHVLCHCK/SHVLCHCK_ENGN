@@ -37,7 +37,9 @@ Press Escape after each visit. Click a place on the outside of the map to go str
 - In **Quests, keys and chests**, press E by the first chest. Its key opens both the door and the second chest.
 - In **Bag and things to wear**, press B. Pick something up with Enter, move to another square and press Enter to put it down. In **Upgrades**, walk over the yellow blocks and watch the count at the top.
 - In **Rooms in 3D**, press E to see the map that makes the room. Press E again to see the room. In **Levels that change**, walk through a door, then press E for a new plan. Look at the plan number above the room.
-- In **Deck and hand**, drag a card onto one of the same color or number. Press F to take a card. In **Cards with powers**, press **Keep hand**. Then click a card and turn it into a coin, or play it when its cost is not above your coins. End your turn with T.
+- In **Deck and hand**, drag a card onto one of the same color or number. Press F to take a card.
+- On the outside of **Cards**, choose **Cards with powers**. You and the computer each start with 12 life and the same deck. Press **Keep hand**. Click a card you can spare and choose **Turn into a coin**. You can do this once each turn, up to six coins. A green edge can mean that you can turn the card into a coin even when you cannot pay to play it.
+- If you have a Pebble, play it for one coin. End your turn with T. If Pebble is still there on your next turn, press **Attack with all** to select your attackers. Press T to confirm, or choose **No attack** to call it off. Get the other side down to zero life to win. See [the cards and their powers](../../src/Cards/README.md) for which cards can block and when to play an answer.
 - In **A race**, wait for the countdown. Hold Up to drive, steer with Left and Right and press E to get back on the road. A race takes two laps.
 - In **Painted places**, click a thing, press Q for a darker view and C to go on. In **First-time tips**, press E to read a tip. Press C twice to turn tips off and start them over.
 - In **Saving and best results**, collect the yellow blocks against the clock. Press E to see the best times.

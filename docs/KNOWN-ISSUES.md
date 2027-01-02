@@ -244,7 +244,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Card games
 
-- The cards of the engine have been used only in Common Ground and in a small example. Nobody has dragged one with a real mouse or a gamepad yet. Flat cards like a fan need pictures, because texts cannot turn.
+- Whole matches with cards were played in [Common Ground](../games/Spaces/docs/man/README.md#a-first-trip-around-the-map) and in [Aetherfall 2b](ROADMAP.md#aetherfall-2b), but mostly by tests. Nobody has dragged a card with a real mouse or a gamepad yet. Flat cards like a fan need pictures, because texts cannot turn.
 - [Matches with rules](man/AI-Guide.md#a-match-with-rules) are always between two sides, and an ability can ask for only one target. The text of a card is written for one language at a time, and has no colors or pictures in it.
 - [A match with effects](man/AI-Guide.md#show-a-match-with-effects) can only be shown on a flat table. When an ability changes the numbers of other cards for as long as it lasts, they can change a moment too late or too early while several things are shown. At the end they are right. Nobody has listened to its sounds yet.
 - The first picture of such a match takes up to a few seconds the very first time on a computer, because the graphics card gets ready for all effects. Later it is about a quarter of a second.
@@ -294,7 +294,7 @@ Try [Deck and hand](../games/Spaces/src/Cards/README.md) for dragging and [the g
 ## Buttons and text fields
 
 - The controls for editors and tools work with the mouse and the keyboard, not with a gamepad.
-- A text field has one line. There are no tables, progress bars or menus with a right click.
+- `TextField` and `SearchField` have one line. Use `TextArea` for several lines. A game that draws its own field can use `TextEditor` in `Shvlchck.Core` with `HasLines` for several lines. There are no tables, progress bars or menus with a right click.
 - The mouse pointer stays an arrow over fields and over the borders between areas.
 - Fonts from `.ttf` files show only Latin, Greek and Cyrillic letters, from left to right. Others are kept, but an empty box is shown for them. When somebody types Chinese, Japanese or Korean, the small window of the system for choosing a character may be in the wrong place.
 - On a tablet without a keyboard, no keyboard appears on the screen for typing.

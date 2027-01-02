@@ -16,8 +16,8 @@
   ],
   "engineHeading": "The engine, page by page",
   "enginePages": {
-    "AI-Guide": "Follow working examples from the first menu to fights, races, cards and saved games.",
-    "Command-Line": "Find commands and examples for creating, checking, running and exporting games.",
+    "AI-Guide": "Build a menu over a moving painting, play a card match or try fights, races and saved games.",
+    "Command-Line": "Create, run and export games, and check how card files fit together.",
     "New-Game-Prompt": "Say what you want to play, and let an AI agent make the game.",
     "Engine-Systems": "See what the engine can do, what is still missing and how to ask for it.",
     "Reading-a-Run": "Use screenshots and a report to check when a ball reaches the edge.",

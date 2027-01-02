@@ -1,6 +1,6 @@
 # SHVLCHCK: Engine workflow
 
-Reviewed at 27.1.0.26. The ten older games, five test programs and the first Common Ground are in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). [ActionRoguelite](../../games/prototypes/ActionRoguelite/README.md) is finished and still here. The new [Common Ground](../../games/Spaces/docs/man/README.md) shows how to use the engine. Its [recorded runs](../../docs/dev/DEVELOPMENT.md#the-recorded-runs-of-common-ground) check for changes in how the examples play.
+Reviewed at 27.1.1.15 (`0c8bbfac`). The ten older games, five test programs and the first Common Ground are in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). [ActionRoguelite](../../games/prototypes/ActionRoguelite/README.md) is finished and still here. The new [Common Ground](../../games/Spaces/docs/man/README.md) shows how to use the engine. Its [recorded runs](../../docs/dev/DEVELOPMENT.md#the-recorded-runs-of-common-ground) check for changes in how the examples play.
 
 ## Like you're five
 
@@ -18,7 +18,7 @@ Other people get the box and the example. They build their own models, but they 
 |---|---|---|---|
 | **Engine** | The box of bricks | The libraries in `src/`, the tools in `tools/`, and the shelf, IMGEDTR and SFXEDTR in `editors/` | Hold systems that work and that any game can use |
 | **Prototypes** | Our own models | [ActionRoguelite](../../games/prototypes/ActionRoguelite/README.md) and the games in the archive | Find out what a game needs and try it in play |
-| **Common Ground** | The example model | [A map](../../games/Spaces/docs/man/README.md) with 39 working places in `games/Spaces` | Show the right way to use each system, so that AI models copy from it |
+| **Common Ground** | The example model | [A map](../../games/Spaces/docs/man/README.md) with 40 working places in `games/Spaces` | Show the right way to use each system, so that AI models copy from it |
 
 The prototypes now live in `games/prototypes/`. [The shelf](../../editors/Shelf/docs/man/README.md) makes a separate game from `games/Blank` outside the engine. The [new command](../../docs/man/Command-Line.md#new) can also put a game beside `prototypes/`. The [add command](../../docs/man/Command-Line.md#add) copies a working place with its tests into either kind of game. [Starter](../../games/Starter/README.md) remains a separate example.
 
@@ -69,6 +69,10 @@ dotnet run --project engine -- add moving/run-and-jump
 ```
 
 [Run and jump](../../docs/man/AI-Guide.md#run-and-jump) explains the settings.
+
+**Cards with powers**
+
+[Aetherfall 2b](../../docs/ROADMAP.md#aetherfall-2b) lives in its own repository. In this one, [Cards with powers](../../games/Spaces/src/Cards/CardsWithPowers/CardMatchSpace.cs) loads a deck for both sides. `CardMatches` applies the rules, `CardOpponents` chooses for the computer and `CardTables` handles input and drawing. It uses `CardFaces` for the cards and `CardMatchViews` to play the effects and sounds in order. A game that lets players build their own decks can add [CardCollections](../../docs/man/AI-Guide.md#look-for-cards-and-build-a-deck). The example starts with a ready-made deck.
 
 ## Why we need all three
 
