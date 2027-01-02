@@ -10,10 +10,14 @@ Everything in SFXEDTR up to version 26.12.8.24 was tried on the PC and the Mac a
 | [A new game on the PC](#a-new-game-on-the-pc) | Settings, portable, download, gamepad, breakout |
 | [ActionRoguelite on the PC](#actionroguelite-on-the-pc) | The first room: her look, the view, the light, how she moves, the fight, and the tunnels |
 | [Common Ground on the PC](#common-ground-on-the-pc) | A quest in the lane, a round with a badger at its end, a large crowd, the hillside with a boar, and a battle in the yard |
+| [The new Common Ground on the PC](#the-new-common-ground-on-the-pc) | The map, walking, jumping, a fight and a quest, all with blocks and lines. About ten minutes |
+| [IMGEDTR on the PC](#imgedtr-on-the-pc) | The new Image Editor: above all, how it looks. About ten minutes |
 | [The wooden shelf](#the-wooden-shelf) | Wood, cartridges that rise, the new Starter cartridge |
 | [The AI agent page](#the-ai-agent-page) | The new design of the shelf's page, with your changes |
 | [Start page](#start-page) | The page that links to all manuals |
 | [On the Mac](#on-the-mac) | After you push |
+| [Release 27.1.1.0](#release-27110) | After you publish. About ten minutes |
+| [After the old games left](#after-the-old-games-left) | After you push version 27.1.0.12. About two minutes |
 | [The archive of prototypes](#the-archive-of-prototypes) | After you push and publish: play each download once |
 | [To decide](#to-decide) | No hurry |
 
@@ -368,6 +372,8 @@ The beginning only comes in a new village. To see it again, move your saved game
 
 ## Common Ground on the PC
 
+**Since 27.1.0.25, the commands with `games/CommonGround` and `--like` in this file no longer work,** because the old Common Ground is gone. It is in the archive as a download. The same things, as blocks, are in the new one: `dotnet run --project games/Spaces/src`.
+
 The first eight of the nine steps for enemies and fights. Run this in `D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN`:
 
 ```powershell
@@ -553,6 +559,201 @@ Choose a crowd with **E** before you begin, and press **E** until the line at th
 - [ ] Press **E** until there are 800 rats. Does it stay smooth?
 - [ ] Try it with a gamepad: the left face button swings, the bottom one rolls.
 
+## The new Common Ground on the PC
+
+Version 27.1.0.3. Open the Command Prompt and type these two lines:
+
+```cmd
+cd /d D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN
+dotnet run --project games/Spaces/src
+```
+
+You judge the look. All colors, sizes and words are in data files, so they are easy to change.
+
+- [ ] The map: do you like it? Can you read everything, and is it clear what the dashed places mean?
+- [ ] Click a place, and press Escape to come back. Try the arrow keys and Enter too, and a gamepad if one is near.
+- [ ] **Moving**, **From above**: walk around. Does the small green block find its way to you?
+- [ ] **Moving**, **Run and jump**: get onto the thin ledges. Does the jump feel right?
+- [ ] **Moving**, **Between areas**: walk onto a colored tile.
+- [ ] **Fights**, **From above**: J is the sword, K the arrow, L the fireball and I lightning. Can you tell them apart? Do you see in time where a red block will strike?
+- [ ] **Quests and things**: open the first chest, the door and the second chest with E.
+- [ ] The sounds are only plain stand-ins. Is one of them annoying?
+
+### New in version 27.1.0.5
+
+Thirteen more places, started with the same two lines. About fifteen minutes.
+
+- [ ] The map: is it still easy to read with more solid lines?
+- [ ] **Fights**, **From the side**: does jumping and striking feel right?
+- [ ] **Fights**, **In a 3D room**: can you see well enough what happens?
+- [ ] **Fights**, **On a grid**: try it with the mouse only, then with keys only. Q changes the attack, and T ends your turn.
+- [ ] **Quests and things**, **Bag and things to wear**: take the boots, press B, and put them on. Do you notice that you are faster?
+- [ ] **Quests and things**, **Upgrades**: take three yellow blocks and choose something.
+- [ ] **Story**, **Talking**: talk to both green blocks, and then to the first one again.
+- [ ] **Story**, **Large people**: tell the joke. Backspace goes back to the last choice.
+- [ ] **Levels**: build a wall with E in **Maps from tiles**, press E in **Rooms in 3D**, and walk through a few doors in **Levels that change**.
+- [ ] **Figures**: E waves, and in **With joints**, Q puts on the hat.
+- [ ] **The computer's turn**, **Planning**: is the computer too strong, too weak or about right?
+
+### New in version 27.1.0.6
+
+Seven places in 3D, started with the same two lines. About fifteen minutes.
+
+- [ ] **Racing**, **Driving**: drive once around. Is the car easy to steer, and does the camera follow well? E puts you back onto the road.
+- [ ] **Physics**, **Balls and platforms**: bring the blue ball over the gap into the yellow field. Too hard, too easy or about right?
+- [ ] **Physics**, **Floating**: drive the boat between the crates, and drop one with E. Does the boat feel like a boat?
+- [ ] **Light and weather**, **Lamps and night**: E turns the lamps off, and C shows the flat map. Can you see enough in both?
+- [ ] **Light and weather**, **Sky and weather**: C changes the weather, and holding E makes the day faster. Walk through the snow. Do you see your footprints?
+- [ ] **Light and weather**, **Water**: swim, splash with E, and change the water with C.
+- [ ] **Light and weather**, **Materials**: go along the row with the left and right arrow keys. E makes balls, and C makes things wet.
+
+### New in version 27.1.0.7
+
+Eight more places, started with the same two lines. About twenty minutes. You need to listen this time, because nobody has heard any of it yet. Headphones are best.
+
+- [ ] The map: nearly everything has a solid line now. Is it still easy to read?
+- [ ] **Sound**, **Music**: stand beside the blue, the yellow and the red block. Does the music change at a good moment and without a jump?
+- [ ] **Sound**, **Sounds from a place**: walk around with your eyes closed. Do you hear where things are? Do the rain, the river and the rooms sound real?
+- [ ] **Sound**, **Voices**: let all four blocks speak. Can you understand them and tell them apart?
+- [ ] **Effects**: go through all ten with the left and right arrow keys. Do the sounds fit what you see?
+- [ ] **Menus**, **Settings and keys**: change a key, and turn the music and the voices down. Is it all still there after a restart?
+- [ ] **Menus**, **Saving and best results**: save, close the game and continue. Is it clear which saved game is which?
+- [ ] **Menus**, **Buttons for editors**: this is "Try the controls" from SFXEDTR. Is anything missing that you had there?
+- [ ] **The crowd**: go up to 1,000 blocks. Write down the two times at the bottom, and whether it still moves smoothly.
+- [ ] Start the shelf and click **Common Ground**. Does the new one open?
+
+### New in version 27.1.0.8
+
+One more place. About ten minutes. To start right in the race, type this instead of the second line:
+
+```cmd
+dotnet run --project games/Spaces/src -- racing/a-race
+```
+
+- [ ] **Racing**, **A race**: race once against the easy red cars. Too easy, too hard or about right? After a victory they are better in the next race. How are medium and hard?
+- [ ] Do the red cars drive like somebody who wants to win, and do they pass you in a fair way?
+- [ ] Can you read the map, the dial and the place while you drive?
+- [ ] Leave the road and press E. Turn around and drive the wrong way for a moment. Is it clear what happens?
+- [ ] Two laps: too short, too long or about right?
+- [ ] The sounds of the countdown, a lap and a hit are plain stand-ins. Is one of them annoying?
+
+### New in version 27.1.0.9
+
+Two more places. About ten minutes. To start right in one of them, type one of these instead of the second line:
+
+```cmd
+dotnet run --project games/Spaces/src -- cards/deck-and-hand
+dotnet run --project games/Spaces/src -- cards/counting-cards
+```
+
+- [ ] **Cards**, **Deck and hand**: drag a card to a place where it fits, and one where it does not. Does it feel like a card? Is anything too slow or too fast?
+- [ ] Click a card and then a place, instead of dragging. Then try only the arrow keys and Enter, and a gamepad if one is near.
+- [ ] Press G a few times to deal anew. C makes all movements calm. Which one do you like more?
+- [ ] **Cards**, **Counting cards**: play a few rounds of 21. F takes a card, T stops, and G is the next round. Is it always clear who won and why?
+- [ ] The sounds of the cards are plain stand-ins. Is one of them annoying?
+
+### New in version 27.1.0.10
+
+Three more places. About ten minutes. To start right in one of them, type one of these instead of the second line:
+
+```cmd
+dotnet run --project games/Spaces/src -- story/painted-places
+dotnet run --project games/Spaces/src -- story/first-time-tips
+dotnet run --project games/Spaces/src -- the-computers-turn/what-each-side-has-seen
+```
+
+- [ ] **Story**, **Painted places**: press C a few times to go from place to place. Is the change from day to night too slow or too fast? Is it nice that it gets dark before the room comes?
+- [ ] At night, walk to the wood and press E, then go through the door of the house. Light the candle too. Then do the same with clicks.
+- [ ] **Story**, **First-time tips**: walk around and do what the tips say. Does any tip come at a bad moment, or go away too early? Close the game and start it again: no tip should come.
+- [ ] **The computer's turn**, **What each side has seen**: play a game until all yellow blocks are taken. Is it clear what bright, dark and black tiles mean? Press Q to see what the computer knows.
+- [ ] Try one of them with a gamepad if one is near.
+
+## The library of pictures (27.1.0.11)
+
+Open `docs/html/Pictures.html` in a browser. It shows all 161 pictures of our games that a new game can use.
+
+- [ ] Is a picture missing that you would like to use again, or is one there that should not be?
+- [ ] Do the sentences fit the pictures?
+- [ ] The last part is Reserved: the heroine in four versions, the honey badger and the Landlord. Is that right? The villagers and the two small moles are free for any game.
+- [ ] Type `dotnet run --project tools/Shvlchck.Cli -- pictures --kind plant --style pixel-art` in the Command Prompt, in the engine's folder. Is the list easy to read?
+- [ ] Read **Where we stand after F11** in `docs/dev/Plan.md`. It ends with five questions for you.
+
+## IMGEDTR on the PC
+
+New in 27.1.0.18. Double-click `start\Windows\IMGEDTR.cmd`, or type this in the Command Prompt, in the engine's folder:
+
+```bat
+dotnet run --project editors/IMGEDTR/src
+```
+
+- [ ] **The look:** do you like the page as a whole? Write what bothers you.
+- [ ] Are the cards large enough, and do the colors behind the pictures fit?
+- [ ] Go through all pictures with the mouse wheel. Is it smooth?
+- [ ] Rest the mouse on people and animals. Is it good that they move only then?
+- [ ] Type `fence`. Click the fence, and choose a few of its **Pieces**.
+- [ ] Click the **Baker**, and choose other **Movements** and another **Side**.
+- [ ] Choose a **Style**, a kind and a place together. Do you find what you are looking for?
+- [ ] Is the heroine only in the tab **Reserved**?
+- [ ] Press **Copy the command** and **Open its folder**.
+- [ ] Choose 150 % or 200 % at **Size**. Is everything still easy to use?
+
+### Change colors
+
+New in 27.1.0.20. Close IMGEDTR if it is open, and start it again as above.
+
+- [ ] Search `red house`, click it, and press **Change colors**. Click **Roof** and make it blue. Does the shading look right?
+- [ ] Press **Undo**, **Redo** and **Back to the first colors**.
+- [ ] Press **Tones** beside **Walls**, and change one tone alone. Is it clear what that does?
+- [ ] Write a **New name**, such as `House by the sea`, correct the sentence, and press **Save as a new picture**. Is it in the library at once? There is a **Blue house** already, so that name gets a message.
+- [ ] Copy the new one into a game with **Copy**.
+- [ ] Change the colors of the **Baker**, also by dragging in the color field. Does the new color show at once? The exact picture follows after a few seconds. Do you see a difference?
+- [ ] Are the names of the colors easy to understand? Write which are not.
+- [ ] Delete the folder of a picture that you saved only to try, in `editors/IMGEDTR/src/data/pictures`, or tell me to.
+
+### The cartoon village
+
+New in 27.1.0.21. Close IMGEDTR if it is open, and start it again as above. The whole village is in the picture `tests\Shvlchck.Graphics.Tests\Pictures\CartoonVillage.png`.
+
+- [ ] Look at the village. Would you want it in a game? Write which picture does not fit, or looks wrong.
+- [ ] Choose **Houses**, and compare the four cartoon houses with the **Red house**. Is the style right?
+- [ ] Choose **Fences**, click each one, and look at its **Pieces**. Do you see a gap or a line between two pieces?
+- [ ] Choose the style **Cartoon** and the view **from above**. Are the sizes right beside the baker?
+- [ ] Press **Change colors** at the **Cartoon cottage**, and make the roof another color.
+- [ ] What is missing most in the village? Cartoon people for such a map do not exist yet.
+
+### The map for fences, and the bee
+
+New in 27.1.0.22. Close IMGEDTR if it is open, and start it again as above.
+
+- [ ] Search `wooden fence`, click it, and press **Try it on a map**. Do you see at once what to do?
+- [ ] Draw with the left mouse button, and take away with the right one. Do the pieces change as you expect?
+- [ ] Draw a **Gate, open** and a **Gate, shut** into a side that goes up and down. Do they look right?
+- [ ] Choose the other sets and another **Ground**. Your drawing should stay. Which set looks best, and which looks wrong?
+- [ ] Do the same with the **Cartoon high wall**. Is the person the right size beside it?
+- [ ] Press **Undo**, **Redo**, **Clear** and **Yard with a gate**.
+
+### Pictures of your own, and new ones
+
+New in 27.1.0.23. Close IMGEDTR if it is open, and start it again as above.
+
+- [ ] Drag a PNG of your own from its folder onto the window. Do you see at once what to do? Is what is filled in right?
+- [ ] Press **Add to the library**, and copy the picture into a game. Is it there a minute later?
+- [ ] Open the tab **New**. Press **Redo**, write a few words, and press **Write it down**.
+- [ ] Press **Remove**, then **Take it back**. Then press **Keep**.
+- [ ] Drag a file that is no PNG onto the window. Is the sentence clear?
+
+### The cartridge, the download and the manual
+
+New in 27.1.0.24. Close IMGEDTR if it is open. Double-click `start\Windows\Shelf.cmd`, or type that in the Command Prompt, in the engine's folder.
+
+- [ ] Do you like the cartridge of IMGEDTR? Does it fit beside the others?
+- [ ] Click it. Does IMGEDTR open?
+- [ ] Press **F1**. Is the manual easy to follow, and are its pictures clear? Open **Change colors** and press **F1** again: it now opens that page.
+- [ ] Unpack `editors\IMGEDTR\release\IMGEDTR.zip` into a folder outside the engine, and double-click `IMGEDTR.exe`. Search, copy a picture into a game, and change a color.
+- [ ] In this download, open the tab **New**, and drag a PNG onto the window. Is the sentence clear?
+- [ ] Would you want a picture of your own to stand on the map too? It is left out, because it needs two more questions.
+- [ ] Search `bee` and rest the mouse on the **Cartoon bee**. Are the wings too fast or too slow, and does it hover nicely?
+
 ## The wooden shelf
 
 Start the shelf with `start/Windows/Shelf.cmd`.
@@ -623,6 +824,121 @@ Push first. The steps for "Apple could not verify" are in the [shelf's manual](.
 - [ ] **Open the save folder**.
 - [ ] **How to play** from the title screen and from the pause, with keys and with a gamepad.
 
+## Release 27.1.1.0
+
+Version 27.1.1.0. Claude started each download once and saw its first page. After you publish:
+
+- [ ] On GitHub, under **Actions**, is the newest run of **Build and export** green?
+- [ ] On [the releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest), are there four zips: IMGEDTR, SFXEDTR, ActionRoguelite and Starter?
+- [ ] Download [IMGEDTR.zip](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/IMGEDTR.zip) and unpack it. Does it start, and can you copy a picture into a game?
+- [ ] Read the top of [the release notes](../../../docs/rn/rn27.1.md). Do they say what is new so that you would understand it?
+- [ ] Follow "A first trip around the map" in [the manual of Common Ground](../../../games/Spaces/docs/man/README.md#a-first-trip-around-the-map). It was written by ChatGPT. Is anything unclear?
+
+## After the old games left
+
+Version 27.1.0.12. The ten finished games and the five test programs are only in the archive now.
+
+- [ ] On GitHub, under **Actions**, is the newest run of **Build and export** green?
+- [ ] Look at [the list of games](../../../games/README.md) on GitHub. Is it easy to find the older games from there?
+
+## Copy a picture into a game
+
+Version 27.1.0.13. In the Command Prompt, in the engine's folder. The first line makes a game, and the second copies a house into it:
+
+```
+dotnet run --project tools/Shvlchck.Cli -- new TryPictures "D:\SHVLCHCKGames\TryPictures"
+dotnet run --project tools/Shvlchck.Cli -- pictures red-house "D:\SHVLCHCKGames\TryPictures"
+```
+
+- [ ] Is it clear from what the command says how a game or an AI shows the house?
+- [ ] Look at the picture of the small farm in the thread. Do the house, the child and the fence fit together?
+
+## Menus after the merge (27.1.0.15)
+
+Four games had their own code for menus, and now they share the engine's. Everything should work as before. In the Command Prompt, in the engine's folder, each line starts one of them:
+
+```bat
+dotnet run --project games/Starter/src
+dotnet run --project games/Spaces/src
+dotnet run --project games/prototypes/ActionRoguelite/src
+```
+
+- [ ] In one or two of them: open the settings, the keys and the manual, and go back with Esc. Is the line selected again that you came from?
+- [ ] Do your old settings and your saved game of ActionRoguelite still open?
+
+## The walk through the games (27.1.0.16)
+
+A program now plays Common Ground and Starter like a person, before every release. In the Command Prompt, in the engine's folder:
+
+```bat
+dotnet run --project tools/Shvlchck.Walk
+start artifacts\walk\walk.html
+```
+
+The first line takes about four minutes. Go on with your work meanwhile.
+
+- [ ] Does it ever get in your way: the mouse, the keyboard, a sound, or a window that comes to the front?
+- [ ] Look through the page. Does a picture look wrong to you? They are the ones that count as good from now on.
+
+## A game from places of Common Ground (27.1.0.17)
+
+In the Command Prompt, in the engine's folder. The folder of the game can be another one, but it must be new:
+
+```bat
+dotnet run --project tools/Shvlchck.Cli -- new TwoPlaces "C:\Games\TwoPlaces" --with music,best-times,pictures
+cd /d "C:\Games\TwoPlaces"
+dotnet run --project engine -- add fights/from-above
+dotnet run --project engine -- add quests-and-things/quests-keys-and-chests
+dotnet run --project src
+```
+
+- [ ] Does the title screen look fine, and is it clear what each line opens?
+- [ ] Open the village. Does the walk look right?
+- [ ] Listen to the song for a minute. Each game gets its own, composed from its name. Is it good enough to begin with?
+- [ ] Play the fight with a gamepad. Are all attacks there?
+- [ ] Run `dotnet run --project engine -- placeholders`. Is the list clear?
+- [ ] Copy any WAV file of yours into `src\data\sounds` as `my-sword.wav`, run `dotnet run --project engine -- swap placeholder_sword sounds/my-sword.wav`, and play the fight again. Do you hear it?
+
+## Copy with a button (27.1.0.19)
+
+In the Command Prompt, in the engine's folder. This makes a game to try it in, so that none of ours changes, and opens IMGEDTR:
+
+```bat
+dotnet run --project tools/Shvlchck.Cli -- new TryPictures "C:\Games\TryPictures"
+dotnet run --project tools/Shvlchck.Cli -- add figures/finished-pictures "C:\Games\TryPictures"
+dotnet run --project editors/IMGEDTR/src
+```
+
+- [ ] Choose the red house, press **Another folder**, choose `C:\Games\TryPictures`, press **Copy**. Is it clear what happened, and where the picture is?
+- [ ] Press **Copy** again. Does it say that the game has it already?
+- [ ] Choose the smith, and under **Put it in the place of a stand-in** press **Swap it in**. Then run `dotnet run --project "C:\Games\TryPictures\src"`: is the smith in the place of the figure?
+- [ ] Is the right side still easy to read, with all that is on it now?
+
+## Three games by fresh AIs (27.1.0.25)
+
+Each was made by an AI that knew only our guide. In the Command Prompt:
+
+```bat
+cd /d "D:\SHVLCHCKGames\Trial-27.1.0.25\HoneyRun"
+dotnet run --project src
+```
+
+```bat
+cd /d "D:\SHVLCHCKGames\Trial-27.1.0.25\LanternTricks"
+dotnet run --project src
+```
+
+```bat
+cd /d "D:\SHVLCHCKGames\Trial-27.1.0.25\ParcelRun"
+dotnet run --project src
+```
+
+- [ ] **Honey Run:** is it fun for five minutes? Are the wasps too easy, and do they look too much like bees?
+- [ ] **Lantern Tricks:** are the rules clear without the manual, and do the cards feel good with the mouse?
+- [ ] **Parcel Run:** does the truck drive well, and do you always know where the next house is?
+- [ ] Listen to all three. Nobody has heard them yet.
+- [ ] Do the three feel like different games, or like the same one in other clothes?
+
 ## The archive of prototypes
 
 After you have pushed and published the release **prototypes-1**. Download each program from [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) and play it for a few minutes. They are fresh builds, and each one started for a few seconds without sound. Nobody has played them.
@@ -657,6 +973,16 @@ Start the shelf with `start/Windows/Shelf.cmd` and open **Make it with an AI age
 - [ ] Choose a location, press **Create**, then **Copy game generation prompt**, paste it into an AI agent in the new game's folder and let it make the game. Do the effects come at the right moments?
 
 
+## A composed song
+
+The engine can compose songs since 27.1.0.14, and nobody has listened to one yet. In the Command Prompt, in the engine's folder:
+
+```bat
+dotnet run --project tools/Shvlchck.Cli -- compose artifacts\song-7.SHVLCHCK_SNDTRK_project --seed 7
+```
+
+- [ ] Open `artifacts\song-7.SHVLCHCK_SNDTRK_project` in the old Soundtrack Editor. Does it open, and does it sound like a song of the editor?
+
 ## To decide
 
 No hurry.
@@ -666,5 +992,6 @@ No hurry.
 - [ ] **Heavy hit** and **Ground slam**. Keep both?
 - [ ] **Falling ash** and **Ash from a far fire**. Keep both?
 - [ ] Your own big review of all effects, with [SfxToImprove.md](SfxToImprove.md) as the list of weak spots.
+- [ ] Step 129: the new way of starting a game was not better on the whole. Look at the four pictures in the thread. Go on with step 130 (F5)?
 - [ ] A cartridge picture for Common Ground. Needed before the game's eighth step.
 - [ ] Sort out your private roadmap, whose PC version was saved separately.

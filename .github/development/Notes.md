@@ -1,14 +1,6 @@
 # SHVLCHCK: Development notes
 
 ## Todo
-
-### Saturday 5PM
-
-Main things:
-
-- Continue work on ActionRoguelite
-- Continue work on SNDTRKEDTR
-
 Any extra time
 
 - Claude code review
@@ -24,6 +16,7 @@ Any extra time
 
 - Include intro video, and which version
 - Make portable from the start
+
 
 ---
 
