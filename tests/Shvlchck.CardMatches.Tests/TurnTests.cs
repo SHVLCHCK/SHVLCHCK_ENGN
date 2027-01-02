@@ -1,5 +1,7 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
+using static Shvlchck.CardMatches.Tests.TestCards;
+
 namespace Shvlchck.CardMatches.Tests;
 
 public sealed class TurnTests
@@ -182,6 +184,28 @@ public sealed class TurnTests
 
         Assert.Equal([MatchChoice.EndTurn()], match.ListChoices());
         Assert.Contains(MatchRefusal.PlayedEnoughCards, CheckHand(match));
+    }
+
+    /// <summary>The shard comes back from another ability of the card, so the price stops nobody.</summary>
+    [Fact]
+    public void AnAbilityThatPaysForItselfEndsSomeTime()
+    {
+        TestMatch game = new(CreatePaidByItself());
+        int cycler = game.PutOnTable(0, "cycler");
+        game.PutShards(0, "wolf", 1);
+        MatchChoice use = MatchChoice.UseAbility(cycler, 0);
+        int count = 0;
+
+        while (game.Match.Check(use) == MatchRefusal.None)
+        {
+            game.Do(use);
+            count++;
+        }
+
+        Assert.Equal((MatchPermissions.MostThingsDone, MatchRefusal.DidEnoughThisTurn), (count, game.Match.Check(use)));
+        Assert.Equal(MatchRefusal.DidEnoughThisTurn, game.Match.Check(MatchChoice.Play(game.PutInHand(0, "wolf"))));
+        game.PassARound();
+        Assert.Equal(MatchRefusal.None, game.Match.Check(use));
     }
 
     [Fact]

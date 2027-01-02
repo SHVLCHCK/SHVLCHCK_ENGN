@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.CardMatches;
 
 /// <summary>Why something is not allowed in a match. The game shows its own words for it.</summary>
@@ -100,4 +100,10 @@ public enum MatchRefusal
 
     /// <summary>The card has used an ability in this turn that it can use only once in each turn.</summary>
     UsedThisTurn,
+
+    /// <summary>
+    /// The side has played so many cards and used so many abilities in this turn that it would never end. No usual turn comes near this limit of the
+    /// engine. It is there for cards that pay for each other again and again.
+    /// </summary>
+    DidEnoughThisTurn,
 }

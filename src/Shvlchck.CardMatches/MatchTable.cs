@@ -225,6 +225,7 @@ internal sealed class MatchTable
         }
 
         _ = state.RemoveAttacker(card);
+        state.RemoveBlocker(card);
 
         // It is on no side while another one leaves for it. Its abilities do not see that, as those of a card in the hand would not.
         Cards.Move(card, state.Places.Outside);

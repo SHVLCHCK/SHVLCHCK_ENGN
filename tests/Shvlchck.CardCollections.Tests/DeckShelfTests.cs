@@ -166,6 +166,33 @@ public sealed class DeckShelfTests : IDisposable
         Assert.Equal(PlayerFileProblem.None, damaged.Problem);
     }
 
+    /// <summary>The new deck gets the number of the old one, also when somebody deleted the file of that one by hand.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ANewDeckIsNotChosenInPlaceOfADeletedOne(bool isDeletedByHand)
+    {
+        DeckShelf shelf = Open();
+        string name = shelf.Add(CreateFullDeck("One"))!.Name;
+        shelf.Choose("own", name);
+        shelf.Choose("enemy", "bears");
+
+        if (isDeletedByHand)
+        {
+            File.Delete(Path.Combine(folder.Path, "decks", "deck-1.json"));
+            shelf = Open();
+        }
+        else
+        {
+            Assert.True(shelf.Delete(name));
+        }
+
+        Assert.Equal(name, shelf.Add(CreateFullDeck("Two"))!.Name);
+        Assert.Null(shelf.GetChoice("own"));
+        Assert.Null(Open().GetChoice("own"));
+        Assert.Equal("Bears", Open().GetChoice("enemy")!.Deck.Title);
+    }
+
     [Fact]
     public void WhenNothingCanBeWrittenTheDeckStaysUntilTheGameEnds()
     {

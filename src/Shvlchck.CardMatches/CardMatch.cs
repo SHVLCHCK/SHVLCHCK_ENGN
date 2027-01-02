@@ -37,7 +37,7 @@ public sealed class CardMatch
     /// <see cref="CardCatalog.CheckDeck"/> to say.
     /// </exception>
     public CardMatch(CardCatalog catalog, MatchStart start, IMatchChance? chance = null)
-        : this(start, CreateState(catalog, start), chance ?? new SeededChance(start.Seed), new MatchLog())
+        : this(CopyLists(start), CreateState(catalog, start), chance ?? new SeededChance(start.Seed), new MatchLog())
     {
         turns.Begin(start);
     }
@@ -142,7 +142,7 @@ public sealed class CardMatch
             throw new InvalidOperationException($"'{choice}' is not allowed now: {refusal}. Ask Check before Do.");
         }
 
-        log?.Choices.Add(choice);
+        log?.Choices.Add(CopyLists(choice));
         Version++;
         Follow(choice);
     }
@@ -200,7 +200,8 @@ public sealed class CardMatch
     /// waits for it.
     /// </summary>
     /// <param name="side">The side that looks, or null for somebody who only watches.</param>
-    /// <returns>It shows the match as it is now, and everything that happens from now on waits in it. Keep it as long as the match.</returns>
+    /// <returns>It shows the match as it is now, and everything that happens from now on waits in it. Dispose it when
+    /// the picture ends before the match, because until then it keeps a state for each event.</returns>
     /// <exception cref="InvalidOperationException">Thrown for a copy, which has no events.</exception>
     public ShownMatch CreateShownMatch(int? side)
     {
@@ -280,6 +281,21 @@ public sealed class CardMatch
     {
         State.Follow(other);
         Version++;
+    }
+
+    /// <summary>Keeps the decks as they are now, because the game can go on using its lists.</summary>
+    private static MatchStart CopyLists(MatchStart start)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        return start with { Deck = [.. start.Deck], OtherDeck = [.. start.OtherDeck] };
+    }
+
+    /// <summary>Keeps who attacks and who blocks as it is now, because the game can go on using its lists.</summary>
+    private static MatchChoice CopyLists(MatchChoice choice)
+    {
+        return choice.Attackers is null && choice.Blocks is null
+            ? choice
+            : choice with { Attackers = choice.Attackers?.ToArray(), Blocks = choice.Blocks?.ToArray() };
     }
 
     private static ShvlchckException Refuse(string reason)
@@ -383,6 +399,7 @@ public sealed class CardMatch
     {
         PreparedAbility ability = State.GetPrinted(card).PreparedAbilities[number];
         UsedAbility use = ability.Use!;
+        State.Sides[Chooser].ThingsDone++;
         table.Pay(Chooser, use.Shards ?? 0);
 
         if (use.Exhausts == true)
@@ -406,6 +423,7 @@ public sealed class CardMatch
         table.Write(MatchEventKind.CardPlayed, side, card);
         table.Pay(side, State.GetCost(card));
         State.Sides[side].CardsPlayed++;
+        State.Sides[side].ThingsDone++;
         LockShards(card, side, printed.LocksShards);
 
         if (printed.KindRules.StaysOnTable)

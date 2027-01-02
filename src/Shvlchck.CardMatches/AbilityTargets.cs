@@ -62,6 +62,9 @@ internal sealed class AbilityTargets(MatchState state)
         int count = 0;
         int itself = state.IsStill(power.Source) ? power.Source.Number : MatchState.NoCard;
 
+        // A card never copies itself, because the copy would do it again.
+        int notCopied = effect.NeedsCopyable ? itself : MatchState.NoCard;
+
         switch (effect.Target)
         {
             case TargetGroup.ThisCard:
@@ -71,7 +74,7 @@ internal sealed class AbilityTargets(MatchState state)
                 AddReached(effect, power.Subject, ref count);
                 break;
             case TargetGroup.AllAllies:
-                AddFighters(effect, power.Side, MatchState.NoCard, ref count);
+                AddFighters(effect, power.Side, notCopied, ref count);
                 break;
             case TargetGroup.OtherAllies or TargetGroup.RandomOtherAlly:
                 AddFighters(effect, power.Side, itself, ref count);
@@ -80,7 +83,7 @@ internal sealed class AbilityTargets(MatchState state)
                 AddFighters(effect, 1 - power.Side, MatchState.NoCard, ref count);
                 break;
             case TargetGroup.AllCards or TargetGroup.AllOthers:
-                int left = effect.Target == TargetGroup.AllOthers ? itself : MatchState.NoCard;
+                int left = effect.Target == TargetGroup.AllOthers ? itself : notCopied;
                 AddFighters(effect, state.ActiveSide, left, ref count);
                 AddFighters(effect, state.OtherSide, left, ref count);
                 break;

@@ -83,6 +83,20 @@ public sealed class CardFilesCheckTests : IDisposable
         Assert.Empty(FindProblems());
     }
 
+    /// <summary>Nobody knows to which rules the cards belong, so only the rules themselves are checked.</summary>
+    [Fact]
+    public void TwoFilesOfRulesInOneFolderAreBothChecked()
+    {
+        WriteCards("cards/garden-cards.json", "garden-cards", text => text.Replace("\"kind\": \"banner\"", "\"kind\": \"flag\""));
+        WriteCards("cards/more-rules.json", "card-rules");
+        Assert.Empty(FindProblems());
+
+        WriteCards("cards/more-rules.json", "card-rules", text => text.Replace("\"Winged\": \"flies\"", "\"Winged\": \"armored\""));
+        string problem = Assert.Single(FindProblems());
+        Assert.Matches("data/cards/more-rules[.]json, line [0-9]+: ", problem);
+        Assert.Contains("are the same keyword", problem);
+    }
+
     [Fact]
     public void CardsWithoutRulesAreOnlyComparedWithTheirSchema()
     {

@@ -1,10 +1,16 @@
 // 270102_code
-// 270101_documentation
+// 270102_documentation
 namespace Shvlchck.CardMatches;
 
 /// <summary>Says what the side that chooses can do now, and why it cannot do something.</summary>
 internal sealed class MatchPermissions(MatchTable table)
 {
+    /// <summary>
+    /// How many cards and abilities a side can use in one turn. Without a limit, an ability whose price comes back from another card would let a
+    /// computer player go on forever.
+    /// </summary>
+    public const int MostThingsDone = 100;
+
     private readonly MatchState state = table.State;
     private readonly bool[] isChosen = new bool[table.State.Cards.Length];
 
@@ -213,7 +219,8 @@ internal sealed class MatchPermissions(MatchTable table)
     {
         ref CardState user = ref state.Cards[card];
         bool isNew = state.IsFighter(card) && user.EnteredTurn == state.Turn && !state.Has(card, CardKeyword.AttacksAtOnce);
-        return !AbilityCounts.IsTrue(state, ability.If, side) ? MatchRefusal.ConditionNotMet
+        return HasDoneEnough(side) ? MatchRefusal.DidEnoughThisTurn
+            : !AbilityCounts.IsTrue(state, ability.If, side) ? MatchRefusal.ConditionNotMet
             : use.Exhausts == true && user.Is(CardMarks.IsExhausted) ? MatchRefusal.IsExhausted
             : use.Exhausts == true && isNew ? MatchRefusal.CameThisTurn
             : use.OncePerTurn == true && user.Is(CardMarks.HasUsedAbility) ? MatchRefusal.UsedThisTurn
@@ -225,10 +232,16 @@ internal sealed class MatchPermissions(MatchTable table)
     {
         PrintedCard printed = state.GetPrinted(card);
         int needed = printed.NeededShardsOfGroup;
-        return needed > 0 && state.CountShardsOfGroup(side, printed.Group) < needed ? MatchRefusal.TooFewShardsOfGroup
+        return HasDoneEnough(side) ? MatchRefusal.DidEnoughThisTurn
+            : needed > 0 && state.CountShardsOfGroup(side, printed.Group) < needed ? MatchRefusal.TooFewShardsOfGroup
             : state.CountReadyShards(side) < state.GetCost(card) ? MatchRefusal.TooFewShards
             : printed.KindRules.StaysOnTable && !table.HasRoom(printed, side) ? MatchRefusal.NoRoomOnTable
             : MatchRefusal.None;
+    }
+
+    private bool HasDoneEnough(int side)
+    {
+        return state.Sides[side].ThingsDone >= MostThingsDone;
     }
 
     private MatchRefusal CheckAttackers(IReadOnlyList<int> attackers)

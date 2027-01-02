@@ -79,6 +79,24 @@ public sealed class CardMatchTableTests(GraphicsCard graphicsCard)
         Assert.Equal(TableWish.PlayAgain, test.Step(new TableInput { IsMainPressed = true }));
     }
 
+    /// <summary>The game can keep a match after it left the table, such as to save it.</summary>
+    [Fact]
+    public void TheTableStopsFollowingAMatchThatLeftIt()
+    {
+        CardMatch first = BeginCrowns();
+        using TestTable test = new(graphicsCard.Device, first);
+        ShownMatch ofFirst = test.Table.Shown;
+        CardMatch second = BeginCrowns();
+        test.Table.Begin(second, view => view.ListChoices()[0], "Me", "You");
+        ShownMatch ofSecond = test.Table.Shown;
+        first.Do(first.ListChoices()[0]);
+        Assert.False(ofFirst.HasNext);
+
+        test.Table.Dispose();
+        second.Do(second.ListChoices()[0]);
+        Assert.False(ofSecond.HasNext);
+    }
+
     [Fact]
     public void ACardIsDraggedOntoTheTable()
     {

@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.CardMatches;
@@ -8,6 +8,8 @@ namespace Shvlchck.CardMatches;
 internal sealed class MatchGuess(MatchState state)
 {
     private readonly int[] hidden = new int[state.Cards.Length];
+    private readonly int[] printed = new int[state.Cards.Length];
+    private readonly string?[] shardGroups = new string?[state.Cards.Length];
 
     /// <summary>
     /// For each player, all of their cards that the side does not see change places at random. A shard gets a card of its group, which everybody
@@ -18,6 +20,8 @@ internal sealed class MatchGuess(MatchState state)
         for (int home = 0; home < MatchPlaces.SideCount; home++)
         {
             int count = CollectHidden(home, side);
+            RememberShardGroups(home);
+            ForgetNumbers(count);
 
             if (home != side)
             {
@@ -45,6 +49,36 @@ internal sealed class MatchGuess(MatchState state)
         return count;
     }
 
+    /// <summary>Everybody sees the group of a shard, so it has to stay when its card becomes another one.</summary>
+    private void RememberShardGroups(int home)
+    {
+        ReadOnlySpan<int> shards = state.Table.GetCards(state.Places.GetShards(home));
+
+        for (int index = 0; index < shards.Length; index++)
+        {
+            shardGroups[index] = state.GetPrinted(shards[index]).Group;
+        }
+    }
+
+    /// <summary>
+    /// Gives what is printed on the hidden cards to their numbers anew, in the order of the catalog. The numbers follow the list of the deck. In a
+    /// deck that was not shuffled, they would say which card comes next.
+    /// </summary>
+    private void ForgetNumbers(int count)
+    {
+        for (int index = 0; index < count; index++)
+        {
+            printed[index] = state.Cards[hidden[index]].Printed;
+        }
+
+        printed.AsSpan(0, count).Sort();
+
+        for (int index = 0; index < count; index++)
+        {
+            state.Cards[hidden[index]].Printed = printed[index];
+        }
+    }
+
     private int DealShards(int home, int count, RandomNumbers random)
     {
         int place = state.Places.GetShards(home);
@@ -52,7 +86,7 @@ internal sealed class MatchGuess(MatchState state)
         for (int index = 0; index < state.Table.Count(place); index++)
         {
             int shard = state.Table.GetCards(place)[index];
-            string? group = state.GetPrinted(shard).Group;
+            string? group = shardGroups[index];
             int fitting = 0;
 
             for (int candidate = 0; candidate < count; candidate++)

@@ -116,6 +116,7 @@ internal sealed class TestShow : IMatchTable, IDisposable
     public void Dispose()
     {
         Show.Dispose();
+        Shown.Dispose();
         font.Dispose();
     }
 

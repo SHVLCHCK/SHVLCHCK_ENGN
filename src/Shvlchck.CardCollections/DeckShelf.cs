@@ -103,6 +103,7 @@ public sealed class DeckShelf
         }
 
         int number = Enumerable.Range(1, most).First(free => !own.ContainsKey(free) && !unreadable.ContainsKey(free));
+        ForgetChoicesOf(WriteName(number, NameInFile));
         own.Add(number, new Dictionary<string, DeckEntry> { [NameInFile] = deck });
         Write(number);
         Refresh();
@@ -183,7 +184,7 @@ public sealed class DeckShelf
         if (choices.GetValueOrDefault(purpose) != name)
         {
             choices[purpose] = name;
-            new SafePlayerFiles(files, warnings).Write(ChoicesFileName, new DeckChoicesFile { Choices = choices }, DeckChoicesFile.Format);
+            WriteChoices();
         }
     }
 
@@ -196,6 +197,27 @@ public sealed class DeckShelf
     private static string WriteName(int number, string nameInFile)
     {
         return string.Create(CultureInfo.InvariantCulture, $"own.{number}.{nameInFile}");
+    }
+
+    /// <summary>A new deck can get the number of one that is gone. The player chose that one, and not the new one.</summary>
+    private void ForgetChoicesOf(string name)
+    {
+        string[] purposes = [.. choices.Where(choice => choice.Value == name).Select(choice => choice.Key)];
+
+        foreach (string purpose in purposes)
+        {
+            choices.Remove(purpose);
+        }
+
+        if (purposes.Length > 0)
+        {
+            WriteChoices();
+        }
+    }
+
+    private void WriteChoices()
+    {
+        new SafePlayerFiles(files, warnings).Write(ChoicesFileName, new DeckChoicesFile { Choices = choices }, DeckChoicesFile.Format);
     }
 
     private ShelfDeck CreateDeck(string name, DeckEntry deck, bool isOwn)

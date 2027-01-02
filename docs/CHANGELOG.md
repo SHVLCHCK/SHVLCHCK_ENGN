@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.13.
+Versions after 27.1.1.0 to 27.1.1.14.
 
 ### Added
 

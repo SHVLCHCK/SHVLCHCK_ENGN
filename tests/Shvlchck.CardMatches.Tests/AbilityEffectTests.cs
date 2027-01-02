@@ -222,6 +222,18 @@ public sealed class AbilityEffectTests
         Assert.Equal([MatchTarget.OfCard(wolf)], targets);
     }
 
+    [Theory]
+    [InlineData("allAllies")]
+    [InlineData("allCards")]
+    public void ACardThatCopiesAGroupIsNotInIt(string group)
+    {
+        TestMatch game = new(Creature("weaver", When("played", Do("copy", group))));
+        _ = game.PutOnTable(0, "wolf");
+        _ = game.Play(0, "weaver");
+
+        Assert.Equal(["wolf", "weaver", "wolf"], game.GetNames(0));
+    }
+
     /// <summary>Only a copy goes on without end. A card that helps an own one can help itself when it is alone.</summary>
     [Fact]
     public void ACardCanStrengthenItself()

@@ -10,12 +10,14 @@ namespace Shvlchck.CardMatches;
 /// Draw everything from <see cref="View"/>, and ask a view of the <see cref="CardMatch"/> itself what the player can do. The match never waits, so
 /// both can be at different moments. Call <see cref="ShowNext"/> whenever the next event should be seen, and <see cref="ShowAll"/> when the last
 /// one was seen long enough, or when somebody does not want to wait. After that, the picture is exactly as the match is.<br/>
-/// It keeps the memory of the events that were shown for the next ones, so it makes garbage only when more wait than ever before.
+/// It keeps the memory of the events that were shown for the next ones, so it makes garbage only when more wait than ever before.<br/>
+/// Dispose it when the match goes on without this picture. Otherwise it remembers every event for as long as the match lives.
 /// </remarks>
-public sealed class ShownMatch
+public sealed class ShownMatch : IDisposable
 {
     private readonly CardMatch match;
     private readonly CardMatch shown;
+    private readonly MatchLog log;
     private readonly Queue<MatchState> waiting = new();
     private readonly Stack<MatchState> free = new();
     private long shownVersion;
@@ -23,6 +25,7 @@ public sealed class ShownMatch
     internal ShownMatch(CardMatch match, MatchLog log, int? side)
     {
         this.match = match;
+        this.log = log;
         shown = match.CreateCopy(seed: 0);
         View = new MatchView(shown, side);
         ShowAll();
@@ -38,8 +41,8 @@ public sealed class ShownMatch
     /// <summary>Gets how many of them were shown. This is also the number of the next one.</summary>
     public int ShownCount { get; private set; }
 
-    /// <summary>Gets whether events wait to be shown.</summary>
-    public bool HasNext => ShownCount < EventCount;
+    /// <summary>Gets whether events wait to be shown. After <see cref="Dispose"/>, none does.</summary>
+    public bool HasNext => waiting.Count > 0;
 
     /// <summary>Gets whether the picture is exactly as the match is now.</summary>
     public bool IsUpToDate => !HasNext && shownVersion == match.Version;
@@ -80,6 +83,14 @@ public sealed class ShownMatch
         shown.Follow(match.State);
         ShownCount = EventCount;
         shownVersion = match.Version;
+    }
+
+    /// <summary>Stops remembering what happens in the match. <see cref="View"/> stays as it was shown last.</summary>
+    public void Dispose()
+    {
+        log.Written -= Remember;
+        waiting.Clear();
+        free.Clear();
     }
 
     private void Remember()

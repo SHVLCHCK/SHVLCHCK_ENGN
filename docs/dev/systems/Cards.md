@@ -60,9 +60,10 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **Tokens are free cards that wait in a place outside of the match.** A token takes the one that was unused for the longest time, and goes back there when it leaves. So a card still is in exactly one place, a copy of the match makes no garbage, and a picture has time to show how a token leaves before its number comes back. `Serial` tells two tokens with the same number apart.
 - **All chance goes through `IMatchChance`:** the shuffles and who begins. A test can answer in its place. A copy gets chance of its own, so trying things out tells nothing about what will really come.
 - **The place of the shards has the sight of its owner.** Their group goes out only through `MatchView` and the event, so `Shvlchck.Cards` did not need a new kind of sight.
-- **A match has its own guess.** `CardTable.FillWithGuess` would give one side the cards of the other. This one deals the hidden cards of each player only among their own places, and each shard gets a card of its group. It begins with an order that depends only on what the side sees, or else many guesses could tell how the cards really lie.
+- **A match has its own guess.** `CardTable.FillWithGuess` would give one side the cards of the other. This one deals the hidden cards of each player only among their own places, and each shard gets a card of its group. It begins with an order that depends only on what the side sees, or else many guesses could tell how the cards really lie. What is printed on the hidden cards also gets new numbers, because in a deck that was not shuffled, the numbers say the order.
 - **One class for each job:** `MatchPermissions` says what is allowed, `MatchTable` does each single thing in one way, `MatchFight` and `MatchTurns` say what comes when, and `MatchState` only holds everything. Abilities change the match through `MatchTable` too.
 - **Abilities come in at one place, `MatchPowers`.** `Notice` says what happened and puts abilities into a queue. `Settle` works through it, first in and first out, and removes the dead before each one. After 5,000 it stops, and an event says so.
+- **A side can play 100 cards and use 100 abilities in a turn, both counted together.** A price that comes back from another ability would otherwise let a computer player go on forever, because each choice is allowed and worth it. `CardAbilityCheck` refuses an ability that pays for itself directly. Ways around over other cards are too many to find while loading, so the limit is in the match. No usual turn comes near it.
 - **An ability is made of fields that the schema checks,** and not of a little language in a string. So an editor can offer the blocks, and each mistake has a line and a column. There is one type for each effect, so that an effect has only the values that mean something for it.
 - **Abilities are in the same library as the rules,** because a match with cards that only fight needs the queue for nothing else. Games with plain cards carry neither.
 - **A game cannot add a block in code.** What no block can say becomes a new block, so that the schema, the check and the choice of targets know it too.
@@ -186,13 +187,10 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - The choice of a target looks only at the first effect that has one.
 - A card never copies itself, as csb decided on 2027-01-02. Two cards that copy an ally can still copy each other, so together they can fill a row. Any other ability may choose its own card when nobody else is there, such as one that makes an ally stronger.
 - The opponent has one strength. It does not plan a turn, never puts two blockers on one attacker, and does not foresee shields or cards that survive once. What makes a card stronger goes to the first own creature, because all have the same points.
-- Common Ground has no place for a match yet.
 - A match always has two sides, one attack in each turn, and shards as the only way to pay. Reactions are possible only against an attack.
 - The pause for a reaction tells the attacker that the other side can play one. The first Aetherfall does the same.
 - A guess does not remember a card that everybody saw when it went back to a hand.
 - Matches were played on a table by tests only, with the mouse, keys and a gamepad that a program pressed. csb has not played one yet.
-- The table on which a match is played is in Aetherfall 2b: what the mouse, keys and a gamepad do, where everything lies, and its painter. It moves into the engine with the last step of that game.
-- Common Ground does not show the faces of cards or a match with effects yet.
 - A lasting ability writes no event when it ends or begins to hold for a card. While several things are shown, such a number can be a moment behind.
 - A show works only on a flat table seen from straight above.
 - csb has not judged the effects and sounds of Aetherfall 2b yet. The sounds were only measured.

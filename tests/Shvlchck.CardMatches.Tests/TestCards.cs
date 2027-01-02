@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.CardMatches.Tests;
 
 /// <summary>Writes cards for <see cref="TestGames.Add"/>. All of them cost nothing.</summary>
@@ -8,6 +8,13 @@ internal static class TestCards
     public static string Creature(string name, string abilities = "", int attack = 2, int health = 2, string more = "")
     {
         return $$""" "{{name}}": { "title": "A", "kind": "creature", "attack": {{attack}}, "health": {{health}}, {{more}} "abilities": [{{abilities}}] } """;
+    }
+
+    /// <summary>A card with the name "cycler", whose ability costs a shard. Another one of its abilities gives the shard back.</summary>
+    public static string CreatePaidByItself()
+    {
+        string use = Use("\"shards\": 1", Damage(1, "thisCard") + "," + Heal(1, "thisCard"));
+        return Creature("cycler", use + "," + When("damaged", """{ "do": "addExtraShards", "amount": 1 }"""));
     }
 
     /// <summary>A card of another kind that stays on the table, or that is used up.</summary>

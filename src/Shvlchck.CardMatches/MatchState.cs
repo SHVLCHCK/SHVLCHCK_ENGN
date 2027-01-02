@@ -74,6 +74,9 @@ internal struct SideState
     public int ShardsPut;
     public int CardsPlayed;
 
+    /// <summary>How many cards and abilities the side has used since the turn began, whosever turn it is.</summary>
+    public int ThingsDone;
+
     /// <summary>Shards that count only in this turn, and are spent first.</summary>
     public int ExtraShards;
 

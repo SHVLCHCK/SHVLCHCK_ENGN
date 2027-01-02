@@ -199,7 +199,8 @@
     "noTarget": "There is no target for it now.",
     "noSuchAbility": "This card cannot do that.",
     "conditionNotMet": "What it needs is not there yet.",
-    "usedThisTurn": "You have used it in this turn already."
+    "usedThisTurn": "You have used it in this turn already.",
+    "didEnoughThisTurn": "You have done more than enough in this turn."
   },
   "events": {
     "turnBegan": { "own": "Your turn {amount} begins.", "other": "The other side begins turn {amount}." },

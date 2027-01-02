@@ -79,6 +79,20 @@ public sealed class ShownMatchTests
     }
 
     [Fact]
+    public void APictureThatIsNotNeededAnyMoreRemembersNothing()
+    {
+        ShownMatch shown = game.Match.CreateShownMatch(side: 0);
+        game.PassARound();
+        Assert.True(shown.HasNext);
+        shown.Dispose();
+        Assert.False(shown.HasNext);
+        game.PassARound();
+
+        Assert.False(shown.HasNext);
+        Assert.Throws<InvalidOperationException>(() => shown.ShowNext());
+    }
+
+    [Fact]
     public void ACopyHasNothingToShow()
     {
         Assert.Throws<InvalidOperationException>(() => game.Match.CreateCopy(seed: 1).CreateShownMatch(side: 0));

@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.CardMatches;
 
 /// <summary>Finds mistakes in the abilities of a card that no schema can find.</summary>
@@ -252,6 +252,11 @@ internal sealed class CardAbilityCheck(CardRulesFile rules, Func<string, CardEnt
         if (effect is FightEffect)
         {
             return [new CardMistake($"{path}.target", "A card cannot fight itself. Use another target.")];
+        }
+
+        if (effect is CopyEffect)
+        {
+            return [new CardMistake($"{path}.target", "A card never copies itself, because the copy would do it again. Use another target.")];
         }
 
         return !place.Kind.StaysOnTable

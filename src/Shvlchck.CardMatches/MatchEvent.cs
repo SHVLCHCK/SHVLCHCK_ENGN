@@ -190,7 +190,7 @@ public enum MatchEventKind
     /// <summary>The side played a card that keeps <see cref="MatchEvent.Amount"/> of its shards spent in its next turn.</summary>
     ShardsLocked,
 
-    /// <summary>The match is over, and the side has won.</summary>
+    /// <summary>The match is over, and the side has won. In a draw, there is no side.</summary>
     MatchEnded,
 }
 

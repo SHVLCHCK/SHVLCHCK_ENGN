@@ -65,15 +65,16 @@ internal sealed partial class CardFilesChecker
     {
         CardFile[] allRules = Find(files, RulesFormat);
 
-        // With two files of rules in one folder, nobody can know which cards belong to which of them.
-        IEnumerable<CardFile> rules = allRules.Where(file => allRules.Count(other => other.Folder == file.Folder) == 1);
-        return rules.Any() ? [.. FindMistakes(GameData.OpenFolder(dataFolder), rules, allRules)] : [];
+        return allRules.Length > 0 ? [.. FindMistakes(GameData.OpenFolder(dataFolder), allRules)] : [];
     }
 
-    private IEnumerable<DataProblem> FindMistakes(GameData data, IEnumerable<CardFile> rules, CardFile[] allRules)
+    private IEnumerable<DataProblem> FindMistakes(GameData data, CardFile[] allRules)
     {
         ILookup<string?, CardFile> filesByRules = files.ToLookup(file => FindRulesFolder(file, allRules));
-        return rules.SelectMany(file => FindMistakes(data, file, [.. filesByRules[file.Folder]]));
+
+        // With two files of rules in one folder, nobody can know which cards belong to which of them, so only the rules themselves are checked.
+        return allRules.SelectMany(file =>
+            FindMistakes(data, file, allRules.Count(other => other.Folder == file.Folder) == 1 ? [.. filesByRules[file.Folder]] : []));
     }
 
     /// <summary>Gives the folder of the closest rules above a file, or null when there are none.</summary>

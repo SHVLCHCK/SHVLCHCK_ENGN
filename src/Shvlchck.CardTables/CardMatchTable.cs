@@ -176,7 +176,7 @@ public sealed class CardMatchTable : IDisposable
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(chooseForOther);
-        running?.Show.Dispose();
+        running?.Dispose();
         ShownMatch picture = match.CreateShownMatch(OwnSide);
         MatchView view = match.CreateView(OwnSide);
         TableMap map = new(file, picture.View, stepsPerSecond);
@@ -318,7 +318,7 @@ public sealed class CardMatchTable : IDisposable
     /// <summary>Frees what shows the match. The looks of the cards still belong to the game.</summary>
     public void Dispose()
     {
-        running?.Show.Dispose();
+        running?.Dispose();
     }
 
     private static void ThrowIfMissing(string what, string[] needed, IEnumerable<string> known)
@@ -520,7 +520,7 @@ public sealed class CardMatchTable : IDisposable
     }
 
     /// <summary>Everything that belongs to one match, and is made anew for the next one.</summary>
-    private sealed class RunningMatch
+    private sealed class RunningMatch : IDisposable
     {
         public required CardMatch Match { get; init; }
 
@@ -541,5 +541,11 @@ public sealed class CardMatchTable : IDisposable
         public required string OwnName { get; init; }
 
         public required string OtherName { get; init; }
+
+        public void Dispose()
+        {
+            Show.Dispose();
+            Shown.Dispose();
+        }
     }
 }

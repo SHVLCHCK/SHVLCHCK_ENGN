@@ -67,7 +67,8 @@ Each of these has tests.
 - **After everything was shown, the shown match is the same as the real one.** A test plays whole matches and compares both.
 - **Which effect and which sound belong to what is data,** and so is each time. A new event or keyword needs no code to get them.
 - **A sound is heard when its event is seen,** never more at once than the file allows, and after `Finish` only what the file marks.
-- **A card never copies itself.** `AbilityTargets` leaves it out for every effect with `NeedsCopyable`.
+- **A card never copies itself.** `AbilityTargets` leaves it out for every effect with `NeedsCopyable`, also in a group.
+- **Every turn ends,** also with abilities that pay for each other. `MatchPermissions.MostThingsDone` is the limit.
 - **Everything that begins also ends,** also when the match ends in the middle, and `Finish` and `Clear` work at any moment.
 - **Calm pictures never shake or flash,** and still have a sign for everything.
 - **A step makes no garbage,** and neither do `Look`, `CopyFrom`, `FillWithGuess` and `Do` in a copy of a match, also with abilities, because a planner calls them often.

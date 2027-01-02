@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.CardMatches;
 
 /// <summary>How a match begins, and what happens when a turn begins and ends.</summary>
@@ -111,6 +111,8 @@ internal sealed class MatchTurns(MatchTable table, MatchPermissions permissions)
 
         state.Turn++;
         int side = state.ActiveSide;
+        state.Sides[side].ThingsDone = 0;
+        state.Sides[1 - side].ThingsDone = 0;
         MakeReady(side);
         table.Write(MatchEventKind.TurnBegan, side, amount: state.Turn);
 

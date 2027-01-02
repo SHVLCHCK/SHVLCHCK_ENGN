@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.CardMatches.Tests;
@@ -35,6 +35,33 @@ public sealed class SecretTests
             CardMatch fromOther = other.CreateView(view.Side).CreateGuess(5);
             Assert.Equal(TestText.DescribeAll(fromTruth), TestText.DescribeAll(fromOther));
         });
+    }
+
+    /// <summary>A deck in order is often one from a lesson. The numbers of its cards follow the list, so they must not say what is on them.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void AGuessDoesNotTellTheOrderOfADeckThatWasNotShuffled(int sideOfDeck)
+    {
+        string[] deck = [.. TestGames.AllCards.Concat(TestGames.AllCards).Take(40)];
+
+        // Only what nobody has drawn yet is the other way round.
+        string[] turned = [.. deck.Take(30).Reverse(), .. deck.Skip(30)];
+
+        string[] guesses = [.. new[] { deck, turned }.Select(hidden => TestText.DescribeAll(Begin(hidden).CreateView(0).CreateGuess(5)))];
+        Assert.Equal(guesses[0], guesses[1]);
+
+        CardMatch Begin(string[] hidden)
+        {
+            return new CardMatch(TestGames.Forest, new MatchStart
+            {
+                Deck = sideOfDeck == 0 ? hidden : deck,
+                OtherDeck = sideOfDeck == 1 ? hidden : deck,
+                AreDecksInOrder = true,
+                FirstSide = 0,
+                Seed = 2,
+            });
+        }
     }
 
     [Fact]

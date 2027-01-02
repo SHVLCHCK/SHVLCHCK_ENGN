@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.CardMatches;
 using Shvlchck.CardMatches.Tests;
 using static Shvlchck.CardMatches.Tests.TestCards;
@@ -113,6 +113,24 @@ public sealed class PlayTests
         MatchChoice choice = OpponentTest.AskAfterShard(game, new CardOpponentFile { Plays = new PlayNumbers { Above = above } });
 
         Assert.Equal(expected, choice == MatchChoice.UseAbility(reader, 0));
+    }
+
+    /// <summary>For an opponent that saves nothing, an ability that pays for itself is always worth it.</summary>
+    [Fact]
+    public void ItEndsATurnAlsoWithAnAbilityThatPaysForItself()
+    {
+        TestMatch game = new(CreatePaidByItself());
+        _ = game.PutOnTable(0, "cycler");
+        game.PutShards(0, "wolf", 1);
+        MatchView view = game.Match.CreateView(0);
+        CardOpponent opponent = new(view.Catalog, new CardOpponentFile { Plays = new PlayNumbers { Above = -100 } });
+
+        for (int choice = 0; choice < 200 && view.IsChoosing && view.Turn == 1; choice++)
+        {
+            game.Do(opponent.Choose(view));
+        }
+
+        Assert.NotEqual((1, true), (view.Turn, view.IsChoosing));
     }
 
     [Fact]

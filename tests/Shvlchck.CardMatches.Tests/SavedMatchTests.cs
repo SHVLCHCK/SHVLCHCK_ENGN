@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -20,6 +20,30 @@ public sealed partial class SavedMatchTests
         Assert.Contains("\"kind\":\"putShard\"", text, StringComparison.Ordinal);
         Assert.Equal(TestText.DescribeAll(match), TestText.DescribeAll(again));
         Assert.Equal(match.Save().Choices, again.Save().Choices);
+    }
+
+    /// <summary>The game can use its lists for the next match, or for the next attack.</summary>
+    [Fact]
+    public void AMatchKeepsItsDecksAndChoicesWhenTheGameChangesItsLists()
+    {
+        List<string> deck = [.. Start.Deck];
+        List<string> otherDeck = [.. Start.OtherDeck];
+        TestMatch game = new();
+        List<int> attackers = [game.PutOnTable(0, "bear")];
+        List<MatchBlock> blocks = [new MatchBlock(game.PutOnTable(1, "wolf"), attackers[0])];
+        CardMatch match = new(TestGames.Forest, Start with { Deck = deck, OtherDeck = otherDeck });
+        game.Do(MatchChoice.Attack(attackers));
+        game.Do(MatchChoice.Block(blocks));
+
+        deck.Clear();
+        otherDeck.Clear();
+        attackers.Clear();
+        blocks.Clear();
+
+        Assert.Equal(Start.Deck, match.Save().Start.Deck);
+        Assert.Equal(Start.OtherDeck, match.Save().Start.OtherDeck);
+        Assert.Single(game.Match.Save().Choices[^2].Attackers!);
+        Assert.Single(game.Match.Save().Choices[^1].Blocks!);
     }
 
     /// <summary>A choice with an ability and a target is in the file too, and chance goes on as it did.</summary>

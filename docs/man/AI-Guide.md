@@ -6248,7 +6248,7 @@ What a card can do beyond fighting is in its `abilities`. You put each one toget
 - **An effect says what it does and to whom.** There are 22, from `damage` and `draw` to `takeOver`, and three that always hold. The schema lists all of them, with their values. So an editor that knows schemas offers them while you write.
 - **A target that begins with `chosen` is chosen by the player** for a card that is played and an ability that is used. In all other cases the match chooses the best one. `worth` in the rules says what it finds valuable.
 - `if` is checked when the turn of the ability comes, and not when it begins. Several abilities at once take place one after the other, and all that are destroyed go away in between.
-- **Loading finds what cannot work,** such as an ability that could be used without end, a token that is not there, or a spell with `always`.
+- **Loading finds what cannot work,** such as an ability that could be used without end, a token that is not there, or a spell with `always`. When two cards pay for each other, the match stops it: after 100 cards and abilities in one turn, everything more gets the refusal `DidEnoughThisTurn`.
 
 **The engine writes the text of each card,** so a card never says something else than it does. The words are yours, in a file with the schema `schemas/card-words.schema.json`. Each effect, moment, target and condition has its own. These are some of them:
 
@@ -6501,7 +6501,7 @@ MatchSounds sounds = MatchSounds.Load(start.Data, effects, devices.Mixer);
 show = new MatchShow(shown, movement, table.Size, effects, table: this, devices.Graphics, faces.Font, stepsPerSecond, sounds);
 ```
 
-`ShownMatch` is the match as one side saw it a moment ago. Make the `CardMovement` with its cards, and draw everything from `show.View`. The rules never wait for the picture, so `Update` may choose at any time. `show.Step` also steps the movement:
+`ShownMatch` is the match as one side saw it a moment ago. Make the `CardMovement` with its cards, and draw everything from `show.View`. When the picture ends before the match, dispose both, or `ShownMatch` goes on remembering every event. The rules never wait for the picture, so `Update` may choose at any time. `show.Step` also steps the movement:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/GardenShow.cs -->
 ```csharp

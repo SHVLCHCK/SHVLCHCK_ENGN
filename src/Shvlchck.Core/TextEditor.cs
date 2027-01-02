@@ -148,9 +148,11 @@ public sealed class TextEditor
     /// <returns>How many characters are before it.</returns>
     public static int FindPrevious(string text, int place)
     {
+        ArgumentNullException.ThrowIfNull(text);
+        int end = Math.Min(place, text.Length);
         int start = 0;
 
-        for (int next = FindNext(text, 0); next < place; next = FindNext(text, next))
+        for (int next = FindNext(text, 0); next < end; next = FindNext(text, next))
         {
             start = next;
         }

@@ -46,6 +46,20 @@ public sealed class TextEditorTests
         Assert.Equal("Older", editor.Text);
     }
 
+    /// <summary>The emoji is two characters for the computer. A place behind the end counts as the end.</summary>
+    [Theory]
+    [InlineData("", 0, 0)]
+    [InlineData("", 3, 0)]
+    [InlineData("ab", 0, 0)]
+    [InlineData("ab", 2, 1)]
+    [InlineData("ab", 9, 1)]
+    [InlineData("a\U0001F43A", 3, 1)]
+    [InlineData("a\U0001F43A", 9, 1)]
+    public void TheStartOfACharacterIsFound(string text, int place, int expected)
+    {
+        Assert.Equal(expected, TextEditor.FindPrevious(text, place));
+    }
+
     [Fact]
     public void CopiedTextGoesToTheGame()
     {

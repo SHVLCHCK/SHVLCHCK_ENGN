@@ -1,5 +1,7 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
+using static Shvlchck.CardMatches.Tests.TestCards;
+
 namespace Shvlchck.CardMatches.Tests;
 
 public sealed class FightTests
@@ -282,6 +284,20 @@ public sealed class FightTests
         Assert.True(game.IsInGraveyard(wolf, side: 1));
         Assert.Equal(0, game.Look(juggler).Damage);
         Assert.Equal(life, game.LifeOfDefender);
+    }
+
+    /// <summary>The blocker strikes first, and the card that it hit takes it over. So they are on the same side when the others strike.</summary>
+    [Fact]
+    public void ABlockerThatChangesSidesLeavesTheFight()
+    {
+        TestMatch game = new(Creature("thief", When("damaged", Do("takeOver", "allEnemies")), attack: 5, health: 5) + "," + Creature("guard", attack: 1, health: 2));
+        int thief = game.PutOnTable(0, "thief");
+        int guard = game.PutOnTable(1, "guard", CardKeyword.StrikesFirst);
+        game.Fight(thief, guard);
+
+        Assert.Equal(["thief", "guard"], game.GetNames(0));
+        Assert.Equal(0, game.Look(guard).Damage);
+        Assert.Equal(20, game.LifeOfDefender);
     }
 
     [Fact]

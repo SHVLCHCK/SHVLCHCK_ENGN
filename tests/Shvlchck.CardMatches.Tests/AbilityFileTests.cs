@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 using static Shvlchck.CardMatches.Tests.TestCards;
 
@@ -65,6 +65,7 @@ public sealed class AbilityFileTests
     [InlineData("creature", "played", """{ "do": "findInDeck", "kinds": ["beast"] }""", "There is no kind 'beast'")]
     [InlineData("creature", "played", """{ "do": "bringBackToTable", "kinds": ["trick"] }""", "A 'trick' does not stay on the table")]
     [InlineData("creature", "played", """{ "do": "fight", "target": "thisCard" }""", "A card cannot fight itself")]
+    [InlineData("creature", "played", """{ "do": "copy", "target": "thisCard" }""", "A card never copies itself")]
     [InlineData("tool", "played", """{ "do": "fight", "target": "chosenEnemy" }""", "A 'tool' does not fight, so it cannot do this")]
     [InlineData("creature", "dies", """{ "do": "fight", "target": "allEnemies" }""", "so it cannot fight")]
     [InlineData("creature", "dies", """{ "do": "returnToHand", "target": "thisCard" }""", "The card is gone when this happens")]
