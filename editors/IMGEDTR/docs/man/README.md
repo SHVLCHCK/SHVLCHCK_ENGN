@@ -6,7 +6,7 @@
 
 </div>
 
-IMGEDTR is the Image Editor. It shows every picture of our library, which any game can copy: people, animals, houses, plants, fences and walls, things and ground. You don't have to be able to draw or to program.
+IMGEDTR is the Image Editor. It shows every picture of our library. Look here for people, animals, houses, plants, fences and walls, things and ground. The **Reserved** tab holds six pictures of characters from our stories. You don't have to be able to draw or to program.
 
 | Page | What you do there |
 |---|---|
@@ -23,7 +23,7 @@ IMGEDTR is the Image Editor. It shows every picture of our library, which any ga
 
 - On [the shelf](../../../Shelf/docs/man/README.md), click the cartridge.
 - Double-click `start/Windows/IMGEDTR.cmd` in the engine's folder, or `start/MacOS/IMGEDTR.command` on a Mac.
-- Type this in the Command Prompt, in the engine's folder:
+- In the Command Prompt, go to the engine's folder. If this is your first start, [get SDL3](../../../../docs/man/README.md#what-you-need) there first. Then type:
 
 ```sh
 dotnet run --project editors/IMGEDTR/src

@@ -3,10 +3,10 @@
 ![The right side of the editor, with the game Star Catch chosen. Numbers 1 to 3 mark the choice of a game, the button for another folder, and the button that copies](Copy.png)
 
 1. Choose your game under **Game**.
-2. If it is not in the list, press **Another folder** and choose the folder of the game. IMGEDTR remembers it. The download always begins with an empty list.
+2. If it is not in the list, press **Another folder** and choose the folder of the game. IMGEDTR remembers it. On the first start of the download, use **Another folder**. For a game made with [the command `new`](../../../../docs/man/Command-Line.md#new), choose the folder that contains `src`.
 3. Press **Copy**.
 
-The picture is now in the folder `data/pictures` of the game. Below the buttons is one line that shows it in the game, and **Copy the line** puts this line on the clipboard.
+Look in `src/data/pictures` in a game made with `new`. Copying puts the files there. To show the picture, press **Copy the line** and paste the line from below the buttons into the game's code or data. [Pictures from the library](../../../../docs/man/AI-Guide.md#pictures-from-the-library) shows where the names go in a map.
 
 When the game has a file with the same name that differs, IMGEDTR asks before it replaces it. A main character is copied only from the tab **Reserved**, and only after a question.
 

@@ -2,12 +2,14 @@
 
 Write here in one or two sentences what the game is about and what the player has to do.
 
+Choose **Play** on the title screen. Press Escape to pause. You can open **How to play** there and come back to the game.
+
 ## Controls
 
 | | Keyboard | Mouse | Gamepad |
 |---|---|---|---|
-| Walk | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
-| Use something | E, Space or Enter | | Bottom button |
+| Walk where there is a character to move | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
+| Use something where the game offers it | E, Space or Enter | | Bottom button |
 | Pause | Escape or P | | Start button |
 | Choose a line of a menu | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
 | Do what the line says | Enter or Space | Click | Bottom button |

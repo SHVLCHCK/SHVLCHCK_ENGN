@@ -2166,7 +2166,7 @@ For levels that are larger than the window, see [2D levels](#2d-levels).
 
 ### Pictures from the library
 
-[187 pictures](Pictures.md) of houses, fences, people, plants, things and grounds are ready for any game. [The command `pictures`](Command-Line.md#pictures) lists them, and copies one into `data/pictures` of your game:
+The library has [187 pictures](Pictures.md). [The command `pictures`](Command-Line.md#pictures) lists 181 houses, fences, people, plants, things and grounds. The [six reserved pictures](Pictures.md#reserved-our-main-characters) have a list of their own. To copy a fence into your game's `src/data/pictures` folder, run this in the engine's folder.
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch
@@ -4901,6 +4901,8 @@ Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` a
 The next examples are parts of a small game, in which somebody fights rats and a boar on a meadow. Its code is in `MeadowGame.cs` and `MeadowFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `meadow-game` there.
 
 ### Describe moves and enemies
+
+To follow one arrow from the key to the hit, open [the moves of the fight seen from above](../../games/Spaces/src/data/fights/from-above/placeholder_moves.json). Press K in that fight. In `moves`, the move `arrow` winds up, shoots and rests. The middle step names the shot. Look it up under `shots`, where `tilesPerSecond` is its speed and `tiles` is how far it can go. In your own copy, change the speed from 18 to 9 and try again. Leave `tiles` at 12 to keep the same reach.
 
 **A move is a row of parts, one after the other.** Everything that somebody does in a fight is a move, such as a swing or a roll. This is `moves.json`:
 
@@ -7780,6 +7782,8 @@ Where everything stands and what it says is a `ResultsScreen` in a data file:
 Players cannot type a name, and there are no lists on the internet.
 
 ### Tips for the first time
+
+Try `story/first-time-tips` in Common Ground. Press E to mark a tip as read. If you are beside a door, press E again to open it. The [example](../../games/Spaces/src/Story/FirstTimeTips/TipsSpace.cs) uses one press for one job. To try the tips again, turn them off and back on with the key shown below the map.
 
 `Shvlchck.Tips` shows a tip when the player needs it for the first time, and never again. One shows at a time. The library needs a line in the `.csproj` file:
 

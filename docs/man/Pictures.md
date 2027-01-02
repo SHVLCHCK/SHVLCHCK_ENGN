@@ -2,9 +2,9 @@
 
 # Pictures
 
-Every picture that a new game can use: 187 of them. They come from our games, and a game gets a copy of its own.
+All 187 pictures of the library. They come from our games, and a game gets a copy of its own.
 
-The command `pictures` lists the same ones, and can look for a kind, a theme, a style or a view:
+The command `pictures` lists 181 of them, and can look for a kind, a theme, a style or a view. With `--reserved` it lists [the other 6](#reserved-our-main-characters):
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- pictures
@@ -19,7 +19,7 @@ dotnet run --project tools/Shvlchck.Cli -- pictures red-house games/StarCatch
 - Each name belongs to a folder in `editors/IMGEDTR/src/data/pictures`, with the picture, its card and mostly the recipe from which it is drawn.
 - The images here are not in their real size, which is below each of them in pixels. Something that moves shows one of its pictures.
 - Two styles do not fit into one game: choose **pixel art** or **cartoon** first.
-- To get one in other colors, open `editors/IMGEDTR`, choose it and press **Change colors**. It becomes a new picture, and this one stays.
+- To get one in other colors, open `editors/IMGEDTR`, choose it and press **Change colors**. It becomes a new picture, and this one stays. [Change the colors](../../editors/IMGEDTR/docs/man/Change-Colors.md) says for which pictures this works, and that only the editor from the source can save them.
 - A program makes this page from the cards, so please do not write in it. [The guide for developers](../dev/DEVELOPMENT.md#the-library-of-pictures) says how.
 
 | Part | Pictures |

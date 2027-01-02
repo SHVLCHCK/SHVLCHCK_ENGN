@@ -1782,7 +1782,7 @@ private readonly Camera camera = new() { ViewHeight = 11.25f, MinimumViewWidth =
 </ul>
 <p>For levels that are larger than the window, see <a href="#2d-levels">2D levels</a>.</p>
 <h3 id="pictures-from-the-library">Pictures from the library</h3>
-<p><a href="Pictures.html">187 pictures</a> of houses, fences, people, plants, things and grounds are ready for any game. <a href="Command-Line.html#pictures">The command <code>pictures</code></a> lists them, and copies one into <code>data/pictures</code> of your game:</p>
+<p>The library has <a href="Pictures.html">187 pictures</a>. <a href="Command-Line.html#pictures">The command <code>pictures</code></a> lists 181 houses, fences, people, plants, things and grounds. The <a href="Pictures.html#reserved-our-main-characters">six reserved pictures</a> have a list of their own. To copy a fence into your game's <code>src/data/pictures</code> folder, run this in the engine's folder.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch</code></pre>
 <p>Then it says what the game has now and how to show it. That depends on what is beside the picture:</p>
 <div class="table"><table>
@@ -3989,6 +3989,7 @@ return Offers.CountNumbers(owned, wearsHeadLamp ? [headLamp] : [])[&quot;light&q
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj&quot; /&gt;</code></pre>
 <p>The next examples are parts of a small game, in which somebody fights rats and a boar on a meadow. Its code is in <code>MeadowGame.cs</code> and <code>MeadowFile.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>meadow-game</code> there.</p>
 <h3 id="describe-moves-and-enemies">Describe moves and enemies</h3>
+<p>To follow one arrow from the key to the hit, open <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/data/fights/from-above/placeholder_moves.json">the moves of the fight seen from above</a>. Press K in that fight. In <code>moves</code>, the move <code>arrow</code> winds up, shoots and rests. The middle step names the shot. Look it up under <code>shots</code>, where <code>tilesPerSecond</code> is its speed and <code>tiles</code> is how far it can go. In your own copy, change the speed from 18 to 9 and try again. Leave <code>tiles</code> at 12 to keep the same reach.</p>
 <p><strong>A move is a row of parts, one after the other.</strong> Everything that somebody does in a fight is a move, such as a swing or a roll. This is <code>moves.json</code>:</p>
 <pre><code>{
   &quot;$schema&quot;: &quot;../../../../schemas/moves.schema.json&quot;,
@@ -6328,6 +6329,7 @@ public void Offer(int points)
   }</code></pre>
 <p>Players cannot type a name, and there are no lists on the internet.</p>
 <h3 id="tips-for-the-first-time">Tips for the first time</h3>
+<p>Try <code>story/first-time-tips</code> in Common Ground. Press E to mark a tip as read. If you are beside a door, press E again to open it. The <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Story/FirstTimeTips/TipsSpace.cs">example</a> uses one press for one job. To try the tips again, turn them off and back on with the key shown below the map.</p>
 <p><code>Shvlchck.Tips</code> shows a tip when the player needs it for the first time, and never again. One shows at a time. The library needs a line in the <code>.csproj</code> file:</p>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Tips/Shvlchck.Tips.csproj&quot; /&gt;</code></pre>
 <p>The tips are in a data file, the most important one first. Its schema is <code>schemas/tips.schema.json</code>:</p>

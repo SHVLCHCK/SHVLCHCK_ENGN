@@ -95,7 +95,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- setup</code></pre>
 <h2 id="your-first-game">Your first game</h2>
 <p>A new game is nearly empty, but it already works: a title screen, settings, a manual, a pause menu and one empty screen to play on. You copy whole systems into it, such as a fight, and change them into your own game.</p>
-<p><strong>1. Make it.</strong> The name starts with a capital letter and has only letters and digits:</p>
+<p><strong>1. Make it.</strong> The name starts with a capital letter and has only English letters and digits:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch &quot;C:/Games/Star Catch&quot;</code></pre>
 <p>The folder can be anywhere outside the engine's folder, and must be new or empty. The game uses the engine from there, and never changes it. Run all other commands in the game's folder:</p>
 <pre><code>cd &quot;C:/Games/Star Catch&quot;</code></pre>
@@ -105,7 +105,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project engine -- add
 dotnet run --project engine -- add fights/from-above</code></pre>
 <p>Play again. The title screen has a new line, <strong>Fights: from above</strong>, and you are a blue block with a sword and a bow.</p>
-<p><strong>4. Change something.</strong> Open <code>src/data/fights/from-above/placeholder_fight.json</code> and make <code>tilesPerSecond</code> larger. Play again, and you are faster. No code changed. The texts and colors of the menus are in <code>data/menus.json</code>.</p>
+<p><strong>4. Change something.</strong> Open <code>src/data/fights/from-above/placeholder_fight.json</code> and make <code>tilesPerSecond</code> larger. Play again, and you are faster. No code changed. The texts and colors of the menus are in <code>src/data/menus.json</code>.</p>
 <p>The code is in <code>src/</code>. <code>SpaceList.cs</code> has the places of the game, <code>Play/</code> is the empty one, and <code>Fights/FromAbove/</code> is the fight. <a href="AI-Guide.html#the-files-of-a-game">The guide</a> explains each file, and <a href="AI-Guide.html#a-picture-instead-of-a-block">A picture instead of a block</a> shows how the blue block becomes a person.</p>
 <p><strong>5. Check the data.</strong> A spelling mistake or a missing value is found without starting the game:</p>
 <pre><code>dotnet run --project engine -- check .</code></pre>
@@ -128,9 +128,24 @@ press sword</code></pre>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch</code></pre>
 <p>This makes the game in <code>games/StarCatch/</code> and its tests in <code>tests/Shvlchck.StarCatch.Tests/</code>, and adds both to the solution. Add a row for it to <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/README.md">games/README.md</a>, with links to <code>StarCatch/docs/man/README.md</code>, <code>StarCatch/src</code> and, once you publish it, to its download on the Releases page of your repository. Git ignores the zip that <code>export</code> makes. A test of the engine fails until you do. Commands then run in the engine's folder and name the game, such as <code>dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch</code>. The other pages of this manual show commands in this way, and <a href="AI-Guide.html#where-the-game-is">the guide</a> has a table with both.</p>
 <h2 id="find-an-example">Find an example</h2>
-<p>Pick the part you want to try. The middle column shows how to build it. The last column leads to the part of Common Ground where you can try it, or to a finished game.</p>
+<p>Pick the part you want to try. The middle column shows how to build it. The last column leads to the part of Common Ground where you can try it, or to a finished game. For a name such as <code>moving/run-and-jump</code>, run this in the engine's folder and put the name you want at the end.</p>
+<pre><code>dotnet run --project games/Spaces/src -- moving/run-and-jump</code></pre>
+<p>To bring that place into your own game, use <a href="Command-Line.html#add">add</a> with the same name.</p>
 <div class="table"><table>
 <tr><th>I want to</th><th>Start here</th><th>Try it in a game</th></tr>
+<tr><td>Run and jump over ledges</td><td><a href="AI-Guide.html#run-and-jump">Run and jump</a></td><td><code>moving/run-and-jump</code></td></tr>
+<tr><td>Give an enemy a move or fire a shot</td><td><a href="AI-Guide.html#describe-moves-and-enemies">Describe moves and enemies</a></td><td><code>fights/from-above</code></td></tr>
+<tr><td>Send enemies in waves and change how a boss fights</td><td><a href="AI-Guide.html#waves-and-a-boss">Waves and a boss</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/round-game/waves.json">The waves</a> and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/ActionRoguelite/docs/man/README.md#the-landlord">the Landlord</a></td></tr>
+<tr><td>Equip things from a bag</td><td><a href="AI-Guide.html#things-in-a-bag-and-a-chest">Things in a bag and a chest</a></td><td><code>quests-and-things/bag-and-things-to-wear</code></td></tr>
+<tr><td>Change a number with an upgrade</td><td><a href="AI-Guide.html#numbers-that-things-and-upgrades-change">Numbers that things and upgrades change</a></td><td><code>quests-and-things/upgrades</code></td></tr>
+<tr><td>Build a room in 3D</td><td><a href="AI-Guide.html#a-room-from-a-map">A room from a map</a></td><td><code>levels/rooms-in-3d</code></td></tr>
+<tr><td>Change the order of rooms</td><td><a href="AI-Guide.html#rooms-that-are-different-each-time">Rooms that are different each time</a></td><td><code>levels/levels-that-change</code></td></tr>
+<tr><td>Catch an enemy in a trap</td><td><a href="AI-Guide.html#holes-soft-walls-and-other-traps">Holes, soft walls and other traps</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/ActionRoguelite/docs/man/README.md#the-fight">ActionRoguelite</a></td></tr>
+<tr><td>Race against other cars</td><td><a href="AI-Guide.html#a-race-against-computer-drivers">A race against computer drivers</a></td><td><code>racing/a-race</code></td></tr>
+<tr><td>Deal a hand</td><td><a href="AI-Guide.html#card-games">Card games</a></td><td><code>cards/deck-and-hand</code></td></tr>
+<tr><td>Light a painted background</td><td><a href="AI-Guide.html#painted-places">Painted places</a></td><td><code>story/painted-places</code></td></tr>
+<tr><td>Remember which tips a player has read</td><td><a href="AI-Guide.html#tips-for-the-first-time">Tips for the first time</a></td><td><code>story/first-time-tips</code></td></tr>
+<tr><td>Connect the settings and other menus</td><td><a href="AI-Guide.html#from-one-menu-to-the-next">From one menu to the next</a></td><td><code>menus/settings-and-keys</code></td></tr>
 <tr><td>Keep a list of the best results</td><td><a href="AI-Guide.html#a-list-of-the-best-results">A list of the best results</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Menus/README.md">Common Ground</a></td></tr>
 <tr><td>Let the music follow the game</td><td><a href="AI-Guide.html#music-that-follows-the-game">Music that follows the game</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Sound/README.md">Common Ground</a></td></tr>
 <tr><td>Roll a ball down a slope</td><td><a href="AI-Guide.html#a-ball-on-a-floor-with-a-slope">A ball on a floor with a slope</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Physics/README.md">Common Ground</a></td></tr>
@@ -334,6 +349,7 @@ press sword</code></pre>
 </ul>
 <p><a href="AI-Guide.html#stories-with-scenes-and-large-figures">Stories with scenes and large figures</a> shows the first two in a small game seen from above, and <a href="AI-Guide.html#painted-places">Painted places</a> the third. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Story/README.md">Common Ground</a> has all of them made of blocks. Well, Spoken in <a href="https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES">our archive</a> is a whole visual novel.</p>
 <h2 id="menus">Menus</h2>
+<p>In a new game, open <strong>Settings</strong> from the title screen, go back, then try it from the pause menu. Both use the same page. For its layout, open <code>src/data/settings-page.json</code>. To see how the game gets back to the right menu, follow <code>MenuAction.Settings</code> in <code>src/Shared/GameFlow.cs</code>. <a href="AI-Guide.html#from-one-menu-to-the-next">From one menu to the next</a> explains how <code>MenuFlow</code> and <code>PlayerPages</code> work together.</p>
 <p>For a separate voice slider, use <code>MenuSetting.VoicesVolume</code> and apply <code>PlayerSettings.VoicesLoudness</code> to <code>SoundMixer.VoicesVolume</code>. Starting a little below the other sounds, such as at 80, worked well for us. <code>SettingsKeeper</code> fills in a missing voice volume from the new player settings when loading an older save.</p>
 <p>The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, of the sounds or of the voices, full screen, or how strongly the gamepad vibrates. The menu changes and saves settings by itself.</p>
 <p>Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, <code>Shvlchck.Menus</code>, so a game without them does not carry it. <a href="AI-Guide.html#menus">Menus</a> shows a whole title screen.</p>
@@ -378,6 +394,7 @@ press sword</code></pre>
 </ul>
 <p><a href="AI-Guide.html#data-files">Data files</a> shows how to add a new kind of file, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a> explains every error code.</p>
 <h2 id="exporting">Exporting</h2>
+<p>To show <a href="Exporting.html#show-the-engines-intro">the engine’s intro</a> before the title screen, choose <code>short</code> or <code>full</code> in <code>src/data/game.json</code>. The linked page shows how to preview it before you export.</p>
 <p>Exporting makes one program with your game's name, icon and data, which players start without installing anything. On Windows you also need Visual Studio with <strong>Desktop development with C++</strong>:</p>
 <pre><code>dotnet run --project engine -- export .</code></pre>
 <p>The result is <code>release/StarCatch.zip</code> in the game's folder. The game's manual is in it as a web page too, with a short text on how to start the game. <a href="Exporting.html">Exporting a game</a> covers names, icons, licenses, games that can be taken along and what players see.</p>

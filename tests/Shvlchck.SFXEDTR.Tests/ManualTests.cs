@@ -139,7 +139,8 @@ public sealed partial class ManualTests
 
         (_, string result) = Follow(walkthrough);
 
-        Assert.True(File.ReadAllText(walkthrough.ResultFile) == result, $"{page} gives another effect than before. {TakeAgain} Then check its text.");
+        // Git can give the saved file the line endings of Windows.
+        Assert.True(File.ReadAllText(walkthrough.ResultFile).ReplaceLineEndings("\n") == result.ReplaceLineEndings("\n"), $"{page} gives another effect than before. {TakeAgain} Then check its text.");
     }
 
     [Theory]

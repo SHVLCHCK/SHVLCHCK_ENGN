@@ -202,7 +202,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </li>
 <li><strong>It never keeps a game from starting.</strong> When something is wrong with it, the game starts without it. If a game ends while the intro plays, because of a crash or because somebody stopped it, the intro stays out until the game has another <code>version</code>.
 </li>
-<li><strong>While you make the game, it does not play.</strong> To see it, start the game with <code>--intro</code>:
+<li><strong>While you make the game, it does not play.</strong> To see it, save the line above in <code>src/data/game.json</code>, run <a href="Command-Line.html#decoders">decoders</a> in the engine's folder, then run this in your game's folder. Without a length in the file, <code>--intro</code> asks you to choose one.
 </li>
 </ul>
 <pre><code>dotnet run --project src -- --intro</code></pre>

@@ -4,6 +4,8 @@ A map of everything that the SHVLCHCK engine can do. Each place on it is a **spa
 
 ![The map, with Common Ground in the middle and its spaces around it](img/map.png)
 
+[Start the game](#start-the-game). For a first fight, click **Fights**. It opens **From above**, the first working place in that group. Press J to swing the sword or K to shoot. The [controls](#controls) below explain how to get back to the map. To try the fight in your own game, follow [Your first game](../../../../docs/man/README.md#your-first-game).
+
 ## The map
 
 Common Ground is in the middle, the spaces are around it, and their subspaces are outside. What has a dashed line is not built yet, and [a red place](#red-places) has a test that fails. Click a space, and Escape brings you back. The line below the map says what the selected place shows.
@@ -27,6 +29,18 @@ Common Ground is in the middle, the spaces are around it, and their subspaces ar
 | [The crowd](../../src/TheCrowd/README.md) | Run from hundreds of red blocks, and see how long the computer needs for them |
 
 You are the blue block. Red blocks are enemies, green ones talk, and the white mark on a block shows where it faces.
+
+## A first trip around the map
+
+Press Escape after each visit. Click a place on the outside of the map to go straight to it. These are the starting keys.
+
+- In **Quests, keys and chests**, press E by the first chest. Its key opens both the door and the second chest.
+- In **Bag and things to wear**, press B. Pick something up with Enter, move to another square and press Enter to put it down. In **Upgrades**, walk over the yellow blocks and watch the count at the top.
+- In **Rooms in 3D**, press E to see the map that makes the room. Press E again to see the room. In **Levels that change**, walk through a door, then press E for a new plan. Look at the plan number above the room.
+- In **Deck and hand**, drag a card onto one of the same color or number. Press F to take a card.
+- In **A race**, wait for the countdown. Hold Up to drive, steer with Left and Right and press E to get back on the road. A race takes two laps.
+- In **Painted places**, click a thing, press Q for a darker view and C to go on. In **First-time tips**, press E to read a tip. Press C twice to turn tips off and start them over.
+- In **Saving and best results**, collect the yellow blocks against the clock. Press E to see the best times.
 
 ## Controls
 

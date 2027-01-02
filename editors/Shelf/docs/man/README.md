@@ -55,7 +55,7 @@ The Image Editor, with every picture of our library. Find a picture for your gam
 
 ## Make a new game
 
-Choose the **Starter** cartridge. Give the game a name and say where its folder goes. The page shows the whole path of the game's folder before anything is made, and says at once when a name or a folder cannot be used.
+Choose the **Starter** cartridge to make a new game. To play the example with the ball, follow [the instructions for Starter](../../../../games/Starter/docs/man/README.md#start-the-game). Give the game a name and say where its folder goes. The page shows the whole path of the game's folder before anything is made, and says at once when a name or a folder cannot be used.
 
 - A name starts with a capital letter and has only English letters and digits, such as `StarCatch`.
 - The game gets a folder of its own inside the folder you chose. It is never inside the engine's folder, and nothing is written over.

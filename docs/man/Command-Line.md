@@ -113,7 +113,7 @@ Without a folder, the game becomes a part of the engine's repository, in `games/
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
 
-The name starts with a capital letter and has only the letters A to Z and digits. A name that C# or the engine already uses, such as `Camera`, is refused.
+Start the name with A to Z. After that you can use upper and lower case English letters and the digits 0 to 9. A name that C# or the engine already uses, such as `Camera`, is refused.
 
 In both places the new game gets `engine-version.json`, which says which version of the engine it was started with. Nothing reads it while the game runs. It helps later, when the engine has moved on and something behaves differently.
 
@@ -187,6 +187,8 @@ dotnet run --project engine -- swap placeholder_sword sounds/my-sword.wav
 It copies the picture if it is from the library, changes the name in the code, the data and the tests, and deletes the stand-in. A file can only take the place of one of its kind, such as a `.wav` of a `.wav`. When the game asks for movements that the new picture does not have, the command names them. Your game may have other files with the names of the new picture. They stay, unless `--replace` comes last.
 
 Most blocks have no file, because code draws them. For those, the command says in which lines, and [the guide](AI-Guide.md#a-picture-instead-of-a-block) shows how a picture takes their place.
+
+After you [add the fight](#add), try the sound example above in your game's folder. First put your own WAV file at `src/data/sounds/my-sword.wav`. Run `placeholders` before and after the swap. The second list should have no `placeholder_sword`. Start the fight and strike with J to hear the change.
 
 ## check
 
@@ -383,7 +385,13 @@ dotnet run --project tools/Shvlchck.Cli -- pictures --kind plant --style pixel-a
 dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch
 ```
 
-This writes `data/pictures/wooden-fence/wooden-fence.png`, and beside it the file that says where its pieces, movements or joints are, if it has one. Then the command says how the game shows this picture, and which library its project still needs. [Pictures from the library](AI-Guide.md#pictures-from-the-library) has the examples.
+In the folder of a game made outside the engine, use `.` for the game.
+
+```sh
+dotnet run --project engine -- pictures wooden-fence .
+```
+
+From the game's folder, look for `src/data/pictures/wooden-fence/wooden-fence.png`, and beside it the file that says where its pieces, movements or joints are, if it has one. Then the command says how the game shows this picture, and which library its project still needs. [Pictures from the library](AI-Guide.md#pictures-from-the-library) has the examples.
 
 | After the folder | What it does |
 |---|---|

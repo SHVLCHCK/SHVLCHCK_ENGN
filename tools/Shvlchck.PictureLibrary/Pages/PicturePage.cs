@@ -31,15 +31,15 @@ internal static class PicturePage
 
         StringBuilder text = new();
         text.Append("❰ [Back to the manual](README.md)\n\n# Pictures\n\n");
-        text.Append(CultureInfo.InvariantCulture, $"Every picture that a new game can use: {shelf.Pictures.Count} of them. They come from our games, and a game gets a copy of its own.\n\n");
-        text.Append("The command `pictures` lists the same ones, and can look for a kind, a theme, a style or a view:\n\n");
+        text.Append(CultureInfo.InvariantCulture, $"All {shelf.Pictures.Count} pictures of the library. They come from our games, and a game gets a copy of its own.\n\n");
+        text.Append(CultureInfo.InvariantCulture, $"The command `pictures` lists {usual.Count} of them, and can look for a kind, a theme, a style or a view. With `--reserved` it lists [the other {reserved.Count}](#{GetId(ReservedHeading)}):\n\n");
         text.Append("```sh\ndotnet run --project tools/Shvlchck.Cli -- pictures\n```\n\n");
         text.Append("To copy one into a game, give its name and the folder of the game. Then the command says how the game shows it, and [the guide](AI-Guide.md#pictures-from-the-library) has examples:\n\n");
         text.Append("```sh\ndotnet run --project tools/Shvlchck.Cli -- pictures red-house games/StarCatch\n```\n\n");
         text.Append("- Each name belongs to a folder in `editors/IMGEDTR/src/data/pictures`, with the picture, its card and mostly the recipe from which it is drawn.\n");
         text.Append("- The images here are not in their real size, which is below each of them in pixels. Something that moves shows one of its pictures.\n");
         text.Append("- Two styles do not fit into one game: choose **pixel art** or **cartoon** first.\n");
-        text.Append("- To get one in other colors, open `editors/IMGEDTR`, choose it and press **Change colors**. It becomes a new picture, and this one stays.\n");
+        text.Append("- To get one in other colors, open `editors/IMGEDTR`, choose it and press **Change colors**. It becomes a new picture, and this one stays. [Change the colors](../../editors/IMGEDTR/docs/man/Change-Colors.md) says for which pictures this works, and that only the editor from the source can save them.\n");
         text.Append("- A program makes this page from the cards, so please do not write in it. [The guide for developers](../dev/DEVELOPMENT.md#the-library-of-pictures) says how.\n\n");
         text.Append("| Part | Pictures |\n|---|---|\n");
 

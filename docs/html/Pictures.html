@@ -53,8 +53,8 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <main>
 <p>❰ <a href="README.html">Back to the manual</a></p>
 <h1 id="pictures">Pictures</h1>
-<p>Every picture that a new game can use: 187 of them. They come from our games, and a game gets a copy of its own.</p>
-<p>The command <code>pictures</code> lists the same ones, and can look for a kind, a theme, a style or a view:</p>
+<p>All 187 pictures of the library. They come from our games, and a game gets a copy of its own.</p>
+<p>The command <code>pictures</code> lists 181 of them, and can look for a kind, a theme, a style or a view. With <code>--reserved</code> it lists <a href="#reserved-our-main-characters">the other 6</a>:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures</code></pre>
 <p>To copy one into a game, give its name and the folder of the game. Then the command says how the game shows it, and <a href="AI-Guide.html#pictures-from-the-library">the guide</a> has examples:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures red-house games/StarCatch</code></pre>
@@ -65,7 +65,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </li>
 <li>Two styles do not fit into one game: choose <strong>pixel art</strong> or <strong>cartoon</strong> first.
 </li>
-<li>To get one in other colors, open <code>editors/IMGEDTR</code>, choose it and press <strong>Change colors</strong>. It becomes a new picture, and this one stays.
+<li>To get one in other colors, open <code>editors/IMGEDTR</code>, choose it and press <strong>Change colors</strong>. It becomes a new picture, and this one stays. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/IMGEDTR/docs/man/Change-Colors.md">Change the colors</a> says for which pictures this works, and that only the editor from the source can save them.
 </li>
 <li>A program makes this page from the cards, so please do not write in it. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/dev/DEVELOPMENT.md#the-library-of-pictures">The guide for developers</a> says how.
 </li>

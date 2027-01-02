@@ -123,12 +123,12 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 101 | [A page for settings](man/AI-Guide.md#a-page-for-settings) in new games, [games that can be taken along](man/Exporting.md#a-game-that-can-be-taken-along) with their saves, and [manuals as web pages](man/Command-Line.md#manual) in every download |
 | 102 | [The manual inside the game](man/AI-Guide.md#the-manual-inside-the-game), as "How to play" in new games, and with F1 in SFXEDTR and the shelf |
 | 103 | [Fights and a crowd](man/AI-Guide.md#fights-and-enemies) for any game: health, swings, rolls and pushes from files, and hundreds of enemies that surround the player. The first Common Ground, our example game of that time, showed it |
-| 104 | [Enemies that notice, warn, attack and give up](man/AI-Guide.md#fights-and-enemies), with shots and clouds, and [a view of the boxes of a fight](man/AI-Guide.md#see-the-boxes-of-a-fight). Rats, boars and toads attack on the green |
+| 104 | [Enemies that notice, warn, attack and give up](man/AI-Guide.md#fights-and-enemies), with shots and clouds, and [a view of the boxes of a fight](man/AI-Guide.md#see-the-boxes-of-a-fight). Rats, boars and toads attacked on the green in the first Common Ground |
 | 105 | [Running and jumping](man/AI-Guide.md#run-and-jump) for any game, and [fights seen from the side](man/AI-Guide.md#fights-seen-from-the-side) with throwing, jumping on enemies, and enemies that walk to and fro, hop, fly or shoot. It had them on its hillside |
-| 106 | [Waves, and bosses with stages](man/AI-Guide.md#waves-and-a-boss), [things to pick up](man/AI-Guide.md#things-to-pick-up-and-enemies-that-split), and [weapons that fire by themselves](man/AI-Guide.md#weapons-that-fire-by-themselves). In Common Ground, the green is a whole round with a badger at its end, and a boar guards the flag of the hillside |
+| 106 | [Waves, and bosses with stages](man/AI-Guide.md#waves-and-a-boss), [things to pick up](man/AI-Guide.md#things-to-pick-up-and-enemies-that-split), and [weapons that fire by themselves](man/AI-Guide.md#weapons-that-fire-by-themselves). In the first Common Ground, the green was a whole round with a badger at its end, and a boar guarded the flag of the hillside |
 | 107 | [Battles in turns](man/AI-Guide.md#battles-in-turns) on a map, with a preview of every action and a computer opponent. It had one in its yard |
-| 108 | [Music that follows the game](man/AI-Guide.md#music-that-follows-the-game) and [lists of the best results](man/AI-Guide.md#a-list-of-the-best-results) for any game, with a page for them. Common Ground has both, and eight finished games use them |
-| 109 | [Quests, doors, keys and chests](man/AI-Guide.md#quests-doors-keys-and-chests), and a check that a game can be finished. The lane of Common Ground leads through the other three corners |
+| 108 | [Music that follows the game](man/AI-Guide.md#music-that-follows-the-game) and [lists of the best results](man/AI-Guide.md#a-list-of-the-best-results) for any game, with a page for them. Common Ground has both, and eight finished games used them at the time |
+| 109 | [Quests, doors, keys and chests](man/AI-Guide.md#quests-doors-keys-and-chests), and a check that a game can be finished. The lane in the first Common Ground led through the other three corners |
 | 110 | [Which kind of game needs which parts](man/AI-Guide.md#fights-and-enemies), new games that start from a corner of Common Ground, until [`add`](man/Command-Line.md#add) took their place, and its cartridge on the shelf |
 | 112b | Everything in Common Ground that another game could use is in the engine now: [maps with fences that join](man/AI-Guide.md#draw-a-map-seen-from-above), [heroes, enemies and hearts](man/AI-Guide.md#draw-heroes-enemies-and-hearts), and [battles in turns that show themselves](man/AI-Guide.md#show-a-battle) |
 | 113 | [The engine's intro video](man/Exporting.md#show-the-engines-intro) at the start of a game, full or short, when the game asks for it. Any key skips it |
@@ -153,7 +153,7 @@ All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are rele
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. You can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 321 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods, scene changes and rewards. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
+Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 326 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods, scene changes and rewards. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
 
 The second round is built: an effect can be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, scene changes and rewards. The third round is built too: [water](../editors/SFXEDTR/docs/man/Water.md), with a lake, a pond, a pool and puddles, the sea, rivers with a waterfall, splashes, and things that float, and [materials](../editors/SFXEDTR/docs/man/Materials.md), such as metal, glass, wood, stone, lava and grass. The fourth round is built as well, with [skies](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#skies), fog and beams of light, with [wind and grass](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#wind-and-grass), with [rain and snow](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#rain-and-snow), and with [footprints and tracks](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#footprints-and-tracks). [Water and weather in 2D](../editors/SFXEDTR/docs/man/Flat-Games.md) are the last part of it. The fifth round is built, with [sounds](../editors/SFXEDTR/docs/man/Sounds.md) of weather, water, fire, thunder and steps, and with rooms for them. The sixth and last round has given [a timeline](../editors/SFXEDTR/docs/man/Timeline-and-Curves.md), curves drawn by hand, [scenes](../editors/SFXEDTR/docs/man/Scenes.md), a tour, and [a detailed manual](../editors/SFXEDTR/docs/man/README.md) with pictures and animations.
 
@@ -178,7 +178,7 @@ Open `docs/index.html` for the engine and editor manuals and links to the games 
 
 Step 102 has put the manual inside: a "How to play" page in new games, and the manual inside SFXEDTR and the shelf.
 
-Only new games get the settings page, portable mode and "How to play", and Starter, because new games are copied from it. The finished games stay as they are. **Graphics quality** in low, medium and high comes soon after it. Without a date yet: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, and languages.
+New games get the settings page, portable mode and **How to play** from [Blank](../games/Blank/docs/man/README.md). Starter, Common Ground and ActionRoguelite have them too. The games in the archive stay as they are. **Graphics quality** in low, medium and high comes soon after it. Without a date yet: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, and languages.
 
 [The editors](dev/systems/Editors.md) and [Effects](dev/systems/Effects.md) say what holds today, and the plan [lists other work](dev/Plan.md#not-in-a-step-yet) that has no step yet.
 
@@ -191,9 +191,9 @@ An effect is something the engine can do, such as rain. A recipe is a file with 
 
 ## After that: the next games
 
-After the release of 26.12.9.0, two things come first:
+Two things came first after 26.12.9.0.
 
-1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. A small example game, Common Ground, grows along with them. All nine steps are built.
+1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. The first Common Ground grew along with them. All nine steps are built.
 2. **Players can change a game's files,** in step 112, which is built. In a game that is not portable, the values it was exported with count, unless the player adds files to a folder `mods/`. A portable game puts everything that can be changed into `data/game/`, the story too, beside its saves and settings. The C# code and the shaders stay inside. An update keeps the files that the player really changed and renews the rest, and `mods/` counts before `data/`. When the game stops being portable, the saves and settings go back to their usual place, `data/` is packed into an archive beside the game, and only then deleted. Best scores are the same with and without changed files.
 
 ### Enemies and fights
@@ -269,7 +269,7 @@ Before the next game, the ground under our games is made solid. Our ten older ga
 
 [IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, is finished since 2027-01-01, and its download comes with the next release. [Its plan](dev/IMGEDTR-Plan.md) says how it was made. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
 
-It began with [the 187 pictures that we already have](man/Pictures.md), which the command `pictures` lists and copies into a game. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
+It began with [the 187 pictures that we already have](man/Pictures.md), which [the command `pictures`](man/Command-Line.md#pictures) can copy into a game. Its usual list has 181 pictures and `pictures --reserved` lists the other six. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
 
 ### Aetherfall 2b
 
@@ -316,7 +316,7 @@ The goal is an engine that can make games as simple as Mega Man, Final Fantasy I
 
 ## Not planned for now
 
-- An editor for whole games. SFXEDTR edits effects only.
+- An editor for whole games. SFXEDTR edits effects and IMGEDTR works with pictures.
 - Linux, phones, consoles and browsers.
 - Networking.
 - C# mods for exported games.

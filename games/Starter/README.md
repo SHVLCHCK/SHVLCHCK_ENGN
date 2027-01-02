@@ -4,7 +4,7 @@
 
 </div>
 
-A small game to start your own from.
+Steer a ball for 20 seconds and see how often you hit an edge. To make your own game, [start with the empty game](../../docs/man/README.md#your-first-game).
 
 - [Manual](docs/man/README.md)
 - [Source code](src)

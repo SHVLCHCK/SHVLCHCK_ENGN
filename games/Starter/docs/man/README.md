@@ -4,7 +4,7 @@
 
 </div>
 
-A small game to start your own from. Steer a ball around a field until the time is up. At the end it says how often you ran into an edge. There is nothing to win yet.
+Choose **Play** on the title screen. Steer a ball around a field until the time is up. At the end it says how often you ran into an edge. There is nothing to win yet. Try holding Left until the ball stops at the edge. Stay there, then move away and come back. Reaching the edge again counts another bump. Holding the key against the same edge does not.
 
 ## Controls
 

@@ -67,7 +67,7 @@ You are now on the page **Effect**. All other pages of this manual use these pla
 
 ![The slider Size is dragged, and the campfire grows](First-Slider.gif)
 
-You cannot break anything. **Undo** takes back every change, and nothing is saved before you press **Save**.
+To compare your fire with the saved one, press F2. Press it again to return to yours. **Undo** takes back your changes. **Save** writes the effect. [Saving](Saving.md) explains where it goes and how to get back unsaved work after a crash.
 
 ## Go on
 

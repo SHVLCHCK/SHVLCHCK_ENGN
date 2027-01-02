@@ -128,7 +128,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>The game uses the engine and never changes it. Its file <code>engine-folder.txt</code> has the path of the engine, which is the only thing to correct when the engine moves. A path that does not start with a drive or <code>/</code>, such as <code>../SHVLCHCK</code>, starts at the game's folder. <code>AGENTS.md</code> tells AI models how to work there, and <a href="New-Game-Prompt.html">a prompt</a> lets one make the whole game.</p>
 <p>Without a folder, the game becomes a part of the engine's repository, in <code>games/&lt;Name&gt;</code> with its tests in <code>tests/</code>, and is added to the solution:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch</code></pre>
-<p>The name starts with a capital letter and has only the letters A to Z and digits. A name that C# or the engine already uses, such as <code>Camera</code>, is refused.</p>
+<p>Start the name with A to Z. After that you can use upper and lower case English letters and the digits 0 to 9. A name that C# or the engine already uses, such as <code>Camera</code>, is refused.</p>
 <p>In both places the new game gets <code>engine-version.json</code>, which says which version of the engine it was started with. Nothing reads it while the game runs. It helps later, when the engine has moved on and something behaves differently.</p>
 <h3 id="music-best-times-and-pictures">Music, best times and pictures</h3>
 <p>A new game can have a few things from the start. Write their names after <code>--with</code>, with commas and without spaces:</p>
@@ -164,6 +164,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project engine -- swap placeholder_sword sounds/my-sword.wav</code></pre>
 <p>It copies the picture if it is from the library, changes the name in the code, the data and the tests, and deletes the stand-in. A file can only take the place of one of its kind, such as a <code>.wav</code> of a <code>.wav</code>. When the game asks for movements that the new picture does not have, the command names them. Your game may have other files with the names of the new picture. They stay, unless <code>--replace</code> comes last.</p>
 <p>Most blocks have no file, because code draws them. For those, the command says in which lines, and <a href="AI-Guide.html#a-picture-instead-of-a-block">the guide</a> shows how a picture takes their place.</p>
+<p>After you <a href="#add">add the fight</a>, try the sound example above in your game's folder. First put your own WAV file at <code>src/data/sounds/my-sword.wav</code>. Run <code>placeholders</code> before and after the swap. The second list should have no <code>placeholder_sword</code>. Start the fight and strike with J to hear the change.</p>
 <h2 id="check">check</h2>
 <p>Reads all of a game's data without starting the game, and lists every problem at once, such as a misspelled name or a missing value. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a> explains each error code.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- check games/Starter</code></pre>
@@ -255,7 +256,9 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </table></div>
 <p><a href="Pictures.html">The page with pictures</a> shows what they look like. To copy one into a game, give its name from the list and the game's folder:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch</code></pre>
-<p>This writes <code>data/pictures/wooden-fence/wooden-fence.png</code>, and beside it the file that says where its pieces, movements or joints are, if it has one. Then the command says how the game shows this picture, and which library its project still needs. <a href="AI-Guide.html#pictures-from-the-library">Pictures from the library</a> has the examples.</p>
+<p>In the folder of a game made outside the engine, use <code>.</code> for the game.</p>
+<pre><code>dotnet run --project engine -- pictures wooden-fence .</code></pre>
+<p>From the game's folder, look for <code>src/data/pictures/wooden-fence/wooden-fence.png</code>, and beside it the file that says where its pieces, movements or joints are, if it has one. Then the command says how the game shows this picture, and which library its project still needs. <a href="AI-Guide.html#pictures-from-the-library">Pictures from the library</a> has the examples.</p>
 <div class="table"><table>
 <tr><th>After the folder</th><th>What it does</th></tr>
 <tr><td><code>--replace</code></td><td>Replaces files of the game that have the same names but are different. This cannot be undone. Without it, nothing is copied then, and the command says which files they are</td></tr>

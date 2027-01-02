@@ -14,7 +14,7 @@ The downloads of these games are on [the Releases page](https://github.com/SHVLC
 
 <a href="Spaces/docs/man/README.md"><img src="Spaces/img/CommonGround-Cartridge.png" alt="Common Ground" width="192"></a>
 
-[Common Ground](Spaces/docs/man/README.md) is not a prototype. It is a map of everything that the engine can do, with a small space for each part: moving, fights, quests, stories, levels, figures, the computer's turn, racing, physics, light and weather, sound, effects, menus and a crowd. It is made of plain blocks and lines, and is **the one game here that is made to be copied from**. [The command `add`](../docs/man/Command-Line.md#add) copies each space into a game of yours. What is still missing has a dashed line on the map. It has no download, but [the shelf](../editors/Shelf/docs/man/README.md) starts it. [Manual](Spaces/docs/man/README.md) · [Source](Spaces/src)
+[Common Ground](Spaces/docs/man/README.md) is not a prototype. It is a map of everything that the engine can do, with a small space for each part: moving, fights, quests, stories, cards, levels, figures, the computer's turn, racing, physics, light and weather, sound, effects, menus and a crowd. It is made of plain blocks and lines, and is **the one game here that is made to be copied from**. [The command `add`](../docs/man/Command-Line.md#add) copies a working place into a game of yours. What is still missing has a dashed line on the map. It has no download, but [the shelf](../editors/Shelf/docs/man/README.md) starts it. [Manual](Spaces/docs/man/README.md) · [Source](Spaces/src)
 
 ## Blank
 
@@ -37,7 +37,7 @@ The downloads of these games are on [the Releases page](https://github.com/SHVLC
 
 A game that we make to grow the engine is a prototype, and has these folders in `prototypes/<Name>/`, like ActionRoguelite.
 
-To make a game of your own, see [the guide for AI models](../docs/man/AI-Guide.md). It is the shortest introduction for people too. A new game of yours goes into `<Name>/`, beside the folder `prototypes`, with the same three folders. Add every new game to this page. Copy only from Common Ground. [A game that begins as a copy](../docs/man/Engine-Systems.md#a-game-that-begins-as-a-copy) says what that means for yours.
+To make a game of your own, see [the guide for AI models](../docs/man/AI-Guide.md). It is the shortest introduction for people too. [A game in its own folder](../docs/man/README.md#where-a-game-can-be) can stay outside this repository. If you leave out the folder when you run `new`, the game goes into `<Name>/`, beside the folder `prototypes`, with the same three folders. Add each game made here to this page. Copy only from Common Ground. [A game that begins as a copy](../docs/man/Engine-Systems.md#a-game-that-begins-as-a-copy) says what that means for yours.
 
 ***
 

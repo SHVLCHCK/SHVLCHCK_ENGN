@@ -52,7 +52,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 A new game is nearly empty, but it already works: a title screen, settings, a manual, a pause menu and one empty screen to play on. You copy whole systems into it, such as a fight, and change them into your own game.
 
-**1. Make it.** The name starts with a capital letter and has only letters and digits:
+**1. Make it.** The name starts with a capital letter and has only English letters and digits:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"
@@ -79,7 +79,7 @@ dotnet run --project engine -- add fights/from-above
 
 Play again. The title screen has a new line, **Fights: from above**, and you are a blue block with a sword and a bow.
 
-**4. Change something.** Open `src/data/fights/from-above/placeholder_fight.json` and make `tilesPerSecond` larger. Play again, and you are faster. No code changed. The texts and colors of the menus are in `data/menus.json`.
+**4. Change something.** Open `src/data/fights/from-above/placeholder_fight.json` and make `tilesPerSecond` larger. Play again, and you are faster. No code changed. The texts and colors of the menus are in `src/data/menus.json`.
 
 The code is in `src/`. `SpaceList.cs` has the places of the game, `Play/` is the empty one, and `Fights/FromAbove/` is the fight. [The guide](AI-Guide.md#the-files-of-a-game) explains each file, and [A picture instead of a block](AI-Guide.md#a-picture-instead-of-a-block) shows how the blue block becomes a person.
 
@@ -134,10 +134,29 @@ This makes the game in `games/StarCatch/` and its tests in `tests/Shvlchck.StarC
 
 ## Find an example
 
-Pick the part you want to try. The middle column shows how to build it. The last column leads to the part of Common Ground where you can try it, or to a finished game.
+Pick the part you want to try. The middle column shows how to build it. The last column leads to the part of Common Ground where you can try it, or to a finished game. For a name such as `moving/run-and-jump`, run this in the engine's folder and put the name you want at the end.
+
+```sh
+dotnet run --project games/Spaces/src -- moving/run-and-jump
+```
+
+To bring that place into your own game, use [add](Command-Line.md#add) with the same name.
 
 | I want to | Start here | Try it in a game |
 |---|---|---|
+| Run and jump over ledges | [Run and jump](AI-Guide.md#run-and-jump) | `moving/run-and-jump` |
+| Give an enemy a move or fire a shot | [Describe moves and enemies](AI-Guide.md#describe-moves-and-enemies) | `fights/from-above` |
+| Send enemies in waves and change how a boss fights | [Waves and a boss](AI-Guide.md#waves-and-a-boss) | [The waves](../../tests/Shvlchck.Samples.Tests/Guide/round-game/waves.json) and [the Landlord](../../games/prototypes/ActionRoguelite/docs/man/README.md#the-landlord) |
+| Equip things from a bag | [Things in a bag and a chest](AI-Guide.md#things-in-a-bag-and-a-chest) | `quests-and-things/bag-and-things-to-wear` |
+| Change a number with an upgrade | [Numbers that things and upgrades change](AI-Guide.md#numbers-that-things-and-upgrades-change) | `quests-and-things/upgrades` |
+| Build a room in 3D | [A room from a map](AI-Guide.md#a-room-from-a-map) | `levels/rooms-in-3d` |
+| Change the order of rooms | [Rooms that are different each time](AI-Guide.md#rooms-that-are-different-each-time) | `levels/levels-that-change` |
+| Catch an enemy in a trap | [Holes, soft walls and other traps](AI-Guide.md#holes-soft-walls-and-other-traps) | [ActionRoguelite](../../games/prototypes/ActionRoguelite/docs/man/README.md#the-fight) |
+| Race against other cars | [A race against computer drivers](AI-Guide.md#a-race-against-computer-drivers) | `racing/a-race` |
+| Deal a hand | [Card games](AI-Guide.md#card-games) | `cards/deck-and-hand` |
+| Light a painted background | [Painted places](AI-Guide.md#painted-places) | `story/painted-places` |
+| Remember which tips a player has read | [Tips for the first time](AI-Guide.md#tips-for-the-first-time) | `story/first-time-tips` |
+| Connect the settings and other menus | [From one menu to the next](AI-Guide.md#from-one-menu-to-the-next) | `menus/settings-and-keys` |
 | Keep a list of the best results | [A list of the best results](AI-Guide.md#a-list-of-the-best-results) | [Common Ground](../../games/Spaces/src/Menus/README.md) |
 | Let the music follow the game | [Music that follows the game](AI-Guide.md#music-that-follows-the-game) | [Common Ground](../../games/Spaces/src/Sound/README.md) |
 | Roll a ball down a slope | [A ball on a floor with a slope](AI-Guide.md#a-ball-on-a-floor-with-a-slope) | [Common Ground](../../games/Spaces/src/Physics/README.md) |
@@ -380,6 +399,8 @@ Three libraries help a game that tells a story. None needs another one, none nee
 
 ## Menus
 
+In a new game, open **Settings** from the title screen, go back, then try it from the pause menu. Both use the same page. For its layout, open `src/data/settings-page.json`. To see how the game gets back to the right menu, follow `MenuAction.Settings` in `src/Shared/GameFlow.cs`. [From one menu to the next](AI-Guide.md#from-one-menu-to-the-next) explains how `MenuFlow` and `PlayerPages` work together.
+
 For a separate voice slider, use `MenuSetting.VoicesVolume` and apply `PlayerSettings.VoicesLoudness` to `SoundMixer.VoicesVolume`. Starting a little below the other sounds, such as at 80, worked well for us. `SettingsKeeper` fills in a missing voice volume from the new player settings when loading an older save.
 
 The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, of the sounds or of the voices, full screen, or how strongly the gamepad vibrates. The menu changes and saves settings by itself.
@@ -452,6 +473,8 @@ Everything a person may want to change goes in `data/`: sizes, speeds, timings, 
 [Data files](AI-Guide.md#data-files) shows how to add a new kind of file, and [Troubleshooting](../TROUBLESHOOTING.md) explains every error code.
 
 ## Exporting
+
+To show [the engine’s intro](Exporting.md#show-the-engines-intro) before the title screen, choose `short` or `full` in `src/data/game.json`. The linked page shows how to preview it before you export.
 
 Exporting makes one program with your game's name, icon and data, which players start without installing anything. On Windows you also need Visual Studio with **Desktop development with C++**:
 

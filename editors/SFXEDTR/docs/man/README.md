@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects in games, such as fire, rain, magic or an explosion. You open its library, click an effect, and change it while it plays. Then you save it or copy it into a game. You can also build one from nothing. You don't have to be able to program.
 
-The library has 322 effects, and 77 of them are only heard. Those have a page of their own.
+The library has 326 effects, and 77 of them are only heard. Those have a page of their own.
 
 ![A ball of green fire with sparks and smoke, made in the editor](Make-a-Dragon-Sneeze-5.png)
 

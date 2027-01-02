@@ -197,7 +197,7 @@ On the shelf's page **Create a new game**, **Include engine intro** and **Use sh
 - **It plays at every start of an exported game,** before the title screen. Any key, mouse button or button of a gamepad skips it, and that press does nothing in the game.
 - **It follows the player's settings:** the main volume and the volume of the music, silence in the background, and full screen.
 - **It never keeps a game from starting.** When something is wrong with it, the game starts without it. If a game ends while the intro plays, because of a crash or because somebody stopped it, the intro stays out until the game has another `version`.
-- **While you make the game, it does not play.** To see it, start the game with `--intro`:
+- **While you make the game, it does not play.** To see it, save the line above in `src/data/game.json`, run [decoders](Command-Line.md#decoders) in the engine's folder, then run this in your game's folder. Without a length in the file, `--intro` asks you to choose one.
 
 ```sh
 dotnet run --project src -- --intro

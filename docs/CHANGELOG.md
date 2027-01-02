@@ -27,7 +27,7 @@ Versions after 27.1.0.0 to 27.1.0.26.
 - [Painted places](man/AI-Guide.md#painted-places) for any game: a light, lamps, things to click on, rain or fireflies, and a soft way from one place to the next. Common Ground has a hill by day and by night, and a room.
 - [What each side has seen](man/AI-Guide.md#remember-what-each-side-has-seen) on a grid, for games in which nobody sees the whole map. Common Ground has a small board game with it, and a key shows what the computer knows.
 - [Tips that show once](man/AI-Guide.md#tips-for-the-first-time), when the player needs them, also after the game was started again.
-- [A library of 187 pictures](man/Pictures.md) that any game can use, in pixel art and as cartoons: people, animals, houses, plants, fences and walls, things and ground. Most are from our games. The new command [`pictures`](man/Command-Line.md#pictures) lists them, and our main characters only when asked.
+- [A library of 187 pictures](man/Pictures.md), in pixel art and as cartoons: people, animals, houses, plants, fences and walls, things and ground. Most are from our games. The new command [`pictures`](man/Command-Line.md#pictures) lists them, and our main characters only when asked.
 - [`pictures <picture> <program>`](man/Command-Line.md#pictures) copies a picture of the library into a game, and says how the game shows it. It replaces nothing without `--replace`.
 - [Maps show pictures of the library](man/AI-Guide.md#pictures-from-the-library) by the name of their file, seen from above and from the side: grounds, houses, plants, and a fence that joins by itself. `PicturePieces` gives the pieces to any other game.
 - [Cartoons for maps seen from above](man/AI-Guide.md#cartoons-on-a-map), drawn smooth with `isSmooth` in `ground.json`. The library has a whole village of them: houses, a fence with gates, a hedge, walls, trees, things and ground.
@@ -50,6 +50,7 @@ Versions after 27.1.0.0 to 27.1.0.26.
 - `GraphicsDevice.White`, one white pixel for plain squares, boxes and lines in any color, so that no game has to make its own.
 - `MovesFile.GetSeconds` says how long a move of a fight takes.
 - [The plan](dev/Plan.md) of what comes next, and [the plan of IMGEDTR](dev/IMGEDTR-Plan.md), the Image Editor.
+- The [manual](man/README.md#find-an-example) now gives the names of places to try in Common Ground and shows how to bring them into a new game.
 
 ### Changed
 

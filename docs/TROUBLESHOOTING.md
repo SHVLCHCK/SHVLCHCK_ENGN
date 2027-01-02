@@ -10,13 +10,17 @@
 
 Errors from the engine start with a code. Find the code here to see what to do. The commands below are for games in the engine's folder. In a game with [a folder of its own](man/README.md#where-a-game-can-be), write `dotnet run --project engine -- export .` instead, and the other commands in the same way. An exported game shows the same error in a message, below a text for the player.
 
+If `new` gives you an empty play screen, it worked. [Add a place](man/Command-Line.md#add) to try a fight or a race. To play the ball game, [start Starter](../games/Starter/docs/man/README.md#start-the-game).
+
+If [swap](man/Command-Line.md#swap) cannot find a block, run [placeholders](man/Command-Line.md#placeholders). When it gives a line that draws the block, follow [A picture instead of a block](man/AI-Guide.md#a-picture-instead-of-a-block). Only a stand-in with a file can be swapped.
+
 If saves seem to be missing after moving a game, check **Settings** and **Open the save folder** first. A [portable game](man/Exporting.md#a-game-that-can-be-taken-along) needs its `data` folder beside the program. If it cannot write there, it can open the files in your own folder instead. Close the game and move both the program and `data` to a folder you can write to.
 
 If a game says that it does not use [a file you changed](man/Exporting.md#files-that-players-can-change), the message names the file and what is wrong. Correct it and start the game again, or delete it to have the original back.
 
 If an exported game no longer shows [the engine's intro](man/Exporting.md#show-the-engines-intro), it was probably closed by force or crashed while the intro played. It then leaves the intro out until its `version` changes. To see it again at once, delete `engine-intro-running.txt` in the folder that **Open the save folder** shows.
 
-If the export says that the video decoders are not published yet, run the command `decoders --build`, or take the line `engineIntro` out of the game's `game.json`.
+If the export says that the video decoders are not published yet, [check what the build needs](man/Command-Line.md#decoders) and run `dotnet run --project tools/Shvlchck.Cli -- decoders --build` in the engine's folder, or take the line `engineIntro` out of the game's `game.json`.
 
 | Code | Meaning | What to do |
 |---|---|---|

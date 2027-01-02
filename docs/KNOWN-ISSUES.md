@@ -14,18 +14,25 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 |---|
 | [Platforms](#platforms) |
 | [The shelf](#the-shelf) |
+| [IMGEDTR](#imgedtr) |
 | [Making and testing games](#making-and-testing-games) |
 | [Drawing](#drawing) |
 | [Games seen from above](#games-seen-from-above) |
+| [Rooms in 3D, figures with joints and the inventory](#rooms-in-3d-figures-with-joints-and-the-inventory) |
+| [ActionRoguelite](#actionroguelite) |
+| [Fights and enemies](#fights-and-enemies) |
 | [Sound](#sound) |
 | [Voices](#voices) |
 | [Input](#input) |
 | [Data and player files](#data-and-player-files) |
 | [Cars and roads](#cars-and-roads) |
+| [Card games](#card-games) |
 | [Games with turns](#games-with-turns) |
 | [Drag and drop](#drag-and-drop) |
 | [Scenes and large figures](#scenes-and-large-figures) |
 | [Menus](#menus) |
+| [Buttons and text fields](#buttons-and-text-fields) |
+| [Special effects](#special-effects) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
 | [Missing altogether](#missing-altogether) |
@@ -47,6 +54,11 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The form changes only a game that it has just made. For an older game, the prompt tells the AI agent what to set.
 - The title screen can show only the common English letters, so a title or subtitle with others is left to the AI agent.
 - It can only play the game that it made last.
+
+## IMGEDTR
+
+- The download can preview new colors. To save them or add a PNG to the library, [start the editor from the source](../editors/IMGEDTR/docs/man/README.md#start-it).
+- [A PNG you add](../editors/IMGEDTR/docs/man/Add-Your-Own.md) is one finished picture. The editor cannot change its colors or split it into pieces for a map.
 
 ## Making and testing games
 
@@ -215,7 +227,6 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [The parts for cars and roads](man/AI-Guide.md#cars-and-roads) have been used in one whole racing game and in [Common Ground](../games/Spaces/src/Racing/README.md). Nobody has said yet how their cars feel to drive.
 - The races of the engine have been used only in Common Ground, where nobody has raced by hand yet. So it is not known whether the levels are too easy or too hard.
 - `PlainCards` clears the picture and uses a camera of its own, so cards on a painted place need [their own drawing](man/AI-Guide.md#painted-places). A card can be at most 100 units high, and nothing says that cards are still being dealt.
-- The cards of the engine have been used only in Common Ground and in a small example. Nobody has dragged one with a real mouse or a gamepad yet. Flat cards like a fan need pictures, because texts cannot turn.
 - A computer driver who creeps up behind a car that stands still can get stuck there, and is put back on the road after a few seconds.
 - A car has four wheels, and its front wheels steer. There is no handbrake, no damage and no way to change gears by hand.
 - Wheels stand only on ground that never moves, and not on platforms or other cars.
@@ -224,6 +235,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - There is no sound of an engine that any game can take.
 - A road always goes around once. It has no crossings, bridges, forks or loose ends, and its corners do not lean.
 - The camera behind a car looks for walls, but not for other cars, so one can be in the way.
+
+## Card games
+
+- The cards of the engine have been used only in Common Ground and in a small example. Nobody has dragged one with a real mouse or a gamepad yet. Flat cards like a fan need pictures, because texts cannot turn.
+
+Try [Deck and hand](../games/Spaces/src/Cards/README.md) for dragging and [the guide](man/AI-Guide.md#show-the-cards) for drawing the cards.
 
 ## Games with turns
 
@@ -364,11 +381,11 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The libraries for the intro are not published yet. Until then, `decoders --build` has to build them once.
 - When a game with the intro is closed by force while it plays, the intro stays away until the game's next version, although nothing was wrong with it.
 - An exported program holds the paths of the folders it was built in.
-- Each exported zip that is committed makes the repository larger for good.
+- Git ignores the zip in a game's `release` folder. Look for downloads on the [Releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases).
 
 ## Missing altogether
 
-Physics for anything but [balls and bodies on 3D ground](#physics), scenes and entities, shaders made by a game and networking. A game writes its own small version or does without.
+Physics for anything but [balls and bodies on 3D ground](#physics), a general scene and entity system, shaders made by a game and networking. [Scenes for stories](man/Scenes.md) do exist. If your game needs a missing system, [describe what it needs](man/Engine-Systems.md#ask-for-a-missing-system).
 
 ***
 

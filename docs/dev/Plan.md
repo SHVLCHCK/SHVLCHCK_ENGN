@@ -37,7 +37,7 @@ Status is one of Waiting, Next, In progress, Done or Proposal. Times are the wor
 
 ### Aetherfall 2b
 
-A new version of one of csb's own card games, with all 370 cards, the same rules and the original card pictures. The card design, title screen, music and effects are new. csb agreed to the plan on 2027-01-01. It takes the place of CardGame2.
+A new version of one of csb's own card games, with all 370 cards, the same rules and new card pictures by csb. The card design, title screen, music and effects are new. csb agreed to the plan on 2027-01-01. It takes the place of CardGame2.
 
 **What the engine gains:** how a card game works (turns, costs, places, combat, reactions), abilities made from building blocks that a data file puts together, tokens and copies, card faces with texts and numbers, a grid of cards with filters, and a computer opponent for card games. No card of Aetherfall is in the engine.
 
@@ -49,7 +49,7 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 4. All cards and decks as data files | Waiting | 370 cards that `check` accepts | Opus 5.6 | high | 0.5 |
 | 5. The same matches in the original and the new game, then the mistakes that csb chose to fix | Waiting | A list of matches that agree | Opus 5.6 | high | 1.5 |
 | 6. The computer opponent | Waiting | The computer plays a whole match | Opus 5.6 | high | 1 |
-| 7. The original card pictures and their movement | Waiting | Every card with its picture | Opus 5.6 | high | 1 |
+| 7. csb's new card pictures and their movement | Waiting | Every card with its picture | Opus 5.6 | high | 1 |
 | 8. The card design and the table. **csb looks** | Waiting | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
 | 9. Effects and movements for every faction and keyword. **csb looks** | Waiting | A match with all its effects | Opus 5.6 | high | 2 |
 | 10. The card browser and building a deck | Waiting | A deck of one's own | Opus 5.6 | high | 1.5 |
