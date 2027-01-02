@@ -157,7 +157,7 @@ Times are building time, estimated from the SFXEDTR steps. Each step is its own 
 | 4. Change colors. **Done** | Recolor a house, see it beside a person, save it as a new one | Opus 5.6, high | 2 |
 | 5. Sets and the map. **Done** | Draw a fenced yard with gates, on any ground | Opus 5.6, medium | 1.5 |
 | 6. Your own and new pictures. **Done** | Drop in a PNG and it is in the library. The New tab, with Keep, Redo and Remove | Sonnet 5.6, medium | 1.25 |
-| 7. Finish | **Done.** Manual, cartridge on the shelf, Windows download, website. The download is published with the release of step 151 | Opus 5.6, medium | 1.5 |
+| 7. Finish | **Done.** Manual, cartridge on the shelf, Windows download, website. The download is published with 27.1.1.0 | Opus 5.6, medium | 1.5 |
 | **Total** | | | **about 11** |
 
 ## What csb decided

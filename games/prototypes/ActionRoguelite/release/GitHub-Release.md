@@ -1,5 +1,7 @@
 # Release ActionRoguelite on GitHub
 
+**This was for its first release, 27.1.0.0.** [Publish a release](../../../../docs/dev/DEVELOPMENT.md#publish-a-release) says how it goes now, with the downloads of all programs.
+
 This is the text for the [Releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases), and how to publish it. The zips are not in the repository.
 
 ## Before

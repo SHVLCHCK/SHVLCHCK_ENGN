@@ -2,7 +2,7 @@
 
 SHVLCHCK is a .NET toolkit for building 2D and 3D games. The runtime lives in `src/`, playable projects in `games/`, graphical editors in `editors/`, and command-line utilities in `tools/`. Start with [the repository overview](../../OVERVIEW.md) for examples of how these parts work together.
 
-The lists cover the tracked files in the named folders at 27.1.0.26. The list for `.github/` covers only the entries named below and `copilot-instructions.md`. The list for `docs/` leaves out the separately maintained API reference. Local build and test output varies by machine.
+The lists cover the tracked files in the named folders at 27.1.1.0. The list for `.github/` covers only the entries named below and `copilot-instructions.md`. The list for `docs/` leaves out the separately maintained API reference. Local build and test output varies by machine.
 
 ## Contents
 
@@ -161,7 +161,7 @@ Engine manuals, API reference, release history, and development records.
 | `rn/` | Release notes. |
 
 <details>
-<summary>Files (408)</summary>
+<summary>Files (409)</summary>
 
 ```text
 CHANGELOG.md
@@ -334,6 +334,7 @@ dev/makingof/R27.01.00.23.md
 dev/makingof/R27.01.00.24.md
 dev/makingof/R27.01.00.25.md
 dev/makingof/R27.01.00.26.md
+dev/makingof/R27.01.01.00.md
 dev/makingof/README.md
 dev/platformer/hero-reference.png
 dev/systems/Cards.md

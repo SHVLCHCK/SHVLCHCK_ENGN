@@ -147,7 +147,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 
 All of it was made and tried on Windows.
 
-All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Version 27.1.0.0 has all of this. [The foundation round](#the-foundation-round) after it is at its end, and then [three jobs](#after-that-the-next-games) run at the same time.
+All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Version 27.1.0.0 has all of this. [The foundation round](#the-foundation-round) after it is done and released as 27.1.1.0. Now [three jobs](#after-that-the-next-games) run at the same time.
 
 ## The special effects editor
 
@@ -263,11 +263,11 @@ csb played the whole game on 2026-12-31 and had nothing to correct. The code rev
 
 ### The foundation round
 
-Before the next game, the ground under our games is made solid. Our ten older games and five test programs moved into [an archive of their own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground was built anew, as [a map with a space for each system](../games/Spaces/docs/man/README.md). Races, cards, painted places, what each side has seen and first-time tips are in the engine now. Each name means one thing, a new game begins nearly empty and takes what it needs from Common Ground, and [IMGEDTR](#imgedtr) has the pictures for it. A code review, the documents and a release close the round. [The making-of files](dev/makingof/README.md#2027-the-foundation-round) have each step.
+Before the next game, the ground under our games is made solid. Our ten older games and five test programs moved into [an archive of their own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground was built anew, as [a map with a space for each system](../games/Spaces/docs/man/README.md). Races, cards, painted places, what each side has seen and first-time tips are in the engine now. Each name means one thing, a new game begins nearly empty and takes what it needs from Common Ground, and [IMGEDTR](#imgedtr) has the pictures for it. A code review, a round for all documents and version 27.1.1.0 closed the round. [The making-of files](dev/makingof/README.md#2027-the-foundation-round) have each step.
 
 ### IMGEDTR
 
-[IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, is finished since 2027-01-01, and its download comes with the next release. [Its plan](dev/IMGEDTR-Plan.md) says how it was made. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
+[IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, is finished since 2027-01-01, and has [a download](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/IMGEDTR.zip) for Windows. [Its plan](dev/IMGEDTR-Plan.md) says how it was made. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
 
 It began with [the 187 pictures that we already have](man/Pictures.md), which [the command `pictures`](man/Command-Line.md#pictures) can copy into a game. Its usual list has 181 pictures and `pictures --reserved` lists the other six. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
 

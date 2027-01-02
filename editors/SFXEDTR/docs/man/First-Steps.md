@@ -8,7 +8,7 @@ This page starts the editor and changes a first effect. You need nothing else to
 2. Click the file with the right mouse button and choose "Extract All", so that the program is in a folder of its own.
 3. Double-click `SFXEDTR.exe` in that folder. Nothing has to be installed.
 
-You need 64-bit Windows 10 or newer, and a graphics card with Direct3D 12. The download is version 27.1.0.0.
+You need 64-bit Windows 10 or newer, and a graphics card with Direct3D 12. The download is version 27.1.1.0.
 
 The program is not signed, which means that Windows does not know who made it. So Windows can [warn you or block it](../../../../docs/man/Exporting.md#what-players-see-on-windows).
 

@@ -29,7 +29,7 @@ IMGEDTR is the Image Editor. It shows every picture of our library. Look here fo
 dotnet run --project editors/IMGEDTR/src
 ```
 
-**As a download for Windows.** It comes with the next release of the engine, on [the page of releases](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases). You then unpack `IMGEDTR.zip` into a folder of its own and double-click `IMGEDTR.exe`. Nothing has to be installed. It needs 64-bit Windows 10 or newer, and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../../docs/man/Exporting.md#what-players-see-on-windows). There is no download for Macs.
+**As a download for Windows.** Get [IMGEDTR.zip](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/IMGEDTR.zip), unpack it into a folder of its own, and double-click `IMGEDTR.exe`. Nothing has to be installed. It needs 64-bit Windows 10 or newer, and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../../docs/man/Exporting.md#what-players-see-on-windows). There is no download for Macs.
 
 ## What works only from the source
 

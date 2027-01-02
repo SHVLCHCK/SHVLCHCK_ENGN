@@ -12,7 +12,9 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.26.
+## [27.1.1.0] - 2027-01-01
+
+Versions 27.1.0.1 to 27.1.1.0.
 
 ### Added
 
@@ -38,7 +40,7 @@ Versions after 27.1.0.0 to 27.1.0.26.
 - `Shvlchck.Placeholders`, which draws blocks, plain cards, plain rooms and plain worlds until a game has pictures, and [`WalkingPicture`](man/AI-Guide.md#a-picture-instead-of-a-block), which shows a person of the library who stands and walks.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
 - [`MenuFlow` and `PlayerPages`](man/AI-Guide.md#from-one-menu-to-the-next) lead from one menu to the next and make the pages for settings, keys and the manual, so that a game no longer needs its own code for it.
-- [IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, shows every picture of the library on cards, with kinds, filters and a search. Figures move, a person shows how large things are, and a button copies a picture into a game, or puts it in the place of a stand-in. It can also copy the command that does the same. **Change colors** gives a house a blue roof, with its shading, and saves it as a new picture of the library. It has a cartridge on the shelf and [a manual with pictures](../editors/IMGEDTR/docs/man/README.md), and its download for Windows comes with the next release. The download cannot change the library, and says so where that matters.
+- [IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, shows every picture of the library on cards, with kinds, filters and a search. Figures move, a person shows how large things are, and a button copies a picture into a game, or puts it in the place of a stand-in. It can also copy the command that does the same. **Change colors** gives a house a blue roof, with its shading, and saves it as a new picture of the library. It has a cartridge on the shelf and [a manual with pictures](../editors/IMGEDTR/docs/man/README.md), and [a download](../editors/IMGEDTR/docs/man/README.md#start-it) for Windows. The download cannot change the library, and says so where that matters.
 - **Try it on a map** in IMGEDTR: draw with a fence, a hedge or a wall on a small map, with a gate and other grounds. The right piece for each side and corner appears by itself, as in a game.
 - **Pictures of your own** in IMGEDTR: drag a PNG onto its window, check what is filled in, and add it to the library. The **New** tab has what you added or saved in other colors, with **Keep**, **Redo** and **Remove**. A removed picture can be taken back until the editor closes.
 - `MapGround.SetMark` changes what is on a tile while a game runs, such as for a fence that somebody builds. The pieces beside it change too.
@@ -109,6 +111,10 @@ Parameters matter only to code that names them: `chance` is now `seed` where it 
 
 ### Fixed
 
+- [`swap`](man/Command-Line.md#swap) refuses a stand-in as the new file for itself. Before, it deleted it and put nothing in its place.
+- When `add`, `pictures`, `swap` or an editor cannot finish, every old file comes back. If one cannot, the message says where its old contents are.
+- A race ends at the line when the number of laps was lowered below the one that was running.
+- A view of a card table takes only a table with the same places and owners, so that no side can see hidden cards.
 - Saving a file no longer overwrites another one that happens to have the name of the temporary file beside it, which ends in `~unfinished`.
 
 ## [27.1.0.0] - 2026-12-31

@@ -24,11 +24,10 @@ This page says what we build next: the steps to come, the prompt of the next one
 
 ## Steps
 
-The foundation round, steps 126 to 151, ends with the next release. After it, three jobs run at the same time, as csb decided on 2027-01-01. Each counts its own steps. The game CarRacing2 comes after them, and [the roadmap](../ROADMAP.md) has everything later.
+The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three jobs run at the same time, as csb decided on 2027-01-01. Each counts its own steps. The game CarRacing2 comes after them, and [the roadmap](../ROADMAP.md) has everything later.
 
 | Job | Where | State |
 |---|---|---|
-| Step 151. Close the round and release 27.1.1.0 | This repository | In progress |
 | [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Planned and agreed. 13 steps, about 16 hours |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
@@ -72,14 +71,6 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 ***
 
 ## The next step
-
-### Step 151: Close the round and release
-
-In progress since 2027-01-01, with Claude Opus 5.6 and high effort. It ends with version 27.1.1.0 on `main`. Its full prompt is in [the plan of 27.1.0.25](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/066c0736/docs/dev/Plan.md#the-next-step).
-
-1. **The review.** ChatGPT reviews everything since 27.1.0.0. Claude checks each find and corrects what is true. The refactoring after it is left out this time, because the foundation round did that already (csb, 2027-01-01).
-2. **The documents.** ChatGPT brings the manuals, the status documents and the API reference up to date. Claude checks them against the code.
-3. **The release.** New web pages and downloads, all tests, and the walk. Then csb pushes, merges and [publishes](DEVELOPMENT.md#publish-a-release).
 
 ### Aetherfall 2b, step 1: Set up the game's folder
 
