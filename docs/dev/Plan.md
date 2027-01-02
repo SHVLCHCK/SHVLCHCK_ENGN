@@ -177,6 +177,7 @@ Then comes [the release](DEVELOPMENT.md#publish-a-release).
 | The map of Common Ground in two levels | When the map gets too full, because it is made for the 44 places of today. First it shows only Common Ground and its spaces, without subspaces. A click on a space lets it glide to the middle, and its subspaces open around it. Escape goes back out. csb likes the idea (2026-12-31) |
 | The four places of Common Ground that are still dashed | Each comes with a game that needs it: climbing and swimming, turns without a map, shops, and turning obstacles |
 | Finished pages for choosing and building decks, like the table of a match | With the next card game. Aetherfall 2b draws its own, with the engine's search, decks and lists |
+| Better looks for large people in pixel art, which `Portraits` in `tools/Shvlchck.PixelArt` draws | With the next game that has them, such as a visual novel. No program uses the code since Well, Spoken is in the archive, and csb wants to keep it and make it look even better (2027-01-02) |
 | ActionRoguelite moves to the archive | Now that Aetherfall 2b is finished, as soon as csb says so, but after release 27.1.2.0, so that the release changes nothing else. [The Prototypes agent](../../.github/agents/SHVLCHCK-Prototypes.agent.md#when-a-finished-game-leaves) says how |
 | Effects that need a new part of the engine, such as cloth, ropes and breaking waves | [Adding effects](Adding-Effects.md#later-and-not-for-us) has the list |
 
