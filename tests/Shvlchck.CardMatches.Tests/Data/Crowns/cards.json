@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../schemas/card-set.schema.json",
+  "formatVersion": 1,
+  "cards": {
+    "gold-crown": { "title": "Gold Crown", "kind": "crown" },
+    "iron-crown": { "title": "Iron Crown", "kind": "crown" },
+    "whisper": { "title": "Whisper", "kind": "secret" }
+  }
+}

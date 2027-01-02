@@ -548,10 +548,11 @@ For battles, `RandomBattleTests` play thousands of random ones, and `OpponentTes
 
 ## Change the parts for card games
 
-Decks, hands and piles (`src/Shvlchck.Cards`) know nothing of pictures. How cards lie, move and turn over (`src/Shvlchck.CardViews`) uses them. Neither knows [dragging](#change-drag-and-drop-and-the-soft-movements), and only games that name them in their project carry them. [Card games](../man/AI-Guide.md#card-games) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Cards.agent.md) say what a change must keep. Their own tests need no game:
+Decks, hands and piles (`src/Shvlchck.Cards`) know nothing of pictures. How cards lie, move and turn over (`src/Shvlchck.CardViews`) uses them, and so do the rules of a match (`src/Shvlchck.CardMatches`). None of them knows [dragging](#change-drag-and-drop-and-the-soft-movements), and only games that name them in their project carry them. [Card games](../man/AI-Guide.md#card-games) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Cards.agent.md) say what a change must keep. Their own tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Cards.Tests
+dotnet test --project tests/Shvlchck.CardMatches.Tests
 dotnet test --project tests/Shvlchck.CardViews.Tests
 ```
 

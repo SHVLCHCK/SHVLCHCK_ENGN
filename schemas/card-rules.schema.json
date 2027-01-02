@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "card-rules",
+  "description": "The rules of a card game for two: turns, costs, and the kinds of cards.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "life": {
+      "description": "The life of each player when a match begins. Whoever has none left loses.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9999
+    },
+    "deck": {
+      "description": "What a deck has to be like.",
+      "type": "object",
+      "properties": {
+        "cards": {
+          "description": "How many cards a deck has.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "mostCopies": {
+          "description": "How often the same card can be in a deck.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "whenEmpty": {
+          "description": "What happens to a player who has to draw a card from an empty deck. 'loses' ends the match at once. 'drawsNothing' goes on.",
+          "enum": [
+            "loses",
+            "drawsNothing"
+          ]
+        }
+      },
+      "required": [
+        "cards",
+        "mostCopies",
+        "whenEmpty"
+      ],
+      "additionalProperties": false
+    },
+    "hand": {
+      "description": "How many cards a hand has, at the beginning and later.",
+      "type": "object",
+      "properties": {
+        "atStart": {
+          "description": "How many cards each player draws before the first turn.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "timesPutBack": {
+          "description": "How often a player can put the first hand back into the deck and draw another one. Leave it out for never.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "afterPuttingBack": {
+          "description": "How many cards that other hand has. Leave it out for as many as 'atStart'.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "most": {
+          "description": "How many cards fit into a hand. A card that is drawn beyond that is put away. Leave it out for no limit.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        }
+      },
+      "required": [
+        "atStart"
+      ],
+      "additionalProperties": false
+    },
+    "turns": {
+      "description": "What happens in each turn, and how long a match can be.",
+      "type": "object",
+      "properties": {
+        "cardsDrawn": {
+          "description": "How many cards a player draws when their turn begins.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "firstPlayerDraws": {
+          "description": "Whether the player who begins draws in the first turn too.",
+          "type": "boolean"
+        },
+        "mostCardsPlayed": {
+          "description": "How many cards a player can play in a turn of their own. Leave it out for any number.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "healsAtEnd": {
+          "description": "Whether all damage on cards goes away when a turn ends. Otherwise it stays until the card is healed.",
+          "type": "boolean"
+        },
+        "lastTurn": {
+          "description": "The number of the last turn, where the turns of both players count. After it, whoever has more life wins, and the same life is a draw. Leave it out for no limit.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        }
+      },
+      "required": [
+        "cardsDrawn",
+        "firstPlayerDraws",
+        "healsAtEnd"
+      ],
+      "additionalProperties": false
+    },
+    "shards": {
+      "description": "Cards are paid for with shards, which are cards that a player puts down for that. Leave it out when cards cost nothing.",
+      "type": "object",
+      "properties": {
+        "inEachTurn": {
+          "description": "How many cards a player can put down as shards in a turn.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "most": {
+          "description": "How many shards a player can have.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "costForEachOfGroup": {
+          "description": "A card needs one shard of its own group for each of these in its cost, rounded up. With 3, a card that costs 4 needs 2 of them. Spent shards count too, and a card without a group needs none. Leave it out when the group does not matter.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "inEachTurn",
+        "most"
+      ],
+      "additionalProperties": false
+    },
+    "kinds": {
+      "description": "The kinds of cards, by names of your own, such as 'creature'. A name has only lowercase letters, digits and hyphens. The ones that stay on the table lie there in this order.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "staysOnTable": {
+            "description": "Whether a card of this kind stays on the table. Otherwise it is used up when it is played.",
+            "type": "boolean"
+          },
+          "fights": {
+            "description": "Put true when cards of this kind attack and block. They need 'attack' and 'health'. Only for kinds that stay on the table.",
+            "type": "boolean"
+          },
+          "isReaction": {
+            "description": "Put true when cards of this kind are played only by the side that is attacked, before it chooses who blocks.",
+            "type": "boolean"
+          },
+          "countsAs": {
+            "description": "The name of another kind that it also is, such as 'creature' for a champion. It then lies among those cards, and counts for their 'most' too.",
+            "type": "string"
+          },
+          "most": {
+            "description": "How many of them one side can have on the table. Leave it out for any number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 400
+          },
+          "whenFull": {
+            "description": "What happens when one more than 'most' comes. 'isRefused' does not let it be played. 'oldestLeaves' makes room: the oldest one goes away. Leave it out for 'isRefused'.",
+            "enum": [
+              "isRefused",
+              "oldestLeaves"
+            ]
+          }
+        },
+        "required": [
+          "staysOnTable"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "keywords": {
+      "description": "The keywords that the game has, by names of your own, such as \"Swift\": \"attacksAtOnce\". Cards use your names. Leave out what the game does not have.",
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "attacksAtOnce",
+          "flies",
+          "blocksFlying",
+          "pierces",
+          "healsPlayer",
+          "cannotBeChosen",
+          "deadly",
+          "survivesOnce",
+          "armored",
+          "strikesFirst",
+          "strikesTwice",
+          "cannotBeBlocked",
+          "shielded"
+        ]
+      }
+    },
+    "mostTokens": {
+      "description": "How many tokens and copies can be on the table at once, for both sides together. When no more fit, a new one does not come. Leave it out when the game has none.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200
+    }
+  },
+  "required": [
+    "formatVersion",
+    "life",
+    "deck",
+    "hand",
+    "turns",
+    "kinds"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,92 @@
+// 270101_code
+// 270101_documentation
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Shvlchck.Core;
+
+namespace Shvlchck.CardMatches.Tests;
+
+public sealed partial class SavedMatchTests
+{
+    private static readonly MatchStart Start = new() { Deck = Repeat("hound"), OtherDeck = Repeat("wolf"), Seed = 4, FirstSide = 0 };
+
+    [Fact]
+    public void AMatchGoesOnFromAFile()
+    {
+        CardMatch match = Play();
+        string text = JsonSerializer.Serialize(match.Save(), TestJson.Default.SavedMatch);
+        CardMatch again = CardMatch.Continue(TestGames.Forest, JsonSerializer.Deserialize(text, TestJson.Default.SavedMatch)!);
+
+        Assert.Contains("\"kind\":\"putShard\"", text, StringComparison.Ordinal);
+        Assert.Equal(TestText.DescribeAll(match), TestText.DescribeAll(again));
+        Assert.Equal(match.Save().Choices, again.Save().Choices);
+    }
+
+    [Fact]
+    public void WhatDoesNotFitAnyMoreIsRefused()
+    {
+        SavedMatch saved = Play().Save();
+        ShvlchckException wrongChoice = Assert.Throws<ShvlchckException>(
+            () => CardMatch.Continue(TestGames.Forest, saved with { Choices = [.. saved.Choices, MatchChoice.Play(3), MatchChoice.StopReacting()] }));
+        ShvlchckException wrongCard = Assert.Throws<ShvlchckException>(
+            () => CardMatch.Continue(TestGames.Forest, saved with { Start = Start with { Deck = Repeat("dragon") } }));
+
+        Assert.Equal(("SHV42002", "SHV42002"), (wrongChoice.Code, wrongCard.Code));
+        Assert.Contains("is not allowed now", wrongChoice.Message, StringComparison.Ordinal);
+        Assert.Contains("No deck can have a card 'dragon' now", wrongCard.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void OnlyTheMatchItselfIsSavedAndOnlyACopyIsFilled()
+    {
+        CardMatch match = Play();
+        CardMatch copy = match.CreateCopy(1);
+
+        Assert.Equal((false, true), (match.IsCopy, copy.IsCopy));
+        Assert.Equal(0, copy.CreateView(0).EventCount);
+        _ = Assert.Throws<InvalidOperationException>(copy.Save);
+        _ = Assert.Throws<InvalidOperationException>(() => match.CopyFrom(copy));
+        _ = Assert.Throws<ArgumentException>(() => copy.CopyFrom(Play()));
+    }
+
+    [Fact]
+    public void AMatchThatCannotBeginSaysWhy()
+    {
+        _ = Assert.Throws<ArgumentException>(() => new CardMatch(TestGames.Forest, Start with { FirstSide = 2 }));
+        _ = Assert.Throws<ArgumentException>(() => new CardMatch(TestGames.Forest, Start with { Deck = Repeat("dragon") }));
+        ArgumentException exception = Assert.Throws<ArgumentException>(
+            () => new CardMatch(TestGames.Forest, Start with { Deck = TestGames.Repeat("wolf", 990) }));
+        Assert.Contains("1042 cards together, but a match can have 1000", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ChoicesAreComparedByWhatTheyMean()
+    {
+        Assert.Equal(MatchChoice.Attack(1, 2), MatchChoice.Attack([1, 2]));
+        Assert.Equal(MatchChoice.Attack(1, 2).GetHashCode(), MatchChoice.Attack([1, 2]).GetHashCode());
+        Assert.NotEqual(MatchChoice.Attack(1, 2), MatchChoice.Attack(2, 1));
+        Assert.NotEqual(MatchChoice.Block(new MatchBlock(1, 2)), MatchChoice.Block());
+        Assert.Equal("Block 1 blocks 2", MatchChoice.Block(new MatchBlock(1, 2)).ToString());
+        Assert.Equal("EndTurn", MatchChoice.EndTurn().ToString());
+    }
+
+    private static IReadOnlyList<string> Repeat(string name)
+    {
+        return TestGames.Repeat(name, 40);
+    }
+
+    private static CardMatch Play()
+    {
+        CardMatch match = new(TestGames.Forest, Start);
+        match.Do(MatchChoice.PutHandBack());
+        match.Do(MatchChoice.KeepHand());
+        match.Do(match.ListChoices().First(choice => choice.Kind == MatchChoiceKind.PutShard));
+        match.Do(match.ListChoices().First(choice => choice.Kind == MatchChoiceKind.Play));
+        match.Do(match.ListChoices().First(choice => choice.Kind == MatchChoiceKind.Attack));
+        return match;
+    }
+
+    [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+    [JsonSerializable(typeof(SavedMatch))]
+    private sealed partial class TestJson : JsonSerializerContext;
+}

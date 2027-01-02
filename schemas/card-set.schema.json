@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "card-set",
+  "description": "Cards of a game with what is printed on them.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "cards": {
+      "description": "The cards, by names of your own, such as 'gate-guard'. A name has only lowercase letters, digits and hyphens. Decks use it, so do not change it later.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "The name that players see, such as 'Guard at the Gate'.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Its kind, with a name from 'kinds' in the rules, such as 'creature'.",
+            "type": "string"
+          },
+          "group": {
+            "description": "The color, family or faction that it belongs to. As a shard, it helps to pay for cards of this group. Left out, it has none.",
+            "type": "string"
+          },
+          "cost": {
+            "description": "How many shards it costs. Left out, it costs nothing.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400
+          },
+          "attack": {
+            "description": "How much damage it deals in a fight. Cards that fight need it, and others cannot have it.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "health": {
+            "description": "How much damage destroys it. Cards that fight need it, and others cannot have it.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "keywords": {
+            "description": "Its keywords, with the names from 'keywords' in the rules. Only for cards that fight.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locksShards": {
+            "description": "How many shards of its player stay spent in their next turn, as a part of its price. Left out, it is none.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 400
+          },
+          "isToken": {
+            "description": "Put true for a token, which comes only from other cards. It cannot be in a deck, and is gone when it leaves the table.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "cards"
+  ],
+  "additionalProperties": false
+}

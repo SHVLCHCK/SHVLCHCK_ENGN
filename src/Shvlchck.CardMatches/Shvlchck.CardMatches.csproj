@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- A computer player tries many situations in a turn, so this is fast in debug builds too. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Cards/Shvlchck.Cards.csproj" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.CardMatches.Tests" />
+  </ItemGroup>
+
+</Project>

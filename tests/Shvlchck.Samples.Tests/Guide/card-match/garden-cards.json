@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/card-set.schema.json",
+  "formatVersion": 1,
+  "cards": {
+    "ant": { "title": "Busy Ant", "kind": "creature", "group": "garden", "cost": 1, "attack": 1, "health": 2 },
+    "bee": { "title": "Angry Bee", "kind": "creature", "group": "garden", "cost": 2, "attack": 2, "health": 1, "keywords": ["Swift", "Winged"] },
+    "snail": { "title": "Old Snail", "kind": "creature", "group": "garden", "cost": 2, "attack": 1, "health": 3, "keywords": ["Sturdy"] },
+    "scarecrow": { "title": "Scarecrow", "kind": "banner", "cost": 1 }
+  }
+}

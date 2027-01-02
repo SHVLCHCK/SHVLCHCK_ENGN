@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../schemas/card-rules.schema.json",
+  "formatVersion": 1,
+  "life": 20,
+  "deck": { "cards": 40, "mostCopies": 3, "whenEmpty": "loses" },
+  "hand": { "atStart": 5, "timesPutBack": 1, "afterPuttingBack": 4, "most": 10 },
+  "turns": { "cardsDrawn": 1, "firstPlayerDraws": false, "healsAtEnd": true, "lastTurn": 120 },
+  "shards": { "inEachTurn": 1, "most": 10, "costForEachOfGroup": 3 },
+  "kinds": {
+    "creature": { "staysOnTable": true, "fights": true, "most": 7 },
+    "captain": { "staysOnTable": true, "fights": true, "countsAs": "creature", "most": 1, "whenFull": "oldestLeaves" },
+    "tool": { "staysOnTable": true, "most": 4, "whenFull": "oldestLeaves" },
+    "place": { "staysOnTable": true, "most": 1, "whenFull": "oldestLeaves" },
+    "trick": { "staysOnTable": false },
+    "answer": { "staysOnTable": false, "isReaction": true }
+  },
+  "keywords": {
+    "Rush": "attacksAtOnce",
+    "Wings": "flies",
+    "Archer": "blocksFlying",
+    "Trample": "pierces",
+    "Leech": "healsPlayer",
+    "Hidden": "cannotBeChosen",
+    "Poison": "deadly",
+    "Stubborn": "survivesOnce",
+    "Shell": "armored",
+    "First": "strikesFirst",
+    "Twice": "strikesTwice",
+    "Ghost": "cannotBeBlocked",
+    "Ward": "shielded"
+  },
+  "mostTokens": 12
+}

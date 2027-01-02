@@ -1,0 +1,70 @@
+// 270101_code
+// 270101_documentation
+namespace Shvlchck.CardMatches;
+
+/// <summary>What is printed on a card. It never changes. Several cards of a match can have the same.</summary>
+public sealed class PrintedCard
+{
+    internal PrintedCard(string name, CardEntry entry, int number, int kindNumber, CardRulesFile rules)
+    {
+        Name = name;
+        Title = entry.Title;
+        Kind = entry.Kind;
+        KindRules = rules.Kinds[entry.Kind];
+        Group = entry.Group;
+        Cost = entry.Cost ?? 0;
+        Attack = entry.Attack ?? 0;
+        Health = entry.Health ?? 0;
+        Keywords = new KeywordSet([.. (entry.Keywords ?? []).Select(keyword => rules.Keywords![keyword])]);
+        LocksShards = entry.LocksShards ?? 0;
+        IsToken = entry.IsToken ?? false;
+        Number = number;
+        KindNumber = kindNumber;
+    }
+
+    /// <summary>Gets its name in the data, such as <c>gate-guard</c>.</summary>
+    public string Name { get; }
+
+    /// <summary>Gets the name that players see.</summary>
+    public string Title { get; }
+
+    /// <summary>Gets the name of its kind, such as <c>creature</c>.</summary>
+    public string Kind { get; }
+
+    /// <summary>Gets what holds for cards of its kind.</summary>
+    public CardKindRules KindRules { get; }
+
+    /// <summary>Gets the group that it belongs to, or null when it has none.</summary>
+    public string? Group { get; }
+
+    /// <summary>Gets what it costs.</summary>
+    public int Cost { get; }
+
+    /// <summary>Gets how much damage it deals, or 0 when it does not fight.</summary>
+    public int Attack { get; }
+
+    /// <summary>Gets how much damage destroys it, or 0 when it does not fight.</summary>
+    public int Health { get; }
+
+    /// <summary>Gets its keywords.</summary>
+    public KeywordSet Keywords { get; }
+
+    /// <summary>Gets how many shards of its player stay spent in their next turn after it was played.</summary>
+    public int LocksShards { get; }
+
+    /// <summary>Gets whether it is a token, which cannot be in a deck.</summary>
+    public bool IsToken { get; }
+
+    /// <summary>Its place in the catalog.</summary>
+    internal int Number { get; }
+
+    /// <summary>The place of its kind in the rules.</summary>
+    internal int KindNumber { get; }
+
+    /// <summary>Gives its name in the data, for messages and tests.</summary>
+    /// <returns>The name.</returns>
+    public override string ToString()
+    {
+        return Name;
+    }
+}

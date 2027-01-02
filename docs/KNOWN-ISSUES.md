@@ -239,6 +239,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Card games
 
 - The cards of the engine have been used only in Common Ground and in a small example. Nobody has dragged one with a real mouse or a gamepad yet. Flat cards like a fan need pictures, because texts cannot turn.
+- [Matches with rules](man/AI-Guide.md#a-match-with-rules) are always between two sides, and the cards have no powers yet, only numbers and keywords. So far only tests have played them.
 
 Try [Deck and hand](../games/Spaces/src/Cards/README.md) for dragging and [the guide](man/AI-Guide.md#show-the-cards) for drawing the cards.
 

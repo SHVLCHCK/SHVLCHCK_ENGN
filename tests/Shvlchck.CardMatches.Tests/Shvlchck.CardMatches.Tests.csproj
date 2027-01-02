@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <None Include="Data/**" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shvlchck.Cards.Tests/TestTable.cs" Link="TestTable.cs" />
+    <Compile Include="../Shvlchck.CardViews.Tests/ShownTable.cs" Link="ShownTable.cs" />
+    <ProjectReference Include="../../src/Shvlchck.CardMatches/Shvlchck.CardMatches.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
+  </ItemGroup>
+
+</Project>

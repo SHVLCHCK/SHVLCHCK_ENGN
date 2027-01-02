@@ -1,0 +1,85 @@
+// 270101_code
+// 270101_documentation
+namespace Shvlchck.CardMatches;
+
+/// <summary>Why something is not allowed in a match. The game shows its own words for it.</summary>
+public enum MatchRefusal
+{
+    /// <summary>It is allowed.</summary>
+    None,
+
+    /// <summary>The match is over.</summary>
+    MatchIsOver,
+
+    /// <summary>The match waits for the other side.</summary>
+    OtherSideChooses,
+
+    /// <summary>The match waits for something else now, such as who blocks.</summary>
+    NotNow,
+
+    /// <summary>The first hand was put back as often as the rules allow.</summary>
+    CannotPutBackAgain,
+
+    /// <summary>The card is not in the hand of the side that chooses.</summary>
+    NotInHand,
+
+    /// <summary>The rules have no shards.</summary>
+    NoShardsInRules,
+
+    /// <summary>The side has put down as many shards in this turn as the rules allow.</summary>
+    ShardPutAlready,
+
+    /// <summary>The side has as many shards as the rules allow.</summary>
+    ShardsAreFull,
+
+    /// <summary>The card is a reaction, and can be played only by a side that is attacked.</summary>
+    OnlyWhenAttacked,
+
+    /// <summary>The card is no reaction, and can be played only in the own turn.</summary>
+    OnlyInOwnTurn,
+
+    /// <summary>The side has played as many cards in this turn as the rules allow.</summary>
+    PlayedEnoughCards,
+
+    /// <summary>The side has too few shards of the group of the card.</summary>
+    TooFewShardsOfGroup,
+
+    /// <summary>The side has too few shards that are not spent.</summary>
+    TooFewShards,
+
+    /// <summary>As many cards of this kind are on the table as the rules allow.</summary>
+    NoRoomOnTable,
+
+    /// <summary>The side has attacked in this turn.</summary>
+    AttackedAlready,
+
+    /// <summary>The card does not lie on the table on the side that chooses.</summary>
+    NotOnOwnTable,
+
+    /// <summary>Cards of this kind do not fight.</summary>
+    DoesNotFight,
+
+    /// <summary>The card is exhausted.</summary>
+    IsExhausted,
+
+    /// <summary>The card is frozen.</summary>
+    IsFrozen,
+
+    /// <summary>The card came in this turn, and cannot attack at once.</summary>
+    CameThisTurn,
+
+    /// <summary>The card would deal no damage.</summary>
+    HasNoAttack,
+
+    /// <summary>The same card was chosen twice.</summary>
+    ChosenTwice,
+
+    /// <summary>The card that should be blocked does not attack.</summary>
+    DoesNotAttack,
+
+    /// <summary>Nobody can block the attacker.</summary>
+    CannotBeBlocked,
+
+    /// <summary>The attacker flies, and the blocker cannot reach it.</summary>
+    AttackerFlies,
+}

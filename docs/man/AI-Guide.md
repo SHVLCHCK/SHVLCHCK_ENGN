@@ -5832,11 +5832,12 @@ public void Strike(in HitArea area, int damage, Fighter? boss)
 
 ## Card games
 
-Two parts help a game with cards. Neither knows your rules, and the first works without the second:
+Three parts help a game with cards. The first works without the others, and only the second one knows rules:
 
 | Part | What it does |
 |---|---|
 | `Shvlchck.Cards` | A deck from a file, shuffling, and a table on which each card is in exactly one place. It says what one side may see |
+| `Shvlchck.CardMatches` | [A match between two sides](#a-match-with-rules), as in a trading card game: turns, costs, fights, reactions, keywords and tokens, from data files |
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D |
 
 Each needs a line in the `.csproj` file, and so does [dragging](#drag-things-to-places):
@@ -5984,13 +5985,98 @@ cards.Step(view);
 - `CarryAbove` is for clicks, keys and a gamepad. The card then waits above the place where it would go.
 - A card below another one can be found only where it can be seen, and a place is as wide as the cards in it.
 
+### A match with rules
+
+`Shvlchck.CardMatches` has the rules that trading card games share. Two sides play cards, attack and block until one has won. Everything that makes one game itself is in two kinds of data files, and it needs a line in the `.csproj` file like the other parts. The first file has the rules. Its schema is `schemas/card-rules.schema.json`, where each value is explained:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/card-rules.json -->
+```json
+"life": 10,
+"deck": { "cards": 20, "mostCopies": 5, "whenEmpty": "loses" },
+"hand": { "atStart": 4, "timesPutBack": 1, "most": 8 },
+"turns": { "cardsDrawn": 1, "firstPlayerDraws": false, "healsAtEnd": true },
+"shards": { "inEachTurn": 1, "most": 6, "costForEachOfGroup": 2 },
+"kinds": {
+  "creature": { "staysOnTable": true, "fights": true, "most": 5 },
+  "banner": { "staysOnTable": true, "most": 1, "whenFull": "oldestLeaves" }
+},
+"keywords": { "Swift": "attacksAtOnce", "Winged": "flies", "Sturdy": "armored" }
+```
+
+- **Shards pay for cards.** A player puts a card from the hand down as a shard. Each one pays for 1 in every turn. Leave `shards` out, and cards cost nothing.
+- **The kinds are yours.** A kind stays on the table or is used up, fights or does not, and can be a reaction that only the attacked side plays. Without a kind that fights, the game has no fights.
+- **A keyword is your name for something that the engine can do.** There are 13 of them, in `CardKeyword`.
+
+The other kind of file has the cards, with the schema `schemas/card-set.schema.json`. A game can have several:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/garden-cards.json -->
+```json
+"ant": { "title": "Busy Ant", "kind": "creature", "group": "garden", "cost": 1, "attack": 1, "health": 2 },
+"bee": { "title": "Angry Bee", "kind": "creature", "group": "garden", "cost": 2, "attack": 2, "health": 1, "keywords": ["Swift", "Winged"] },
+```
+
+Load both, and begin a match with two decks. A deck is a list of names. `CheckDeck` says what is wrong with one, such as while a player builds it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
+```csharp
+CardRulesFile rules = CardRulesFile.Load(data, "card-rules.json");
+CardCatalog catalog = CardCatalog.Load(data, rules, "garden-cards.json");
+string[] deck = [.. catalog.Cards.SelectMany(card => Enumerable.Repeat(card.Name, rules.Deck.MostCopies))];
+match = new CardMatch(catalog, new MatchStart { Deck = deck, OtherDeck = deck, Seed = seed });
+View = match.CreateView(side: 0);
+```
+
+Everything that somebody does is a `MatchChoice`. Ask the view first, and then let the match do it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
+```csharp
+MatchRefusal refusal = View.Check(choice);
+
+if (refusal != MatchRefusal.None)
+{
+    return Explain(refusal);
+}
+
+match.Do(choice);
+```
+
+- **The match waits for one side at a time.** `Phase` says for what: the first hand, the turn, a reaction or the blocks. `Chooser` says for whom. It waits for a reaction or a block only when one is possible. So a pause tells the attacker that the other side can react.
+- `ListChoices` lists what is possible, for buttons or a computer player. There are too many ways to attack and block with several cards, so it has each card alone and all attackers together. `Check` allows all others.
+- **Draw, count and report only from a `MatchView`.** It is always as the match is now. `GetCard` has a card with its changed numbers, and gives null for a hidden one. `Cards` is the `CardView` for [showing the cards](#show-the-cards), with one spread for each of `Places.All`.
+- **The first place is outside of the match.** Tokens wait there until they are needed. Put its spread where a token should come from, and do not draw cards that lie there.
+- Everybody sees the group of a shard, but only its owner sees which card it is. `GetShard` knows both.
+
+What happened is a list of events in their order, for pictures, sounds and a text. Each view hides what its side must not know:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
+```csharp
+MatchEvent happened = View.GetEvent(number);
+string who = happened.Side == View.Side ? "You" : "The computer";
+string card = happened.Printed?.Title ?? "a card";
+```
+
+A computer player gets a view of its own side, and a guess of the match from it. In the guess, everything that it does not see lies at random. It can try a choice there, and look at what came of it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
+```csharp
+guess.FillWithGuess(computerView, random);
+guess.Do(choice);
+```
+
+- **The same start and the same choices always give the same match.** `Save` gives both for a saved game, and `CardMatch.Continue` plays them again. It refuses a match that does not fit the rules and cards any more.
+- For a first match that teaches the game, set `AreDecksInOrder` and `FirstSide` in `MatchStart`. To decide all chance yourself, give the match an `IMatchChance`.
+- The whole example is a small game against the computer, in `GardenDuel.cs` in `tests/Shvlchck.Samples.Tests/Guide`.
+
 ### What the parts for card games cannot do
 
-- They have no rules: no turns, no points, no computer player and no cards with powers. [The planner](#a-computer-opponent) plays any game with turns, and your game tells it the moves.
+- **Cards have no powers yet.** They fight with their numbers and keywords. A card that is used up only costs something, and nothing makes tokens yet. This comes next.
+- A match has two sides, and shards are the only way to pay. Each side attacks once in a turn. A reaction is possible only against an attack.
+- There is no finished computer player for matches. [The planner](#a-computer-opponent) plays any game with turns, and your game tells it the moves.
 - They draw nothing and play no sound. Pictures of cards, numbers and the table are up to your game.
-- A deck has at most 1,000 cards, and a card never changes its deck. Building a deck of your own is not there.
+- A deck for `CardTable` has at most 1,000 cards. A match has at most 1,000 too, with both decks and the tokens. There is no page for building a deck.
 - A place lies still. Tables that turn and hands that scroll are not there.
-- A table cannot be saved as it is. Keep the seed and what the players did, and play it again.
+- A table cannot be saved as it is. Keep the seed and what the players did, and play it again. A match does that for you.
+- A guess does not remember. When a card went back to a hand where everybody saw it, the guess can still have another one there.
 
 ## Games with turns on a grid
 

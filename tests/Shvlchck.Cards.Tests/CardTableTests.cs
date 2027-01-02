@@ -112,6 +112,31 @@ public sealed class CardTableTests
     }
 
     [Fact]
+    public void TwoCardsChangePlacesAndTheSightStays()
+    {
+        CardTable table = TestTable.CreateDealt();
+        int inHand = table.GetCards(TestTable.NearHand)[1];
+        int inDeck = table.GetCards(TestTable.Deck)[7];
+        int beside = table.GetCards(TestTable.NearHand)[3];
+        table.SetSight(inHand, CardSight.Everybody);
+        CardView view = new(table, TestTable.Far);
+        int moves = view.MoveCount;
+
+        table.Exchange(inHand, inDeck);
+        view.Look(table);
+        Assert.Equal((inDeck, inHand), (table.GetCards(TestTable.NearHand)[1], table.GetCards(TestTable.Deck)[7]));
+        Assert.Equal((TestTable.NearHand, TestTable.Deck), (table.FindPlace(inDeck), table.FindPlace(inHand)));
+        Assert.Equal((CardSight.Everybody, CardSight.Nobody), (table.GetSight(inDeck), table.GetSight(inHand)));
+        Assert.Equal((moves, 5), (view.MoveCount, table.Count(TestTable.NearHand)));
+
+        table.Exchange(inDeck, beside);
+        Assert.Equal([beside, inDeck], [table.GetCards(TestTable.NearHand)[1], table.GetCards(TestTable.NearHand)[3]]);
+        int[] before = table.GetCards(TestTable.NearHand).ToArray();
+        table.Exchange(beside, beside);
+        Assert.Equal(before, table.GetCards(TestTable.NearHand).ToArray());
+    }
+
+    [Fact]
     public void ACopyIsTheSameAndThenGoesItsOwnWay()
     {
         CardTable table = TestTable.CreateDealt();

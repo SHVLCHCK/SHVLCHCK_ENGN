@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../schemas/card-set.schema.json",
+  "formatVersion": 1,
+  "cards": {
+    "mouse": { "title": "Field Mouse", "kind": "creature", "group": "oak", "cost": 1, "attack": 1, "health": 1 },
+    "wolf": { "title": "Gray Wolf", "kind": "creature", "group": "oak", "cost": 2, "attack": 2, "health": 2 },
+    "bear": { "title": "Old Bear", "kind": "creature", "group": "oak", "cost": 4, "attack": 4, "health": 4 },
+    "giant": { "title": "Hill Giant", "kind": "creature", "group": "ash", "cost": 6, "attack": 6, "health": 6 },
+    "wall": { "title": "Low Wall", "kind": "creature", "cost": 2, "attack": 0, "health": 5 },
+    "hound": { "title": "Fast Hound", "kind": "creature", "group": "ash", "cost": 1, "attack": 2, "health": 1, "keywords": ["Rush"] },
+    "hawk": { "title": "Hawk", "kind": "creature", "group": "ash", "cost": 2, "attack": 2, "health": 2, "keywords": ["Wings"] },
+    "hunter": { "title": "Hunter", "kind": "creature", "group": "oak", "cost": 2, "attack": 1, "health": 3, "keywords": ["Archer"] },
+    "boar": { "title": "Boar", "kind": "creature", "group": "oak", "cost": 3, "attack": 4, "health": 2, "keywords": ["Trample"] },
+    "bat": { "title": "Bat", "kind": "creature", "group": "ash", "cost": 2, "attack": 2, "health": 1, "keywords": ["Wings", "Leech"] },
+    "snake": { "title": "Snake", "kind": "creature", "group": "oak", "cost": 2, "attack": 1, "health": 1, "keywords": ["Poison", "Hidden"] },
+    "troll": { "title": "Troll", "kind": "creature", "group": "ash", "cost": 4, "attack": 3, "health": 3, "keywords": ["Stubborn"] },
+    "turtle": { "title": "Turtle", "kind": "creature", "cost": 3, "attack": 1, "health": 4, "keywords": ["Shell"] },
+    "fencer": { "title": "Fencer", "kind": "creature", "group": "ash", "cost": 3, "attack": 3, "health": 2, "keywords": ["First"] },
+    "juggler": { "title": "Juggler", "kind": "creature", "group": "oak", "cost": 3, "attack": 2, "health": 2, "keywords": ["Twice"] },
+    "shadow": { "title": "Shadow", "kind": "creature", "group": "ash", "cost": 2, "attack": 1, "health": 1, "keywords": ["Ghost"] },
+    "monk": { "title": "Monk", "kind": "creature", "cost": 3, "attack": 2, "health": 3, "keywords": ["Ward"] },
+    "queen": { "title": "The Queen", "kind": "captain", "group": "oak", "cost": 3, "attack": 3, "health": 4 },
+    "king": { "title": "The King", "kind": "captain", "group": "ash", "cost": 3, "attack": 4, "health": 3 },
+    "lantern": { "title": "Lantern", "kind": "tool", "cost": 1 },
+    "bridge": { "title": "Bridge", "kind": "place", "cost": 1 },
+    "loan": { "title": "Loan", "kind": "trick", "group": "ash", "cost": 1, "locksShards": 2 },
+    "feast": { "title": "Feast", "kind": "trick", "cost": 0 },
+    "fog": { "title": "Fog", "kind": "answer", "group": "oak", "cost": 1 },
+    "sprout": { "title": "Sprout", "kind": "creature", "group": "oak", "attack": 1, "health": 1, "isToken": true }
+  }
+}

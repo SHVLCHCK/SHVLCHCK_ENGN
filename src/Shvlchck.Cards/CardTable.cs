@@ -188,6 +188,25 @@ public sealed class CardTable
         Shuffle(cardsIn[place].AsSpan(0, counts[place]), random);
     }
 
+    /// <summary>
+    /// Lets two cards change places with each other. Who can see them stays as it was at each of the two spots. So a game can shuffle with
+    /// chance of its own, or guess what is hidden in its own way.
+    /// </summary>
+    /// <remarks>Like shuffling, this is no move, so no picture shows a card that goes from one spot to the other.</remarks>
+    /// <param name="card">The number of one card.</param>
+    /// <param name="other">The number of the other one. When it is the same, nothing happens.</param>
+    public void Exchange(int card, int other)
+    {
+        int cardPlace = placeOf[card];
+        int otherPlace = placeOf[other];
+        int cardIndex = GetCards(cardPlace).IndexOf(card);
+        int otherIndex = GetCards(otherPlace).IndexOf(other);
+        cardsIn[cardPlace][cardIndex] = other;
+        cardsIn[otherPlace][otherIndex] = card;
+        (placeOf[card], placeOf[other]) = (otherPlace, cardPlace);
+        (sightOf[card], sightOf[other]) = (sightOf[other], sightOf[card]);
+    }
+
     /// <summary>Says whether a side can see what is printed on a card.</summary>
     /// <param name="card">The number of the card.</param>
     /// <param name="side">The number of the side, or null for somebody who only watches.</param>

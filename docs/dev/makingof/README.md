@@ -250,3 +250,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 A card game in a repository of its own. What any card game can use goes into the engine.
 
 - [27.1.1.1](R27.01.01.01.md): step 1, the folder of the game and the branch for its engine work.
+- [27.1.1.2](R27.01.01.02.md): step 2, the rules that card games share: turns, costs, fights, keywords and tokens.

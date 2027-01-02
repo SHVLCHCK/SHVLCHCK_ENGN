@@ -4,6 +4,7 @@
     <Project Path="src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
     <Project Path="src/Shvlchck.Battles/Shvlchck.Battles.csproj" />
     <Project Path="src/Shvlchck.BattleViews/Shvlchck.BattleViews.csproj" />
+    <Project Path="src/Shvlchck.CardMatches/Shvlchck.CardMatches.csproj" />
     <Project Path="src/Shvlchck.Cards/Shvlchck.Cards.csproj" />
     <Project Path="src/Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
     <Project Path="src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
@@ -91,6 +92,7 @@
     <Project Path="tests/Shvlchck.Battles.Tests/Shvlchck.Battles.Tests.csproj" />
     <Project Path="tests/Shvlchck.BattleViews.Tests/Shvlchck.BattleViews.Tests.csproj" />
     <Project Path="tests/Shvlchck.Blank.Tests/Shvlchck.Blank.Tests.csproj" />
+    <Project Path="tests/Shvlchck.CardMatches.Tests/Shvlchck.CardMatches.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cards.Tests/Shvlchck.Cards.Tests.csproj" />
     <Project Path="tests/Shvlchck.CardViews.Tests/Shvlchck.CardViews.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cars.Tests/Shvlchck.Cars.Tests.csproj" />

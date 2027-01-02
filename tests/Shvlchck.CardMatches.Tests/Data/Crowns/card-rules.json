@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/card-rules.schema.json",
+  "formatVersion": 1,
+  "life": 1,
+  "deck": { "cards": 12, "mostCopies": 4, "whenEmpty": "drawsNothing" },
+  "hand": { "atStart": 3 },
+  "turns": { "cardsDrawn": 2, "firstPlayerDraws": true, "mostCardsPlayed": 1, "healsAtEnd": false, "lastTurn": 10 },
+  "kinds": {
+    "crown": { "staysOnTable": true, "most": 2 },
+    "secret": { "staysOnTable": false }
+  }
+}
