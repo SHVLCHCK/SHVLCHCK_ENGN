@@ -6496,7 +6496,8 @@ This game lets two computer players play the match from above. `Load` puts every
 MatchEffects effects = MatchEffects.Load(start.Data, match.Catalog.Rules, "garden-effects.json");
 ShownMatch shown = match.CreateShownMatch(side: 0);
 movement = new CardMovement(shown.View.Cards, CreateSpreads(), table.Size, table.Motion, stepsPerSecond);
-show = new MatchShow(shown, movement, table.Size, effects, table: this, devices.Graphics, faces.Font, stepsPerSecond);
+MatchSounds sounds = MatchSounds.Load(start.Data, effects, devices.Mixer);
+show = new MatchShow(shown, movement, table.Size, effects, table: this, devices.Graphics, faces.Font, stepsPerSecond, sounds);
 ```
 
 `ShownMatch` is the match as one side saw it a moment ago. Make the `CardMovement` with its cards, and draw everything from `show.View`. The rules never wait for the picture, so `Update` may choose at any time. `show.Step` also steps the movement:
@@ -6556,10 +6557,43 @@ Then comes what is shown for each kind of event, and how long the next one waits
 - **Words** of an effect say what `says` asks for: how much was lost or won, how attack and health changed, or the name of the keyword.
 - **When much happens, everything gets faster,** from `hurryFrom` events on and up to `mostSpeed`. What happens at the same time, such as both hits of a fight, is shown at the same time.
 - **Connect `IsCalm` with the setting for calm pictures.** Then nothing shakes or flashes, and ways are short. Everything still has its sign.
-- **For the log and the sounds of your game,** read `Events` after each step and call `ClearEvents`. They come when they are shown, and not when they happened.
+- **For a log in your game,** read `Events` after each step and call `ClearEvents`. They come when they are shown, and not when they happened.
 - **The first picture of a match takes longer.** The show uses it to get the graphics card ready for all effects.
 - **For a table seen from above in a flat picture,** stand it up with `Pose.StandUp` and `IsTableUpright` of the `CardPainter`. Then sparks fall down in the picture and not into the table.
 - A mistake is `SHV45001`. `check` finds them without starting the game, also effects, groups, colors and keywords that are not there.
+
+**Sounds are in the same file.** Each one is heard when its event is seen. Give the `MatchSounds` to the show, as above. Without them, the match is silent, and so is an event without `plays`. First come the sounds, with names of your own:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-show/garden-effects.json -->
+```json
+"sounds": {
+  "most": 6,
+  "secondsToSame": 0.1,
+  "panPerUnit": 0.08,
+  "named": {
+    "land": { "files": ["sounds/wood-knock.wav"], "volume": 0.7, "pitchRange": 0.05 },
+    "hit": { "files": ["sounds/heavy-hit.wav"], "volume": 0.8, "importance": 2 }
+  }
+},
+```
+
+An event or a keyword then plays them. The card lands after 0.28 seconds, and that is when its effect and its sound begin:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-show/garden-effects.json -->
+```json
+"cardEntered": {
+  "seconds": 0.3,
+  "shows": [{ "effect": "ring", "at": "card", "wait": 0.28 }],
+  "plays": [{ "sound": "land", "at": "card", "wait": 0.28 }]
+}
+```
+
+- **`plays` has the same conditions as `shows`.** So a mythic card, a hard hit or the other player can sound different. With `groups`, a sound has other files for each group of cards.
+- **A full table does not become noise.** No more than `most` sounds are heard at once, and one with a higher `importance` takes the place of a lesser one. The same sound is not heard again within `secondsToSame`.
+- **It does not tire so soon** with several `files`, of which the same one never comes twice in a row, and with `pitchRange`.
+- **`at` says where it is heard,** farther left or right by `panPerUnit`.
+- **After `Finish`, only sounds with `evenWhenSkipped` are heard,** such as the one for the end of the match.
+- Load the `MatchSounds` once, and give them to every match. `check` finds sounds that are not there.
 
 ### What the parts for card games cannot do
 
@@ -6568,7 +6602,7 @@ Then comes what is shown for each kind of event, and how long the next one waits
 - Without an end, abilities that set each other off are cut off after 5,000. An event says so. Loading finds only the simple ones.
 - A match has two sides, and shards are the only way to pay. Each side attacks once in a turn. A reaction is possible only against an attack.
 - [The opponent](#an-opponent-for-a-match) does not plan a turn ahead, never puts two blockers on one attacker, and does not foresee a shield or a card that survives once. It has no levels of strength. [The planner](#a-computer-opponent) can look ahead in any game with turns, when your game tells it the moves.
-- They play no sound. [The faces of the cards](#draw-the-face-of-a-card) come from your data, and the table around them is up to your game.
+- Only [the match that is shown](#show-a-match-with-effects) plays sounds. Dealing and dragging cards of any other game is silent, and says what can be heard. [The faces of the cards](#draw-the-face-of-a-card) come from your data, and the table around them is up to your game.
 - [A match is shown](#show-a-match-with-effects) on a flat table seen from above. On a table in 3D, effects would lie in the wrong plane. A number that an ability changes only for as long as it lasts can be wrong until everything was shown.
 - A deck for `CardTable` has at most 1,000 cards. A match has at most 1,000 too, with both decks and the tokens.
 - [The parts for building decks](#look-for-cards-and-build-a-deck) draw no page, and know nothing of cards that a player owns or buys. Filling a deck looks at numbers and shared keywords, and does not know which cards work well together.

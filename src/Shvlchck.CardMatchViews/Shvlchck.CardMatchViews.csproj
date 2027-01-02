@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Audio/Shvlchck.Audio.csproj" />
     <ProjectReference Include="../Shvlchck.CardMatches/Shvlchck.CardMatches.csproj" />
     <ProjectReference Include="../Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
     <ProjectReference Include="../Shvlchck.Cards/Shvlchck.Cards.csproj" />

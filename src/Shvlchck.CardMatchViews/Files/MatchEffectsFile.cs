@@ -7,7 +7,9 @@ using Shvlchck.Effects;
 
 namespace Shvlchck.CardMatchViews;
 
-/// <summary>The contents of a file that says which effect belongs to what happens in a match with cards, such as <c>match-effects.json</c>.</summary>
+/// <summary>
+/// The contents of a file that says which effects and sounds belong to what happens in a match with cards, such as <c>match-effects.json</c>.
+/// </summary>
 /// <remarks>
 /// The format is <c>schemas/match-effects.schema.json</c>. Read it with <see cref="MatchEffects.Load"/>, which also finds names that do not exist. The
 /// <c>check</c> command finds the same mistakes.
@@ -18,7 +20,7 @@ public sealed record MatchEffectsFile
     public static DataFormat<MatchEffectsFile> Format { get; } = new(
         "match-effects",
         version: 1,
-        "Which effect belongs to what happens in a match with cards, how long each thing is shown, and what is different for each group of cards.",
+        "Which effects and sounds belong to what happens in a match with cards, how long each thing is shown, and what is different for each group of cards.",
         CardMatchViewsJson.Default.MatchEffectsFile);
 
     /// <summary>Gets the file with the faces of the cards, whose groups have the colors.</summary>
@@ -56,6 +58,10 @@ public sealed record MatchEffectsFile
     /// <summary>Gets what is shown when a keyword does something.</summary>
     [DataValue("What is shown when a keyword does something, by the names of the keywords in the rules. Keywords that only hold something never do.")]
     public IReadOnlyDictionary<string, MatchBeat>? Keywords { get; init; }
+
+    /// <summary>Gets the sounds, or null for a match without any.</summary>
+    [DataValue("The sounds of a match. Left out, a match is silent.")]
+    public MatchSoundSettings? Sounds { get; init; }
 }
 
 /// <summary>How fast a match is shown.</summary>
@@ -120,10 +126,62 @@ public sealed record MatchBeat
     /// <summary>Gets the effects that begin.</summary>
     [DataValue("The effects that begin. Each one whose conditions fit is shown.")]
     public IReadOnlyList<MatchEffectUse>? Shows { get; init; }
+
+    /// <summary>Gets the sounds that begin.</summary>
+    [DataValue("The sounds that begin. Each one whose conditions fit is played.")]
+    public IReadOnlyList<MatchSoundUse>? Plays { get; init; }
+}
+
+/// <summary>What has to be so for an effect or a sound of an event, when it begins, and whose group it has.</summary>
+public abstract record MatchUse
+{
+    private protected MatchUse()
+    {
+    }
+
+    /// <summary>Gets how long it waits until it begins, or null.</summary>
+    [DataValue("How long it waits until it begins, in seconds, such as until a card lands.", Minimum = 0, Maximum = 10)]
+    public float? Wait { get; init; }
+
+    /// <summary>Gets whose group it has, or null for the card itself.</summary>
+    [DataValue("Whose group changes it: the card itself, or the other one, such as the one that hits. Left out, it is the card.")]
+    public MatchEffectGroup? GroupOf { get; init; }
+
+    /// <summary>Gets for which side it is, or null for both.</summary>
+    [DataValue("Only when it is about this side: the own one, the other one, or nobody, such as at the end of a match without a winner.")]
+    public MatchEffectSide? Side { get; init; }
+
+    /// <summary>Gets for which kinds of cards it is, or null for all.</summary>
+    [DataValue("Only for cards of these kinds from the rules.")]
+    public IReadOnlyList<string>? Kinds { get; init; }
+
+    /// <summary>Gets for which grades of cards it is, or null for all.</summary>
+    [DataValue("Only for cards of these grades from 'cardFaces', such as rare ones.")]
+    public IReadOnlyList<string>? Grades { get; init; }
+
+    /// <summary>Gets whether it is for cards that do not come from a deck, or null for all.</summary>
+    [DataValue("True only for tokens and copies, and false only for cards from a deck.")]
+    public bool? Tokens { get; init; }
+
+    /// <summary>Gets whether it is for damage from a fight, or null for all.</summary>
+    [DataValue("True only for damage from a card that attacks or blocks, and false only for what an ability does.")]
+    public bool? InFight { get; init; }
+
+    /// <summary>Gets how much it has to be at least, or null.</summary>
+    [DataValue("Only when it is at least this much, such as for a hard hit.", Minimum = -1000, Maximum = 1000)]
+    public int? Least { get; init; }
+
+    /// <summary>Gets how much it may be at most, or null.</summary>
+    [DataValue("Only when it is at most this much.", Minimum = -1000, Maximum = 1000)]
+    public int? Most { get; init; }
+
+    /// <summary>Gets whether it is for calm pictures, or null for both.</summary>
+    [DataValue("True only for players who chose calm pictures, and false only for the others.")]
+    public bool? Calm { get; init; }
 }
 
 /// <summary>An effect with its place, and with what has to be so for it.</summary>
-public sealed record MatchEffectUse
+public sealed record MatchEffectUse : MatchUse
 {
     /// <summary>Gets the name of the effect.</summary>
     [DataValue("The name of an effect from 'effects'.")]
@@ -145,14 +203,6 @@ public sealed record MatchEffectUse
         Maximum = 10)]
     public float? FlySeconds { get; init; }
 
-    /// <summary>Gets how long it waits until it begins, or null.</summary>
-    [DataValue("How long it waits until it begins, in seconds, such as until a card lands.", Minimum = 0, Maximum = 10)]
-    public float? Wait { get; init; }
-
-    /// <summary>Gets whose group gives the colors, or null for the card itself.</summary>
-    [DataValue("Whose group changes the effect: the card itself, or the other one, such as the one that hits. Left out, it is the card.")]
-    public MatchEffectGroup? GroupOf { get; init; }
-
     /// <summary>Gets what its words say, or null for what is in the file of the effect.</summary>
     [DataValue("What the words of the effect say. Left out, they say what is in its file.")]
     public MatchEffectWord? Says { get; init; }
@@ -170,34 +220,6 @@ public sealed record MatchEffectUse
     /// <summary>Gets how much larger the effect is, or null.</summary>
     [DataValue("How many times as large the effect is.", Minimum = 0.1, Maximum = 10)]
     public float? Size { get; init; }
-
-    /// <summary>Gets for which side it is, or null for both.</summary>
-    [DataValue("Only when it is about this side: the own one, the other one, or nobody, such as at the end of a match without a winner.")]
-    public MatchEffectSide? Side { get; init; }
-
-    /// <summary>Gets for which kinds of cards it is, or null for all.</summary>
-    [DataValue("Only for cards of these kinds from the rules.")]
-    public IReadOnlyList<string>? Kinds { get; init; }
-
-    /// <summary>Gets for which grades of cards it is, or null for all.</summary>
-    [DataValue("Only for cards of these grades from 'cardFaces', such as rare ones.")]
-    public IReadOnlyList<string>? Grades { get; init; }
-
-    /// <summary>Gets whether it is for cards that do not come from a deck, or null for all.</summary>
-    [DataValue("True only for tokens and copies, and false only for cards from a deck.")]
-    public bool? Tokens { get; init; }
-
-    /// <summary>Gets how much it has to be at least, or null.</summary>
-    [DataValue("Only when it is at least this much, such as for a hard hit.", Minimum = -1000, Maximum = 1000)]
-    public int? Least { get; init; }
-
-    /// <summary>Gets how much it may be at most, or null.</summary>
-    [DataValue("Only when it is at most this much.", Minimum = -1000, Maximum = 1000)]
-    public int? Most { get; init; }
-
-    /// <summary>Gets whether it is for calm pictures, or null for both.</summary>
-    [DataValue("True only for players who chose calm pictures, and false only for the others.")]
-    public bool? Calm { get; init; }
 }
 
 /// <summary>Where an effect of a match is.</summary>
@@ -235,7 +257,7 @@ public enum MatchEffectPlace
     Middle,
 }
 
-/// <summary>Whose group changes an effect.</summary>
+/// <summary>Whose group an effect or a sound has.</summary>
 [JsonConverter(typeof(DataEnumConverter<MatchEffectGroup>))]
 public enum MatchEffectGroup
 {

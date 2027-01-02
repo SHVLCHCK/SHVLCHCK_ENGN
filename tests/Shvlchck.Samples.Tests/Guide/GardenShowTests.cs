@@ -30,6 +30,18 @@ public sealed class GardenShowTests : IDisposable
     }
 
     [Fact]
+    public void ALandingAndALostLifeAreHeard()
+    {
+        using HeadlessGame<GardenShow> game = Start();
+
+        PlayUntil(game, _ => game.PlayedSounds.Count > 0);
+        Assert.Equal("sounds/wood-knock.wav", game.PlayedSounds[0].File);
+
+        PlayUntil(game, show => show.View.GetLife(0) < 10 || show.View.GetLife(1) < 10);
+        Assert.Contains(game.PlayedSounds, sound => sound.File == "sounds/heavy-hit.wav");
+    }
+
+    [Fact]
     public void AKeyEndsTheShowing()
     {
         using HeadlessGame<GardenShow> game = Start();

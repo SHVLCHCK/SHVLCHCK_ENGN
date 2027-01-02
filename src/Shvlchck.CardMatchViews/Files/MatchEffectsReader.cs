@@ -16,6 +16,7 @@ internal sealed class MatchEffectsReader
     public const string ShardReady = "shardReady";
 
     private const string EffectsPath = "effects";
+    private const string SoundsPath = "sounds.named";
 
     private readonly GameData data;
     private readonly CardRulesFile rules;
@@ -60,6 +61,7 @@ internal sealed class MatchEffectsReader
         {
             MatchEffectsReader reader = new(data, rules, fileName, style);
             reader.ReadEffects();
+            reader.CheckSounds();
             reader.CheckBeats("events", reader.File.Events, EventNames, "event");
             reader.CheckBeats("keywords", reader.File.Keywords ?? new Dictionary<string, MatchBeat>(), [.. rules.Keywords?.Keys ?? []], "keyword");
             return reader.mistakes.Count == 0
@@ -195,6 +197,11 @@ internal sealed class MatchEffectsReader
             {
                 CheckUse(JsonPlaceFinder.FindValue(contents, $"{path}.{name}.shows[{index}]"), beat.Shows![index]);
             }
+
+            for (int index = 0; index < (beat.Plays?.Count ?? 0); index++)
+            {
+                CheckUse(JsonPlaceFinder.FindValue(contents, $"{path}.{name}.plays[{index}]"), beat.Plays![index]);
+            }
         }
     }
 
@@ -206,15 +213,7 @@ internal sealed class MatchEffectsReader
             return;
         }
 
-        foreach (string kind in use.Kinds?.Where(kind => !rules.Kinds.ContainsKey(kind)) ?? [])
-        {
-            AddUnknown(place, "kind", kind, rules.Kinds.Keys, "the rules");
-        }
-
-        foreach (string grade in use.Grades?.Where(grade => !groups.Grades.Contains(grade)) ?? [])
-        {
-            AddUnknown(place, "grade", grade, groups.Grades, File.CardFaces);
-        }
+        CheckConditions(place, use);
 
         if (use.FlySeconds is not null && use.To is null)
         {
@@ -241,6 +240,61 @@ internal sealed class MatchEffectsReader
         if (use.ActsOnCard == true && !found.All(ChangesCard))
         {
             Add(place, $"The effect '{use.Effect}' has no part of the kind 'look', so it cannot act on a card. Add one, or remove 'actsOnCard'.");
+        }
+    }
+
+    private void CheckUse(FilePlace place, MatchSoundUse use)
+    {
+        if (File.Sounds is null)
+        {
+            Add(place, $"The sound '{use.Sound}' cannot be played, because the file has no 'sounds'. Add them, or remove 'plays'.");
+        }
+        else if (!File.Sounds.Named.ContainsKey(use.Sound))
+        {
+            AddUnknown(place, "sound", use.Sound, File.Sounds.Named.Keys, "'sounds.named'");
+        }
+
+        CheckConditions(place, use);
+    }
+
+    private void CheckConditions(FilePlace place, MatchUse use)
+    {
+        foreach (string kind in use.Kinds?.Where(kind => !rules.Kinds.ContainsKey(kind)) ?? [])
+        {
+            AddUnknown(place, "kind", kind, rules.Kinds.Keys, "the rules");
+        }
+
+        foreach (string grade in use.Grades?.Where(grade => !groups.Grades.Contains(grade)) ?? [])
+        {
+            AddUnknown(place, "grade", grade, groups.Grades, File.CardFaces);
+        }
+    }
+
+    /// <summary>Finds groups that do not exist, and sounds without a file.</summary>
+    private void CheckSounds()
+    {
+        foreach ((string name, MatchSoundEntry entry) in File.Sounds?.Named ?? new Dictionary<string, MatchSoundEntry>())
+        {
+            string path = $"{SoundsPath}.{name}";
+
+            if (entry.Files.Count == 0)
+            {
+                Add(JsonPlaceFinder.FindName(contents, SoundsPath, name), $"The sound '{name}' needs at least one file.");
+            }
+
+            foreach ((string group, IReadOnlyList<string> files) in entry.Groups ?? new Dictionary<string, IReadOnlyList<string>>())
+            {
+                FilePlace place = JsonPlaceFinder.FindName(contents, $"{path}.groups", group);
+
+                if (!groups.Groups.Contains(group))
+                {
+                    AddUnknown(place, "group", group, groups.Groups, File.CardFaces);
+                }
+                else if (files.Count == 0)
+                {
+                    Add(place, $"The sound '{name}' needs at least one file for '{group}'. Without this group it has the usual ones.");
+                }
+            }
         }
     }
 

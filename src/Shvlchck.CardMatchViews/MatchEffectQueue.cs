@@ -8,9 +8,19 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.CardMatchViews;
 
-/// <summary>Chooses the effects of what happens, starts each one when it is its turn, and lets it fly to where it belongs.</summary>
+/// <summary>
+/// Chooses the effects of what happens, starts each one when it is its turn, and lets it fly to where it belongs. The sounds go along with them.
+/// </summary>
 internal sealed class MatchEffectQueue(
-    ShownMatch shown, CardMovement movement, MatchEffects effects, EffectPlayer player, MatchPlaceFinder places, CardStandIns standIns, IMatchTable table)
+    ShownMatch shown,
+    CardMovement movement,
+    MatchEffects effects,
+    EffectPlayer player,
+    MatchPlaceFinder places,
+    CardStandIns standIns,
+    IMatchTable table,
+    MatchConditions conditions,
+    MatchSoundQueue? sounds)
 {
     private readonly MatchEffectWords words = new(effects);
     private readonly List<WaitingUse> waiting = [];
@@ -53,11 +63,13 @@ internal sealed class MatchEffectQueue(
         {
             MatchEffectUse use = beat!.Shows![index];
 
-            if (Fits(use, happened))
+            if (conditions.Fit(use, happened))
             {
                 Add(use, happened, shard, delay);
             }
         }
+
+        sounds?.Add(beat, happened, shard, delay);
     }
 
     /// <summary>Gives effects on whole cards the cards that are there only now, because the event brought them.</summary>
@@ -80,6 +92,7 @@ internal sealed class MatchEffectQueue(
     public void Step(float stepSeconds, float speed)
     {
         StartWaiting(stepSeconds * speed);
+        sounds?.Step(stepSeconds, speed);
         StepFlying(stepSeconds);
         ForgetCardsThatLeft();
     }
@@ -133,7 +146,7 @@ internal sealed class MatchEffectQueue(
 
     private void Add(MatchEffectUse use, in MatchEvent happened, int? shard, float delay)
     {
-        string? group = use.GroupOf == MatchEffectGroup.Other ? happened.OtherPrinted?.Group : happened.Printed?.Group ?? happened.Group;
+        string? group = MatchConditions.FindGroup(use, happened);
         Vector3? at = places.Find(use.At, happened, shard);
         Vector3? to = use.To is MatchEffectPlace end ? places.Find(end, happened, shard) : null;
         Pose? pose = null;
@@ -152,28 +165,6 @@ internal sealed class MatchEffectQueue(
         }
 
         waiting.Add(new WaitingUse(use, happened, shard, group, at, to, pose, card, (use.Wait ?? 0f) + delay));
-    }
-
-    private bool Fits(MatchEffectUse use, in MatchEvent happened)
-    {
-        PrintedCard? printed = happened.Printed;
-        return (use.Calm is null || use.Calm == player.IsCalm)
-            && (use.Side is null || use.Side == FindSide(happened.Side))
-            && (use.Least is null || happened.Amount >= use.Least)
-            && (use.Most is null || happened.Amount <= use.Most)
-            && (use.Tokens is null || use.Tokens == IsToken(happened))
-            && (use.Kinds is null || (printed is not null && use.Kinds.Contains(printed.Kind)))
-            && (use.Grades is null || (printed is not null && table.GetGrade(printed) is string grade && use.Grades.Contains(grade)));
-    }
-
-    private bool IsToken(in MatchEvent happened)
-    {
-        return happened.Printed?.IsToken == true || happened.Kind == MatchEventKind.CopyMade || (happened.Card is int card && View.GetCard(card)?.IsToken == true);
-    }
-
-    private MatchEffectSide FindSide(int? side)
-    {
-        return side is null ? MatchEffectSide.Nobody : side == (View.Side ?? 0) ? MatchEffectSide.Own : MatchEffectSide.Other;
     }
 
     /// <summary>After these events the card is somewhere else or gone, so its picture stays where it was.</summary>

@@ -213,7 +213,7 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Cards", "Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(CardViewsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(CardFacesLibrary));
         Assert.Equal(
-            ["Shvlchck.CardMatches", "Shvlchck.CardViews", "Shvlchck.Cards", "Shvlchck.Core", "Shvlchck.Effects", "Shvlchck.Graphics", "Shvlchck.Particles"],
+            ["Shvlchck.Audio", "Shvlchck.CardMatches", "Shvlchck.CardViews", "Shvlchck.Cards", "Shvlchck.Core", "Shvlchck.Effects", "Shvlchck.Graphics", "Shvlchck.Particles"],
             GetEngineReferences(CardMatchViewsLibrary));
 
         // A painted place knows no scene, and a tip knows no menu. The game connects them.

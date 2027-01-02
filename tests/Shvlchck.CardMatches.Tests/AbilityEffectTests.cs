@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using static Shvlchck.CardMatches.Tests.TestCards;
 
 namespace Shvlchck.CardMatches.Tests;
@@ -193,6 +193,43 @@ public sealed class AbilityEffectTests
         Assert.Equal(["queen"], game.GetNames(0));
         Assert.True(game.IsOnTable(queen));
         Assert.Equal(1, game.CountHand(0));
+    }
+
+    /// <summary>Otherwise each copy would do it again, until the table is full.</summary>
+    [Fact]
+    public void ACardNeverCopiesItself()
+    {
+        TestMatch game = new(Creature("weaver", When("played", Do("copy", "chosenAlly"))));
+        _ = game.Play(0, "weaver");
+        Assert.Equal(["weaver"], game.GetNames(0));
+
+        int wolf = game.PutOnTable(0, "wolf");
+        _ = game.Play(0, "weaver", MatchTarget.OfCard(wolf));
+        Assert.Equal(["weaver", "wolf", "weaver", "wolf"], game.GetNames(0));
+    }
+
+    [Fact]
+    public void ACardDoesNotCopyItselfWhenItsAbilityIsUsed()
+    {
+        TestMatch game = new(Creature("weaver", Use("\"exhausts\": true", Do("copy", "chosenAlly"))));
+        int weaver = game.PutOnTable(0, "weaver");
+        Assert.Equal(MatchRefusal.NoTarget, game.Match.Check(MatchChoice.UseAbility(weaver, 0)));
+        int wolf = game.PutOnTable(0, "wolf");
+        Assert.Equal(MatchRefusal.CannotBeTarget, game.Match.Check(MatchChoice.UseAbility(weaver, 0, MatchTarget.OfCard(weaver))));
+        List<MatchTarget> targets = [];
+        game.Match.ListTargets(MatchChoice.UseAbility(weaver, 0), targets);
+
+        Assert.Equal([MatchTarget.OfCard(wolf)], targets);
+    }
+
+    /// <summary>Only a copy goes on without end. A card that helps an own one can help itself when it is alone.</summary>
+    [Fact]
+    public void ACardCanStrengthenItself()
+    {
+        TestMatch game = new(Creature("elder", When("played", Strengthen(1, 1, "chosenAlly"))));
+        int elder = game.Play(0, "elder");
+
+        Assert.Equal((3, 3), (game.Look(elder).Attack, game.Look(elder).Health));
     }
 
     [Fact]

@@ -6,7 +6,7 @@ description: Guides changes to decks, hands and piles of cards, to what each sid
   SHVLCHCK Cards Agent
   Copyright 2027 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 270101
+  Last updated: 270102
 -->
 
 # SHVLCHCK Cards Agent
@@ -21,13 +21,13 @@ Own `src/Shvlchck.Cards`, `src/Shvlchck.CardMatches`, `src/Shvlchck.CardOpponent
 
 ## Boundaries
 
-- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, `CardOpponents` only on these three, `CardCollections` only on `CardMatches` and `Core`, `CardViews` only on `Cards`, `Core` and `Graphics`, `CardFaces` only on `Core` and `Graphics`, and `CardMatchViews` on `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics` and `Particles`.** `PublicApiTests` checks it. `CardMatchViews` does not know `CardFaces`: it only reads the groups, colors and grades of its file.
+- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, `CardOpponents` only on these three, `CardCollections` only on `CardMatches` and `Core`, `CardViews` only on `Cards`, `Core` and `Graphics`, `CardFaces` only on `Core` and `Graphics`, and `CardMatchViews` on `Audio`, `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics` and `Particles`.** `PublicApiTests` checks it. `CardMatchViews` does not know `CardFaces`: it only reads the groups, colors and grades of its file.
 - **None of them knows dragging.** A game connects them: it says what is carried, and answers the questions of `IDragGame` with `FindCard` and `FindPlace`.
 - **`Cards` and `CardViews` know no rules.** No turns, no points, no money, and nothing that a card can do. What an ace counts belongs to the game.
 - **`CardMatches` knows rules, but no game.** Every number and every limit is in the data of the game, and so are the names of kinds and keywords. No name of a card or of a game is in its code, its tests or its texts.
 - **`CardOpponents` uses only public names of `CardMatches`.** So it cannot see more than a player. `InternalsVisibleTo` is there only for its tests, and never for the library.
 - **`CardCollections` has no list of traits, and no words.** What only a game knows, such as a rarity, comes in as a `CardTrait`. What is wrong with a deck is a value, and the game says it.
-- **Only `CardFaces` and `CardMatchViews` draw, and none of them plays a sound.** `CardViews` says where each card is and what can be heard. `CardFaces` knows no faction, rarity or keyword by name: they are groups, grades and signs in the data of the game.
+- **Only `CardFaces` and `CardMatchViews` draw, and only `CardMatchViews` plays sounds.** It is silent when a game gives it no `MatchSounds`. `CardViews` says where each card is and what can be heard. `CardFaces` knows no faction, rarity or keyword by name: they are groups, grades and signs in the data of the game.
 
 ## Rules to keep
 
@@ -64,7 +64,9 @@ Each of these has tests.
 - **Drawing a card makes no garbage.** What needs measuring happens in `Create`.
 - **The rules never wait for the picture.** What is shown comes from the log of the match, through `ShownMatch`. Something new that one should see gets an event there, and never a look into the real match.
 - **After everything was shown, the shown match is the same as the real one.** A test plays whole matches and compares both.
-- **Which effect belongs to what is data,** and so is each time. A new event or keyword needs no code to get an effect.
+- **Which effect and which sound belong to what is data,** and so is each time. A new event or keyword needs no code to get them.
+- **A sound is heard when its event is seen,** never more at once than the file allows, and after `Finish` only what the file marks.
+- **A card never copies itself.** `AbilityTargets` leaves it out for every effect with `NeedsCopyable`.
 - **Everything that begins also ends,** also when the match ends in the middle, and `Finish` and `Clear` work at any moment.
 - **Calm pictures never shake or flash,** and still have a sign for everything.
 - **A step makes no garbage,** and neither do `Look`, `CopyFrom`, `FillWithGuess` and `Do` in a copy of a match, also with abilities, because a planner calls them often.

@@ -1,5 +1,6 @@
 // 270102_code
 // 270102_documentation
+using Shvlchck.Audio;
 using Shvlchck.CardMatches;
 using Shvlchck.CardMatches.Tests;
 using Shvlchck.Core;
@@ -66,6 +67,17 @@ internal sealed class TestEffects : IDisposable
         }
         """;
 
+    private const string Sounds =
+        """
+        {
+          "most": 3, "secondsToSame": 0.1, "panPerUnit": 0.1,
+          "named": {
+            "knock": { "files": ["knock.wav", "tap.wav"], "groups": { "ash": ["crackle.wav"] }, "volume": 0.5, "pitchRange": 0.1 },
+            "horn": { "files": ["horn.wav"], "importance": 5 }
+          }
+        }
+        """;
+
     private readonly TestFolder folder = new();
 
     public TestEffects()
@@ -89,6 +101,33 @@ internal sealed class TestEffects : IDisposable
         return MatchEffects.Load(data, TestGames.Forest.Rules, FileName);
     }
 
+    /// <summary>Loads the effects with sounds for one kind of event. Each sound is half a second long.</summary>
+    /// <param name="beat">What is heard and seen then, as the file says it for an event.</param>
+    /// <param name="replaced">A part of the sounds that is replaced.</param>
+    /// <param name="by">What is there instead.</param>
+    /// <param name="happened">The event.</param>
+    public MatchEffects LoadWithSounds(string beat, string replaced = "", string by = "", string happened = "cardEntered")
+    {
+        string sounds = replaced.Length == 0 ? Sounds : Sounds.Replace(replaced, by, StringComparison.Ordinal);
+        Assert.True(replaced.Length == 0 || sounds != Sounds, $"The sounds have no '{replaced}'.");
+
+        foreach (string file in (string[])["knock.wav", "tap.wav", "crackle.wav", "horn.wav"])
+        {
+            WriteSound(file, seconds: 0.5f);
+        }
+
+        // Each event has a line of its own in the file.
+        string events = MatchFile[MatchFile.IndexOf("\"events\"", StringComparison.Ordinal)..MatchFile.IndexOf("\"keywords\"", StringComparison.Ordinal)];
+        string line = events.Split('\n').Single(text => text.Contains($"\"{happened}\":", StringComparison.Ordinal));
+        return Load(events, $"\"sounds\": {sounds},\n  " + events.Replace(line, $"    \"{happened}\": {beat},", StringComparison.Ordinal));
+    }
+
+    public MatchSounds LoadSounds(MatchEffects effects, SoundMixer mixer)
+    {
+        using GameData data = GameData.OpenFolder(folder.Path);
+        return MatchSounds.Load(data, effects, mixer);
+    }
+
     /// <summary>Reads the effects as they are in the files, for each name and group.</summary>
     public IReadOnlyDictionary<(string Name, string Group), EffectFile> Read()
     {
@@ -105,6 +144,27 @@ internal sealed class TestEffects : IDisposable
     public void Dispose()
     {
         folder.Dispose();
+    }
+
+    /// <summary>Writes a plain WAV file with one channel of 16 bits.</summary>
+    private void WriteSound(string fileName, float seconds)
+    {
+        const int SamplesPerSecond = 48_000;
+        int byteCount = (int)(seconds * SamplesPerSecond) * sizeof(short);
+        using BinaryWriter writer = new(File.Create(Path.Combine(folder.Path, fileName)));
+        writer.Write("RIFF"u8);
+        writer.Write(36 + byteCount);
+        writer.Write("WAVEfmt "u8);
+        writer.Write(16);
+        writer.Write((short)1);
+        writer.Write((short)1);
+        writer.Write(SamplesPerSecond);
+        writer.Write(SamplesPerSecond * sizeof(short));
+        writer.Write((short)sizeof(short));
+        writer.Write((short)16);
+        writer.Write("data"u8);
+        writer.Write(byteCount);
+        writer.Write(new byte[byteCount]);
     }
 
     private static string WriteEffect(string name, string part)

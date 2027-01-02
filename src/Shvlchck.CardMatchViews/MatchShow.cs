@@ -12,7 +12,7 @@ namespace Shvlchck.CardMatchViews;
 
 /// <summary>
 /// Shows what happens in a match with cards, one thing after the other: a card rushes at another one, both are hurt, numbers rise, and what was
-/// destroyed burns. A file says which effect belongs to what.
+/// destroyed burns. A file says which effects and sounds belong to what.
 /// </summary>
 /// <remarks>
 /// The match itself does everything at once and never waits. So draw the table and its numbers from <see cref="View"/>, and ask the view of the match
@@ -38,6 +38,7 @@ public sealed class MatchShow : IDisposable
     private readonly MatchPlaceFinder places;
     private readonly MatchClash clash;
     private readonly ShardWatch shards;
+    private readonly MatchSoundQueue? soundQueue;
     private readonly MatchEffectQueue queue;
     private readonly EffectPlayer player;
     private readonly EffectFeel feel = new() { CanFreeze = false };
@@ -56,9 +57,18 @@ public sealed class MatchShow : IDisposable
     /// <param name="graphics">The graphics card.</param>
     /// <param name="wordFont">The font for numbers and words. It may be null when no effect has any.</param>
     /// <param name="stepsPerSecond">How many steps make one second, as in the <c>game.json</c> of the game.</param>
+    /// <param name="sounds">The sounds, or null for a silent match. Each one is heard when its effect is seen.</param>
     /// <exception cref="ArgumentNullException">Thrown when something is null, also the font when an effect needs it.</exception>
     public MatchShow(
-        ShownMatch shown, CardMovement movement, CardSize size, MatchEffects effects, IMatchTable table, GraphicsDevice graphics, Font? wordFont, int stepsPerSecond)
+        ShownMatch shown,
+        CardMovement movement,
+        CardSize size,
+        MatchEffects effects,
+        IMatchTable table,
+        GraphicsDevice graphics,
+        Font? wordFont,
+        int stepsPerSecond,
+        MatchSounds? sounds = null)
     {
         ArgumentNullException.ThrowIfNull(shown);
         ArgumentNullException.ThrowIfNull(movement);
@@ -87,7 +97,9 @@ public sealed class MatchShow : IDisposable
         places = new MatchPlaceFinder(shown, movement, acts, standIns, table);
         clash = new MatchClash(shown);
         shards = new ShardWatch(shown);
-        queue = new MatchEffectQueue(shown, movement, effects, player, places, standIns, table);
+        MatchConditions conditions = new(shown, player, table);
+        soundQueue = sounds is null ? null : new MatchSoundQueue(sounds, conditions, places);
+        queue = new MatchEffectQueue(shown, movement, effects, player, places, standIns, table, conditions, soundQueue);
         rehearsal = new EffectRehearsal(graphics, effects, wordFont);
 
         foreach (Effect effect in effects.All)
@@ -197,29 +209,17 @@ public sealed class MatchShow : IDisposable
 
     /// <summary>
     /// Ends the showing at once, when the player does something and does not want to wait. Every card is where it belongs, and all events began. Sparks
-    /// that are in the air go out by themselves.
+    /// that are in the air go out by themselves. Of the sounds, only those are heard that the file wants even when they are skipped.
     /// </summary>
     public void Finish()
     {
-        while (shown.HasNext)
-        {
-            begun.Add(shown.ShowNext());
-        }
-
-        shown.ShowAll();
-        hold = 0f;
-        clash.End();
-        queue.Clear();
-        acts.Clear();
-        standIns.EndAll();
-        movement.Finish(View.Cards);
-        shards.Remember();
+        EndShowing(isHeard: true);
     }
 
-    /// <summary>Ends the showing, and takes all effects away too, such as for a picture of the table alone.</summary>
+    /// <summary>Ends the showing without a sound, and takes all effects away too, such as for a picture of the table alone.</summary>
     public void Clear()
     {
-        Finish();
+        EndShowing(isHeard: false);
         player.Clear();
         feel.Clear();
     }
@@ -272,6 +272,33 @@ public sealed class MatchShow : IDisposable
     public void Dispose()
     {
         standIns.Dispose();
+    }
+
+    private void EndShowing(bool isHeard)
+    {
+        soundQueue?.Clear(isHeard);
+
+        while (shown.HasNext)
+        {
+            MatchEvent happened = shown.GetEvent(shown.ShownCount);
+
+            if (isHeard)
+            {
+                soundQueue?.PlaySkipped(effects.FindBeat(happened), happened);
+                soundQueue?.PlaySkipped(effects.FindKeywordBeat(happened), happened);
+            }
+
+            begun.Add(shown.ShowNext());
+        }
+
+        shown.ShowAll();
+        hold = 0f;
+        clash.End();
+        queue.Clear();
+        acts.Clear();
+        standIns.EndAll();
+        movement.Finish(View.Cards);
+        shards.Remember();
     }
 
     private MatchCard? FindAnyCard()

@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 namespace Shvlchck.CardMatches;
 
@@ -240,7 +240,8 @@ internal sealed class MatchPowers
     /// <summary>The target of the player when it is still allowed, or what the rules choose when no player did.</summary>
     private int FindChosen(in WaitingPower power, PreparedEffect effect)
     {
-        ReadOnlySpan<int> choices = table.Targets.FindChoices(effect, power.Side);
+        int itself = state.IsStill(power.Source) ? power.Source.Number : MatchState.NoCard;
+        ReadOnlySpan<int> choices = table.Targets.FindChoices(effect, power.Side, itself);
 
         if (power.Target == TargetNumber.None)
         {

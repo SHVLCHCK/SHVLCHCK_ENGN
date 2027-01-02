@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
 
@@ -81,6 +81,19 @@ public sealed class MenuFlowTests : IDisposable
         flow.Show(TestPlace.Playing);
 
         Assert.Null(flow.Step(Select));
+    }
+
+    /// <summary>Otherwise a game is silent on the one page that every game has.</summary>
+    [Fact]
+    public void ThePageForSettingsSaysWhatIsHeard()
+    {
+        flow.ShowSettings(TestPlace.Settings);
+
+        StepSettings("menu-down");
+        Assert.Equal((true, false), flow.MenuSounds);
+
+        StepSettings("menu-back");
+        Assert.Equal((false, false), flow.MenuSounds);
     }
 
     [Fact]

@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.CardMatches;
 
 /// <summary>Finds whom an ability reaches, and whom somebody can choose for it. All targets are numbers of <see cref="TargetNumber"/>.</summary>
@@ -10,8 +10,11 @@ internal sealed class AbilityTargets(MatchState state)
     private readonly int[] reached = new int[state.Cards.Length + MatchPlaces.SideCount];
 
     /// <summary>Finds everybody whom a side can choose for an effect now.</summary>
+    /// <param name="effect">The effect.</param>
+    /// <param name="side">The side that chooses.</param>
+    /// <param name="itself">The card with the ability, when it is on the table. It never copies itself, because the copy would do it again.</param>
     /// <returns>The targets. They are right until somebody asks again.</returns>
-    public ReadOnlySpan<int> FindChoices(PreparedEffect effect, int side)
+    public ReadOnlySpan<int> FindChoices(PreparedEffect effect, int side, int itself = MatchState.NoCard)
     {
         int count = 0;
 
@@ -47,7 +50,7 @@ internal sealed class AbilityTargets(MatchState state)
                 break;
         }
 
-        return choices.AsSpan(0, count);
+        return effect.NeedsCopyable ? LeaveOut(itself, choices.AsSpan(0, count)) : choices.AsSpan(0, count);
     }
 
     /// <summary>Finds the cards that an effect reaches without a choice. Cards that are not on the table any more are not among them.</summary>
@@ -93,6 +96,20 @@ internal sealed class AbilityTargets(MatchState state)
     {
         reached[0] = target;
         return reached.AsSpan(0, 1);
+    }
+
+    /// <summary>Takes one card out of the targets. The others keep their order.</summary>
+    private static ReadOnlySpan<int> LeaveOut(int card, Span<int> found)
+    {
+        int place = found.IndexOf(card);
+
+        if (place < 0)
+        {
+            return found;
+        }
+
+        found[(place + 1)..].CopyTo(found[place..]);
+        return found[..^1];
     }
 
     /// <summary>A card that cannot be chosen is safe only from the other side.</summary>

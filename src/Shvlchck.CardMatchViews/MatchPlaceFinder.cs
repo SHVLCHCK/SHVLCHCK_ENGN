@@ -33,6 +33,11 @@ internal sealed class MatchPlaceFinder(ShownMatch shown, CardMovement movement, 
         };
     }
 
+    public Vector3 FindMiddle()
+    {
+        return table.FindMiddle();
+    }
+
     public Vector3? FindPlayer(int? side)
     {
         return side is int known ? table.FindPlayer(known) : null;

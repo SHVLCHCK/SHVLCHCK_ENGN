@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 using Shvlchck.Core;
 
@@ -69,6 +69,7 @@ public abstract class MenuFlow<TScreen, TAction>
 
         SettingsMenuResponse response = SettingsPage.Step(time, input);
         RequestedFolder = response.FolderToShow;
+        MenuSounds = (response.HasMoved, response.HasChosen);
 
         if (response.IsLeaving)
         {

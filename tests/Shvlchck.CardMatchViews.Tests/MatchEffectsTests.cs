@@ -66,6 +66,30 @@ public sealed class MatchEffectsTests : IDisposable
         Assert.Matches(@"match-effects\.json, line \d+, column \d+: ", exception.Message);
     }
 
+    [Theory]
+    [InlineData("""[{ "sound": "bell" }]""", "", "", "There is no sound 'bell' in 'sounds.named'. It has these: knock, horn.")]
+    [InlineData("""[{ "sound": "horn", "kinds": ["fish"] }]""", "", "", "There is no kind 'fish' in the rules.")]
+    [InlineData("""[{ "sound": "horn", "grades": ["golden"] }]""", "", "", "There is no grade 'golden' in card-faces.json.")]
+    [InlineData("[]", "\"ash\": [", "\"elm\": [", "There is no group 'elm' in card-faces.json.")]
+    [InlineData("[]", "[\"crackle.wav\"]", "[]", "The sound 'knock' needs at least one file for 'ash'.")]
+    [InlineData("[]", "[\"horn.wav\"]", "[]", "The sound 'horn' needs at least one file.")]
+    public void AMistakeInTheSoundsIsNamedWithItsPlace(string plays, string right, string wrong, string message)
+    {
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => files.LoadWithSounds($$"""{ "plays": {{plays}} }""", right, wrong));
+
+        Assert.Equal(CardMatchViewErrorCodes.WrongEffects, exception.Code);
+        Assert.Contains(message, exception.Message, StringComparison.Ordinal);
+        Assert.Matches(@"match-effects\.json, line \d+, column \d+: ", exception.Message);
+    }
+
+    [Fact]
+    public void WithoutSoundsNothingCanBePlayed()
+    {
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(
+            () => files.Load("\"attacked\": {", "\"attacked\": { \"plays\": [{ \"sound\": \"horn\" }],"));
+        Assert.Contains("the file has no 'sounds'", exception.Message, StringComparison.Ordinal);
+    }
+
     /// <summary>The words of the format for data say best what is wrong with a file that is not there.</summary>
     [Fact]
     public void AFileThatIsNotThereIsNamed()

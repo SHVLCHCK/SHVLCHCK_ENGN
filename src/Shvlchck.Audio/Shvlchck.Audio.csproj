@@ -9,6 +9,8 @@
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Audio.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- The tests of a match with cards look at which sounds began, and where. -->
+    <InternalsVisibleTo Include="Shvlchck.CardMatchViews.Tests" />
     <!-- Songs are rendered in the same form as the mixer works in. -->
     <InternalsVisibleTo Include="Shvlchck.Music" />
     <InternalsVisibleTo Include="Shvlchck.Music.Tests" />

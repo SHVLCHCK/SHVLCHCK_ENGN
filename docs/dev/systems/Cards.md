@@ -20,7 +20,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 | `Shvlchck.CardCollections` | Looking for cards, changing a deck with undo, filling it, and the saved decks of a player | `CardMatches`, `Core` |
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row, a pile or a grid that scrolls, and how they are dealt, move and turn over, flat or in 3D | `Cards`, `Core`, `Graphics` |
 | `Shvlchck.CardFaces` | What a card looks like: frames, a picture, texts that fit, signs, numbers and marks, from a data file | `Core`, `Graphics` |
-| `Shvlchck.CardMatchViews` | Shows a match one event after the other, with movements and effects, and a data file says which effect belongs to what | `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics`, `Particles` |
+| `Shvlchck.CardMatchViews` | Shows a match one event after the other, with movements, effects and sounds, and a data file says which of them belong to what | `Audio`, `CardMatches`, `CardViews`, `Cards`, `Core`, `Effects`, `Graphics`, `Particles` |
 | `Shvlchck.Dragging` | Moves things to places with the mouse, clicks, keys and a gamepad | `Core` |
 | `Shvlchck.Graphics` | Has the soft movements: values, turns and poses that follow a goal | `Core`, `Platform` |
 
@@ -36,7 +36,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **CardViews:** `CardMovement`, `ShownCard`, `CardGrid`, `CardGridSettings`, `CardSpread`, `CardSize`, `CardMovementSettings`, `CardEvent`, `CardEventKind`, `CardCamera`, `FlatCard`, `CardActs`, `CardActSettings`
 - **CardFaces:** `CardPainter`, `CardFace`, `CardFaceContent`, `CardFaceNow`, `CardNumber`, `CardNumberState`
 - **CardFaces, the data:** `CardFacesFile` with `CardStyle`, `CardNumberLooks`, `CardNumberLook`, `CardMark` and `CardShadow`, `CardPart` with `CardReliefPart`, `CardPicturePart`, `CardTextPart`, `CardTextBlock` and `CardSignsPart`, `CardPartNeed`, `CardTextSource`
-- **CardMatchViews:** `MatchShow`, `MatchEffects`, `IMatchTable`, and the data: `MatchEffectsFile` with `MatchPace`, `MatchEffectEntry`, `MatchEffectOfGroup`, `MatchBeat`, `MatchEffectUse`, `MatchEffectPlace`, `MatchEffectGroup`, `MatchEffectWord` and `MatchEffectSide`
+- **CardMatchViews:** `MatchShow`, `MatchEffects`, `MatchSounds`, `IMatchTable`, and the data: `MatchEffectsFile` with `MatchPace`, `MatchEffectEntry`, `MatchEffectOfGroup`, `MatchBeat`, `MatchEffectUse`, `MatchSoundSettings`, `MatchSoundEntry`, `MatchSoundUse`, `MatchEffectPlace`, `MatchEffectGroup`, `MatchEffectWord` and `MatchEffectSide`
 - **Dragging:** `DragAndDrop`, `IDragGame`, `IDragMap`, `DragInput`, `DragKind`, `DragResult`, `DragEnd`, `DragSettings`
 - **Soft movements, in Graphics:** `SmoothedValue`, `SmoothedTurn`, `SmoothedPose`, `Pose`, `BlendedValue`
 
@@ -134,6 +134,11 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **Calm means no shaking and no flash at all,** and not only less, because so much happens in a match.
 - **All effects are drawn once with the first picture, far too small to be seen.** The graphics card prepares itself for each style when it is drawn first, which stopped the first fight for up to 2 seconds.
 
+- **Sounds are in the same file and the same library as the effects.** They wait for the same moment and ask for the same conditions. In a library of their own, each game would have to bring the two together again, and would play a sound when the rules decide instead of when one sees it.
+- **A limit is part of the system.** One spell can hit 14 cards. So a number of sounds at once, an importance for each, and a time in which the same one is not heard again belong to every card game.
+- **What was skipped stays silent.** Otherwise 20 sounds would come at once when a player does not wait. Only what the file marks, such as the end of the match, is heard.
+- **The sounds choose with random numbers of their own,** so they never change a match.
+
 **Dragging**
 
 - **It is a library of its own,** because most games never drag anything. It knows no cards and no table. A game answers its questions through `IDragGame`.
@@ -165,7 +170,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - `randomOtherAlly` has one text for all cards. "Another random ally" would be wrong on a spell, and "a random ally" does not say that it is never the card itself.
 - An ability has one chosen target and no choice between effects, and it cannot ask the player something in the middle. No ability lets a player look at cards and take one.
 - The choice of a target looks only at the first effect that has one.
-- A card that is played while nobody is there to choose may choose itself, because it is on the table when its ability takes place. A creature that copies an ally then fills the row with copies of itself. The first Aetherfall does the same, and csb decides whether it stays.
+- A card never copies itself, as csb decided on 2027-01-02. Two cards that copy an ally can still copy each other, so together they can fill a row. Any other ability may choose its own card when nobody else is there, such as one that makes an ally stronger.
 - The opponent has one strength. It does not plan a turn, never puts two blockers on one attacker, and does not foresee shields or cards that survive once. What makes a card stronger goes to the first own creature, because all have the same points.
 - Common Ground has no place for a match yet.
 - A match always has two sides, one attack in each turn, and shards as the only way to pay. Reactions are possible only against an attack.
@@ -175,8 +180,9 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - The table on which a match is played is in Aetherfall 2b: what the mouse, keys and a gamepad do, where everything lies, and its painter. It moves into the engine with the last step of that game.
 - Common Ground does not show the faces of cards or a match with effects yet.
 - A lasting ability writes no event when it ends or begins to hold for a card. While several things are shown, such a number can be a moment behind.
-- A show works only on a flat table seen from straight above. It makes no sounds, but says when each event is shown.
-- csb has not judged the effects of Aetherfall 2b yet.
+- A show works only on a flat table seen from straight above.
+- csb has not judged the effects and sounds of Aetherfall 2b yet. The sounds were only measured.
+- The movement of cards in a game without `MatchShow` plays nothing. `CardViews` says what can be heard, and the game plays it.
 - Places lie still: no hand that scrolls and no table that turns. A table cannot be saved as it is.
 - Flat texts cannot turn, so the plain cards of Common Ground lie in straight rows.
 - Call a Spade has its own, older cards. It is in the archive.

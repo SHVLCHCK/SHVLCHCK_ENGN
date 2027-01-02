@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.11.
+Versions after 27.1.1.0 to 27.1.1.12.
 
 ### Added
 
@@ -35,6 +35,7 @@ Versions after 27.1.1.0 to 27.1.1.11.
 - `Frame.BeginTogether` and `EndTogether` keep the parts of a flat thing in the order in which they are drawn, also when it is tilted.
 - `LivingPicture.FindShine` tells a frame where the shine of its picture is, so that it can go on over the frame.
 - [A card match with effects](man/AI-Guide.md#show-a-match-with-effects), `Shvlchck.CardMatchViews`: everything that happens is shown one after the other, with cards that rush, land, burn, break and appear, numbers that pop up, and a calm setting. A data file says which effect belongs to what, each group of cards can have its own look of it, and `check` reads that file.
+- [Sounds for a card match](man/AI-Guide.md#show-a-match-with-effects), in the same file as its effects. `MatchSounds` plays each one when its event is seen, with other files for each group of cards, a limit of how many are heard at once, and an importance for each. A game without them stays silent, and `check` finds sounds that are not there.
 - `ShownMatch` is a match as it was a moment ago, and goes on event by event. New events say when a keyword did something and when shards are locked, and `IsFromFight` tells the damage of a fight from that of an ability.
 - `CardActs` lets cards rush, land, be pushed, appear and step aside, on top of the movement to their places. `CardMovement.StartFrom` says where the way of a card begins.
 - `EffectVariant` changes some values of an effect while it is loaded, without a copy of its file.
@@ -52,9 +53,11 @@ Versions after 27.1.1.0 to 27.1.1.11.
 ### Changed
 
 - A picture with smaller copies goes to the graphics card in about half the time.
+- A card of a match never copies itself. Before, one that was played alone did. A saved match in which that happened plays differently now.
 
 ### Fixed
 
+- The page with settings was silent. `MenuSounds` of a `MenuFlow` now says what was moved and chosen there too, so games with sounds for their menus are heard on it.
 - A game in a folder of its own no longer ends with "Could not load file" when it was built before the engine got a new library.
 - [`add`](man/Command-Line.md#add) no longer copies pictures of rooms that a place does not use. This happened when Git had given the engine's files Windows line endings.
 

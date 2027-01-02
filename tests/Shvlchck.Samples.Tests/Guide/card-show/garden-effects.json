@@ -23,15 +23,29 @@
     "number": { "file": "effects/garden-number.json" },
     "gone": { "file": "effects/garden-gone.json" }
   },
+  "sounds": {
+    "most": 6,
+    "secondsToSame": 0.1,
+    "panPerUnit": 0.08,
+    "named": {
+      "land": { "files": ["sounds/wood-knock.wav"], "volume": 0.7, "pitchRange": 0.05 },
+      "hit": { "files": ["sounds/heavy-hit.wav"], "volume": 0.8, "importance": 2 }
+    }
+  },
   "events": {
     "cardPlayed": { "seconds": 0.35 },
-    "cardEntered": { "seconds": 0.3, "shows": [{ "effect": "ring", "at": "card", "wait": 0.28 }] },
+    "cardEntered": {
+      "seconds": 0.3,
+      "shows": [{ "effect": "ring", "at": "card", "wait": 0.28 }],
+      "plays": [{ "sound": "land", "at": "card", "wait": 0.28 }]
+    },
     "attacked": { "seconds": 0.25 },
     "blocked": { "seconds": 0.25 },
     "cardDamaged": { "seconds": 0.35, "shows": [{ "effect": "number", "at": "card", "says": "loss" }] },
     "playerDamaged": {
       "seconds": 0.35,
-      "shows": [{ "effect": "number", "at": "player", "says": "loss" }, { "effect": "ring", "at": "player", "groupOf": "other", "least": 2 }]
+      "shows": [{ "effect": "number", "at": "player", "says": "loss" }, { "effect": "ring", "at": "player", "groupOf": "other", "least": 2 }],
+      "plays": [{ "sound": "hit", "at": "player" }]
     },
     "destroyed": { "seconds": 0.5, "secondsToSame": 0.1, "shows": [{ "effect": "gone", "at": "card", "actsOnCard": true }] }
   },

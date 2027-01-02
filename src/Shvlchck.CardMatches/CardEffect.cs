@@ -1,5 +1,5 @@
 // 270101_code
-// 270101_documentation
+// 270102_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -145,7 +145,10 @@ public sealed record LeaveFightEffect : CardsEffect;
 /// <summary>Brings cards of the other side onto the own side, for data files.</summary>
 public sealed record TakeOverEffect : CardsEffect;
 
-/// <summary>Makes a token that is a copy of each card, for data files. It has only what is printed on the card.</summary>
+/// <summary>
+/// Makes a token that is a copy of each card, for data files. It has only what is printed on the card. Whoever chooses the card, it is never the
+/// one with this ability, because the copy would copy itself again.
+/// </summary>
 public sealed record CopyEffect : CardsEffect;
 
 /// <summary>Lets the card and each other one deal their attack to each other, for data files.</summary>

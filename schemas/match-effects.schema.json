@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "match-effects",
-  "description": "Which effect belongs to what happens in a match with cards, how long each thing is shown, and what is different for each group of cards.",
+  "description": "Which effects and sounds belong to what happens in a match with cards, how long each thing is shown, and what is different for each group of cards.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -329,19 +329,6 @@
                   "minimum": 0.02,
                   "maximum": 10
                 },
-                "wait": {
-                  "description": "How long it waits until it begins, in seconds, such as until a card lands.",
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 10
-                },
-                "groupOf": {
-                  "description": "Whose group changes the effect: the card itself, or the other one, such as the one that hits. Left out, it is the card.",
-                  "enum": [
-                    "card",
-                    "other"
-                  ]
-                },
                 "says": {
                   "description": "What the words of the effect say. Left out, they say what is in its file.",
                   "enum": [
@@ -367,6 +354,19 @@
                   "type": "number",
                   "minimum": 0.1,
                   "maximum": 10
+                },
+                "wait": {
+                  "description": "How long it waits until it begins, in seconds, such as until a card lands.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "groupOf": {
+                  "description": "Whose group changes it: the card itself, or the other one, such as the one that hits. Left out, it is the card.",
+                  "enum": [
+                    "card",
+                    "other"
+                  ]
                 },
                 "side": {
                   "description": "Only when it is about this side: the own one, the other one, or nobody, such as at the end of a match without a winner.",
@@ -394,6 +394,10 @@
                   "description": "True only for tokens and copies, and false only for cards from a deck.",
                   "type": "boolean"
                 },
+                "inFight": {
+                  "description": "True only for damage from a card that attacks or blocks, and false only for what an ability does.",
+                  "type": "boolean"
+                },
                 "least": {
                   "description": "Only when it is at least this much, such as for a hard hit.",
                   "type": "integer",
@@ -414,6 +418,107 @@
               "required": [
                 "effect",
                 "at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "plays": {
+            "description": "The sounds that begin. Each one whose conditions fit is played.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sound": {
+                  "description": "The name of a sound from 'sounds'.",
+                  "type": "string"
+                },
+                "at": {
+                  "description": "Where it is heard. Left out, and also when there is no such place, it is in the middle.",
+                  "enum": [
+                    "card",
+                    "other",
+                    "target",
+                    "player",
+                    "otherPlayer",
+                    "deck",
+                    "hand",
+                    "graveyard",
+                    "shard",
+                    "middle"
+                  ]
+                },
+                "volume": {
+                  "description": "How loud it is here, as a share of its own volume, such as 0.5 for a token. Left out, it is 1.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evenWhenSkipped": {
+                  "description": "True when it is heard even if the player goes on and does not wait until the event is shown, such as for the end of the match. Left out, it is not heard then.",
+                  "type": "boolean"
+                },
+                "wait": {
+                  "description": "How long it waits until it begins, in seconds, such as until a card lands.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "groupOf": {
+                  "description": "Whose group changes it: the card itself, or the other one, such as the one that hits. Left out, it is the card.",
+                  "enum": [
+                    "card",
+                    "other"
+                  ]
+                },
+                "side": {
+                  "description": "Only when it is about this side: the own one, the other one, or nobody, such as at the end of a match without a winner.",
+                  "enum": [
+                    "own",
+                    "other",
+                    "nobody"
+                  ]
+                },
+                "kinds": {
+                  "description": "Only for cards of these kinds from the rules.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "grades": {
+                  "description": "Only for cards of these grades from 'cardFaces', such as rare ones.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tokens": {
+                  "description": "True only for tokens and copies, and false only for cards from a deck.",
+                  "type": "boolean"
+                },
+                "inFight": {
+                  "description": "True only for damage from a card that attacks or blocks, and false only for what an ability does.",
+                  "type": "boolean"
+                },
+                "least": {
+                  "description": "Only when it is at least this much, such as for a hard hit.",
+                  "type": "integer",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "most": {
+                  "description": "Only when it is at most this much.",
+                  "type": "integer",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "calm": {
+                  "description": "True only for players who chose calm pictures, and false only for the others.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "sound"
               ],
               "additionalProperties": false
             }
@@ -487,19 +592,6 @@
                   "minimum": 0.02,
                   "maximum": 10
                 },
-                "wait": {
-                  "description": "How long it waits until it begins, in seconds, such as until a card lands.",
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 10
-                },
-                "groupOf": {
-                  "description": "Whose group changes the effect: the card itself, or the other one, such as the one that hits. Left out, it is the card.",
-                  "enum": [
-                    "card",
-                    "other"
-                  ]
-                },
                 "says": {
                   "description": "What the words of the effect say. Left out, they say what is in its file.",
                   "enum": [
@@ -525,6 +617,19 @@
                   "type": "number",
                   "minimum": 0.1,
                   "maximum": 10
+                },
+                "wait": {
+                  "description": "How long it waits until it begins, in seconds, such as until a card lands.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "groupOf": {
+                  "description": "Whose group changes it: the card itself, or the other one, such as the one that hits. Left out, it is the card.",
+                  "enum": [
+                    "card",
+                    "other"
+                  ]
                 },
                 "side": {
                   "description": "Only when it is about this side: the own one, the other one, or nobody, such as at the end of a match without a winner.",
@@ -552,6 +657,10 @@
                   "description": "True only for tokens and copies, and false only for cards from a deck.",
                   "type": "boolean"
                 },
+                "inFight": {
+                  "description": "True only for damage from a card that attacks or blocks, and false only for what an ability does.",
+                  "type": "boolean"
+                },
                 "least": {
                   "description": "Only when it is at least this much, such as for a hard hit.",
                   "type": "integer",
@@ -575,11 +684,193 @@
               ],
               "additionalProperties": false
             }
+          },
+          "plays": {
+            "description": "The sounds that begin. Each one whose conditions fit is played.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sound": {
+                  "description": "The name of a sound from 'sounds'.",
+                  "type": "string"
+                },
+                "at": {
+                  "description": "Where it is heard. Left out, and also when there is no such place, it is in the middle.",
+                  "enum": [
+                    "card",
+                    "other",
+                    "target",
+                    "player",
+                    "otherPlayer",
+                    "deck",
+                    "hand",
+                    "graveyard",
+                    "shard",
+                    "middle"
+                  ]
+                },
+                "volume": {
+                  "description": "How loud it is here, as a share of its own volume, such as 0.5 for a token. Left out, it is 1.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "evenWhenSkipped": {
+                  "description": "True when it is heard even if the player goes on and does not wait until the event is shown, such as for the end of the match. Left out, it is not heard then.",
+                  "type": "boolean"
+                },
+                "wait": {
+                  "description": "How long it waits until it begins, in seconds, such as until a card lands.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "groupOf": {
+                  "description": "Whose group changes it: the card itself, or the other one, such as the one that hits. Left out, it is the card.",
+                  "enum": [
+                    "card",
+                    "other"
+                  ]
+                },
+                "side": {
+                  "description": "Only when it is about this side: the own one, the other one, or nobody, such as at the end of a match without a winner.",
+                  "enum": [
+                    "own",
+                    "other",
+                    "nobody"
+                  ]
+                },
+                "kinds": {
+                  "description": "Only for cards of these kinds from the rules.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "grades": {
+                  "description": "Only for cards of these grades from 'cardFaces', such as rare ones.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tokens": {
+                  "description": "True only for tokens and copies, and false only for cards from a deck.",
+                  "type": "boolean"
+                },
+                "inFight": {
+                  "description": "True only for damage from a card that attacks or blocks, and false only for what an ability does.",
+                  "type": "boolean"
+                },
+                "least": {
+                  "description": "Only when it is at least this much, such as for a hard hit.",
+                  "type": "integer",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "most": {
+                  "description": "Only when it is at most this much.",
+                  "type": "integer",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "calm": {
+                  "description": "True only for players who chose calm pictures, and false only for the others.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "sound"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [],
         "additionalProperties": false
       }
+    },
+    "sounds": {
+      "description": "The sounds of a match. Left out, a match is silent.",
+      "type": "object",
+      "properties": {
+        "most": {
+          "description": "How many sounds of the match are heard at once at most. When all places are taken, a more important sound ends the oldest one of the least important, and any other sound is left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "secondsToSame": {
+          "description": "How long the same sound is not heard again, in seconds, such as when one spell hits five cards. The sounds of two groups of cards are not the same.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "panPerUnit": {
+          "description": "How far to the left or right a sound is heard for each unit that it is beside the middle of the table. 0 is always in the middle, and with 0.1 a sound is heard only from one side when it is 10 units beside it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "named": {
+          "description": "The sounds, by names of your own.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "files": {
+                "description": "The files with the sound. With several, one of them is chosen each time, and never the same one twice in a row.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "x-dataFile": ".wav"
+                }
+              },
+              "groups": {
+                "description": "Other files for the cards of a group, by the names of the groups.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "x-dataFile": ".wav"
+                  }
+                }
+              },
+              "volume": {
+                "description": "How loud it is, from 0 to 1. Left out, it is 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "pitchRange": {
+                "description": "How much higher or lower it can be each time, so that it does not tire. With 0.05 it is from 0.95 to 1.05 times as high.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.5
+              },
+              "importance": {
+                "description": "How important it is when too much happens at once. The higher number wins. Left out, it is 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "files"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "most",
+        "secondsToSame",
+        "panPerUnit",
+        "named"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

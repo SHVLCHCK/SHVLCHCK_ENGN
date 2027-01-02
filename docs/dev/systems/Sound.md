@@ -39,6 +39,7 @@ Errors: `SHV7001` to `SHV7007` for songs and `music.json`, and `SHV7101` for com
 - **Volumes go from 0 to 100, and the loudness is the square of that,** so that a slider sounds even.
 - **A WAV file says itself what repeats,** in its loop points.
 - **Every sound that starts is listed** in `HeadlessGame.PlayedSounds` and in `state.json`. So a test can check sounds without hearing them.
+- **The sounds of a card match** are in [Cards](Cards.md), because they wait for its effects.
 - **Short sounds are described in a game's `src/sounds`** and made by the `sounds` command.
 
 **Songs**

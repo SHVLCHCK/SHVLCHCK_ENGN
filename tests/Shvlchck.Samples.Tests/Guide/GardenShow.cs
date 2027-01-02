@@ -108,7 +108,8 @@ internal sealed class GardenShow : Game, IMatchTable
         MatchEffects effects = MatchEffects.Load(start.Data, match.Catalog.Rules, "garden-effects.json");
         ShownMatch shown = match.CreateShownMatch(side: 0);
         movement = new CardMovement(shown.View.Cards, CreateSpreads(), table.Size, table.Motion, stepsPerSecond);
-        show = new MatchShow(shown, movement, table.Size, effects, table: this, devices.Graphics, faces.Font, stepsPerSecond);
+        MatchSounds sounds = MatchSounds.Load(start.Data, effects, devices.Mixer);
+        show = new MatchShow(shown, movement, table.Size, effects, table: this, devices.Graphics, faces.Font, stepsPerSecond, sounds);
     }
 
     protected override void Update(StepTime time, InputState input)

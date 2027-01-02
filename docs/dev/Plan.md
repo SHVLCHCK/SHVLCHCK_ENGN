@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 11 of 13 are done. About 2.5 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 12 of 13 are done. About 1.5 hours are left |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -53,8 +53,8 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 9. Effects and movements for every faction and keyword. **csb looks** | Done | A match with all its effects | Opus 5.6 | high | 2 |
 | 10. The card browser and building a deck | Done | A deck of one's own | Opus 5.6 | high | 1.5 |
 | 11. The title screen and the menus | Done | A moving title picture | Opus 5.6 | high | 1 |
-| 12. The music and the sounds. **csb listens** | Next | Music that follows the match | Opus 5.6 | high | 1 |
-| 13. The table into the engine, a place in Common Ground, manual, export, trial | Waiting | A download to play | Opus 5.6 | high | 1.5 |
+| 12. The music and the sounds. **csb listens** | Done | Music that follows the match | Opus 5.6 | high | 1 |
+| 13. The table into the engine, a place in Common Ground, manual, export, trial | Next | A download to play | Opus 5.6 | high | 1.5 |
 
 csb chose Opus 5.6 and high effort for every step on 2027-01-01. The original game, which steps 2, 5, 6 and 7 read, is in `D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II`. Nothing is changed, built or run there: steps 5 and 6 work on a copy.
 
@@ -72,59 +72,60 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 12: The music and the sounds
+### Aetherfall 2b, step 13: The table into the engine, a place in Common Ground, and a download
 
-Step 11 is done: the game opens with a painting that lives, and all menus look like the table and the cards. [Its making-of](makingof/R27.01.01.11.md) has the numbers. What is missing is everything that one hears: the game has no music, and only two stand-ins for sounds.
+Step 12 is done: the game has music that follows the match, and everything that one sees can be heard. [Its making-of](makingof/R27.01.01.12.md) has the numbers. This is the last step of the game. What any card game needs for its table moves into the engine, Common Ground shows it, and the game becomes a download.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. Nobody here can listen, so the work has to be measured well before csb hears it.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The table gets public names on which other card games will rely.
 
 ```text
-Do step 12 of the card game Aetherfall 2b: the music and the sounds. The title and the match have music that changes with what happens, and everything that one sees in a match or presses on a page can be heard. The plan is agreed, so build and do not plan again.
+Do step 13, the last one, of the card game Aetherfall 2b: the table of a match moves into the engine, Common Ground gets a place with a small card match, and the game gets its final manual, an export and a trial. The plan is agreed, so build and do not plan again.
 
 WHERE
-- The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text, picture or song of Aetherfall goes into the engine, also not into its tests.
+- The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text, picture, song or sound of Aetherfall goes into the engine, also not into its tests or into Common Ground.
 - The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own.
 - csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. Audio/Score.cs in src/CardGame.Game has its two pieces as notes in code, AudioDirector.cs says when they and its 15 sounds play, and Synth.cs makes them. Write our own code, and do not translate it. The theme itself is csb's own, and the new music may use it.
+- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. This step should not need it.
 - .github/development/ is off-limits, except ClaudeOnly. Downloads: none.
 
 WHAT IS THERE
-- The music of the original: a slow piece for the title and a faster one for the match, about 80 seconds each. Both are about one theme in D minor of csb's first Aetherfall. In the title, a harp plays it alone, then horns, then a choir and the whole orchestra. The match has low strings and war drums that build up and fall back.
-- Shvlchck.Music plays a project of the Soundtrack Editor live, with states such as exploration, combat, low health, safe and boss, sections, and 15 stingers such as victory. GameMusic follows music.json: the game says what is true, and the file says what is heard. Shvlchck.Composing writes such projects, and the command "compose" uses it. It has no public types, and only tools may use it. docs/dev/systems/Sound.md and "Music that follows the game" in docs/man/AI-Guide.md say all of it.
-- The effects of a match are in src/data/match-effects.json and src/data/effects of the game. A file of an effect can have sounds, as WAV files or made while they play, and EffectSounds in Shvlchck.SoundMaking plays them. Shvlchck.CardMatchViews plays no sounds yet: it only says when each event is shown. docs/dev/systems/Cards.md says so under "What is still weak". Shvlchck.SoundMaking has recipes for fire, water, wind, thunder, hits, magic and rewards, and the library of SFXEDTR has more (command "effects").
-- In the game, PlaySpace, CollectionSpace and Aetherfall2bGame play only moveSound and chooseSound, which are placeholder WAV files. "placeholders ." lists them, and "swap" puts a real one in their place. Short sounds of our own are described in src/sounds and made by the command "sounds".
-- The title is src/Title/TitlePicture.cs with PaintedView of the engine, and src/data/title/view.json. One round takes 46 seconds: the moon comes together until second 12, the eye opens at 15, blinks at 21, closes at 34, and the moon breaks at 37 to 42. PaintedView does not tell a game when these moments are. If a sound should go with them, that is a small new part of the engine.
-- The way from the title into a place takes 0.7 seconds (changeSeconds in menus.json) and a press ends it. The music has to follow it softly, and not stop hard.
-- The settings have only "Sounds". The setting for the music is known to the engine (musicVolume), but its line is missing in src/data/settings-page.json, and ApplySettings in Aetherfall2bGame.cs already gives its value to the mixer.
+- The table is in src/Play of the game, about 3,000 lines. TableControl says what a press or a drag does and why something is refused, SpotPointer and ButtonMap join mouse, keys and gamepad, TableSpot and SpotList name everything that can be pressed, TableMap and TableFile say where everything lies, TablePainter, ButtonPainter and LargeCardPainter draw it, TableWriter with PlayWords has the texts, MatchTable tells the effects where everything is, MatchRun lets a player and the opponent take turns, CardTilt tilts cards, and DeckChoice chooses two decks. PlaySpace leads them all. The page with cards in src/Collection uses SpotPointer, ButtonMap and ButtonPainter too.
+- The numbers, places, colors and texts of the table are in src/data/play/play.json with a schema. It names the kinds creature, relic, location and champion, and the factions. An engine part gets kinds and groups from the rules of the game instead.
+- The engine has the rest: CardMatches (rules), CardOpponents, CardCollections, CardViews (movement, CardGrid), CardFaces (what a card looks like), CardMatchViews (effects and, since step 12, sounds: MatchSounds reads "sounds" and "plays" from the file of the effects), Dragging and Menus. docs/dev/systems/Cards.md has the decisions and what is still weak.
+- Music and sounds of pages are still in the game, on purpose: src/Play/MatchMusic.cs (77 lines) tells GameMusic what the match is like, from the picture and not from the rules, and src/Shared/PageSounds.cs plays the most important sound of a page once in a step. Look whether the table needs them when it moves. MatchMusic is a candidate: its moods (over, last stand, low life, fight, tense, won, lost) fit any card match, and its two limits are data.
+- SpotPointer.PointAt is for the player and is heard, LeadTo is for the page and is silent.
+- Common Ground has the dashed place "cards/cards-with-powers" in games/Spaces/src/SpaceList.cs. The example GardenShow in tests/Shvlchck.Samples.Tests/Guide plays a small match with effects and sounds, without a player.
+- MenuSounds of MenuFlow now covers the page with settings too, so every game with it is heard there.
 
 WHAT TO BUILD
-1. The music as one or two projects of the Soundtrack Editor in src/data/songs, which a small tool in tools/ of the game can write again, as tools/TitlePictures does for the pictures. About csb's theme, in our own arrangement. csb must be able to open it in the Soundtrack Editor and change it.
-2. Music that follows the game, with music.json: the title, the page with cards, the choice of decks, a calm match, a fight, low on life, a pause, won and lost. Nothing starts hard, and nothing tires after ten minutes.
-3. Sounds for the match: drawing, playing, attaching a shard, attacks and hits, blocks, each keyword, damage and healing, destroyed cards by faction, champions and mythic cards with more, whose turn it is, and the end. They play when the effect shows, and not when the rules decide. A fast match does not become noise: a limit, and nothing twice in the same moment.
-4. Sounds for menus and pages in the place of the two stand-ins: another line, choosing, going back, what is not possible, a card into and out of a deck, turning pages.
-5. The line for the music in the settings. "Silent in the background" works for all of it.
-6. What another game can use goes into the engine, above all sounds for the events of a card match. Think of a game with other cards. Say in a few words why each part is where it is. A game that wants no sounds stays silent.
+1. The table in the engine, as a library of its own or in parts where they fit, with the smallest public surface that works. A game gives it its rules, faces, effects, sounds and a data file, and gets a match that can be played by mouse, keys and gamepad, with refusals, targets, blocks, reactions, the choice of the first hand, graveyards and the large card. Say in a few words why each part is where it is. What is only Aetherfall's stays in the game.
+2. The game uses it. It looks, feels and sounds the same afterward: its saved pictures, its recorded matches and all its tests stay as they are. csb has to notice nothing.
+3. The place "Cards with powers" in Common Ground: a small match against the computer with plain blocks and lines, about 12 cards of its own, a few keywords and abilities, effects, and sounds from the engine's own. It uses only the engine, has its README and its tests, and the command "add" can copy it into a game.
+4. The manual of the game, read once from start to end and tried line by line, with pictures of the table, the page with decks and the title. Say in it what the music tells.
+5. An export for Windows with its icon, name, licenses and manual. Look at its size: the card pictures are 68 MB, the title about 10 and the sounds 4. Start the exported program once without a window or ask csb first when it needs the screen.
+6. The trial: play whole matches with each of the 11 decks through the exported data, by mouse, keys and the actions of a gamepad. Somebody who never saw the game must get from the title into a match and to its end with the manual alone.
+7. The cartridge, the list of games and the shelf, as the Prototypes agent says for a finished game in a repository of its own.
 
 CSB MAY HAVE DECIDED MEANWHILE
-Ask the coordinator whether csb wants something changed in the cards, the table, the effects, the page with decks or the title, and do that first. As far as we know, csb has seen none of steps 7 to 11 yet, and has not said yes to the painting of the title. Three older questions may still be open: may Mirror Weaver copy itself when it is played alone, may Thorngrowth Elder give itself the bonus, and should the opponent block as badly as in the original? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Without an answer, leave all three.
+Ask the coordinator what csb said about the cards, the table, the effects, the page with decks, the title, and the music and sounds, and do that first. Nobody had listened to the music and the sounds when this was written. Claude only measured them. Decided on 2027-01-02, so do not ask again: Mirror Weaver never copies itself, the opponent stays better than the original one, and the title stays built around the original's painting. Thorngrowth Elder may still give itself its bonus.
 
 TESTS
-- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests. Build them first, and then run them at the same time.
-- In the game: its tests and "check". New ones: every event of a match and every keyword has a sound, each sound comes in the step in which its effect is shown, a whole match never plays more at once than the limit, the music is in the right state in every place and after every way back, and with the volume at 0 nothing is heard. HeadlessGame.PlayedSounds lists what started.
-- Nobody here can listen. Measure every sound and the music: how loud it is, whether something is cut off, clicks, silence at the beginning, and how the parts of the music differ. Compare the loudness of sounds and music with each other. Say in the report which ones csb should hear first, and how: the command "song" plays a song.
-- Measure what the sounds cost in a full fight, and whether the game still starts as fast as now.
+- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests, Shvlchck.Cli.Tests and Shvlchck.Spaces.Tests. Build them first, and then run them at the same time.
+- In the game: its tests and "check". They take about 5 minutes. Filters such as --filter-class "*MusicTests" take one class.
+- New ones: a whole match on the table of the engine by mouse, keys and gamepad, with other kinds of cards than Aetherfall's; the place in Common Ground; the exported game has every file that it needs.
+- Measure the table again: a full table took 1.5 ms at 1920 x 1080 and 5.5 ms in 4K, and mixing the sound of a fight 0.5 ms for each picture.
 
 DOCUMENTS
-The pages of the systems that change in docs/dev/systems (Cards.md, Sound.md), the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md when an idea came from another project, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md, README.md and docs/man/README.md. Every song and every sound gets its origin and license in the game, as docs/dev/Pictures.md does for the pictures.
+docs/dev/systems/Cards.md, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md (also its table of what is missing), docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md when an idea came from another project, the Cards agent, the table in AGENTS.md when a library is new, and the README of Common Ground. In the game: docs/dev/Plan.md, README.md and docs/man/README.md.
 
 WHEN IT IS DONE
-- Put the new status and the full prompt of step 13 (the table into the engine, a place in Common Ground, manual, export, trial) into docs/dev/Plan.md in the worktree, in the place of this one. docs/dev/Plan.md of the game says under "What the engine lacks" what step 13 brings into the engine.
+- Put the new status into docs/dev/Plan.md in the worktree, and in the place of this prompt what comes next: the three things before every release, and then the release 27.1.2.0 with Aetherfall 2b.
 - Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push. Before the commit in the game, look at the list of its files: nothing from card-art may be in it.
-- If the step is too big, finish the music and the sounds of the match, and say what is still silent.
+- If the step is too big, finish the table in the engine and the export, and say what is still missing.
 
-Done when one can play a whole match with closed eyes and mostly know what happened, and nobody wants to turn the music off.
+Done when csb can download the game, play it without a word from us, and a new card game needs only data, pictures and a few lines of code for its table.
 
-Report in a few plain lines: the commands to hear it, what csb should listen to first, and what step 13 has to know.
+Report in a few plain lines: where the download is and how to start it, how to see the place in Common Ground, what csb should try first, and what is left before the release.
 ```
 
 ***

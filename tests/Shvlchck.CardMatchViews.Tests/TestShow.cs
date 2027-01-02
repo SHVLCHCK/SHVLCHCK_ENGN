@@ -37,13 +37,13 @@ internal sealed class TestShow : IMatchTable, IDisposable
 
     private readonly Font font;
 
-    public TestShow(CardMatch match, MatchEffects effects, GraphicsDevice graphics)
+    public TestShow(CardMatch match, MatchEffects effects, GraphicsDevice graphics, MatchSounds? sounds = null)
     {
         font = LoadFont(graphics);
         Match = match;
         Shown = match.CreateShownMatch(side: 0);
         Movement = CreateMovement(Shown.View);
-        Show = new MatchShow(Shown, Movement, Size, effects, this, graphics, font, StepsPerSecond);
+        Show = new MatchShow(Shown, Movement, Size, effects, this, graphics, font, StepsPerSecond, sounds);
     }
 
     public CardMatch Match { get; }

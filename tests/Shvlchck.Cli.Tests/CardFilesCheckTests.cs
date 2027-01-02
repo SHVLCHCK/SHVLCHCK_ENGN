@@ -106,6 +106,8 @@ public sealed class CardFilesCheckTests : IDisposable
     [InlineData("\"garden\": {", "\"desert\": {", "'desert'")]
     [InlineData("\"cardEntered\": {", "\"cardArrived\": {", "'cardArrived'")]
     [InlineData("\"light\": \"glow\"", "\"light\": \"glitter\"", "'glitter'")]
+    [InlineData("\"sound\": \"land\"", "\"sound\": \"thud\"", "'thud'")]
+    [InlineData("sounds/wood-knock.wav", "sounds/stone-knock.wav", "stone-knock.wav")]
     public void ANameInTheEffectsOfAMatchThatDoesNotExistIsFound(string from, string to, string expected)
     {
         WriteEffects(("garden-effects.json", from, to));
@@ -141,6 +143,12 @@ public sealed class CardFilesCheckTests : IDisposable
         // The font is one of the files that every new game has.
         game.WriteData("fonts/plain.json", ReadForProgram("games/Starter/src/data/fonts/plain.json"));
         File.Copy(Path.Combine(Repository, "games/Starter/src/data/fonts/plain.png"), Path.Combine(game.ProgramFolder, "data/fonts/plain.png"));
+
+        foreach (string sound in Directory.GetFiles(Path.Combine(Repository, "tests/Shvlchck.Samples.Tests/Guide/card-show/sounds")))
+        {
+            Directory.CreateDirectory(Path.Combine(game.ProgramFolder, "data/sounds"));
+            File.Copy(sound, Path.Combine(game.ProgramFolder, "data/sounds", Path.GetFileName(sound)));
+        }
 
         foreach (string file in EffectFiles)
         {

@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 namespace Shvlchck.CardMatches;
 
@@ -46,7 +46,7 @@ internal sealed class MatchPermissions(MatchTable table)
         PrintedCard printed = state.GetPrinted(choice.Card!.Value);
         PreparedEffect chosen = choice.Kind == MatchChoiceKind.Play ? printed.ChosenWhenPlayed! : printed.PreparedAbilities[choice.Ability!.Value].Chosen!;
 
-        foreach (int target in table.Targets.FindChoices(chosen, state.Chooser))
+        foreach (int target in table.Targets.FindChoices(chosen, state.Chooser, choice.Card.Value))
         {
             found.Add(TargetNumber.Show(target)!.Value);
         }
@@ -161,16 +161,17 @@ internal sealed class MatchPermissions(MatchTable table)
             : !isReaction && !isOwnTurn ? MatchRefusal.OnlyInOwnTurn
             : isOwnTurn && state.Sides[side].CardsPlayed >= Rules.Turns.MostCardsPlayed ? MatchRefusal.PlayedEnoughCards
             : CheckPriceAndRoom(card, side);
-        return refusal == MatchRefusal.None ? CheckTargetOfCard(state.GetPrinted(card), side, target) : refusal;
+        return refusal == MatchRefusal.None ? CheckTargetOfCard(card, side, target) : refusal;
     }
 
     /// <summary>A card can be played when nobody is there whom it could have as a target. Only one that needs an attacker cannot.</summary>
-    private MatchRefusal CheckTargetOfCard(PrintedCard printed, int side, int target)
+    private MatchRefusal CheckTargetOfCard(int card, int side, int target)
     {
+        PrintedCard printed = state.GetPrinted(card);
         return !HasNeededTarget(printed, side) ? MatchRefusal.NoTarget
             : printed.ChosenWhenPlayed is not PreparedEffect chosen || table.Targets.FindChoices(chosen, side).Length == 0
                 ? target == TargetNumber.None ? MatchRefusal.None : MatchRefusal.CannotBeTarget
-            : CheckTarget(chosen, side, target);
+            : CheckTarget(chosen, card, side, target);
     }
 
     private bool HasNeededTarget(PrintedCard printed, int side)
@@ -178,10 +179,10 @@ internal sealed class MatchPermissions(MatchTable table)
         return printed.ChosenWhenPlayed is not { Target: TargetGroup.ChosenAttacker } chosen || table.Targets.FindChoices(chosen, side).Length > 0;
     }
 
-    private MatchRefusal CheckTarget(PreparedEffect chosen, int side, int target)
+    private MatchRefusal CheckTarget(PreparedEffect chosen, int card, int side, int target)
     {
         return target == TargetNumber.None ? MatchRefusal.NeedsTarget
-            : table.Targets.FindChoices(chosen, side).Contains(target) ? MatchRefusal.None
+            : table.Targets.FindChoices(chosen, side, card).Contains(target) ? MatchRefusal.None
             : MatchRefusal.CannotBeTarget;
     }
 
@@ -204,8 +205,8 @@ internal sealed class MatchPermissions(MatchTable table)
         MatchRefusal refusal = CheckUse(card, abilities[number], use, side);
         return refusal != MatchRefusal.None ? refusal
             : abilities[number].Chosen is not PreparedEffect chosen ? target == TargetNumber.None ? MatchRefusal.None : MatchRefusal.CannotBeTarget
-            : table.Targets.FindChoices(chosen, side).Length == 0 ? MatchRefusal.NoTarget
-            : CheckTarget(chosen, side, target);
+            : table.Targets.FindChoices(chosen, side, card).Length == 0 ? MatchRefusal.NoTarget
+            : CheckTarget(chosen, card, side, target);
     }
 
     private MatchRefusal CheckUse(int card, PreparedAbility ability, UsedAbility use, int side)
