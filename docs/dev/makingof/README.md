@@ -252,3 +252,4 @@ A card game in a repository of its own. What any card game can use goes into the
 - [27.1.1.1](R27.01.01.01.md): step 1, the folder of the game and the branch for its engine work.
 - [27.1.1.2](R27.01.01.02.md): step 2, the rules that card games share: turns, costs, fights, keywords and tokens.
 - [27.1.1.3](R27.01.01.03.md): step 3, cards with abilities that a data file puts together from building blocks.
+- [27.1.1.4](R27.01.01.04.md): step 4, the text of each card, written from its abilities, and ready-made decks from a file.

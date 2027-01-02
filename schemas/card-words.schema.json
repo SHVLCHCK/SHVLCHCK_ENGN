@@ -1,0 +1,992 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "card-words",
+  "description": "The words from which the engine writes the text of each card.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "joins": {
+      "description": "How parts are put together. The first letter of each ability becomes a big one by itself, so write the words with small ones.",
+      "type": "object",
+      "properties": {
+        "list": {
+          "description": "Two things in a list, such as keywords and the parts of a price: '{first}, {second}'.",
+          "type": "string"
+        },
+        "then": {
+          "description": "Two effects that come one after the other: '{first}, then {second}'.",
+          "type": "string"
+        },
+        "and": {
+          "description": "Two effects that always hold: '{first} and {second}'.",
+          "type": "string"
+        },
+        "sentence": {
+          "description": "A whole ability: '{text}.'.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "list",
+        "then",
+        "and",
+        "sentence"
+      ],
+      "additionalProperties": false
+    },
+    "keywords": {
+      "description": "What each keyword means, with its name from 'keywords' in the rules, such as for a note beside the card. Leave it out, or explain all of them.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "locksShards": {
+      "description": "The line of a card with 'locksShards', such as 'locks {amount} shards'.",
+      "type": "object",
+      "properties": {
+        "one": {
+          "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+          "type": "string"
+        },
+        "many": {
+          "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "one"
+      ],
+      "additionalProperties": false
+    },
+    "moments": {
+      "description": "The words for the moments at which abilities begin. A card that is used up when it is played says only what it does, and needs none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "when": {
+            "description": "The moment.",
+            "enum": [
+              "played",
+              "dies",
+              "turnBegins",
+              "turnEnds",
+              "attacks",
+              "damaged",
+              "blocks",
+              "hitsPlayer",
+              "allyEnters",
+              "allyDies",
+              "enemyDies",
+              "spellPlayed",
+              "shardPut"
+            ]
+          },
+          "text": {
+            "description": "The whole ability, such as 'when this dies, {effects}'.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "when",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "price": {
+      "description": "The words for abilities that a player uses, and for what they cost.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "The whole ability, such as '{price}: {Effects}'.",
+          "type": "string"
+        },
+        "shards": {
+          "description": "What it costs in shards, such as 'pay {amount}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "exhausts": {
+          "description": "That the card is exhausted for it, such as 'exhaust'.",
+          "type": "string"
+        },
+        "oncePerTurn": {
+          "description": "That it can be used once in each turn, such as 'once per turn'. It comes first.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "turns": {
+      "description": "The words for 'isOwnTurn' in a condition.",
+      "type": "object",
+      "properties": {
+        "own": {
+          "description": "For a turn of the player of the card, such as 'during your turn, {effects}'.",
+          "type": "string"
+        },
+        "other": {
+          "description": "For a turn of the other player, such as 'during the enemy's turn, {effects}'.",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "counts": {
+      "description": "The words for what is counted, in conditions and in amounts.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "What is counted.",
+            "enum": [
+              "allies",
+              "enemies",
+              "cardsInHand",
+              "cardsInGraveyard",
+              "shards",
+              "life"
+            ]
+          },
+          "atLeast": {
+            "description": "For 'atLeast', such as 'if you control {amount} or more creatures, {effects}'.",
+            "type": "object",
+            "properties": {
+              "one": {
+                "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+                "type": "string"
+              },
+              "many": {
+                "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "one"
+            ],
+            "additionalProperties": false
+          },
+          "atMost": {
+            "description": "For 'atMost', such as 'if you control {amount} or fewer creatures, {effects}'.",
+            "type": "object",
+            "properties": {
+              "one": {
+                "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+                "type": "string"
+              },
+              "many": {
+                "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "one"
+            ],
+            "additionalProperties": false
+          },
+          "between": {
+            "description": "For both together, such as 'if you control {least} to {most} creatures, {effects}'.",
+            "type": "string"
+          },
+          "forEach": {
+            "description": "For 'forEach', such as '{effect} for each creature you control'.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "effects": {
+      "description": "The words for what abilities do.",
+      "type": "object",
+      "properties": {
+        "damage": {
+          "description": "For 'damage', such as 'deal {amount} damage to {target}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "damageThatHeals": {
+          "description": "For 'damage' with 'healsYou', such as 'deal {amount} damage to {target} and restore that much to you'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "heal": {
+          "description": "For 'heal', such as 'restore {amount} health to {target}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "strengthen": {
+          "description": "For 'strengthen', such as 'give {target} {attack}/{health} permanently'. The numbers have a plus or a minus.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "strengthenThisTurn": {
+          "description": "For 'strengthen' with 'thisTurn', such as '{target} gets {attack}/{health} this turn'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "strengthenAlways": {
+          "description": "For 'strengthen' in an ability that always holds, such as '{target} gets {attack}/{health}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "giveKeyword": {
+          "description": "For 'giveKeyword', such as '{target} gains {keyword}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "giveKeywordThisTurn": {
+          "description": "For 'giveKeyword' with 'thisTurn', such as '{target} gains {keyword} this turn'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "giveKeywordAlways": {
+          "description": "For 'giveKeyword' in an ability that always holds, such as '{target} has {keyword}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "destroy": {
+          "description": "For 'destroy', such as 'destroy {target}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "sacrifice": {
+          "description": "For 'sacrifice', such as 'sacrifice {target}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "returnToHand": {
+          "description": "For 'returnToHand', such as 'return {target} to its owner's hand'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "exhaust": {
+          "description": "For 'exhaust', such as 'exhaust {target}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "freeze": {
+          "description": "For 'freeze', such as 'freeze {target}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "leaveFight": {
+          "description": "For 'leaveFight', such as 'remove {target} from the fight'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "takeOver": {
+          "description": "For 'takeOver', such as 'take control of {target}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "copy": {
+          "description": "For 'copy', such as 'create a copy of {target}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "fight": {
+          "description": "For 'fight', such as 'this creature fights {target}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "makeTokens": {
+          "description": "For 'makeTokens', such as 'summon {token}' for one and 'summon {amount} {token}' for many. The token has its words in 'tokens'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "otherGetsTokens": {
+          "description": "For 'makeTokens' with the other player, such as 'the enemy gets {token}'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "draw": {
+          "description": "For 'draw', such as 'draw {amount} card' and 'draw {amount} cards'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "otherDraws": {
+          "description": "For 'draw' with the other player, such as 'the enemy draws {amount} card'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "discard": {
+          "description": "For 'discard' with the player of the card, such as 'discard {amount} card at random'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "otherDiscards": {
+          "description": "For 'discard' with the other player, such as 'the enemy discards {amount} card at random'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "putAwayFromDeck": {
+          "description": "For 'putAwayFromDeck' with the player of the card, such as 'put the top {amount} cards of your deck into your graveyard'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "otherPutsAway": {
+          "description": "For 'putAwayFromDeck' with the other player, such as 'the enemy puts the top {amount} cards of their deck into their graveyard'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "findInDeck": {
+          "description": "For 'findInDeck', such as 'search your deck for {cards} and add it to your hand'. The cards have their words in 'kinds' and 'limits'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "bringBackToHand": {
+          "description": "For 'bringBackToHand', such as 'return {cards} from your graveyard to your hand'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "bringBackToTable": {
+          "description": "For 'bringBackToTable', such as 'return {cards} from your graveyard to play'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "addExtraShards": {
+          "description": "For 'addExtraShards', such as 'gain {amount} extra shard this turn'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "addShardsFromDeck": {
+          "description": "For 'addShardsFromDeck', such as 'put the top card of your deck down as a shard'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "costLess": {
+          "description": "For 'changeCost' below 0 with the player of the card, such as 'your {cards} cost {amount} less'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "costMore": {
+          "description": "For 'changeCost' above 0 with the player of the card, such as 'your {cards} cost {amount} more'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "otherCostLess": {
+          "description": "For 'changeCost' below 0 with the other player, such as 'enemy {cards} cost {amount} less'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        },
+        "otherCostMore": {
+          "description": "For 'changeCost' above 0 with the other player, such as 'enemy {cards} cost {amount} more'.",
+          "type": "object",
+          "properties": {
+            "one": {
+              "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+              "type": "string"
+            },
+            "many": {
+              "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "one"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "targets": {
+      "description": "The words for those to whom something happens. 'chosenEnemyOfKind' is not here, because its words are in 'kinds'.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "description": "The target.",
+            "enum": [
+              "thisCard",
+              "you",
+              "otherPlayer",
+              "newcomer",
+              "allAllies",
+              "otherAllies",
+              "allEnemies",
+              "allOthers",
+              "allCards",
+              "randomEnemy",
+              "randomOtherAlly",
+              "chosenAnybody",
+              "chosenEnemyOrPlayer",
+              "chosenEnemy",
+              "chosenAlly",
+              "chosenCard",
+              "chosenAttacker"
+            ]
+          },
+          "text": {
+            "description": "How it is called, such as 'an enemy creature'.",
+            "type": "string"
+          },
+          "isMany": {
+            "description": "Put true when the text means many, such as 'your creatures'. Effects then use their text for 'many'.",
+            "type": "boolean"
+          },
+          "again": {
+            "description": "How a chosen target is called when the same ability named it before, such as 'that creature'. Only for targets that begin with 'chosen'.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "kinds": {
+      "description": "The words for cards of certain kinds, one for each list of kinds that an effect names.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "description": "The kinds, with names from 'kinds' in the rules, as an effect lists them. The order does not matter. Left out, it means all cards.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "one": {
+            "description": "One of them, for effects that look for a card, such as 'a spell'.",
+            "type": "string"
+          },
+          "many": {
+            "description": "Many of them, for costs that change, such as 'spells'.",
+            "type": "string"
+          },
+          "oneEnemy": {
+            "description": "One of the other side, for the target 'chosenEnemyOfKind', such as 'an enemy relic'.",
+            "type": "string"
+          },
+          "enemyAgain": {
+            "description": "How that target is called when the same ability named it before, such as 'that relic'.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "limits": {
+      "description": "What is said about cards beside their kind, for effects that look for one.",
+      "type": "object",
+      "properties": {
+        "mostCost": {
+          "description": "For 'mostCost', such as '{cards} costing {cost} or less'.",
+          "type": "string"
+        },
+        "sameGroup": {
+          "description": "For 'sameGroup', such as '{cards} of the same faction'.",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "tokens": {
+      "description": "The words for tokens, by their names in the card files. 'one' has an article, such as 'an Old Owl', and 'many' has none, such as 'Old Owls'.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "one": {
+            "description": "The text for an amount of 1. When nothing is counted, it is the text for one target. It does not need to have the amount when there is 'many'.",
+            "type": "string"
+          },
+          "many": {
+            "description": "The text for all other amounts, or for many targets. Left out, it is the same as 'one'.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "one"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "joins"
+  ],
+  "additionalProperties": false
+}

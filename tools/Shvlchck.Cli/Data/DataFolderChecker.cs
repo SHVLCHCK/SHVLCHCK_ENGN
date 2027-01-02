@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261229_documentation
 using System.Text;
 using System.Text.Json;
@@ -44,6 +44,7 @@ internal sealed class DataFolderChecker
     private readonly VoiceChecker voices = new();
     private readonly SettingsPageChecker settingsPage = new();
     private readonly ManualChecker manual;
+    private readonly CardFilesChecker cards;
 
     private DataFolderChecker(string dataFolder, FolderSource source)
     {
@@ -51,6 +52,7 @@ internal sealed class DataFolderChecker
         this.source = source;
         index = new DataFileIndex(source.FileNames);
         manual = new ManualChecker(dataFolder, source);
+        cards = new CardFilesChecker(dataFolder);
         schemaAdvice = "The check command needs it to know what the file must look like, for example "
             + $"\"$schema\": \"{FindSchemasFolder()}/game.schema.json\".";
         iconName = FindIconName();
@@ -72,7 +74,8 @@ internal sealed class DataFolderChecker
 
         (IReadOnlyList<DataProblem> voiceProblems, IReadOnlyList<DataProblem> warnings) = checker.voices.Compare();
         IEnumerable<DataProblem> pageProblems = checker.settingsPage.FindMistakes(checker.voices.HasVoices)
-            .Concat(checker.manual.FindMistakes());
+            .Concat(checker.manual.FindMistakes())
+            .Concat(checker.cards.FindMistakes());
         return new DataFolderReport(source.FileNames.Count, [.. problems, .. pageProblems, .. voiceProblems], warnings);
     }
 
@@ -149,6 +152,11 @@ internal sealed class DataFolderChecker
         IReadOnlyList<DataProblem> otherProblems = shape is null
             ? []
             : DataFileChecker.Check(contents, displayName, shape, index);
+
+        if (shape is not null)
+        {
+            cards.AddFile(name, shape, otherProblems.Count > 0);
+        }
 
         if (shape is not null && otherProblems.Count == 0)
         {

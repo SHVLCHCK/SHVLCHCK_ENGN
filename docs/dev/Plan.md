@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 3 of 13 are done. About 13.5 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 4 of 13 are done. About 12.5 hours are left |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -45,8 +45,8 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 1. Set up the game's folder | Done | A program of its own name that starts | Opus 5.6 | high | 0.5 |
 | 2. Turns, costs, places, tokens, combat and reactions, in the engine | Done | Tests that play a match with plain cards | Opus 5.6 | high | 1.5 |
 | 3. Abilities from building blocks, in the engine | Done | A card with a power that is only data | Opus 5.6 | high | 1.5 |
-| 4. All cards and decks as data files, and the text of each card | Next | 370 cards that `check` accepts | Opus 5.6 | high | 1 |
-| 5. The same matches in the original and the new game, then the mistakes that csb chose to fix | Waiting | A list of matches that agree | Opus 5.6 | high | 1.5 |
+| 4. All cards and decks as data files, and the text of each card | Done | 370 cards that `check` accepts | Opus 5.6 | high | 1 |
+| 5. The same matches in the original and the new game, then the mistakes that csb chose to fix | Next | A list of matches that agree | Opus 5.6 | high | 1.5 |
 | 6. The computer opponent | Waiting | The computer plays a whole match | Opus 5.6 | high | 1 |
 | 7. csb's new card pictures and their movement | Waiting | Every card with its picture | Opus 5.6 | high | 1 |
 | 8. The card design and the table. **csb looks** | Waiting | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
@@ -72,67 +72,65 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 4: All cards and decks as data files
+### Aetherfall 2b, step 5: The same matches in both games
 
-Step 3 is done: cards in `Shvlchck.CardMatches` have abilities that are only data. [Its making-of](makingof/R27.01.01.03.md) says what was decided, and [the page about cards](systems/Cards.md) how it is built. All 274 cards with abilities were turned into the new format once, and loaded without a mistake. So no new block should be needed.
+Step 4 is done: the game has all 370 cards, 14 tokens and 11 decks as data, and the engine writes the text of each card. [Its making-of](makingof/R27.01.01.04.md) says what was decided, and [the page about cards](systems/Cards.md) how it is built. All 289 lines of abilities lead back to those of the original. Whether they also do the same is what step 5 finds out.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The names of the cards are in saved decks later, and every step after this one uses these files.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. A small difference in the rules is hard to find later, and everything after this step builds on them.
 
 ```text
-Do step 4 of the card game Aetherfall 2b: bring all 370 cards, the 14 tokens, the rules and the 11 ready-made decks into the new game as data files, and let the engine write the text of each card from its abilities. The plan is agreed, so build and do not plan again.
+Do step 5 of the card game Aetherfall 2b: play the same matches in the original and in the new game until both agree after every choice, and then correct the four mistakes that csb chose. The plan is agreed, so build and do not plan again.
 
 WHERE
 - The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card or text of Aetherfall goes into the engine.
-- The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own. Most of this step is there. Never touch its folder card-art.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. The cards are in src/CardGame.Core/Data: seven files *.cards.json, tokens.json and decks.json. Its code is in src/CardGame.Core/Model: CardDatabase.cs, CardDef.cs, AbilityParser.cs, RulesText.cs, DeckList.cs. .github/development/ is off-limits, except ClaudeOnly.
+- The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own. Never touch its folder card-art.
+- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. Copy src/CardGame.Core and Directory.Build.props, without bin and obj, into your scratch folder, outside of both repositories. Build and run only that copy, and change nothing in its rules. Its rules are in Engine, its computer opponent in AI, and its chance in Model/Rng.cs. .github/development/ is off-limits, except ClaudeOnly.
 
 READ FIRST
-AGENTS.md of both repositories, docs/dev/Plan.md of both, .github/agents/SHVLCHCK-Cards.agent.md and SHVLCHCK-GameData.agent.md, docs/dev/systems/Cards.md, docs/dev/makingof/R27.01.01.03.md, docs/man/AI-Guide.md ("A match with rules"), and in src/Shvlchck.CardMatches: CardRulesFile.cs, CardSetFile.cs, CardAbility.cs, CardEffect.cs, LastingEffect.cs, EffectTarget.cs, CardCatalog.cs.
+AGENTS.md of both repositories, docs/dev/Plan.md of both (in the game "The rules" and "Mistakes of the original"), .github/agents/SHVLCHCK-Cards.agent.md, docs/dev/systems/Cards.md, the making-of files R27.01.01.02.md to R27.01.01.04.md, all of src/Shvlchck.CardMatches that plays a match (CardMatch, MatchTable, MatchTurns, MatchFight, MatchPowers, MatchPiles, AbilityEffects, AbilityTargets, TargetChooser, MatchPermissions, KeptMistakes), and all of Engine in the original.
 
-WHAT TO BUILD
-1. The rules of the game as card-rules.json. 20 life. Decks of 40 with at most 3 copies, and an empty deck loses. 5 cards at the start, put back once for 4, at most 10. One card drawn in each turn, none for the first player in turn 1, damage heals at the end of a turn, last turn 120. One shard in each turn, at most 10, costForEachOfGroup 3. Creatures: at most 7. Champions: count as creatures, at most 1, oldestLeaves. Relics: at most 4, oldestLeaves. Locations: at most 1, oldestLeaves. Spells and reactions are used up. Check these limits against the code. mostTokens needs room for 14 on the table and for some that are just leaving, such as 20. The 13 keywords have the names of the original.
-2. worth in the rules, from TargetPicker.cs: forAttack 1.6, forHealth 1.2, forAbility 1.5, forOtherCard 4. Keywords: Soar 2, Skyguard 1, Pierce 1, Lifebond 2, Veil 2, Venom 3, Regrow 2, Plated 1.5, Quick 1.5, Fury 3, Shade 2.5, Swift 0.5, Barrier 0. Kinds: champion 3.
-3. The cards, made by a small program from the files of the original, and not by hand. One line of the original is one ability, because the number of abilities counts for the worth of a card. Keep the order of the lines. "ov" is locksShards.
-4. What only this game knows belongs in a file of the game under the same names: rarity, subtype, flavor, set, and the old id, which step 5 and the decks need. It gets a schema and a check too.
-5. The 11 ready-made decks with title, faction, blurb and cards. Could another game use such a file? Yes, so its format is in the engine, and it is checked with CheckDeck while loading. Players' own decks come in step 10, and may use the same format.
-6. The text of an ability, written by the engine from its blocks. The words are data of the game, such as "Deal {amount} damage to {target}", with its own words for each moment, effect, target, count, condition and price, and a way to say one and many. It is a part of Shvlchck.CardMatches, or a small library on top, and draws nothing. A missing word is a mistake that loading reports. The guide shows it, and the example in tests/Shvlchck.Samples.Tests/Guide gets its words.
-7. The game loads all of it when it starts, and "check" says when something is wrong.
+PART 1: COMPARE
+1. A small program in the scratch folder that uses the copy of the original, Shvlchck.CardMatches and the data of the new game. It plays one match in both at once: the same decks, the same chance, the same choices.
+2. The same chance: give CardMatch an IMatchChance that asks an Rng of the original with the same seed. Both shuffle in the same way and ask in the same order, as far as reading shows. Rng.Next(1) gives 0 and uses up no number, so it does not matter that the original also asks when there is only one.
+3. The same decks: GameCards.GetDetails(card).OldId has the old id of each card. DeckList.ToIds sorts by old id, and CardDecksFile keeps the order of the file. So make the list once from ToIds, and turn it into the new names. The order decides what a shuffle gives.
+4. The same cards: the original counts its cards from 1 and never uses a number twice. In ours they begin at 0, and the number of a token comes back. Keep a table from one to the other, and fill it when a card comes into the match.
+5. The same choices: once from the HeuristicAi of the original, because it plays sensible matches, and once by chance from LegalActions, because that finds strange ones. Mix both too. LegalActions has only some of the attacks and blocks, so also make random ones with several attackers and several blockers on one, in different orders.
+6. Compare after every choice: phase, who chooses, turn, life, ready and extra shards, locked shards, and each place with its cards in their order. Of each card on the table: attack, health, damage, keywords, exhausted, frozen, whose it is. Also compare what is allowed: LegalActions against ListChoices. At the end: who won, and why.
+7. At the first difference, stop that match and write down the seed, the choice and both sides. Find the reason in the code of the original, and not by guessing. Then correct ours, with a test in the engine that uses cards with names of our own.
+8. Play until at least 2,000 matches agree, among them every pair of the 11 decks in both orders, and decks of random cards, so that every one of the 370 cards was played. Say which abilities never took place.
+Where ours is different on purpose, say so, and do not change it without csb. Nothing of the kind is known yet, apart from texts.
 
-NAMES OF CARDS
-They are in every saved deck, so they cannot change later. A name has lowercase letters, digits and hyphens. I suggest the title, such as "ember-courier", because it can be read, and because csb's pictures have the titles as names too. Titles are all different among the cards. Look whether tokens have the title of a card.
+PART 2: KEEP THE PROOF
+Write about 30 of these matches into the game's tests, as the two decks, the seed, the answers of chance, the choices, and a short sum of the state after every choice. A test plays them again without the original. Choose them so that they cover as many cards as possible. Leave out matches in which one of the four corrections changes something, or write those down again after part 3, and say which.
 
-FROM THE OLD FORMAT TO THE NEW ONE
-- Heads: OnPlay played, OnDeath dies, StartTurn turnBegins, EndTurn turnEnds, OnAttack attacks, OnDamaged damaged, OnBlock blocks, OnHit hitsPlayer, AllyEnters, AllyDies and EnemyDies the same, OnCast spellPlayed, Resonate shardPut. "Act 2 T Once" is used with shards 2, exhausts, oncePerTurn. Static is always.
-- Conditions: Allies>=3 is count allies, atLeast 3. Hand is cardsInHand. MyTurn is isOwnTurn true.
-- Effects: Damage damage, Drain damage with healsYou, Heal heal, Buff strengthen, Boost strengthen with thisTurn, Aura strengthen in an ability that always holds, Grant and AuraKw giveKeyword, GrantTurn giveKeyword with thisTurn, Destroy destroy, Sacrifice sacrifice, Bounce returnToHand, Exhaust exhaust, Freeze freeze, Fog leaveFight, Steal takeOver, Copy copy, Fight fight, Summon makeTokens, Draw draw, Discard discard, Mill putAwayFromDeck, Search findInDeck, Recall bringBackToHand, Reanimate bringBackToTable, GainShard addExtraShards, Ramp addShardsFromDeck, CostMod changeCost. Leave out an attack or a health of 0.
-- Without a target: Discard and Mill mean the other player, all others the own one.
-- Targets: Self thisCard, Owner you, Opponent otherPlayer, Trigger newcomer, AllAlly allAllies, AllyOthers otherAllies, AllEnemy allEnemies, AllOther allOthers, All allCards, RandomEnemy randomEnemy, RandomAlly randomOtherAlly, Any chosenAnybody, EnemyAny chosenEnemyOrPlayer, Enemy chosenEnemy, Ally chosenAlly, AnyCreature chosenCard, Attacking chosenAttacker, Relic chosenEnemyOfKind with targetKinds relic.
-- Kinds: Search(Creature) is creature alone. Recall and Reanimate are creature and champion. CostMod Creature is creature and champion, and Spell is spell and reaction. CostMod changes the own cards.
-- tests/Shvlchck.CardMatches.Tests/Data/lines.json has the 196 forms that come out of it.
+PART 3: CORRECT THE FOUR MISTAKES
+Only when part 1 agrees. Each gets a test in the engine.
+1. A champion cannot be copied. In the engine this has to be a choice of the rules, such as a value of a kind of card, because another game may want it otherwise. A card that cannot be copied is no target for a copy.
+2. A champion that is taken over replaces the own one, as if it had been played. Today TakenCardsIgnoreTheirOwnLimit keeps the mistake.
+3. A Venom attacker gives a Plated blocker 2 damage, so that it dies. Today DeadlyForgetsArmor keeps the mistake.
+4. A champion can be played with 7 creatures on the table when it replaces the own one. Today FullRowRefusesReplacement keeps the mistake.
+Then KeptMistakes leaves the engine. Look for more that csb should decide, such as a target that is the card itself, but change nothing of the kind: put it into the report.
+Play the comparison again. Now it may differ only where one of the four takes place. Show that, such as by stopping a match there.
+
+KEEP, AS CSB DECIDED
+Healing has no maximum. Cards that add a shard from the deck do not count for Resonate. The order of the blockers decides who takes damage first. Lifebond may or may not save somebody, depending on the order.
 
 TESTS
-- In the game: 370 cards and 14 tokens, as many of each kind and faction as its plan says, every card with its old id, each title once, every deck accepted by CheckDeck, and random matches between the ready-made decks that all end.
-- Numbers, keywords and abilities of each card are those of the original. The program that makes the files compares them once more in the other direction: from the new format back to the line. Say in the report how many agreed.
-- The text of each card, compared with what RulesText.cs writes. Do not run the original for that: read its rules and write the words so that they say the same. Where ours is better, such as "a" and "an", keep ours and say so. Look through all 289 lines by eye.
-- In the engine: each block has its words, a missing word is reported with its place, and one and many are right.
-- Each mistake that a file can have is reported with its line and column.
-- Run tests/Shvlchck.CardMatches.Tests, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and in the game its tests and "check".
-- Some of these take minutes: build them first, and then run them at the same time.
-- A new public name must not be one that another library of the engine has already. The PublicApiTests use all of them at once, and then do not build.
-
-KEEP THE MISTAKES until step 5: the three in KeptMistakes, and that a copy of the own champion takes the place of the original. In the data, Resonate says "a shard from your hand", because csb decided that the text says so.
+- In the engine: tests/Shvlchck.CardMatches.Tests, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests. Build them first, and then run them at the same time.
+- In the game: its tests and "check".
+- A change of a schema goes into the folder engine/schemas of the game too. Its build copies it.
 
 DOCUMENTS
-docs/man/AI-Guide.md (the text of a card, and decks from a file), docs/man/Engine-Systems.md, docs/man/README.md, docs/dev/systems/Cards.md, docs/KNOWN-ISSUES.md (it says that the text is missing), docs/CHANGELOG.md, docs/TROUBLESHOOTING.md for new codes, the Cards agent and the schemas. In the game: its README.md, and docs/dev/Plan.md when a decision is new.
+docs/dev/systems/Cards.md (the decision about KeptMistakes leaves, the new rule comes), docs/man/AI-Guide.md and the schema for the new rule, docs/CHANGELOG.md, the Cards agent. In the game: "Mistakes of the original" in docs/dev/Plan.md says that the four are corrected, and card-rules.json gets the new value.
 
 WHEN IT IS DONE
-- Put the new status and the full prompt of step 5 (the same matches in both games) into docs/dev/Plan.md in the worktree, in the place of this one. Step 5 works on a copy of the original.
+- Put the new status and the full prompt of step 6 (the computer opponent) into docs/dev/Plan.md in the worktree, in the place of this one. The opponent of the original has one strength, does not look ahead and does not peek.
 - Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push.
-- If the step is too big, finish a part that runs, and say what is left.
+- If the step is too big, finish part 1, and say what is left.
 
-Done when "check" accepts 370 cards, 14 tokens and 11 decks, and two ready-made decks play a whole match in a test.
+Done when at least 2,000 matches agree after every choice with the mistakes kept, the four are corrected with tests, and the recorded matches run in the tests of the game.
 
-Report in a few plain lines: what works, what differs from the text above, and what step 5 has to know.
+Report in a few plain lines: how many matches agreed, what was different and is corrected, what csb should decide, and what step 6 has to know.
 ```
 
 ***

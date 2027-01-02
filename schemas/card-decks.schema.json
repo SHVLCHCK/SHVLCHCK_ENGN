@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "card-decks",
+  "description": "Decks for a card game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "decks": {
+      "description": "The decks, by names of your own, such as 'first-deck'. A name has only lowercase letters, digits and hyphens.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "The name that players see.",
+            "type": "string"
+          },
+          "about": {
+            "description": "A short text about it, such as how to play it.",
+            "type": "string"
+          },
+          "group": {
+            "description": "The group of cards for which it stands, such as for its color. At least one card of the game has to have this group.",
+            "type": "string"
+          },
+          "cards": {
+            "description": "How often each card is in it, by the names of the cards, such as \"gate-guard\": 3.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400
+            }
+          }
+        },
+        "required": [
+          "title",
+          "cards"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "decks"
+  ],
+  "additionalProperties": false
+}

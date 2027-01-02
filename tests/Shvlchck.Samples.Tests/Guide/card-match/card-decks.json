@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/card-decks.schema.json",
+  "formatVersion": 1,
+  "decks": {
+    "busy-garden": {
+      "title": "Busy Garden",
+      "about": "Fill the table before the other side does.",
+      "group": "garden",
+      "cards": { "ant": 5, "bee": 5, "snail": 5, "scarecrow": 5, "wasp": 5, "queen": 5, "rain": 5 }
+    }
+  }
+}

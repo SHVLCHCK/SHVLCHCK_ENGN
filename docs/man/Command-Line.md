@@ -198,6 +198,8 @@ Reads all of a game's data without starting the game, and lists every problem at
 dotnet run --project tools/Shvlchck.Cli -- check games/Starter
 ```
 
+In a game with [cards](AI-Guide.md#a-match-with-rules), it reads the rules together with the cards, words and decks in the same folder and below it. It finds what shows only then, such as a card of a kind that the rules do not have, an effect without words, or a deck with a card that is not there. With two files of rules in one folder, it cannot know what belongs to which, and compares each file only with its schema.
+
 In a game with [effects](#effects), it also finds what would never play right: a part that waits for itself, a color or curve that does not exist, a control that changes nothing, and more than three flashes in one second.
 
 In a game with [voices](AI-Guide.md#speak-with-a-voice), it also reads `voices.json` and looks at every text that a voice says. A name of a voice that does not exist is a problem. A line that starts with `Warning` is not: it lists words that no pronunciation is known for, and digits, which a voice leaves out. The game works anyway, and the command still ends with success.

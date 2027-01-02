@@ -8,14 +8,14 @@
 
 </div>
 
-The engine has what every card game needs: a deck, hands and piles, what each side may see, cards that are dealt, move and turn over, and dragging them to places. For a game like a trading card game, it also has the rules: turns, costs, fights, reactions, keywords, tokens, and abilities that a data file puts together.
+The engine has what every card game needs: a deck, hands and piles, what each side may see, cards that are dealt, move and turn over, and dragging them to places. For a game like a trading card game, it also has the rules: turns, costs, fights, reactions, keywords, tokens, and abilities that a data file puts together. It writes the text of each card from them.
 
 ## Libraries
 
 | Library | What it does | Uses |
 |---|---|---|
 | `Shvlchck.Cards` | A deck from a file, shuffling, a table on which each card is in one place, and what one side may see of it | `Core` |
-| `Shvlchck.CardMatches` | A match between two sides, from data files: turns, shards, fights, reactions, keywords, tokens, abilities, and what each side can do and may know | `Cards`, `Core` |
+| `Shvlchck.CardMatches` | A match between two sides, from data files: turns, shards, fights, reactions, keywords, tokens, abilities, the text of each card, ready-made decks, and what each side can do and may know | `Cards`, `Core` |
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D | `Cards`, `Core`, `Graphics` |
 | `Shvlchck.Dragging` | Moves things to places with the mouse, clicks, keys and a gamepad | `Core` |
 | `Shvlchck.Graphics` | Has the soft movements: values, turns and poses that follow a goal | `Core`, `Platform` |
@@ -25,6 +25,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **Cards:** `CardDeck`, `CardKind`, `CardsFile`, `CardSeries`, `SingleCard`, `CardTable`, `CardPlace`, `CardSight`, `CardView`, `CardMove`
 - **CardMatches, the data:** `CardRulesFile` with `DeckRules`, `EmptyDeck`, `HandRules`, `TurnRules`, `ShardRules`, `CardKindRules`, `FullRow` and `CardWorthRules`, `CardSetFile`, `CardEntry`, `CardKeyword`, `KeywordSet`, `CardCatalog`, `PrintedCard`, `DeckMistake`, `DeckMistakeKind`
 - **CardMatches, abilities:** `CardAbility` with `MomentAbility`, `UsedAbility` and `AlwaysAbility`, `AbilityMoment`, `AbilityCondition`, `AbilityCount`, `CardEffect` with a type for each effect, such as `DamageEffect`, `LastingEffect` with `LastingStrength`, `LastingKeyword` and `LastingCost`, `EffectTarget`, `CardTarget`, `LastingTarget`, `AffectedPlayer`
+- **CardMatches, words and decks:** `CardWords`, `CardWordsFile` with `JoinWords`, `MomentWords`, `PriceWords`, `TurnWords`, `CountWords`, `EffectWords`, `TargetWords`, `KindWords`, `LimitWords` and `CountedText`, `CardDecksFile`, `DeckEntry`
 - **CardMatches, a match:** `CardMatch`, `MatchStart`, `SavedMatch`, `IMatchChance`, `MatchChoice`, `MatchChoiceKind`, `MatchTarget`, `MatchBlock`, `MatchRefusal`, `MatchPhase`, `MatchEnd`, `MatchPlaces`, `MatchView`, `MatchCard`, `MatchShard`, `MatchEvent`, `MatchEventKind`
 - **CardViews:** `CardMovement`, `ShownCard`, `CardSpread`, `CardSize`, `CardMovementSettings`, `CardEvent`, `CardEventKind`, `CardCamera`, `FlatCard`
 - **Dragging:** `DragAndDrop`, `IDragGame`, `IDragMap`, `DragInput`, `DragKind`, `DragResult`, `DragEnd`, `DragSettings`
@@ -56,6 +57,11 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **A game cannot add a block in code.** What no block can say becomes a new block, so that the schema, the check and the choice of targets know it too.
 - **Abilities are read once into arrays, and a target is a number.** So a copy in which the computer tries things out makes no garbage.
 - **What a card is worth is data, and what an effect makes of it is code.** `TargetChooser` chooses a target when no player does. The worth of keywords and kinds belongs to the game, because their names do, and it changes when the game is balanced. That damage should destroy the best card that it can destroy is the same in every game.
+- **The engine writes the text of a card, and the game has the words.** So a text cannot disagree with what happens, and the engine has no word of its own. All texts are written once while loading. What is missing then is a mistake, and the same code finds it, so no list of needed words can get old.
+- **Words are fields with names, and not patterns for whole abilities.** Each part has its place, such as the price before the effects. That is enough for English. A language that puts the parts in another order may need more.
+- **Words for targets, moments and kinds are lists,** because their names are values of the schema there, which an editor offers. Words for keywords and tokens are groups, because the game gives the names.
+- **A deck in a file counts each card once with its number,** and is checked with the same `CheckDeck` that a page for building decks will use.
+- **`check` finds the files of a card game by their schemas.** The cards, words and decks belong to the closest rules in their folder or above it. It uses the same loaders as a game.
 - **A waiting ability knows its card by number and serial, and keeps what was printed on it.** The number of a token that is gone can belong to another one when its turn comes.
 - **A player who names a wrong target gets one answer, whatever was wrong.** So the refusal says nothing about a hidden card.
 - **All damage of a round is worked out before any of it is dealt.** The match still ends with the first hit that takes the last life, so the order of the hits can decide.
@@ -94,7 +100,8 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 
 - Nobody has dragged a card of the engine with a real mouse or a gamepad. Common Ground and the example in the guide were only played by tests.
 - No page for building a deck yet. It comes with Aetherfall 2b.
-- The text of an ability is not written from its blocks yet, so a card can say something else than it does. Step 4 of Aetherfall 2b brings it.
+- The text of a card is plain: no colors, and no changed numbers during a match. Nobody has tried the words in another language than English.
+- `randomOtherAlly` has one text for all cards. "Another random ally" would be wrong on a spell, and "a random ally" does not say that it is never the card itself.
 - An ability has one chosen target and no choice between effects, and it cannot ask the player something in the middle. No ability lets a player look at cards and take one.
 - The choice of a target looks only at the first effect that has one.
 - Common Ground has no place for a match yet.
@@ -114,7 +121,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - [Card games](../../man/AI-Guide.md#card-games), [Drag things to places](../../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide, and the manual [Dragging](../../man/Dragging.md)
 - The rules for changing [cards](../../../.github/agents/SHVLCHCK-Cards.agent.md), and [dragging and soft movements](../../../.github/agents/SHVLCHCK-Dragging.agent.md)
 
-**History:** steps 2 and 3 of Aetherfall 2b, in [their](../makingof/R27.01.01.02.md) [making-of](../makingof/R27.01.01.03.md) files, step 134 (F9), in [its making-of](../makingof/R27.01.00.09.md), and steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
+**History:** steps 2, 3 and 4 of Aetherfall 2b, in [their](../makingof/R27.01.01.02.md) [making-of](../makingof/R27.01.01.03.md) [files](../makingof/R27.01.01.04.md), step 134 (F9), in [its making-of](../makingof/R27.01.00.09.md), and steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
 
 ***
 

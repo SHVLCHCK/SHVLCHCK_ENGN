@@ -34,10 +34,11 @@ internal static class CardMistakes
             path, $"The name '{name}' cannot be used. It must be lowercase letters and digits, with hyphens between words, such as gate-guard.", name);
     }
 
-    /// <summary>A wrong name cannot be a part of a path, so it is found in the group around it.</summary>
+    /// <summary>A wrong name cannot be a part of a path, so it is found in the group around it. An empty path is the whole file.</summary>
     private static FilePlace FindPlace(byte[] contents, CardMistake mistake)
     {
-        return mistake.WrongName is string name
+        return mistake.Path.Length == 0 ? new FilePlace(1, 1)
+            : mistake.WrongName is string name
             ? JsonPlaceFinder.FindName(contents, mistake.Path, name)
             : JsonPlaceFinder.FindValue(contents, mistake.Path);
     }

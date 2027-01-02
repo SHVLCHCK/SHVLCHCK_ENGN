@@ -14,7 +14,10 @@ public sealed class CardFilesTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (CardRulesFile.Format.CreateSchema(), "schemas/card-rules.schema.json"), (CardSetFile.Format.CreateSchema(), "schemas/card-set.schema.json"));
+            (CardRulesFile.Format.CreateSchema(), "schemas/card-rules.schema.json"),
+            (CardSetFile.Format.CreateSchema(), "schemas/card-set.schema.json"),
+            (CardWordsFile.Format.CreateSchema(), "schemas/card-words.schema.json"),
+            (CardDecksFile.Format.CreateSchema(), "schemas/card-decks.schema.json"));
     }
 
     [Fact]

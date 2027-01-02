@@ -95,6 +95,25 @@ public sealed class GardenDuelTests : IDisposable
         Assert.Superset(new HashSet<string> { "Wasp does something", "Ant Queen does something", "Warm Rain does something" }, told);
     }
 
+    [Fact]
+    public void ThePlayerCanReadTheCardsInTheHand()
+    {
+        HashSet<string> texts = [];
+
+        for (int seed = 1; seed <= 10; seed++)
+        {
+            GardenDuel duel = new(folder.Data, seed);
+            texts.UnionWith(duel.View.Cards.GetCards(duel.View.Places.GetHand(0)).ToArray().Select(card => duel.Read(card!.Value)!));
+        }
+
+        Assert.Contains("Angry Bee\nSwift, Winged", texts);
+        Assert.Contains("Scarecrow\nYour creatures have +0/+1.", texts);
+        Assert.Contains("Wasp\nWhen it comes, deal 1 damage to an enemy.", texts);
+        Assert.Contains(
+            "Ant Queen\nPay 1, exhaust it: Make a Larva.\nWhen your turn begins, if you have 3 or more creatures, draw a card.", texts);
+        Assert.Contains("Warm Rain\nHeal you by 2, then draw a card.", texts);
+    }
+
     private static int FindInHand(MatchView view, string group)
     {
         return view.Cards.GetCards(view.Places.GetHand(0)).ToArray().First(card => view.GetCard(card!.Value)!.Value.Printed.Group == group)!.Value;

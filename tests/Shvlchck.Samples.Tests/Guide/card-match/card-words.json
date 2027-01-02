@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../schemas/card-words.schema.json",
+  "formatVersion": 1,
+  "joins": { "list": "{first}, {second}", "then": "{first}, then {second}", "and": "{first} and {second}", "sentence": "{text}." },
+  "keywords": {
+    "Swift": "It can attack in the turn it comes.",
+    "Winged": "Only Winged creatures can block it.",
+    "Sturdy": "It takes 1 less damage from everything."
+  },
+  "moments": [
+    { "when": "played", "text": "when it comes, {effects}" },
+    { "when": "turnBegins", "text": "when your turn begins, {effects}" }
+  ],
+  "price": {
+    "text": "{price}: {Effects}",
+    "shards": { "one": "pay {amount}" },
+    "exhausts": "exhaust it"
+  },
+  "counts": [
+    { "count": "allies", "atLeast": { "one": "if you have a creature, {effects}", "many": "if you have {amount} or more creatures, {effects}" } }
+  ],
+  "effects": {
+    "damage": { "one": "deal {amount} damage to {target}" },
+    "heal": { "one": "heal {target} by {amount}" },
+    "strengthenAlways": { "one": "{target} has {attack}/{health}", "many": "{target} have {attack}/{health}" },
+    "makeTokens": { "one": "make {token}", "many": "make {amount} {token}" },
+    "draw": { "one": "draw a card", "many": "draw {amount} cards" }
+  },
+  "targets": [
+    { "target": "you", "text": "you" },
+    { "target": "allAllies", "text": "your creatures", "isMany": true },
+    { "target": "chosenEnemyOrPlayer", "text": "an enemy" }
+  ],
+  "tokens": { "larva": { "one": "a Larva", "many": "Larvas" } }
+}

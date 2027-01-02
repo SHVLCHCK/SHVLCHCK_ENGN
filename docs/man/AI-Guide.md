@@ -5987,7 +5987,7 @@ cards.Step(view);
 
 ### A match with rules
 
-`Shvlchck.CardMatches` has the rules that trading card games share. Two sides play cards, attack and block until one has won. Everything that makes one game itself is in two kinds of data files, and it needs a line in the `.csproj` file like the other parts. The first file has the rules. Its schema is `schemas/card-rules.schema.json`, where each value is explained:
+`Shvlchck.CardMatches` has the rules that trading card games share. Two sides play cards, attack and block until one has won. Everything that makes one game itself is in data files, and it needs a line in the `.csproj` file like the other parts. The first file has the rules. Its schema is `schemas/card-rules.schema.json`, where each value is explained:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/card-rules.json -->
 ```json
@@ -6009,7 +6009,7 @@ cards.Step(view);
 - **The kinds are yours.** A kind stays on the table or is used up, fights or does not, and can be a reaction that only the attacked side plays. Without a kind that fights, the game has no fights.
 - **A keyword is your name for something that the engine can do.** There are 13 of them, in `CardKeyword`.
 
-The other kind of file has the cards, with the schema `schemas/card-set.schema.json`. A game can have several:
+The cards are in files of their own, with the schema `schemas/card-set.schema.json`. A game can have several:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/garden-cards.json -->
 ```json
@@ -6038,16 +6038,63 @@ What a card can do beyond fighting is in its `abilities`. You put each one toget
 - `if` is checked when the turn of the ability comes, and not when it begins. Several abilities at once take place one after the other, and all that are destroyed go away in between.
 - **Loading finds what cannot work,** such as an ability that could be used without end, a token that is not there, or a spell with `always`.
 
-Load both, and begin a match with two decks. A deck is a list of names. `CheckDeck` says what is wrong with one, such as while a player builds it:
+**The engine writes the text of each card,** so a card never says something else than it does. The words are yours, in a file with the schema `schemas/card-words.schema.json`. Each effect, moment, target and condition has its own. These are some of them:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/card-words.json -->
+```json
+"price": {
+  "text": "{price}: {Effects}",
+  "shards": { "one": "pay {amount}" },
+  "exhausts": "exhaust it"
+},
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/card-words.json -->
+```json
+"makeTokens": { "one": "make {token}", "many": "make {amount} {token}" },
+"draw": { "one": "draw a card", "many": "draw {amount} cards" }
+```
+
+The Ant Queen above then says "Pay 1, exhaust it: Make a Larva." and "When your turn begins, if you have 3 or more creatures, draw a card."
+
+- **Write only the words that your cards need.** When one is missing, loading says which one, and which card needs it.
+- `many` is the text for every amount but 1, or for a target with `isMany`, such as "your creatures". Leave it out when both are the same.
+- **Write everything with small letters.** The first letter of an ability becomes a big one. A name such as `{Effects}` does the same in the middle.
+- A card that is used up when it is played says only what it does, without the words for `played`.
+- `again` is for a target that the same ability chose before, such as "that creature".
+
+**Ready-made decks** are in a file with the schema `schemas/card-decks.schema.json`. Loading finds a deck with which nobody could play:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/card-decks.json -->
+```json
+"busy-garden": {
+  "title": "Busy Garden",
+  "about": "Fill the table before the other side does.",
+  "group": "garden",
+  "cards": { "ant": 5, "bee": 5, "snail": 5, "scarecrow": 5, "wasp": 5, "queen": 5, "rain": 5 }
+}
+```
+
+Load all four, and begin a match with two decks. A deck is a list of names. `CheckDeck` says what is wrong with one, such as while a player builds it:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
 ```csharp
 CardRulesFile rules = CardRulesFile.Load(data, "card-rules.json");
 CardCatalog catalog = CardCatalog.Load(data, rules, "garden-cards.json");
-string[] deck = [.. catalog.Cards.Where(card => !card.IsToken).SelectMany(card => Enumerable.Repeat(card.Name, rules.Deck.MostCopies))];
+words = CardWords.Load(data, catalog, "card-words.json");
+IReadOnlyList<string> deck = CardDecksFile.Load(data, catalog, "card-decks.json").Decks["busy-garden"].ListCards();
 match = new CardMatch(catalog, new MatchStart { Deck = deck, OtherDeck = deck, Seed = seed });
 View = match.CreateView(side: 0);
 ```
+
+`Describe` gives the whole text of a card: its keywords in the first line, and each ability in a line of its own. `DescribeAbilities` gives only the abilities, such as for a button that uses one. `Explain` says what a keyword means:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
+```csharp
+return View.GetCard(card)?.Printed is PrintedCard printed ? $"{printed.Title}\n{words.Describe(printed)}" : null;
+```
+
+The command `check` reads these files together, and finds the same mistakes without starting the game. Keep them in one folder, or the cards, words and decks in folders below the rules.
 
 Everything that somebody does is a `MatchChoice`. Ask the view first, and then let the match do it:
 
@@ -6101,7 +6148,7 @@ guess.Do(choice);
 ### What the parts for card games cannot do
 
 - **An ability can do only what there is a block for,** and a game cannot add one in code. A player chooses one target for each card or ability, and never between two effects. An ability never asks the player something in the middle.
-- The match does not write the text of an ability yet. Write what a card says yourself, and compare it with its blocks.
+- The text of a card is plain, without colors, bold words or pictures. It says what is printed on the card, and not how its numbers changed in a match. Parts are put together in one order, which fits English and may not fit every language.
 - Without an end, abilities that set each other off are cut off after 5,000. An event says so. Loading finds only the simple ones.
 - A match has two sides, and shards are the only way to pay. Each side attacks once in a turn. A reaction is possible only against an attack.
 - There is no finished computer player for matches. [The planner](#a-computer-opponent) plays any game with turns, and your game tells it the moves.

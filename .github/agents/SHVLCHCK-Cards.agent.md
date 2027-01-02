@@ -37,6 +37,8 @@ Each of these has tests.
 - **A guess depends only on what the side sees.** A new value of a card that stays with it in a hidden place has to be mixed too.
 - **Whatever changes a match goes through `MatchTable`,** also a power. So there is one way to destroy a card, and each one is written down and noticed.
 - **An ability is only data.** A new block goes into the engine, with its entry in the schema, its check, its preparation and a card in `Data/powers.json`. A test finds a block that no card there uses.
+- **A new block needs words too.** It gets a text in `CardWordsFile` or `EffectWords`, its line in `EffectPhrase`, its case in `CardTextWriter`, and a line in `CardWordsTests`. The engine has no word of its own, because every word is data of the game.
+- **The text and the search for missing words go the same way.** `CardTextWriter` writes all cards once while loading, and notes each word that it did not find. So a word can never be missing later.
 - **Abilities wait in one queue,** first in and first out. All that are destroyed go away before each one. `Notice` only puts abilities into the queue, and nothing takes place inside of it.
 - **When its turn comes,** an ability finds its card by number and serial, because a token can be another one by then. Its side is the one of the moment when it began to wait. Its condition and its target are looked at only now.
 - **What lasts is counted anew** each time somebody asks for a number, a keyword or a cost. Nothing stores the result.

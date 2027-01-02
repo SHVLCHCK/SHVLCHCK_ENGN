@@ -12,12 +12,15 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.3.
+Versions after 27.1.1.0 to 27.1.1.4.
 
 ### Added
 
 - [A match with rules](man/AI-Guide.md#a-match-with-rules) for card games with two sides: turns, costs, attacks with blocks and reactions, 13 keywords, and tokens. The numbers, the kinds of cards and the cards are data files. `Shvlchck.CardMatches` says what each side can do, what happened, and only what that side may know.
 - [Cards with abilities](man/AI-Guide.md#a-match-with-rules), put together in the card file from building blocks: 13 moments, abilities that a player uses or that always hold, 25 effects, 18 kinds of targets, and conditions. A mistake is reported with its line and column. An ability that no player controls chooses its own target, by numbers in the rules.
+- [The text of each card](man/AI-Guide.md#a-match-with-rules), written by the engine from its abilities with the words of the game, so a card always says what it does. `CardWords` reads the words from a data file, and a missing one is a mistake with its place.
+- [Ready-made decks from a data file](man/AI-Guide.md#a-match-with-rules), with `CardDecksFile`. A deck with which nobody could play is a mistake.
+- `check` reads the rules, cards, words and decks of a card game together, and finds what a schema cannot, such as a token that is not there.
 - `CardTable.Exchange` lets two cards change places.
 
 ## [27.1.1.0] - 2027-01-01

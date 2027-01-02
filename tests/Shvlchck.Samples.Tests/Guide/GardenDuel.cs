@@ -11,6 +11,7 @@ internal sealed class GardenDuel
     private const int Computer = 1;
 
     private readonly CardMatch match;
+    private readonly CardWords words;
     private readonly MatchView computerView;
     private readonly CardMatch guess;
     private readonly RandomNumbers random;
@@ -19,7 +20,8 @@ internal sealed class GardenDuel
     {
         CardRulesFile rules = CardRulesFile.Load(data, "card-rules.json");
         CardCatalog catalog = CardCatalog.Load(data, rules, "garden-cards.json");
-        string[] deck = [.. catalog.Cards.Where(card => !card.IsToken).SelectMany(card => Enumerable.Repeat(card.Name, rules.Deck.MostCopies))];
+        words = CardWords.Load(data, catalog, "card-words.json");
+        IReadOnlyList<string> deck = CardDecksFile.Load(data, catalog, "card-decks.json").Decks["busy-garden"].ListCards();
         match = new CardMatch(catalog, new MatchStart { Deck = deck, OtherDeck = deck, Seed = seed });
         View = match.CreateView(side: 0);
 
@@ -53,6 +55,12 @@ internal sealed class GardenDuel
         List<MatchTarget> targets = [];
         View.ListTargets(MatchChoice.Play(card), targets);
         return targets;
+    }
+
+    /// <summary>Writes what a card says, such as for a large view of it. The player cannot read a card that is face down.</summary>
+    public string? Read(int card)
+    {
+        return View.GetCard(card)?.Printed is PrintedCard printed ? $"{printed.Title}\n{words.Describe(printed)}" : null;
     }
 
     /// <summary>The computer goes on until the match waits for the player.</summary>
