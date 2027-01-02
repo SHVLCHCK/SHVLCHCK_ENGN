@@ -50,7 +50,7 @@ public sealed partial class SpaceRulesTests
     [MemberData(nameof(SpacesWithPage))]
     public void ASpaceHasAPageWithItsThreePartsAndAPicture(string name)
     {
-        string page = File.ReadAllText(FindPage(name));
+        string page = File.ReadAllText(FindPage(name)).ReplaceLineEndings("\n");
 
         Assert.Contains("\n## What it does\n", page, StringComparison.Ordinal);
         Assert.Contains("\n## Which files to change\n", page, StringComparison.Ordinal);

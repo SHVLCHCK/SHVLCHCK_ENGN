@@ -244,3 +244,9 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.25](R27.01.00.25.md): step 150 (F23), three fresh AIs make a game each, and `new --like` leaves with the old Common Ground.
 - [27.1.0.26](R27.01.00.26.md): step 151 (F24), a short plan, and what comes before the release that closes the round.
 - [27.1.1.0](R27.01.01.00.md): the release that closes the round, with four downloads.
+
+## Aetherfall 2b
+
+A card game in a repository of its own. What any card game can use goes into the engine.
+
+- [27.1.1.1](R27.01.01.01.md): step 1, the folder of the game and the branch for its engine work.
