@@ -44,16 +44,26 @@ Get it from the active game’s startup data or open it yourself. Dispose instan
 | `static GameData OpenPack(string path)` | Opens a pack at the given path. |
 | `GameFile ReadGameFile()` | Reads and validates `game.json`. |
 | `InputFile? ReadInputFile()` | Reads and validates `input.json`, or returns null if absent. |
-| `T Read<T>(string name, DataFormat<T> format)` | Reads JSON, validates it using the format and returns the deserialized class. |
-| `byte[] ReadBytes(string name)` | Reads all bytes from the exact relative data path. |
+| `T Read<T>(string fileName, DataFormat<T> format)` | Reads JSON, validates it using the format and returns the deserialized class. |
+| `byte[] ReadBytes(string fileName)` | Reads all bytes from the exact relative data path. |
 | `void Dispose()` | Releases an open pack. Stop using the instance after disposing it. |
 
 Null paths, read names or format arguments throw `ArgumentNullException`. Opening with a blank path throws `ArgumentException`. Missing files or folders, malformed data or invalid packs can throw `ShvlchckException`. File access errors from the underlying file system can also propagate.
+
+*Not compiled.*
 
 ```csharp
 GameFile settings = data.ReadGameFile();
 InputFile? bindings = data.ReadInputFile();
 ```
+
+In an exported game, files that a player changed can count instead of the game's own. A game reads them in the same way and never has to ask. See [Files that players change](../man/AI-Guide.md#files-that-players-change).
+
+| Member | What it does |
+| --- | --- |
+| `IReadOnlyList<string> ChangeProblems { get; }` | Gets what is wrong with the files that a player changed, one text for each problem. The game uses its own files instead. The engine shows these texts to the player, so a game does not have to. They are for tests. |
+| `T ReadChecked<T>(Func<T> read)` | Runs code that reads files and then finds mistakes in them, such as a level with a map. When a file that a player changed has a mistake, the game's own file is used instead, and the code runs again. `Read` and what the engine loads from a single file do this already. Use it around checks of your own, and around files that are read while somebody plays. Without it, the engine begins the whole game again without the changed file. The code must only read, because it can run several times. A mistake in the game's own files is thrown as always. `T` — What the code makes of the files. `read` — Reads and checks. It throws an error when something is wrong. **Returns** What `read` returned. `ArgumentNullException` if `read` is null. |
+| `void UseChangedFiles(string folder)` | Lets the files in a folder count instead of the game's own, as the folder `mods` beside an exported game does. This is for tests. The engine does it by itself for players. The files have the same names as in the data folder, also with their folders. Call it before the game starts. The folder of a later call counts before that of an earlier one. `folder` — The path of the folder. Files that are added to it later are not noticed. `ShvlchckException` — Thrown when the folder does not exist. |
 
 ## DataFormat
 
@@ -63,9 +73,17 @@ Construct `DataFormat<T>(string name, int version, string description, JsonTypeI
 
 `string SchemaFileName { get; }` is the format name plus `.schema.json`. `string CreateSchema()` generates the JSON schema text. Unsupported or undocumented properties can throw `NotSupportedException`. Validation shape construction also runs when the format is first used to read a file.
 
+*Not compiled.*
+
 ```csharp
 string schema = GameFile.Format.CreateSchema();
 ```
+
+| Member | What it does |
+| --- | --- |
+| `int? OldestVersion { get; init; }` | Gets the oldest formatVersion that can still be read, or null when only the newest can. It is for files that players keep for years, such as saved games. Everything that is new since then must be a value that can be null, because it is null after reading an old file. `ArgumentOutOfRangeException` — Thrown when it is below 1 or above the version of the format. |
+| `Func<T, int>? ChooseVersion { get; init; }` | Gets what says with which formatVersion some contents are written, or null for always the newest. Contents without anything new can keep the older one, so that an older program still reads them. |
+| `string? AdviceForOlder { get; init; }` | Gets what the error message says about a file of an older version, such as "Since version 2, 'size' is called 'box'. Change the name, and then the version." It is in the schema too, for the check command. Without it, the message only says that the file is older. |
 
 ## DataValueAttribute
 
@@ -86,6 +104,8 @@ Apply `DataValueAttribute(string description)` to a property used by `DataFormat
 | Member | Behavior |
 | --- | --- |
 | `string? OtherFileExtension { get; set; }` | Gets or sets another kind of file that the text can name instead, such as ".json" for a sound that is made while it plays. It needs `FileExtension` too. |
+
+*Not compiled.*
 
 ```csharp
 [DataValue("The starting score.", Minimum = 0)]
@@ -117,6 +137,10 @@ Read it with `GameData.ReadGameFile` or `static DataFormat<GameFile> Format { ge
 | `bool? BringsManual { get; init; }` | Include `docs/manual.html` in the download. Null means yes if the manual exists. This is independent of `ShowsManual`. |
 | `bool? ShowsManual { get; init; }` | Gets whether the program shows its manual on a page of its own, or null when the file does not say so. It has no such page then. |
 
+| Member | What it does |
+| --- | --- |
+| `EngineIntroLength? EngineIntro { get; init; }` | Gets which video of the engine the exported game shows when it starts, or null for none. Without it, the game starts at once. |
+
 ## WindowSize
 
 [Source](../../src/Shvlchck.Core/WindowSize.cs) · [AI guide](../man/AI-Guide.md#data-files)
@@ -147,8 +171,8 @@ Get it at game startup, or create an isolated store with `static PlayerFiles InM
 | Member | Meaning |
 | --- | --- |
 | `string Folder { get; }` | The backing folder, or an empty string for in-memory files. |
-| `T? Read<T>(string name, DataFormat<T> format)` | Reads and validates a file, or returns null if it is missing. Requires `T : class`. |
-| `void Write<T>(string name, T contents, DataFormat<T> format)` | Validates and writes a record. A valid disk file is replaced after the new bytes are ready. An invalid old file is saved beside it with `.unreadable` and a number if needed. Requires `T : class`. |
+| `T? Read<T>(string fileName, DataFormat<T> format)` | Reads and validates a file, or returns null if it is missing. Requires `T : class`. |
+| `void Write<T>(string fileName, T contents, DataFormat<T> format)` | Validates and writes a record. A valid disk file is replaced after the new bytes are ready. An invalid old file is saved beside it with `.unreadable` and a number if needed. Requires `T : class`. |
 
 Null names, format or contents throw `ArgumentNullException`. A blank folder path throws `ArgumentException`, with `ArgumentNullException` for null. File names that violate data naming rules, invalid records and wrapped file-access failures throw `ShvlchckException`.
 
@@ -158,12 +182,20 @@ Null names, format or contents throw `ArgumentNullException`. A blank folder pat
 | `static PlayerFiles InFolders(string ownFolder, string programFolder)` | Uses two folders of your choice, as an exported game does that can be portable. This is for tests. Uses a writable `data` folder beside the program if it belongs to this game or is unclaimed. An empty one starts fresh. If preparation fails or the folder belongs to another game, the store stays in `ownFolder`. Null paths throw `ArgumentNullException` and empty or blank paths throw `ArgumentException`. `ownFolder` — The path that stands for the player's own folder. It does not have to exist yet. `programFolder` — The path of the folder that stands for the one with the game. It must exist. Returns the files. |
 | `PortableObstacle FindPortableObstacle()` | Finds out why the game cannot become portable now. This looks at the disk, so do not call it in every step. Returns what is in the way, or `PortableObstacle.None` when `MakePortable` can work or did. |
 | `PortableChange MakePortable()` | Copies all files into a folder named `data` beside the game, and uses that folder from now on. The files in the player's own folder stay where they are. A copy that stops halfway counts for nothing, also when the computer is turned off. Returns `PortableChange.Done` or `PortableChange.Failed`. It fails when `FindPortableObstacle` finds something. |
-| `PortableChange StopBeingPortable(bool canReplaceFiles)` | Copies all files back into the player's own folder, and uses that folder from now on. The folder beside the game gets the name `data-unused`, and nothing in it is deleted. `canReplaceFiles` — Whether the player said that other files in their own folder may be replaced. Try without that first. Returns `Done` on success or if already back in the original folder, `NeedsAnswer` if replacement needs consent, or `Failed` if the copy fails. |
+| `PortableChange StopBeingPortable(bool canReplaceFiles)` | Copies all files back into the player's own folder, and uses that folder from now on. The folder beside the game is packed into an archive beside the game, such as `data-2026-12-30.zip`, and deleted once the archive is complete. When anything goes wrong before that, the folder stays and the game is still portable. Files of the game that the player changed no longer count, but what the game has read already stays until it starts again. `canReplaceFiles` — Whether the player said that other files in their own folder may be replaced. Try without that first. **Returns** What came of it. |
+
+*Not compiled.*
 
 ```csharp
 PlayerFiles files = PlayerFiles.InMemory();
 GameFile? stored = files.Read("example.json", GameFile.Format);
 ```
+
+Portable games can also keep player changes to game data under `data/game`.
+
+| Member | What it does |
+| --- | --- |
+| `string? ArchivePath { get; }` | Gets the whole path of the archive that `StopBeingPortable` made of the folder beside the game, or null when it made none since the game started. |
 
 ## SafePlayerFiles
 
@@ -171,7 +203,9 @@ GameFile? stored = files.Read("example.json", GameFile.Format);
 
 Construct `SafePlayerFiles(PlayerFiles files, TextWriter? warnings = null)`. Null files throw `ArgumentNullException`. Warnings default to standard error. `PlayerFileProblem Problem { get; }` reports the latest failure seen by this wrapper, initially `None`. A successful operation does not reset it.
 
-`T? Read<T>(string name, DataFormat<T> format)` returns a checked record or null for a missing file or a caught engine read failure. `bool Write<T>(string name, T contents, DataFormat<T> format)` returns true on success or false for a caught engine write failure. Both require `T : class`. They report `ShvlchckException` to the warning writer. Other exceptions, including null argument errors, propagate.
+`T? Read<T>(string fileName, DataFormat<T> format)` returns a checked record or null for a missing file or a caught engine read failure. `bool Write<T>(string fileName, T contents, DataFormat<T> format)` returns true on success or false for a caught engine write failure. Both require `T : class`. They report `ShvlchckException` to the warning writer. Other exceptions, including null argument errors, propagate.
+
+*Not compiled.*
 
 ```csharp
 SafePlayerFiles safe = new(files);
@@ -203,6 +237,8 @@ Use it on the original UTF-8 bytes after game data has checked the file. Values 
 | `static FilePlace FindCharacter(ReadOnlySpan<byte> file, string listPath, int item, int character)` | Locates a character in a string within a list. Item and character count from zero. The character after the last is the closing quote. |
 
 Missing named path components and missing indexed values can throw `ArgumentException`. Invalid JSON or a value of the wrong shape can fail in the JSON reader. Supply paths and indexes that exist.
+
+*Not compiled.*
 
 ```csharp
 FilePlace place = JsonPlaceFinder.FindValue(data.ReadBytes("game.json"), "window.width");

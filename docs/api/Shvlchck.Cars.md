@@ -61,9 +61,11 @@ Create a car with `Car(CarSettings settings, PhysicsWorld world)`. This adds its
 | `void StandAt(StandingPlace place)` | Positions the car one standing height above `place.Ground`, in the up direction of `place.Rotation`. Applies the same reset and pose checks as `PlaceAt`. |
 | `void ContinueFrom(Car other)` | Copies pose, velocity and spin from another car. The new car keeps its settings and resets other driving state. Null `other` throws `ArgumentNullException`. |
 | `void BeginStep()` | Saves the current pose. Call once at the start of a game step. |
-| `void Drive(in CarControls controls, float seconds)` | Applies the controls, steering and wheel forces. Call before each physics step and pass that step’s duration. Throws `ArgumentException` for controls outside their ranges or a duration outside 0.00001 to 1 second, including `NaN`. |
+| `void Drive(in CarControls controls, float stepSeconds)` | Applies the controls, steering and wheel forces. Call before each physics step and pass that step’s duration. Throws `ArgumentException` for controls outside their ranges or a duration outside 0.00001 to 1 second, including `NaN`. |
 
 The guide uses four physics steps per game step for the springs and tires.
+
+*Not compiled.*
 
 ```csharp
 Car car = new(settings, world);
@@ -82,9 +84,15 @@ for (int substep = 0; substep < 4; substep++)
 
 Create this value for each driver input. `CarControls(float Throttle, float Brake, float Steering)` takes throttle and brake from 0 to 1, and steering from −1 for left to 1 for right. Throttle acts as a brake below −0.5 m/s of forward speed. Pressing brake with zero throttle engages reverse when forward speed is below 0.5 m/s. The parameters are also init-only properties. Default values are all 0. `Drive` checks the ranges. The generated `Deconstruct` returns the three values in constructor order.
 
+*Not compiled.*
+
 ```csharp
 CarControls controls = new(Throttle: 0.5f, Brake: 0f, Steering: -0.25f);
 ```
+
+| Member | What it does |
+| --- | --- |
+| `static CarControls Read(InputState input, string throttle, string brake, string left, string right)` | Reads what the player does with a car, from keys, buttons or a stick. `input` — What the player does. `throttle` — The name of the action in `input.json` that drives forward. `brake` — The same for braking and driving backward. `left` — The same for steering to the left. `right` — The same for steering to the right. `ShvlchckException` — Thrown when there is no action with one of the names. **Returns** What the driver does. `ArgumentNullException` if `input` is null. |
 
 ## Wheel
 
@@ -101,6 +109,8 @@ Read the wheels from `Car.Wheels`. The car updates them as it drives.
 | `float Slip { get; }` | Absolute sideways speed divided by the larger of absolute forward speed and the tire’s slow-speed setting. Zero in the air. |
 | `Vector3 PlaceInCar { get; }` | Wheel center in coordinates relative to the car’s center of mass. |
 | `Quaternion RotationInCar { get; }` | Wheel rotation relative to the car, including steering and rolling, for drawing. |
+
+*Not compiled.*
 
 ```csharp
 Wheel frontLeft = car.Wheels[0];
@@ -124,6 +134,8 @@ Create an empty tracker with `HardestHits()`. Clear it at the start of the game 
 | `Hit Get(HitKind kind)` | Returns the largest hit of that kind seen since clearing, or a zero hit. An undefined enum value throws `IndexOutOfRangeException`. |
 | `void Clear()` | Resets all stored hits. |
 | `void Add(IReadOnlyList<Contact> contacts)` | Sums the push vectors for each kind in that physics step. Replaces the previous hit if the combined push is stronger. Null contacts throw `ArgumentNullException`. |
+
+*Not compiled.*
 
 ```csharp
 HardestHits hits = new();
@@ -169,6 +181,8 @@ Load a [car file](../../schemas/car.schema.json) or create a settings record. It
 | `BalanceSettings Balance` | Upright correction and turning resistance. |
 
 `static CarSettings Load(GameData data, string fileName)` reads the named game-data file and returns checked settings. Null data or file name throws `ArgumentNullException`. Bad or missing data throws `ShvlchckException`. Cross-field mistakes throw it with code `SHV12001`, including empty ball or forward gear lists, unordered forward gear top speeds, sliding slip at or below best slip, and a downshift threshold at or above the upshift threshold. File access errors can propagate from game data.
+
+*Not compiled.*
 
 ```csharp
 CarSettings settings = CarSettings.Load(data, "car.json");

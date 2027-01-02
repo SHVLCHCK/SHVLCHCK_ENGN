@@ -145,6 +145,8 @@ Use `static DataFormat<SceneFile<StageDirection>> Usual { get; }` to read ordina
 
 `const string NamePattern = "^[a-z0-9]+(-[a-z0-9]+)*$"` is the allowed form for names that use this pattern. `const string NamePatternMeaning` gives its description: lowercase letters and digits, with hyphens between words, such as heard-the-first-jar.
 
+*Not compiled.*
+
 ```csharp
 SceneFile<StageDirection> scene = data.Read("scenes/start.json", SceneFormat.Usual);
 ```

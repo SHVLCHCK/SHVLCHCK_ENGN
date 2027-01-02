@@ -25,9 +25,8 @@ public sealed class BrokenMesh : IDisposable
     /// <param name="insideColor">The color of the inside, by which the texture is multiplied.</param>
     /// <param name="seed">A number from 0 to 1 that makes these pieces different from others.</param>
     /// <param name="mostPieces">How many pieces there are at most, from 2 to <see cref="BreakPattern.MostPieces"/>.</param>
-    /// <exception cref="ArgumentException">
-    /// Thrown when one of the numbers is not possible, or the mesh is not closed.
-    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the number of pieces is outside of its range.</exception>
+    /// <exception cref="ArgumentException">Thrown when another number is not an ordinary one, or the mesh is not closed.</exception>
     /// <exception cref="ShvlchckException">
     /// Thrown when the graphics card cannot take the pieces.
     /// </exception>

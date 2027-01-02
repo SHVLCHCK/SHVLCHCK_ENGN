@@ -35,9 +35,17 @@ Get a reusable sheet from `Load`. Multiple players can use one sheet with indepe
 
 `static AnimationSheet Load(GameData data, string fileName, params IReadOnlyList<string> neededNames)` reads the [animation file](../../schemas/animations.schema.json) and its picture and returns a checked sheet. Pass a path relative to game data and optionally list the names the game will use. Null data, file name or list throws `ArgumentNullException`. Missing or invalid data or pictures can throw `ShvlchckException`. A missing requested animation or failed sheet consistency check throws it with code `SHV9001`. File read failures can propagate from the data source.
 
+*Not compiled.*
+
 ```csharp
 AnimationSheet sheet = AnimationSheet.Load(data, "walker.json", "stand", "walk");
 ```
+
+| Member | What it does |
+| --- | --- |
+| `float PixelsPerUnit { get; }` | Gets how many pixels of the picture are as wide as one unit of the world. |
+| `Vector2 Origin { get; }` | Gets the point in every frame that stands on the place in the world, such as between the feet, in pixels from its top left corner. |
+| `PixelRegion GetFrame(int cell)` | Gives the part of `Picture` that is one frame. `cell` — The place of the frame, such as `AnimationPlayer.Cell`. 0 is at the top left, and they go on row by row. `ArgumentOutOfRangeException` — Thrown when the picture has no such place. **Returns** The part, in pixels. |
 
 ## SpriteAnimation
 
@@ -57,6 +65,8 @@ Get one from the sheet by name or from `AnimationPlayer.Animation`.
 | `IReadOnlyList<string> GetMoments(int frame)` | Moment names at that frame, in file order. Returns an empty list where no moment matches. |
 | `int? FindFrame(string moment, int startingAt = 0)` | First matching moment frame at or after `startingAt`. A repeating animation can wrap back to the earliest match. Otherwise returns `null` if there is no match. |
 | `string? FindLastMoment(int frame, params ReadOnlySpan<string> names)` | Last of the named moments at or before `frame`. Repeating animations wrap to the last matching frame when needed. For ties, the later entry in the file wins. Returns `null` if there is no match. |
+
+*Not compiled.*
 
 ```csharp
 SpriteAnimation walk = sheet["walk"];
@@ -84,6 +94,8 @@ Construct `AnimationPlayer(AnimationSheet sheet, string name, int stepsPerSecond
 | `void Step(float stepDistance = 0f)` | Updates once per game step. Distance-based playback uses absolute distance in world units. The first call after `Play` reports the starting frame’s moments without advancing. Nonfinite distance throws `ArgumentException`. |
 | `int GetCellBetweenSteps(float blend)` | Gets a cell for drawing at a fraction of the way from the previous step (0) to the current one (1). Interpolates frame position for distance-based playback with a previous position. Otherwise returns `Cell`. |
 
+*Not compiled.*
+
 ```csharp
 AnimationPlayer player = new(sheet, "stand", stepsPerSecond);
 if (player.Animation.Name != name)
@@ -102,6 +114,8 @@ Construct `AnimationPicture(AnimationSheet animations, GraphicsDevice graphics, 
 `Sprite CreateSprite(int cell, Vector2 origin, bool isMirrored = false, float scale = 1f)` returns a sprite for the cell. Use a valid cell from the sheet. `origin` is the world position where the frame’s configured origin goes, such as the point between the feet. The mirror flag flips horizontally around that origin. `scale` multiplies the sprite size. This method calculates the picture region without validating the cell or scale.
 
 `void Dispose()` frees the texture. Dispose it with the game’s drawing resources and stop drawing sprites that use it.
+
+*Not compiled.*
 
 ```csharp
 // While loading.
@@ -130,6 +144,8 @@ Create a viewer when the game needs to preview animations. `AnimationViewer(Anim
 | `void TogglePause()` | Switches between paused and running. |
 | `void MoveByFrame(int change)` | Pauses and moves by the signed frame offset, wrapping. If a successor is playing, returns to frame 0 of the selected animation. Adjusts preview distance for distance-based playback. |
 | `void Step()` | Advances the preview when running and its interval has elapsed. Restarts the selected animation after the end wait. |
+
+*Not compiled.*
 
 ```csharp
 AnimationViewer viewer = new(sheet, [1, 2, 4], stepsPerSecond, stepsAfterEnd: 30);

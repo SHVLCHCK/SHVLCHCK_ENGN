@@ -73,6 +73,8 @@ Construct with `Flag(Texture Texture, Vector3 Position, Vector2 Size)`. The argu
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 frame.Draw(new Flag(white!, new Vector3(-2f, 3f, 0f), new Vector2(1.5f, 1f)) { Wind = wind.Wind });
 ```
@@ -127,7 +129,7 @@ Construct with `FogBank(Vector4 Area, Color Color)`. The arguments are init-only
 | `float SoftTop { get; init; } = 0.8f` | Gets which part of its height it needs to end softly at the top, from 0 for none to 1 for all of it. |
 | `Vector2 Carried { get; init; }` | Gets how far the wind has carried it, in units of the world. |
 | `float Seconds { get; init; }` | Gets how much time went by, in seconds. The lumps change with it. |
-| `float Chance { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
+| `float Seed { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
 | `PaintingLook Look { get; init; }` | Gets how it is drawn. The outline makes no difference. |
 | `float Depth { get; init; }` | Gets how near it is, as the Z of a `Sprite`. |
 | `int Layer { get; init; }` | Gets the draw layer. |
@@ -149,6 +151,8 @@ Construct with `Grass(GrassField Field, GrassLook Look)`. The arguments are init
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 frame.Draw(new Grass(lawn!, grass.Look) { Wind = wind!.Wind }, pushes);
 ```
@@ -168,6 +172,8 @@ Create it with `GraphicsDevice.CreateGrassField`. Dispose it when you finish usi
 | `void Dispose()` | Frees the memory that the field takes on the graphics card. It cannot be drawn after this. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 lawn = devices.Graphics.CreateGrassField(land, new GrassPlan { BladesPerUnit = 80f });
@@ -209,7 +215,7 @@ Use `new GrassPlan { … }` and set the properties you need.
 | Member | Behavior |
 | --- | --- |
 | `float BladesPerUnit { get; init; } = 200f` | Gets how many blades there are on each square unit of the ground. In meters, 100 is thin and 400 thick. |
-| `int Chance { get; init; } = 1` | Gets the number that chooses all chances. The same number always gives the same meadow. |
+| `int Seed { get; init; } = 1` | Gets the number that chooses all chances. The same number always gives the same meadow. |
 | `float SteepestDegrees { get; init; } = 50f` | Gets the steepest ground on which grass grows, in degrees. 0 is level, and 90 a wall. |
 | `Func<Vector3, float>? FindAmount { get; init; }` | Gets what says how much grass grows at a place, from 0 for none to 1 for all of it. Null is grass everywhere. It is for ways, rocks and bare places. It is asked once for each blade while the field is made. |
 
@@ -274,9 +280,9 @@ Remembers what went over the ground around a place: footprints, wheel tracks, gr
 | --- | --- |
 | `const int MostCells = 1024` | The most cells along one side. |
 | `GroundMemory(float reach = 10f, float cellSize = 0.025f)` | `reach` — How far the marks reach to each side of the place that the memory follows, in units of the world. `cellSize` — How large a cell is. A footprint needs cells of at most a tenth of its length. Smaller ones cost more memory and time. `ArgumentOutOfRangeException` — Thrown when a number is not above 0. `ArgumentException` — Thrown when the square would have more than `MostCells` cells along one side. |
-| `float Reach { get; }` | Gets how far the marks reach to each side of `Middle`. They fade away over the last part of it. |
+| `float Reach { get; }` | Gets how far the marks reach to each side of `Center`. They fade away over the last part of it. |
 | `float CellSize { get; }` | Gets how large a cell is. |
-| `Vector2 Middle { get; }` | Gets the X and Z of the place around which it remembers. |
+| `Vector2 Center { get; }` | Gets the X and Z of the place around which it remembers. |
 | `float MostDepth { get; set; } = 0.12f` | Gets or sets how deep something can be pressed down at most, such as how deep the snow is, in units of the world. Pressing the same place again makes it no deeper than the deepest press, and never deeper than this. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number above 0. |
 | `float Edge { get; set; } = 0.35f` | Gets or sets how high the ground rises beside a mark, as a part of its depth, from 0 for not at all to 1. Fresh snow has about 0.2, dry sand 0.4 and mud 0.6. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
 | `float? SecondsToFill { get; set; }` | Gets or sets after how many seconds a mark in the ground is full again, or null for never. It fills evenly. Pressing it again begins a new time. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number above 0. |
@@ -291,6 +297,8 @@ Remembers what went over the ground around a place: footprints, wheel tracks, gr
 | `GroundMark Find(Vector2 place)` | Says what is remembered at a place, for a game that wants to know whether somebody went there. `place` — The X and Z of the place in the world. Returns what is there. Outside of the square, nothing is. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 memory = new GroundMemory(reach: 10f, cellSize: 0.025f);
@@ -394,7 +402,7 @@ Create with `new SkyRainbow()`.
 
 [Source](../../src/Shvlchck.Graphics/SkyShootingStars.cs) · [AI guide](../man/AI-Guide.md#sun-moon-clouds-and-the-time-of-day)
 
-Shooting stars that cross a `Sky` now and then. Use them with `Sky.ShootingStars`. When and where they come follows from `Sky.Seconds` and `Chance`, so it is the same in each run.
+Shooting stars that cross a `Sky` now and then. Use them with `Sky.ShootingStars`. When and where they come follows from `Sky.Seconds` and `Seed`, so it is the same in each run.
 
 Create with `new SkyShootingStars()`.
 
@@ -403,7 +411,7 @@ Create with `new SkyShootingStars()`.
 | `const float MostPerMinute = 120f` | The most that can come in one minute. |
 | `float PerMinute { get; set; } = 12f` | Gets or sets about how many come in one minute. `ArgumentException` — Thrown when the value is not from 0 to `MostPerMinute`. |
 | `float Brightness { get; set; } = 1f` | Gets or sets how bright they are. 1 is as bright as the brightest stars. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number of at least 0. |
-| `int Chance { get; set; } = 1` | Gets or sets the number for chance. The same one gives the same shooting stars. |
+| `int Seed { get; set; } = 1` | Gets or sets the number for chance. The same one gives the same shooting stars. |
 
 ## SkyStars
 
@@ -515,7 +523,7 @@ Create with `new Weather()`.
 | `Color? Color { get; set; }` | Gets or sets the color of what falls, or null for the usual one of its kind. A lower alpha makes it fainter. |
 | `float Glow { get; set; }` | Gets or sets how many flakes of ash glow, from 0 for none to 1 for about every third. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
 | `float Reach { get; set; } = 22f` | Gets or sets how far around the camera one sees single drops, in units. A `Haze` can stand for those farther away. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number above 0. |
-| `int Chance { get; set; }` | Gets or sets a number that chooses where each drop is. The same number always gives the same places. |
+| `int Seed { get; set; }` | Gets or sets a number that chooses where each drop is. The same number always gives the same places. |
 | `int Layer { get; set; }` | Gets or sets the draw layer of what falls. |
 | `float Wetness { get; set; }` | Gets or sets how wet everything is that has no roof, from 0 for dry to 1 for soaked. `Step` changes it slowly. Wet things are darker and smoother. Above about a half, puddles begin to fill the low places of flat ground. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
 | `float SnowCover { get; set; }` | Gets or sets how much snow or ash lies on everything that has no roof, from 0 for none to 1. `Step` changes it slowly. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
@@ -531,7 +539,7 @@ Create with `new Weather()`.
 | `float RoofReach { get; set; } = 40f` | Gets or sets how far around the camera's target the engine knows the roofs, in units. Farther away, nothing is below one. A larger number makes the edges of what is dry less exact. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number above 0. |
 | `void FindRoofs()` | Looks for the roofs again on the next picture. The engine does that by itself on the first one and when the camera has gone far. Call it when a game has moved, built or removed something that covers the ground. |
 | `void ContinueFrom(Weather other)` | Begins where another weather is: the world is as wet and as white, and everything in the air stays where it is. A game can let one weather become another with it. `other` — The other weather. Passing null for `other` throws `ArgumentNullException`. |
-| `void Step(float seconds)` | Goes on by one step of the game: everything falls a little, and the world gets wetter, drier or whiter. `seconds` — How long the step is. `ArgumentOutOfRangeException` — Thrown when the time is not an ordinary number of at least 0. |
+| `void Step(float stepSeconds)` | Goes on by one step of the game: everything falls a little, and the world gets wetter, drier or whiter. `stepSeconds` — How long the step is. `ArgumentOutOfRangeException` — Thrown when the time is not an ordinary number of at least 0. |
 | `float FindWetnessInTheEnd()` | Gives how wet the world is when it has rained like now for a long time. 0 is dry. Returns the wetness, from 0 to `MostWetness`. |
 | `float FindCoverInTheEnd()` | Gives how much of the world is covered when it has fallen like now for a long time. 0 is nothing. Returns the share, from 0 to `MostCover`. |
 
@@ -550,11 +558,13 @@ Create with `new Wind()`.
 | `float Gusts { get; set; } = 0.5f` | Gets or sets how uneven it is, from 0 for the same wind everywhere to 1 for calm places and gusts of almost twice the speed. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
 | `float GustSize { get; set; } = 14f` | Gets or sets about how far it is from one gust to the next, in units. Change it only when nobody looks, because the gusts jump. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number above 0. |
 | `Vector3 AverageVelocity { get; }` | Gets how fast and where it blows on average. Y is always 0. |
-| `void Step(float seconds)` | Goes on by one step of the game. The gusts travel as far as the wind blows on average in this time. `seconds` — How long the step is. `ArgumentOutOfRangeException` — Thrown when the time is not an ordinary number of at least 0. |
+| `void Step(float stepSeconds)` | Goes on by one step of the game. The gusts travel as far as the wind blows on average in this time. `stepSeconds` — How long the step is. `ArgumentOutOfRangeException` — Thrown when the time is not an ordinary number of at least 0. |
 | `float FindSpeed(Vector3 place, float secondsFromNow = 0f)` | Says how fast the wind blows at a place, in units for each second. The graphics card gets the same answer. `place` — Where. The height makes no difference. `secondsFromNow` — How much later it is, when the wind goes on as it is now. 0 is now. `ArgumentException` — Thrown when one of the numbers is not an ordinary number. |
 | `Vector3 FindVelocity(Vector3 place, float secondsFromNow = 0f)` | Says how fast and where the wind blows at a place. Y is always 0. `place` — Where. The height makes no difference. `secondsFromNow` — How much later it is, when the wind goes on as it is now. 0 is now. `ArgumentException` — Thrown when one of the numbers is not an ordinary number. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 BallPosition += wind.Wind.FindVelocity(BallPosition) * (0.2f * time.StepSeconds);

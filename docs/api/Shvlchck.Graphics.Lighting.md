@@ -53,6 +53,8 @@ Construct with `new Light()`.
 | `float? ShadowDistance { get; set; }` | Gets or sets how far from the camera's target shadows are drawn, or null for twice the height that the camera shows there. Shadows fade out just before this distance. A smaller distance makes their edges sharper. Set it when the camera zooms, because the edges move a little whenever the distance changes. `ArgumentOutOfRangeException` — Thrown when the distance is not an ordinary number above 0. |
 | `Vector3? TurnAxis { get; set; }` | Gets or sets the axis around which the light turns, or null for a light that stays or turns in no order. Set it for a sun that moves, and keep it the same. The edges of the shadows then move only the way that the shadows go, and do not crawl to the side. `TimeOfDay` sets it. Only the part of it that is at a right angle to `Direction` counts. `ArgumentException` — Thrown when the value is not a direction, such as when all its parts are 0. |
 
+*Not compiled.*
+
 ```csharp
 frame.UseLight(new Light { AmbientStrength = 0.4f });
 ```
@@ -81,6 +83,8 @@ Construct with `new Sky()`.
 | `SkyFlash? Flash { get; set; }` | Gets or sets the lightning that lights its `Clouds` from inside, or null for none. |
 | `float Seconds { get; set; }` | Gets or sets for how many seconds everything on it has moved. Add the length of a step in each step. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number of at least 0. |
 
+*Not compiled.*
+
 ```csharp
 frame.UseSky(new Sky());
 ```
@@ -99,6 +103,8 @@ Construct with `new Haze()`.
 | `float StartDistance { get; set; }` | Gets or sets how far from the camera the haze begins, in units of the world. `ArgumentOutOfRangeException` — Thrown when the distance is not an ordinary number of at least 0. Defaults to zero. |
 | `float HalfDistance { get; set; }` | Gets or sets how far behind `StartDistance` half of a color is gone. At twice as far, a quarter is left. `ArgumentOutOfRangeException` — Thrown when the distance is not an ordinary number above 0. Defaults to `100f`. |
 | `float MostHaze { get; set; }` | Gets or sets how much of a color the haze takes at most, from 0 to 1. Below 1, far things stay visible in front of the sky. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. Defaults to `1f`. |
+
+*Not compiled.*
 
 ```csharp
 frame.UseHaze(new Haze { StartDistance = 8f, HalfDistance = 12f });
@@ -123,6 +129,8 @@ Construct with `new WorldEffects()`.
 | `int? LastLayer { get; set; }` | Gets or sets the highest draw layer that the effects change, or null for all of them. Higher layers are drawn afterwards and keep their colors, such as health bars above people. |
 | `float BlackAndWhite { get; set; }` | Gets or sets how much of the world is only black and white with hard edges, from 0 for no change to 1 for nothing else. What is brighter than the picture is on the whole gets white. It is for the moment of a heavy hit, for a few hundredths of a second. It counts as a flash: never use it more than three times in one second, and leave it out for players who want calm effects. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
 | `bool IsBlackAndWhiteSwapped { get; set; }` | Gets or sets whether black and white change places, so that what is bright gets black. |
+
+*Not compiled.*
 
 ```csharp
 frame.UseEffects(new WorldEffects { LightColor = new Color(0.2f, 0.3f, 0.5f) });
@@ -166,6 +174,8 @@ Construct with `Lamp(float Reach)`. Set a strictly positive, finite reach and he
 | `float ConeDegrees { get; init; } = UsualConeDegrees` | Gets how wide a cone is from one side to the other, in degrees, above 0 and at most 180. |
 | `float ConeSoftness { get; init; } = UsualConeSoftness` | Gets which part of a cone gets softly darker, from 0 for a sharp edge to 1 for a light that fades from the middle on. |
 
+*Not compiled.*
+
 ```csharp
 if (frame.CanShowLamps)
 {
@@ -186,6 +196,8 @@ How a flame changes its brightness: slowly and unevenly. Multiply the `Lamp.Stre
 | `float Amount { get; }` | Gets how much of the light can go away, from 0 for a steady light to 1. |
 | `float ChangesPerSecond { get; }` | Gets how often the light heads for another brightness in one second. |
 | `float GetBrightness(double seconds, int lampNumber)` | Finds out how bright the flame is at one moment. `seconds` — The time, such as the seconds since the game started. `lampNumber` — Any number. Lamps with different numbers do not flicker together. Returns a number from 1 - `Amount` to 1. |
+
+*Not compiled.*
 
 ```csharp
 LampFlicker flicker = new(0.2f, 3f);
@@ -221,6 +233,8 @@ Construct with `new BrightLight()`.
 | `float SunBrightness { get; set; }` | Gets or sets how bright the sun in the sky is, or 0 for no sun. It stands where the light of `Frame.UseLight` comes from and has its color. It also needs a perspective camera and a `Frame.UseSky`. Everything in front covers it, and then it does not glare either. Above 100, it glares no more than at 100. `ArgumentOutOfRangeException` — Thrown when it is not a number from 0 to 1000. Defaults to zero. |
 | `float SunDegrees { get; set; }` | Gets or sets how wide the sun is, in degrees. The real one has half a degree, but looks larger because it glares. `ArgumentException` — Thrown when it is not a number from 0.1 to 90. Defaults to `2f`. |
 
+*Not compiled.*
+
 ```csharp
 frame.UseBrightLight(new BrightLight { WhiteFrom = 4f });
 ```
@@ -242,6 +256,8 @@ Makes a picture slowly brighter in the dark and darker in bright light, as eyes 
 | `void Step()` | Lets the time of one step go by. |
 | `void AdaptAtOnce()` | Lets the next picture be adapted at once, such as after the game jumped to another place. |
 
+*Not compiled.*
+
 ```csharp
 EyeAdaptation eyes = new(60);
 BrightLight light = new() { Eyes = eyes };
@@ -259,6 +275,8 @@ Construct with `new BackgroundBlur()`.
 | --- | --- |
 | `float SharpUntil { get; set; }` | Gets or sets how far away from the camera the blur begins, straight along the view and in units of the world. `Camera.GetDistance` gives the distance of a place, such as that of the player. `ArgumentOutOfRangeException` — Thrown when the distance is not an ordinary number above 0. Defaults to `10f`. |
 | `float Strength { get; set; }` | Gets or sets how strong it is, from 0 for none to 1. A point that is twice as far away as `SharpUntil` gets half of it, and only something infinitely far away gets all of it. A strong blur makes a world look like a small model. `ArgumentOutOfRangeException` — Thrown when it is not a number from 0 to 1. Defaults to `0.4f`. |
+
+*Not compiled.*
 
 ```csharp
 frame.UseBackgroundBlur(new BackgroundBlur { SharpUntil = 10f, Strength = 0.5f });
@@ -286,6 +304,8 @@ Construct with `Bend(BendShape Shape, Vector2 Size)`.
 | `float Seconds { get; init; }` | Gets how much time went by, in seconds. The waves of `BendShape.Heat` move with it. |
 | `float PixelSize { get; init; }` | Gets how large a pixel of the art is, in units of the world, or 0 for a smooth picture. In pixel art, every pixel of the art moves by a whole number of them. With 16 pixels in a unit, this is 1/16. |
 | `int Layer { get; init; }` | Gets the draw layer. It is drawn after everything else on its layer. |
+
+*Not compiled.*
 
 ```csharp
 frame.UseEffects(new WorldEffects());
@@ -330,7 +350,7 @@ Construct with `Painting(PaintingPattern Pattern, Vector2 Size)`.
 | `float Wear { get; init; }` | Gets how much of it is worn off, from 0 to 1. A cloud and a ring get holes, and a star gets smaller. |
 | `float Detail { get; init; } = 0.5f` | Gets how ragged a cloud is, from 0 to 1, how wide a ring is, as a part of the way to its center, or how many rays a star has. |
 | `float Seconds { get; init; }` | Gets how much time went by, in seconds. The lumps of a cloud roll with it. |
-| `float Chance { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
+| `float Seed { get; init; }` | Gets a number from 0 to 1 that makes this one look different from others. |
 | `float Softness { get; init; }` | Gets how far something solid must be behind it so that it is seen fully, in units of the world. So it fades where it meets the ground. 0 lets the ground cut it off. It needs a perspective camera. |
 | `bool IsLit { get; init; }` | Gets whether it takes the light of the world, as `Sprite.IsLit`. Without that, light comes from above. |
 | `PaintingLook Look { get; init; }` | Gets how it is drawn. |
@@ -339,9 +359,15 @@ Construct with `Painting(PaintingPattern Pattern, Vector2 Size)`.
 | `Vector3 SurfaceDirection { get; init; } = Vector3.UnitY` | Gets which way the surface looks that gets the mark, such as up for the ground. It counts with `SurfaceReach`. |
 | `float Opening { get; init; } = MathF.PI / 2f` | Gets how wide a `PaintingPattern.Slice` is open, in radians. The others do not use it. |
 
+*Not compiled.*
+
 ```csharp
 frame.Draw(new Painting(PaintingPattern.Cloud, new Vector2(2f)));
 ```
+
+| Member | What it does |
+| --- | --- |
+| `bool IsBelowOthers { get; init; }` | Gets whether it is drawn before all other see-through things of its layer, for a sign or a mark that lies on the ground below everybody. Those that say so cover each other in the order in which they were drawn. What is solid still hides them. |
 
 ## PaintingPattern
 
@@ -394,10 +420,16 @@ Construct with `Ribbon()`.
 | `PaintingLook Look { get; init; }` | Gets how it is drawn. A `PaintingLook.PixelSize` makes no difference to a band. |
 | `int Layer { get; init; }` | Gets the draw layer. |
 
+*Not compiled.*
+
 ```csharp
 RibbonPoint[] points = [new(Vector3.Zero, 1f, Color.White), new(Vector3.UnitX, 1f, Color.White)];
 frame.Draw(new Ribbon(), points);
 ```
+
+| Member | What it does |
+| --- | --- |
+| `bool IsBelowOthers { get; init; }` | Gets whether it is drawn before all other see-through things of its layer, for a line that lies on the ground below everybody. Those that say so cover each other in the order in which they were drawn. What is solid still hides them. |
 
 ## RibbonPoint
 
@@ -426,6 +458,8 @@ Construct with `new ViewShake()`.
 | `void Step(float stepSeconds)` | Plays one step. `stepSeconds` — The length of the step. |
 | `void Stop()` | Makes the view calm at once. |
 | `Vector2 GetOffset(float blend)` | Finds out how far the view is from where it belongs. `blend` — How far the drawn moment is between the last two steps, such as `Frame.Blend`. Returns the way in units of the world, never longer than the strength. |
+
+*Not compiled.*
 
 ```csharp
 frame.ShakeView(shake.GetOffset(frame.Blend));

@@ -12,33 +12,44 @@ Make sounds from recipes while the game runs. Load the recipe once, then play a 
 
 | Type | What it does |
 | --- | --- |
-| [FilterReader](#filterreader) | Reads a filter for sounds from the file of an effect, such as an old radio that was made in SFXEDTR. |
+| [SoundFilters](#soundfilters) | Reads a filter for sounds from the file of an effect, such as an old radio that was made in SFXEDTR. |
 | [OngoingSound](#ongoingsound) | A sound that goes on until it is stopped, such as rain. |
-| [RoomReader](#roomreader) | Reads what a room sounds like from the file of an effect, such as a cave that was made in SFXEDTR. |
+| [SoundRooms](#soundrooms) | Reads what a room sounds like from the file of an effect, such as a cave that was made in SFXEDTR. |
 | [SoundMaker](#soundmaker) | Makes sounds while they play: weather, water, fire, bangs, steps, hits, magic and rewards. |
 | [SoundRecipe](#soundrecipe) | What a sound is like that is made while it plays, such as rain or a step on gravel. |
+| [EffectSounds](#effectsounds) | Plays the sounds that effects wish for: WAV files, and sounds that are made while they play. |
 
-## FilterReader
+## SoundFilters
 
-[Source](../../src/Shvlchck.SoundMaking/FilterReader.cs) · [AI guide](../man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms)
+[Source](../../src/Shvlchck.SoundMaking/SoundFilters.cs) · [AI guide](../man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms)
+
+`static class SoundFilters`
 
 Reads a filter for sounds from the file of an effect, such as an old radio that was made in SFXEDTR.
 
-Load with `FilterReader.Read`.
+Call the methods on `SoundFilters` directly.
 
-| Member | Behavior |
+| Member | What it does |
 | --- | --- |
-| `static SoundFilter Read(GameData data, string name)` | Reads a filter from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/old-radio.json`. Returns the filter, with the controls of the file used. Give it to a `SoundPlace` or to all sounds. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no filter. |
+| `static SoundFilter Load(GameData data, string fileName)` | Reads a filter from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/old-radio.json`. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no filter. **Returns** The filter, with the controls of the file used. Give it to a `SoundPlace` or to all sounds. |
+
+Given `GameData data, string fileName`.
+
+```csharp
+var filter = SoundFilters.Load(data, fileName);
+```
 
 ## OngoingSound
 
 [Source](../../src/Shvlchck.SoundMaking/OngoingSound.cs) · [AI guide](../man/AI-Guide.md#sounds-that-are-made-while-they-play)
 
-A sound that goes on until it is stopped, such as rain. `SoundMaker.Start(SoundRecipe, float, float, float, SoundEcho?)` begins it. After playback ends, start a new sound to hear it again. The `Share` setter always checks its range and updates the generator while `IsPlaying` is true, including during a fade.
+`sealed class OngoingSound`
 
-Keep the handle returned by `SoundMaker.Start`.
+A sound that goes on until it is stopped, such as rain. `SoundMaker.Start(SoundRecipe, float, float, float, SoundEcho?)` begins it. When it is over, changing it does nothing, although a value that is not allowed is still refused. While it fades out, it can still be changed. Start a new one to hear it again.
 
-| Member | Behavior |
+Get it from `SoundMaker.Start`.
+
+| Member | What it does |
 | --- | --- |
 | `const float MostShare = 2f` | The most of a sound there can be, compared to what its file says. |
 | `bool IsPlaying { get; }` | Gets whether it was not stopped yet, or still fades out. It also goes on while it is silent. |
@@ -49,28 +60,30 @@ Keep the handle returned by `SoundMaker.Start`.
 | `void ChangePitch(float pitch)` | Changes how fast and high it is played, such as for a motor that speeds up. When it is over, this does nothing. `pitch` — From `SoundMixer.LowestPitch` to `SoundMixer.HighestPitch`, where 1 is normal. `ArgumentOutOfRangeException` — Thrown when the pitch is outside its limits. `InvalidOperationException` — Thrown when it was started without a `SoundPlace`. |
 | `void Stop(float fadeSeconds = 0f)` | Lets it fade out. When it was stopped before, this does nothing. `fadeSeconds` — How long that takes, up to `SoundMixer.LongestMusicFade`. 0 is a hundredth of a second, so that nothing clicks. `ArgumentOutOfRangeException` — Thrown when the time is outside its limits. |
 
-Example from the AI guide
+*Not compiled.*
 
 ```csharp
 rain!.Share = storm.Share;
 ```
 
-## RoomReader
+## SoundRooms
 
-[Source](../../src/Shvlchck.SoundMaking/RoomReader.cs) · [AI guide](../man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms)
+[Source](../../src/Shvlchck.SoundMaking/SoundRooms.cs) · [AI guide](../man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms)
+
+`static class SoundRooms`
 
 Reads what a room sounds like from the file of an effect, such as a cave that was made in SFXEDTR.
 
-Load with `RoomReader.Read`.
+Call the methods on `SoundRooms` directly.
 
-| Member | Behavior |
+| Member | What it does |
 | --- | --- |
-| `static RoomSettings Read(GameData data, string name)` | Reads a room from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/cave.json`. Returns what it sounds like, with the controls of the file used. Give it to a `SoundRoom`. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no room. |
+| `static SoundRoomSettings Load(GameData data, string fileName)` | Reads a room from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/cave.json`. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no room. **Returns** What it sounds like, with the controls of the file used. Give it to a `SoundRoom`. |
 
-Example from the AI guide
+Given `GameData data, string fileName`.
 
 ```csharp
-church = new SoundRoom(RoomReader.Read(start.Data, "effects/sounds/church.json"));
+var room = SoundRooms.Load(data, fileName);
 ```
 
 ## SoundMaker
@@ -93,20 +106,24 @@ Makes sounds while they play: weather, water, fire, bangs, steps, hits, magic an
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 sounds = new SoundMaker(devices.Mixer);
-rain = sounds.Start(SoundRecipe.Read(start.Data, "effects/thunderstorm.json"), share: storm.Share);
+rain = sounds.Start(SoundRecipe.Load(start.Data, "effects/thunderstorm.json"), share: storm.Share);
 ```
 
 ## SoundRecipe
 
 [Source](../../src/Shvlchck.SoundMaking/SoundRecipe.cs) · [AI guide](../man/AI-Guide.md#sounds-that-are-made-while-they-play)
 
-What a sound is like that is made while it plays, such as rain or a step on gravel. Load it once, and give it to a `SoundMaker` as often as needed. It is the section "sound" in the file of an effect. When the file also says what one sees, read that with its own class from the same file, such as `EffectWeather.Read`.
+`sealed class SoundRecipe`
 
-Load with `SoundRecipe.Read`.
+What a sound is like that is made while it plays, such as rain or a step on gravel. Load it once, and give it to a `SoundMaker` as often as needed. It is the section "sound" in the file of an effect. When the file also says what one sees, read that with its own class from the same file, such as `EffectWeather.Load`.
 
-| Member | Behavior |
+Load it with `SoundRecipe.Load`.
+
+| Member | What it does |
 | --- | --- |
 | `string Name { get; }` | Gets the name that people read. |
 | `string File { get; }` | Gets the name of the file. Tests find the sound under it in the list of played sounds. |
@@ -114,12 +131,34 @@ Load with `SoundRecipe.Read`.
 | `bool GoesOn { get; }` | Gets whether it goes on until the game stops it, as rain does. Then `SoundMaker.Start(SoundRecipe, float, float, float, SoundEcho?)` plays it, and otherwise `SoundMaker.Play(SoundRecipe, float, float, float, float?, SoundEcho?)`. |
 | `SoundFilter? Filter { get; }` | Gets what changes its tones, or null. It is used when the sound is played with a `SoundPlace`. |
 | `SoundMovement? Movement { get; }` | Gets how it moves, or null when only the game knows that. A game that wants the movement asks it for the place in every step. |
-| `static SoundRecipe Read(GameData data, string name)` | Reads a sound from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/downpour.json`. Returns the sound, with the controls of the file used. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no sound. |
+| `static SoundRecipe Load(GameData data, string fileName)` | Reads a sound from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/downpour.json`. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no sound. **Returns** The sound, with the controls of the file used. |
 
-Example from the AI guide
+*Not compiled.*
 
 ```csharp
-thunder = SoundRecipe.Read(start.Data, "effects/sounds/thunder-over-the-hills.json");
+thunder = SoundRecipe.Load(start.Data, "effects/sounds/thunder-over-the-hills.json");
+```
+
+## EffectSounds
+
+[Source](../../src/Shvlchck.SoundMaking/EffectSounds.cs) · [AI guide](../man/AI-Guide.md#sounds-that-are-made-while-they-play)
+
+`sealed class EffectSounds`
+
+Plays the sounds that effects wish for: WAV files, and sounds that are made while they play. `EffectFeel` does the other wishes. Call `Play` in each step, right after `EffectPlayer.Step`. A sound that goes on, such as rain, is not a sound of a wish. Start it with `SoundMaker.Start(SoundRecipe, float, float, float, SoundEcho?)`.
+
+Use the constructor below.
+
+| Member | What it does |
+| --- | --- |
+| `EffectSounds(GameData data, SoundMixer mixer, SoundMaker? maker = null)` | Prepares to play sounds. `data` — The game's data, with the files of the sounds. `mixer` — What plays them. `maker` — What makes sounds. A game that has one already gives it here. Without it, this makes its own. `ArgumentNullException` if `data` is null. `ArgumentNullException` if `mixer` is null. |
+| `void Prepare(string name)` | Loads a sound before it is needed, so that the first time takes no longer than the others. `name` — The file, as the effect names it. `ShvlchckException` — Thrown when the file is missing or has a mistake. `ArgumentNullException` if `name` is null. |
+| `void Play(ReadOnlySpan<EffectWish> wishes, Func<EffectWish, SoundPlace?>? findPlace = null)` | Plays the sounds among some wishes. All other wishes are left out. `wishes` — The wishes of the last step of the effects. `findPlace` — Finds from where a sound is heard, or gives null for one that is heard everywhere the same. Without it, all of them are. `ShvlchckException` — Thrown when a file is missing or has a mistake. |
+
+Given `EffectSounds sounds, ReadOnlySpan<EffectWish> wishes`.
+
+```csharp
+sounds.Play(wishes);
 ```
 
 ***

@@ -44,6 +44,8 @@ Use this static class to check a plan and build its geometry. The game decides h
 
 Both methods throw `ArgumentNullException` for null required arguments and `ArgumentException` for out-of-range numeric settings or plan coordinates, including `NaN`. `FindMistakes` can stop checking dependent geometry after earlier errors.
 
+*Not compiled.*
+
 ```csharp
 IReadOnlyList<string> mistakes = RoadBuilder.FindMistakes(plan, settings, surfaceNames);
 if (mistakes.Count == 0)
@@ -180,6 +182,8 @@ Get this geometry from `RoadBuilder.Build`. Its collections are ready to turn in
 
 `string GetSurfaceAt(float distance)` returns the surface at that distance in the driving direction, wrapping around the lap. The last matching stretch with a surface wins. The stretch includes its start and excludes its end.
 
+*Not compiled.*
+
 ```csharp
 Land land = RoadBuilder.Build(plan, settings);
 float start = land.GetDistanceOf("start");
@@ -204,6 +208,8 @@ Get the closed center line from `Land.Line`. Use finite distances and positions.
 | `Quaternion GetRotation(float distance)` | Returns a rotation that points ahead and follows the local slope. It estimates slope from heights one meter before and after the distance. |
 | `RoadPosition FindNearest(Vector3 position)` | Estimates the nearest center point in the horizontal plane, then returns it with signed sideways offset. Ignores the input height. |
 
+*Not compiled.*
+
 ```csharp
 RoadPosition where = line.FindNearest(position);
 float ahead = line.GetWayAhead(where.Place.Distance, finishDistance);
@@ -222,6 +228,8 @@ Get the strip from `Land.Strip`. Each row has four corners. Adjacent rows form o
 | `string GetSurface(int row)` | Returns the driving surface sampled halfway from `row` to the next row. The lookup wraps around the lap. |
 | `Vector3 GetCorner(int row, int column)` | Returns the world corner. Columns 0 and 3 are the outer borders. Columns 1 and 2 are the left and right sides of the driveable surface. Nonnegative row indices wrap by `RowCount`. An invalid column or a negative row remainder throws `IndexOutOfRangeException`. |
 
+*Not compiled.*
+
 ```csharp
 Vector3 leftEdge = strip.GetCorner(0, 1);
 Vector3 rightEdge = strip.GetCorner(0, 2);
@@ -231,7 +239,7 @@ Vector3 rightEdge = strip.GetCorner(0, 2);
 
 [Source](../../src/Shvlchck.Roads/RoadPlace.cs) · [AI guide](../man/AI-Guide.md#a-road-from-a-few-points)
 
-Get it from `RoadLine.GetPlace`, or construct `RoadPlace(float Distance, Vector3 Middle, Vector3 Forward, float HalfWidth)`. The constructor arguments become init-only properties and the generated `Deconstruct` returns them in that order. `Distance` is the distance along the lap. `Middle` is the world center point. `Forward` is a horizontal unit direction. `HalfWidth` is the distance to either side of the driving surface, excluding the edges. The constructor stores the supplied values.
+Get it from `RoadLine.GetPlace`, or construct `RoadPlace(float Distance, Vector3 Center, Vector3 Forward, float HalfWidth)`. The constructor arguments become init-only properties and the generated `Deconstruct` returns them in that order. `Distance` is the distance along the lap. `Center` is the world center point. `Forward` is a horizontal unit direction. `HalfWidth` is the distance to either side of the driving surface, excluding the edges. The constructor stores the supplied values.
 
 `Vector3 ToRight { get; }` rotates the horizontal forward direction right by 90 degrees. It has unit length for a horizontal unit `Forward`.
 
@@ -250,6 +258,8 @@ Construct `RoadGate(RoadPlace Place, float Reach)` or use `CreateEvenly`. Its tw
 `static IReadOnlyList<RoadGate> CreateEvenly(RoadLine line, float firstDistance, int count, float reachBeside)` returns `count` gates evenly spaced around the road in driving order. The first is at `firstDistance` and each reach is the local half-width plus `reachBeside`. Give a nonnegative extra reach to extend beyond the driving surface. Null line throws `ArgumentNullException`. Count below 1 throws `ArgumentOutOfRangeException`.
 
 `bool IsCrossed(Vector3 before, Vector3 after, out float share)` tests movement from the point before a step to the point after it. The segment must start behind the plane and cross forward to or beyond it within the lateral reach and within 20 meters above or below the center. On a crossing, `share` is the fraction of the step from 0 to 1. It is 0 if the segment failed the forward plane test, and can be nonzero when the plane was crossed outside the gate.
+
+*Not compiled.*
 
 ```csharp
 RoadGate gate = new(line.GetPlace(startDistance), reach);

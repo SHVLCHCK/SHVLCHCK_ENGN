@@ -36,6 +36,8 @@ Use the same step length for the water, the floating bodies and the world. Advan
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 floating = new FloatingBodies(world, sea.FindPoint);
 floating.Add(crate, FloatShape.CreateBox(new Vector3(CrateSize)), density: 0.5f);
@@ -58,6 +60,8 @@ Use a factory below. For a composite shape, pass its parts to `Combine`.
 | `static FloatShape Combine(params ReadOnlySpan<FloatShape> shapes)` | Puts several shapes together, such as the two hulls of a raft. `shapes` — The shapes. Where they overlap, the room counts twice. Returns one shape. `ArgumentException` — Thrown when there are none. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 floating.Add(crate, FloatShape.CreateBox(new Vector3(CrateSize)), density: 0.5f);

@@ -29,7 +29,8 @@ public sealed class CourseClock
     /// How many checkpoints there are. In a course with rounds, number 0 is the start line. In every other one, the last number is the
     /// finish, and the start has no number.
     /// </param>
-    /// <exception cref="ArgumentException">Thrown when there is no checkpoint, or a rule is outside of its range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when there is no checkpoint.</exception>
+    /// <exception cref="ArgumentException">Thrown when a rule is outside of its range.</exception>
     public CourseClock(CourseRules rules, int checkpointCount)
     {
         ArgumentNullException.ThrowIfNull(rules);

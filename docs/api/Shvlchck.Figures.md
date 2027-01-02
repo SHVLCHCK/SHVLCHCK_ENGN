@@ -40,6 +40,8 @@ Construct `FigureGroup(IReadOnlyDictionary<string, FigureMember> members, FacesF
 
 Use cast names from the member dictionary in `Step` and `Jump`. An unknown placed member throws `ArgumentException`. A missing requested facial expression for a figure throws `ShvlchckException` with code `SHV16002`.
 
+*Not compiled.*
+
 ```csharp
 FigureMember member = new() { Figure = figure, Room = 200f };
 FigureStage stage = new() { Width = 1280f };
@@ -66,6 +68,8 @@ Get this from `FigureGroup.Figures` or `Find`. It belongs to the current group r
 | `bool IsHeld { get; set; }` | Keeps this figure present even if absent from the requested roster. Defaults to false. |
 | `bool IsLeaving { get; }` | Whether the member is absent from the requested roster and leaving. |
 | `bool IsFromLeft { get; }` | Whether it enters or exits on the left. |
+
+*Not compiled.*
 
 ```csharp
 foreach (ShownFigure shown in group.Figures)
@@ -124,6 +128,8 @@ Construct `FigureMovement(FigureFile figure, FacesFile faces, string person, Fig
 | `int GetPictureCount(FigureValue value)` | Number of artwork choices, or 1 for a value the figure does not define. |
 | `void Step(in FigureGoal goal, bool isAtOnce = false)` | Updates the pose by one game step, or applies the goal without smoothing if requested. Unknown expression names throw `ShvlchckException` with code `SHV16002`. |
 
+*Not compiled.*
+
 ```csharp
 FigureMovement pose = new(figure, faces, "smith", movement, random, stepsPerSecond);
 pose.Step(new FigureGoal(Feeling: "glad", LookX: 0.5f));
@@ -159,6 +165,8 @@ Construct `FigurePicture(FigureFile file, Image picture, GraphicsDevice graphics
 | `void Dispose()` | Frees the texture. Dispose when replacing or releasing these drawing resources. |
 
 Draw with the current frame, a movement created for the same figure definition, and `blend` from 0 for the previous step to 1 for the current step. White tint leaves the image unchanged. `layer` orders drawing as for sprites. Null frame or movement throws `ArgumentNullException`.
+
+*Not compiled.*
 
 ```csharp
 FigurePicture picture = FigurePicture.Load(data, "figures/smith.json", graphics);

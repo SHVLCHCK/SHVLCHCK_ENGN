@@ -19,6 +19,7 @@ This library tracks picking up, carrying and dropping things by mouse, keys or g
 | [DragResult](#dragresult) | Reports how a carry ended in the current step. |
 | [DragEnd](#dragend) | Lists the ways a carry can end. |
 | [DragKind](#dragkind) | Lists the current carrying modes. |
+| [IDragMap](#idragmap) | A game whose things lie in its places, and that says where each place is on the picture. |
 
 ## DragAndDrop
 
@@ -40,6 +41,8 @@ Construct `DragAndDrop<TThing, TPlace>(DragSettings settings)` and keep it acros
 
 `DragResult<TThing, TPlace> Interrupt()` ends a carry with `Interrupted`, or returns a default result when idle. Call it instead of `Step` when the game pauses or loses focus.
 
+*Not compiled.*
+
 ```csharp
 DragAndDrop<int, int> drag = new(new DragSettings { ClickDistance = 0.01f });
 DragResult<int, int> result = drag.Step(input, game);
@@ -48,6 +51,12 @@ if (result.End == DragEnd.Dropped && result.Thing is int thing && result.Place i
     applyDrop(thing, place);
 }
 ```
+
+Directional steps require an `IDragMap<TThing, TPlace>`. Without it, a directional step throws `ArgumentException`.
+
+| Member | What it does |
+| --- | --- |
+| `TPlace? KeyPlace { get; }` | Gets the place where the keys are, also when it is empty, or null while the mouse leads. Only a game that is an `IDragMap<TThing, TPlace>` has one. Show it to the player. While something is carried, look at `Place`. |
 
 ## DragInput
 
@@ -66,6 +75,8 @@ Build this value for each step using an initializer. All properties are init-onl
 | `bool IsChoosePressed` | Pick up or drop with keys or a gamepad in this step. |
 | `bool IsBackPressed` | Cancel the carry in this step. |
 
+*Not compiled.*
+
 ```csharp
 DragInput input = new()
 {
@@ -76,6 +87,11 @@ DragInput input = new()
     IsGrabReleased = grabReleased
 };
 ```
+
+| Member | What it does |
+| --- | --- |
+| `int StepsRight { get; init; }` | Gets 1 when a key goes to the right, -1 when it goes to the left, and otherwise 0. The game has to be an `IDragMap<TThing, TPlace>` for it, and `ScreenSize` has to be set. |
+| `int StepsUp { get; init; }` | Gets 1 when a key goes up, -1 when it goes down, and otherwise 0. It needs the same as `StepsRight`. |
 
 ## IDragGame
 
@@ -131,6 +147,27 @@ Read this enum from `DragAndDrop.Kind`.
 | `Held = 1` | The mouse is holding a thing. |
 | `Clicked = 2` | A click carries the item until the next action. |
 | `Keys = 3` | Keyboard or gamepad navigation controls the item. |
+
+## IDragMap
+
+[Source](../../src/Shvlchck.Dragging/IDragMap.cs) · [AI guide](../man/AI-Guide.md#drag-things-to-places)
+
+`interface IDragMap<TThing, TPlace> : IDragGame<TThing, TPlace> where TThing : struct where TPlace : struct`
+
+A game whose things lie in its places, and that says where each place is on the picture. So keys can go up, down, left and right through them, also through empty ones, such as through the squares of a bag and on into a chest beside it. See `DragInput.StepsRight`, `DragInput.StepsUp` and `DragAndDrop<TThing, TPlace>.KeyPlace`. `TThing` — What names a thing that can be carried. In a bag, that can be the number of its square. `TPlace` — What names a place for it.
+
+Implement `IDragMap` in the game or pass an existing implementation.
+
+| Member | What it does |
+| --- | --- |
+| `TThing? GetThingAt(TPlace place)` | Finds what lies in a place and can be picked up. `place` — One of `IDragGame<TThing, TPlace>.Places`. **Returns** One of `IDragGame<TThing, TPlace>.Things`, or null when the place is empty. |
+| `Vector2 GetCenter(TPlace place, ScreenSize screen)` | Gives the middle of a place. `place` — One of `IDragGame<TThing, TPlace>.Places`. `screen` — The size of the picture. **Returns** Where it is on the picture, in pixels. |
+
+Given `IDragMap<int, int> map, int place, ScreenSize screen`.
+
+```csharp
+Vector2 center = map.GetCenter(place, screen);
+```
 
 ***
 

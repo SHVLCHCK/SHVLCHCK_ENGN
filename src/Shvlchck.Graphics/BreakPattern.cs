@@ -52,9 +52,8 @@ public sealed class BreakPattern
     /// <param name="hit">Where it was hit, seen from its middle. The pieces of glass are smallest there.</param>
     /// <param name="seed">A number from 0 to 1 that makes these pieces different from others.</param>
     /// <param name="mostPieces">How many pieces there are at most, from 2 to <see cref="MostPieces"/>.</param>
-    /// <exception cref="ArgumentException">
-    /// Thrown when one of the numbers is not possible.
-    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the size is not above 0, or the number of pieces is outside of its range.</exception>
+    /// <exception cref="ArgumentException">Thrown when another number is not an ordinary one.</exception>
     public void Break(BreakMaterial material, Vector2 size, Vector2 hit, float seed, int mostPieces = 24)
     {
         NumberCheck.ThrowIfNotAboveZero(size.X, nameof(size));

@@ -1,5 +1,5 @@
 // 261230_code
-// 261230_documentation
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.TurnPlanning;
 
@@ -46,6 +46,7 @@ public sealed class BattleOpponent
     public bool IsReady { get; private set; }
 
     /// <summary>Gets everything that it does in its turn, in the right order. Give them to <see cref="Battle.Do"/> one after the other.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when <see cref="IsReady"/> is false.</exception>
     public IReadOnlyList<BattleCommand> Commands => IsReady
         ? commands
         : throw new InvalidOperationException("The turn is not thought through yet. Call Begin, and then Step until IsReady is true.");

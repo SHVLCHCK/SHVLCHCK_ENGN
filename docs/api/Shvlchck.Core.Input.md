@@ -59,10 +59,16 @@ All action methods throw `ArgumentNullException` for null names or `ShvlchckExce
 | --- | --- |
 | `InputControl? PressedControl { get; }` | Gets the key, button or direction of a stick that went down since the step before, or null. It is there only after `ChosenControls.ListenInNextStep`. It is for a page on which players choose their keys. A stick has its plain direction here, such as `InputControl.GamepadLeftStickLeft`. |
 
+*Not compiled.*
+
 ```csharp
 float steer = input.GetStrength("move-right") - input.GetStrength("move-left");
 bool jump = input.WasPressed("jump");
 ```
+
+| Member | What it does |
+| --- | --- |
+| `Vector2 GetDirection(string left, string right, string down, string up)` | Reads which way the player wants to go, from four keys or from a stick. `left` — The name of the action in `input.json` that leads to the left, such as `move-left`. `right` — The same for the right. `down` — The same for down. `up` — The same for up. `ShvlchckException` — Thrown when there is no action with one of the names. **Returns** The way, where Y points up. It is at most one long, so that nobody is faster diagonally. |
 
 ## InputFile
 
@@ -281,6 +287,8 @@ Read a value from `InputState.Keystrokes` or create one with the factories. The 
 | `bool Is(EditingKey key)` | Tests the key kind and key, independent of modifiers. |
 | `bool IsShortcut(char letter, bool hasShift = false)` | Tests the shortcut kind, exact letter and Shift flag. |
 
+*Not compiled.*
+
 ```csharp
 Keystroke key = Keystroke.ForShortcut('s');
 bool save = key.IsShortcut('s');
@@ -293,6 +301,8 @@ bool save = key.IsShortcut('s');
 Use `static InputRecording Load(string path)` to read a recording for the engine’s playback APIs. The result contains the changes to input and the timing needed to replay them. Null path throws `ArgumentNullException`, blank path throws `ArgumentException`, and unreadable or invalid recordings throw `ShvlchckException`. Dropped files are resolved by path, so replay can depend on files that still exist.
 
 `int StepCount { get; }` is the number of steps recorded. `int StepsPerSecond { get; }` is the rate to match. `int Seed { get; }` is the seed to use at startup, or 0 if the recording omitted it.
+
+*Not compiled.*
 
 ```csharp
 InputRecording recording = InputRecording.Load(path);
@@ -307,6 +317,8 @@ game.Play(recording);
 Read it from `InputState.DroppedFiles`. `string Path { get; }` is the full path and `string Name { get; }` is the final path component. `const int LargestSize = 67108864` is the read cap in bytes (64 MiB).
 
 `byte[] ReadBytes()` reads the file as it exists at the time of the call. An unreadable file, directory or oversized file throws `ShvlchckException`. A drop can refer to a directory, but the method reads files only.
+
+*Not compiled.*
 
 ```csharp
 if (input.DroppedFiles.Count > 0)
@@ -328,6 +340,8 @@ Construct `FileQuestion(string name, FileQuestionKind kind)` with the game’s i
 | `string? FilesName { get; init; }` | Optional display name for the file filter. |
 | `IReadOnlyList<string> Endings { get; init; }` | Filter extensions such as `.png`. Defaults to empty. The setter copies the list and checks that each extension starts with a dot followed by ASCII letters or digits. A null list throws `ArgumentNullException`; an invalid extension throws `ArgumentException`. The filter applies with a file-filter name. A saved name without an extension can receive the first one. |
 | `string? StartPath { get; init; }` | Full path of the default folder or file, or null to let the system decide. |
+
+*Not compiled.*
 
 ```csharp
 FileQuestion question = new("open-picture", FileQuestionKind.OpenFile)
@@ -367,6 +381,8 @@ Read it from `InputState.FileAnswers` in the answer step. Keep the answer if the
 
 Reading or writing with no chosen path throws `InvalidOperationException`.
 
+*Not compiled.*
+
 ```csharp
 if (answer.Path is not null)
 {
@@ -395,6 +411,8 @@ The keys and buttons that do each action now. A game gets it as `start.Controls`
 | `string Describe(InputControl control, Func<string, bool>? canDraw = null)` | Gives the name of a key or button, as it is printed on the player's own keyboard or gamepad where that is known. `control` — The key, button or direction of a stick. `canDraw` — Says whether the font has a text, such as `font.CanDraw`. Without it, letters outside A to Z are not used, and the key has the name that it has on a US keyboard. Returns the name, in English. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 keys = new ControlsKeeper(files, start.Controls, menus.Page);
@@ -428,6 +446,8 @@ Create with `new GamepadVibration()`.
 | `void Stop()` | Ends all vibration at once, such as when the game pauses. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 loaded.Vibration.Vibrate(buzz.Slow, buzz.Quick, buzz.Seconds);

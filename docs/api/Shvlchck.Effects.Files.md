@@ -62,7 +62,7 @@ Effects reference pages: [playback](Shvlchck.Effects.md), [parts](Shvlchck.Effec
 
 [Source](../../src/Shvlchck.Effects/Files/EffectFile.cs) · [AI guide](../man/AI-Guide.md#play-an-effect-from-the-library)
 
-The file of an effect. Every family begins the same way, and exactly one of the last values says what it does. Only a wind and a weather can have parts too, and be together. Marks come with one of the others. A sound comes with any of them, or alone. Read it with `Effect.Read`, `EffectMood.Read`, `EffectSky.Read`, `EffectBrightLight.Read`, `EffectBlur.Read`, `EffectScreen.Read`, `EffectChange.Read`, `EffectWater.Read`, `EffectSurface.Read`, `EffectWind.Read`, `EffectGrass.Read`, `EffectWeather.Read`, `EffectSideWater.Read`, `EffectFlatWeather.Read`, `EffectSlime.Read`, `EffectJelly.Read` or `EffectMarks.Read`, which also find mistakes that a schema cannot. The library `Shvlchck.SoundMaking` reads its sound.
+The file of an effect. Every family begins the same way, and exactly one of the last values says what it does. Only a wind and a weather can have parts too, and be together. Marks come with one of the others. A sound comes with any of them, or alone. Read it with `Effect.Load`, `EffectMood.Load`, `EffectSky.Load`, `EffectBrightLight.Load`, `EffectBlur.Load`, `EffectScreen.Load`, `EffectChange.Load`, `EffectWater.Load`, `EffectSurface.Load`, `EffectWind.Load`, `EffectGrass.Load`, `EffectWeather.Load`, `EffectSideWater.Load`, `EffectFlatWeather.Load`, `EffectSlime.Load`, `EffectJelly.Load` or `EffectMarks.Load`, which also find mistakes that a schema cannot. The library `Shvlchck.SoundMaking` reads its sound.
 
 Use a `new EffectFile { ... }` initializer in code and supply all required properties.
 
@@ -220,7 +220,7 @@ Use a `new CurvePoint { ... }` initializer in code and supply all required prope
 
 [Source](../../src/Shvlchck.Effects/Files/ArtStyle.cs) · [AI guide](../man/AI-Guide.md#how-often-an-effect-moves)
 
-How all effects are drawn, as a small file of its own. The library has one for each `ArtStyleName`. A game that wants another one, for example because its art has 24 pixels in a unit, puts a file into its data folder, reads it with `GameData.Read` and gives it to `Effect.Read`.
+How all effects are drawn, as a small file of its own. The library has one for each `ArtStyleName`. A game that wants another one, for example because its art has 24 pixels in a unit, puts a file into its data folder, reads it with `GameData.Read` and gives it to `Effect.Load`.
 
 Use a `new ArtStyle { ... }` initializer in code and supply all required properties.
 
@@ -238,8 +238,10 @@ Use a `new ArtStyle { ... }` initializer in code and supply all required propert
 | `ArtStyleName Name { get; }` | Gets which of the three styles this is. |
 | `static ArtStyle Get(ArtStyleName name)` | Gives the usual values of a style. `name` — The style. Returns the values. |
 
+*Not compiled.*
+
 ```csharp
-Effect heavyHit = Effect.Read(data, "effects/heavy-hit.json", ArtStyle.Cartoon);
+Effect heavyHit = Effect.Load(data, "effects/heavy-hit.json", ArtStyle.Cartoon);
 ```
 
 ## StyleEdges
@@ -513,7 +515,7 @@ What is between a sound and the listener.
 
 [Source](../../src/Shvlchck.Effects/Files/SurroundingsValues.cs) · [AI guide](../man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms)
 
-What changes the tones of a sound, in the file of an effect. `FilterReader` of `Shvlchck.SoundMaking` uses it.
+What changes the tones of a sound, in the file of an effect. `SoundFilters` of `Shvlchck.SoundMaking` uses it.
 
 Use `new FilterValues { … }` and set all required properties.
 
@@ -653,7 +655,7 @@ Use `new MovementValues { … }` and set all required properties.
 
 [Source](../../src/Shvlchck.Effects/Files/SurroundingsValues.cs) · [AI guide](../man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms)
 
-What a room sounds like, in the file of an effect. `RoomReader` of the library `Shvlchck.SoundMaking` uses it.
+What a room sounds like, in the file of an effect. `SoundRooms` of the library `Shvlchck.SoundMaking` uses it.
 
 Use `new RoomValues { … }` and set all required properties.
 

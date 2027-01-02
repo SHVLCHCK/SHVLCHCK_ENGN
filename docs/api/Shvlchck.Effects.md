@@ -8,7 +8,7 @@
 
 </div>
 
-Load effects, start and move them, and draw them with the game’s camera. Read the player’s wishes after each step. [EffectFeel](#effectfeel) handles shake, flashes, zoom, freezes, black and white and vibration. The game plays [sounds](Shvlchck.SoundMaking.md). It uses [Shvlchck.Core](Shvlchck.Core.md), [Shvlchck.Graphics](Shvlchck.Graphics.md) and [Shvlchck.Particles](Shvlchck.Particles.md).
+Load effects, start and move them, and draw them with the game’s camera. Read the player’s wishes after each step. [EffectFeel](#effectfeel) handles shake, flashes, zoom, freezes, black and white and vibration. [EffectSounds](Shvlchck.SoundMaking.md#effectsounds) can play the sound requests. It uses [Shvlchck.Core](Shvlchck.Core.md), [Shvlchck.Graphics](Shvlchck.Graphics.md) and [Shvlchck.Particles](Shvlchck.Particles.md).
 
 Effects reference pages: [files and styles](Shvlchck.Effects.Files.md), [parts](Shvlchck.Effects.Parts.md).
 
@@ -43,19 +43,21 @@ Effects reference pages: [files and styles](Shvlchck.Effects.Files.md), [parts](
 
 [Source](../../src/Shvlchck.Effects/Playing/Effect.cs) · [AI guide](../man/AI-Guide.md#play-an-effect-from-the-library)
 
-An effect made of parts, ready to be played by an `EffectPlayer`. Load it once, and start it as often as needed. The other families do not play. Read them with `EffectMood.Read`, `EffectSky.Read`, `EffectBrightLight.Read`, `EffectBlur.Read`, `EffectScreen.Read` or `EffectChange.Read`.
+An effect made of parts, ready to be played by an `EffectPlayer`. Load it once, and start it as often as needed. The other families do not play. Read them with `EffectMood.Load`, `EffectSky.Load`, `EffectBrightLight.Load`, `EffectBlur.Load`, `EffectScreen.Load` or `EffectChange.Load`.
 
-Load a validated effect with `Read`. Give it to an `EffectPlayer` to start it.
+Load a validated effect with `Load`. Give it to an `EffectPlayer` to start it.
 
 | Member | Behavior |
 | --- | --- |
 | `string Name { get; }` | Gets the name that people read. |
 | `ArtStyle Style { get; }` | Gets the style in which it is drawn. |
 | `float? Seconds { get; }` | Gets how long it takes at most until nothing of it is left, in seconds, or null when it goes on until the game ends it. |
-| `static Effect Read(GameData data, string name, ArtStyle? style = null)` | Reads an effect from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/heavy-hit.json`. `style` — The style in which it is drawn, or null for the usual values of the one that it was made for. Returns the effect. `ShvlchckException` — Thrown when the file is missing or has mistakes, or when it belongs to another family, such as a mood. The message says what to do. |
+| `static Effect Load(GameData data, string fileName, ArtStyle? style = null)` | Reads an effect from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/heavy-hit.json`. `style` — The style in which it is drawn, or null for the usual values of the one that it was made for. Returns the effect. `ShvlchckException` — Thrown when the file is missing or has mistakes, or when it belongs to another family, such as a mood. The message says what to do. |
+
+*Not compiled.*
 
 ```csharp
-Effect heavyHit = Effect.Read(data, "effects/heavy-hit.json");
+Effect heavyHit = Effect.Load(data, "effects/heavy-hit.json");
 ```
 
 ## EffectPlayer
@@ -77,8 +79,8 @@ Create one with the game’s graphics device and a particle view. Capacity argum
 | `ReadOnlySpan<EffectWish> Wishes { get; }` | Gets what the effects wished for in the last step. Read it after each `Step`. |
 | `void UseWind(Vector3 direction, float strength)` | Lets a wind blow from now on. It takes only what follows the wind in its file, such as smoke. `direction` — Where it blows to. Its length makes no difference. `strength` — How fast it blows, in units each second. 0 ends it. `ArgumentException` — Thrown when the direction points nowhere, or the strength is below 0. |
 | `void Prepare(Effect effect)` | Prepares the pictures for an effect. Without it, the first start of an effect in a new style takes a moment longer. `effect` — The effect. |
-| `PlayingEffect Start(Effect effect, Vector3 place, int? chance = null)` | Starts an effect. `effect` — The effect. `place` — Where it is. In `ParticleView.FromAbove`, `ParticleCloud.GetPlace` makes it. `chance` — The number for chance, or null for another one each time. Returns the playing effect, to move or end it. When all places are taken, it gets that of a less important one, however far that is, or else of an equally important one that is at least half over. An effect without an end keeps its place. The returned one is not playing when there is no such place. `ArgumentException` — Thrown when the place is not made of ordinary numbers. `InvalidOperationException` — Thrown when the effect has words, and `WordFont` is not set. Passing null for `effect` throws `ArgumentNullException`. |
-| `void Step(float seconds)` | Moves everything on. Call it once in every step in which the game goes on. `seconds` — The length of the step. |
+| `PlayingEffect Start(Effect effect, Vector3 place, int? seed = null)` | Starts an effect. `effect` — The effect. `place` — Where it is. In `ParticleView.FromAbove`, `ParticleCloud.GetPlace` makes it. `seed` — The number for chance, or null for another one each time. Returns the playing effect, to move or end it. When all places are taken, it gets that of a less important one, however far that is, or else of an equally important one that is at least half over. An effect without an end keeps its place. The returned one is not playing when there is no such place. `ArgumentException` — Thrown when the place is not made of ordinary numbers. `InvalidOperationException` — Thrown when the effect has words, and `WordFont` is not set. Passing null for `effect` throws `ArgumentNullException`. |
+| `void Step(float stepSeconds)` | Moves everything on. Call it once in every step in which the game goes on. `stepSeconds` — The length of the step. |
 | `void Clear()` | Ends all effects at once, for example because the player is suddenly somewhere else. |
 | `void Draw(Frame frame, float blend, int layer = 0)` | Draws all effects on one layer. Words are on the screen, on the layer with the same number there. Their lamps shine only when the game called `Frame.UseEffects` before in a flat world, or `Frame.UseLight` in one with depth. Particles that are brighter than white are only white, unless the game called `Frame.UseBrightLight` before. `frame` — The picture. It already uses the camera. `blend` — How far the drawn moment is between the last two steps, or 1 while everything stands still. `layer` — The layer. Passing null for `frame` throws `ArgumentNullException`. |
 | `float MeasurePaintedArea()` | Adds up the areas of everything that is drawn, in square units of the world. Where things cover each other, each of them counts, because the graphics card paints all of them. Returns the area. |
@@ -88,6 +90,8 @@ Create one with the game’s graphics device and a particle view. Capacity argum
 | `Font? WordFont { get; set; }` | Gets or sets the font for the words of effects, such as the damage of a hit. The game loads it and frees it. |
 | `void UseWind(Wind newWind)` | Lets the wind of the world blow from now on, with its gusts. Each particle gets the wind of its own place. It takes only what follows the wind in its file, such as smoke. `newWind` — The wind. The game calls its `Wind.Step`, once in each step and before the player's. Passing null for `newWind` throws `ArgumentNullException`. |
 | `void ClearMarks()` | Removes all marks from the ground and the walls, such as when a new round begins. Everything else goes on. |
+
+*Not compiled.*
 
 ```csharp
 effects.Start(heavyHit, place);
@@ -118,12 +122,16 @@ Get it from `EffectPlayer.Start`. It identifies one play of an effect, even when
 | `void Say(string word)` | Gives it the word that its words show. Call it right after the start. `word` — The word. A short one is easier to read. |
 | `void ShowOn(FigureLook figure)` | Lets it change a figure: its flash, its outline, its copies and its tints, such as frost. It can also let it dissolve, hide or break. Call it right after the start. `figure` — The look with which the game draws the figure. Passing null for `figure` throws `ArgumentNullException`. |
 
+*Not compiled.*
+
 ```csharp
 if (playing.IsPlaying)
 {
     playing.MoveTo(place);
 }
 ```
+
+After playback, methods still reject invalid arguments.
 
 ## EffectWish
 
@@ -149,6 +157,8 @@ Construct with `EffectWish(EffectWishKind Kind)`. The arguments are also init-on
 | `float QuickStrength { get; init; }` | Gets how strongly the quick motor of the gamepad runs, from 0 to 1. |
 | `bool IsSwapped { get; init; }` | Gets whether black and white change places. |
 | `float? Distance { get; init; }` | Gets how far away the lightning was, in units, or null for every other sound. Give it to `SoundMaker.Play`, and near and far thunder sound different. |
+
+*Not compiled.*
 
 ```csharp
 foreach (EffectWish wish in effects.Wishes)
@@ -192,6 +202,8 @@ Construct with `new ViewFlash()`.
 | `Color GetColor(float blend)` | Gives the color that covers the picture now. Its alpha is 0 when there is no flash. `blend` — How far the drawn moment is between the last two steps. Returns the color. |
 | `void Stop()` | Ends it at once. |
 
+*Not compiled.*
+
 ```csharp
 flash.Step(time.StepSeconds);
 ```
@@ -202,13 +214,15 @@ flash.Step(time.StepSeconds);
 
 The light and the colors of a whole picture, from the file of an effect.
 
-Load with `Read` and apply to the game’s `WorldEffects`. The share is from 0 to 1. A null target or a share outside that interval throws `ArgumentNullException` or `ArgumentOutOfRangeException`, respectively.
+Load with `Load` and apply to the game’s `WorldEffects`. The share is from 0 to 1. A null target or a share outside that interval throws `ArgumentNullException` or `ArgumentOutOfRangeException`, respectively.
 
 | Member | Behavior |
 | --- | --- |
 | `string Name { get; }` | Gets the name that people read. |
-| `static EffectMood Read(GameData data, string name)` | Reads a mood from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/blue-night.json`. Returns the mood. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no mood. |
+| `static EffectMood Load(GameData data, string fileName)` | Reads a mood from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/blue-night.json`. Returns the mood. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no mood. |
 | `void Apply(WorldEffects effects, float share = 1f)` | Changes the light, the mood and the corners of a picture. Its flash and halos stay as they are. `effects` — What the game gives to `Frame.UseEffects`. `share` — How much of the mood there is, from 0 for none to 1. Raise it slowly to let an evening come. |
+
+*Not compiled.*
 
 ```csharp
 mood.Apply(world);
@@ -220,7 +234,7 @@ mood.Apply(world);
 
 The sky, the light and the air of a world with depth, from the file of an effect: colors or a time of the day, a sun, a moon, stars, clouds and more, haze, fog on the ground and beams of light. Call `Step` once in every step, and `Use` in every picture. A sky with only colors stands still and needs no steps. When the file has a time, `Day` lets a game change it or follow a clock.
 
-Load with `EffectSky.Read`.
+Load with `EffectSky.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -235,18 +249,22 @@ Load with `EffectSky.Read`.
 | `float Seconds { get; }` | Gets for how many seconds the sky has moved in the last step. |
 | `bool IsCalm { get; set; }` | Gets or sets whether it is calm: stars twinkle less, and shooting stars are weaker. Connect it to the same setting as `EffectPlayer.IsCalm`. |
 | `float CalmShare { get; set; } = 0.2f` | Gets or sets how much is left of what twinkles and shoots while it is calm, from 0 to 1. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
-| `static EffectSky Read(GameData data, string name)` | Reads a sky from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/clear-day.json`. Returns the sky. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no sky. |
+| `static EffectSky Load(GameData data, string fileName)` | Reads a sky from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/clear-day.json`. Returns the sky. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no sky. |
 | `void Step(float stepSeconds)` | Lets time go by for the day, the clouds and everything else that moves. Call it once in every step. `stepSeconds` — The length of the step. |
 | `void GoTo(double moment)` | Goes to a moment at once, such as after a saved game. The day is then as far as if that much time had gone by. `moment` — For how many seconds the sky has moved. |
 | `void Use(Frame frame)` | Uses the sky, the haze, the light, the fog and the beams for a picture. `frame` — The picture. Passing null for `frame` throws `ArgumentNullException`. |
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-sky = EffectSky.Read(start.Data, "effects/whole-day.json");
+sky = EffectSky.Load(start.Data, "effects/whole-day.json");
 ```
 
 During drawing, use the loaded sky.
+
+*Not compiled.*
 
 ```csharp
 sky.Use(frame);
@@ -258,15 +276,17 @@ sky.Use(frame);
 
 How a picture shows light that is brighter than white, from the file of an effect.
 
-Load with `Read`. Step it during updates and use it on the current draw frame. A null frame throws `ArgumentNullException`.
+Load with `Load`. Step it during updates and use it on the current draw frame. A null frame throws `ArgumentNullException`.
 
 | Member | Behavior |
 | --- | --- |
 | `string Name { get; }` | Gets the name that people read. |
 | `BrightLight BrightLight { get; }` | Gets the light for `Frame.UseBrightLight`. A game can change its values at any time. |
-| `static EffectBrightLight Read(GameData data, string name)` | Reads a bright light from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/sun-glare.json`. Returns the bright light. Keep one for each view, because eyes remember what they are used to. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no bright light. |
+| `static EffectBrightLight Load(GameData data, string fileName)` | Reads a bright light from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/sun-glare.json`. Returns the bright light. Keep one for each view, because eyes remember what they are used to. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no bright light. |
 | `void Step()` | Lets the eyes get used to the light. Call it once in every step. Without eyes, it does nothing. |
 | `void Use(Frame frame)` | Uses the light for a picture. `frame` — The picture. |
+
+*Not compiled.*
 
 ```csharp
 light.Use(frame);
@@ -278,7 +298,7 @@ light.Use(frame);
 
 How everything far away blurs, from the file of an effect. Its focus can move softly from one distance to another.
 
-Load with `Read`. Focus distances must be finite and positive. Step seconds must be finite and nonnegative. Violations throw `ArgumentOutOfRangeException`. A null frame throws `ArgumentNullException`.
+Load with `Load`. Focus distances must be finite and positive. Step seconds must be finite and nonnegative. Violations throw `ArgumentOutOfRangeException`. A null frame throws `ArgumentNullException`.
 
 | Member | Behavior |
 | --- | --- |
@@ -287,11 +307,13 @@ Load with `Read`. Focus distances must be finite and positive. Step seconds must
 | `float? MovesTo { get; }` | Gets the second distance of the file, or null when it has only one. Give it to `FocusOn`. |
 | `float Strength { get; }` | Gets how strong the blur is, from 0 to 1. |
 | `float Distance { get; }` | Gets how far from the camera the blur begins now. |
-| `static EffectBlur Read(GameData data, string name)` | Reads a background blur from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/toy-world.json`. Returns the blur. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no background blur. |
+| `static EffectBlur Load(GameData data, string fileName)` | Reads a background blur from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/toy-world.json`. Returns the blur. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no background blur. |
 | `void FocusOn(float distance)` | Lets the focus move softly to another distance. It needs as long as the file says. `distance` — How far from the camera the blur begins then, such as `MovesTo`. `Camera.GetDistance` measures the distance of something in the world. `ArgumentOutOfRangeException` — Thrown when the distance is not above 0. |
 | `void FocusAtOnce(float distance)` | Sets the focus at once, such as after the camera jumped, or in every step for something that moves all the time. `distance` — How far from the camera the blur begins. `ArgumentOutOfRangeException` — Thrown when the distance is not above 0. |
 | `void Step(float stepSeconds)` | Moves the focus on. Call it once in every step. `stepSeconds` — The length of the step. |
 | `void Use(Frame frame)` | Uses the blur for a picture. The picture needs a perspective camera. `frame` — The picture. |
+
+*Not compiled.*
 
 ```csharp
 blur.FocusOn(12f);
@@ -303,7 +325,7 @@ blur.FocusOn(12f);
 
 A way from one picture to the next, from the file of an effect. A `PictureChanger` shows it.
 
-Load with `EffectChange.Read`.
+Load with `EffectChange.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -311,10 +333,12 @@ Load with `EffectChange.Read`.
 | `float Seconds { get; }` | Gets how long it takes, in seconds. |
 | `string? SoundName { get; }` | Gets the name of its sound file, or null for none. The game loads and plays it. |
 | `ChangeLook Look { get; }` | Gets what it looks like. A game can change a copy of it, and give that to `PictureChanger.Start` itself. |
-| `static EffectChange Read(GameData data, string name)` | Reads a change from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/burning-picture.json`. Returns the change. It can be started as often as needed. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no change of scenes. |
-| `void Start(PictureChanger changer, ScreenSize size, Action<Frame> drawWhatIsSeenNow, Vector2? point = null, float chance = 0f)` | Starts it. Call it before the game changes to its next scene. `changer` — What shows it. A game needs only one. `size` — How large the window is, such as the last `Frame.ScreenSize`. `drawWhatIsSeenNow` — Draws the picture that is on the screen now, such as `Game.Draw`. `point` — Where a circle, a slash or shattering begins, from (0, 0) for the top left corner of the picture to (1, 1), or null for the middle. `chance` — A number from 0 to 1 that makes this change different from others. `ArgumentException` — Thrown when one of the numbers is not possible. Passing null for `changer` throws `ArgumentNullException`. |
+| `static EffectChange Load(GameData data, string fileName)` | Reads a change from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/burning-picture.json`. Returns the change. It can be started as often as needed. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no change of scenes. |
+| `void Start(PictureChanger changer, ScreenSize size, Action<Frame> drawWhatIsSeenNow, Vector2? point = null, float seed = 0f)` | Starts it. Call it before the game changes to its next scene. `changer` — What shows it. A game needs only one. `size` — How large the window is, such as the last `Frame.ScreenSize`. `drawWhatIsSeenNow` — Draws the picture that is on the screen now, such as `Game.Draw`. `point` — Where a circle, a slash or shattering begins, from (0, 0) for the top left corner of the picture to (1, 1), or null for the middle. `seed` — A number from 0 to 1 that makes this change different from others. `ArgumentException` — Thrown when one of the numbers is not possible. Passing null for `changer` throws `ArgumentNullException`. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 change!.Start(changer!, lastSize, Draw);
@@ -333,15 +357,19 @@ Create with `new EffectFeel()`.
 | `bool CanFreeze { get; set; } = true` | Gets or sets whether the game may stand still. A game with several players at once should not. It changes how a recorded game goes on, so it must not be a setting of the player unless the recording has it too. |
 | `GamepadVibration? Vibration { get; set; }` | Gets or sets what makes the gamepad vibrate, which is `devices.Vibration`, or null when the game lets it rest. |
 | `bool IsFrozen { get; }` | Gets whether the figures of the game stand still in this step. |
-| `void Step(float seconds, ReadOnlySpan<EffectWish> wishes)` | Goes on by one step, and begins what effects wished for in it. `seconds` — The length of the step. With 0, everything stands still. `wishes` — The wishes of the last step of the effects. |
+| `void Step(float stepSeconds, ReadOnlySpan<EffectWish> wishes)` | Goes on by one step, and begins what effects wished for in it. `stepSeconds` — The length of the step. With 0, everything stands still. `wishes` — The wishes of the last step of the effects. |
 | `void Show(Frame frame, float blend, WorldEffects? effects = null)` | Changes a picture. Call it after `Frame.UseCamera` and before `Frame.UseEffects`. `frame` — The picture. `blend` — How far the drawn moment is between the last two steps. `effects` — The effects of light of the game, which get the flash and the black and white, or null to leave these out. Passing null for `frame` throws `ArgumentNullException`. |
 | `void Clear()` | Ends everything at once, such as when the player goes to another area. |
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
 feel.Step(time.StepSeconds, effects.Wishes);
 ```
+
+Use [EffectSounds](Shvlchck.SoundMaking.md#effectsounds) to play the sound requests.
 
 ## EffectFlatWeather
 
@@ -349,7 +377,7 @@ feel.Step(time.StepSeconds, effects.Wishes);
 
 A weather from the file of an effect for a flat view: rain, snow, hail, ash or fog in several depths, also with lightning. Say with `FlatWeather.SetLedges` of `Falling` where things can land. Call `Step` once in every step, and `Draw` in every picture. `FindLight` gives the light of the world on such a day. For a world with depth, there is `EffectWeather`.
 
-Load with `EffectFlatWeather.Read`.
+Load with `EffectFlatWeather.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -364,7 +392,7 @@ Load with `EffectFlatWeather.Read`.
 | `bool IsCalm { get; set; }` | Gets or sets whether it is calm, so that lightning lights the world only a little. Connect it to the same setting as `EffectPlayer.IsCalm`. |
 | `float CalmShare { get; set; }` | Gets or sets how much of the light of lightning is left while it is calm, from 0 to 1. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
 | `float Share { get; set; }` | Gets or sets how much of it there is, from 0 for none to 1 for what the file says. A storm can come up and go away with it. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
-| `static EffectFlatWeather Read(GameData data, string name, ArtStyle? style = null)` | Reads a weather from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/downpour-2d.json`. `style` — How the game is drawn, or null for the style that the file was made for. Returns the weather, over a world without snow. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no weather for a flat view. |
+| `static EffectFlatWeather Load(GameData data, string fileName, ArtStyle? style = null)` | Reads a weather from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/downpour-2d.json`. `style` — How the game is drawn, or null for the style that the file was made for. Returns the weather, over a world without snow. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no weather for a flat view. |
 | `void Settle()` | Makes the world as white at once as this weather can make it. |
 | `void ContinueFrom(EffectFlatWeather other)` | Begins where another weather is: what falls stays where it is, the world is as white, and the time of the next lightning is the same. `other` — The other weather. Passing null for `other` throws `ArgumentNullException`. |
 | `void Step(float stepSeconds, Vector2 viewCenter, Vector2 viewSize, EffectPlayer? player = null)` | Lets time go by: things fall and land, the wind blows, snow gets higher, and lightning strikes. `stepSeconds` — The length of the step. `viewCenter` — The middle of what the camera shows. `viewSize` — How wide and high that is, in units. `player` — What plays the strikes of lightning, or null to see only their light. Call this before `EffectPlayer.Step`. Both together never flash more than three times in one second. |
@@ -373,8 +401,10 @@ Load with `EffectFlatWeather.Read`.
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-rain = EffectFlatWeather.Read(start.Data, "effects/downpour-2d.json", style);
+rain = EffectFlatWeather.Load(start.Data, "effects/downpour-2d.json", style);
 ```
 
 ## EffectGrass
@@ -383,18 +413,20 @@ rain = EffectFlatWeather.Read(start.Data, "effects/downpour-2d.json", style);
 
 The look of grass from the file of an effect, such as a meadow or a dry steppe. The file does not know the ground of a game. Plant the blades with `GraphicsDevice.CreateGrassField`, and draw them as a `Grass` with this `Look`. Give the ground the `GrassLook.GroundColor`.
 
-Load with `EffectGrass.Read`.
+Load with `EffectGrass.Load`.
 
 | Member | Behavior |
 | --- | --- |
 | `string Name { get; }` | Gets the name that people read. |
 | `GrassLook Look { get; }` | Gets the look itself. A game can change it at any time, such as `GrassLook.Dryness` in summer. |
-| `static EffectGrass Read(GameData data, string name)` | Reads the look of grass from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/meadow.json`. Returns the grass. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no grass. |
+| `static EffectGrass Load(GameData data, string fileName)` | Reads the look of grass from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/meadow.json`. Returns the grass. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no grass. |
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-grass = EffectGrass.Read(start.Data, "effects/meadow.json");
+grass = EffectGrass.Load(start.Data, "effects/meadow.json");
 ```
 
 ## EffectJelly
@@ -403,21 +435,23 @@ grass = EffectGrass.Read(start.Data, "effects/meadow.json");
 
 Jelly from the file of an effect: a picture that wobbles when it lands, is pushed or is hit, and then comes to rest. Each thing that wobbles needs one of its own. Tell `Wobble` what happens to the thing, call `Step` once in every step, and `Draw` in every picture instead of drawing the sprite. What the thing is in the game stays as large as it is.
 
-Load with `EffectJelly.Read`.
+Load with `EffectJelly.Load`.
 
 | Member | Behavior |
 | --- | --- |
 | `string Name { get; }` | Gets the name that people read. |
 | `JellyWobble Wobble { get; }` | Gets how it wobbles. Call its methods when the thing lands, jumps, is pushed or is hit. |
 | `Color? Color { get; }` | Gets the color that is multiplied with the picture, or null to leave the picture as it is. |
-| `static EffectJelly Read(GameData data, string name, ArtStyle? style = null)` | Reads jelly from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/wobbling-jelly-2d.json`. `style` — How the game is drawn, or null for the style that the file was made for. Returns the jelly, at rest. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no jelly. |
+| `static EffectJelly Load(GameData data, string fileName, ArtStyle? style = null)` | Reads jelly from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/wobbling-jelly-2d.json`. `style` — How the game is drawn, or null for the style that the file was made for. Returns the jelly, at rest. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no jelly. |
 | `void Step(float stepSeconds)` | Lets it wobble on. Call it once in every step. `stepSeconds` — The length of the step. |
 | `void Draw(Frame frame, in Sprite sprite)` | Draws the picture as it is bent now. The picture needs a flat camera. `frame` — The picture. `sprite` — What the thing looks like at rest. It cannot be turned. Passing null for `frame` throws `ArgumentNullException`. |
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-jelly = EffectJelly.Read(start.Data, "effects/wobbling-jelly-2d.json", style);
+jelly = EffectJelly.Load(start.Data, "effects/wobbling-jelly-2d.json", style);
 ```
 
 ## EffectMarks
@@ -426,7 +460,7 @@ jelly = EffectJelly.Read(start.Data, "effects/wobbling-jelly-2d.json", style);
 
 The marks from the file of an effect, such as footprints in snow or a trace in the grass. A game has one `GroundMemory` for its world. Call `SetUp` with it once, and then `Press` or `Stir` where something goes. The rest of the file is read with its own class, such as `EffectSurface`.
 
-Load with `EffectMarks.Read`.
+Load with `EffectMarks.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -435,15 +469,17 @@ Load with `EffectMarks.Read`.
 | `float Width { get; }` | Gets how wide a mark is. |
 | `float Depth { get; }` | Gets how deep a mark is, which is 0 in grass and in fog. |
 | `bool IsInFog { get; }` | Gets whether they are in the fog, so that a game calls `Stir` and not `Press`. |
-| `static EffectMarks Read(GameData data, string name)` | Reads the marks from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/footprints-in-snow.json`. Returns the marks. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no marks. |
+| `static EffectMarks Load(GameData data, string fileName)` | Reads the marks from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/footprints-in-snow.json`. Returns the marks. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no marks. |
 | `void SetUp(GroundMemory memory)` | Tells a memory how long these marks stay, and how deep and how high they are at most. It changes only what belongs to these marks. A game with footprints in snow, a meadow and fog can set up the same memory with a file for each of them. `memory` — The memory of the game. Passing null for `memory` throws `ArgumentNullException`. |
 | `void Press(GroundMemory memory, Vector2 from, Vector2 to, bool isLeft = false, float rolled = 0f)` | Leaves a mark where something goes. For a foot, that is once for each step, and for the others in each step of the game. `memory` — The memory of the game. `from` — The X and Z where the way begins. A foot points from here to `to`. `to` — The X and Z where the way ends. A foot stands here. `isLeft` — Whether it is the left foot. For the others, it makes no difference. `rolled` — How far a wheel had rolled in all at the first place, so that its tread goes on evenly. Passing null for `memory` throws `ArgumentNullException`. |
 | `void Stir(GroundMemory memory, Vector2 place, Vector2 velocity)` | Opens the fog where somebody goes. Call it in every step of the game. `memory` — The memory of the game. `place` — The X and Z of where they are. `velocity` — How fast they go along X and Z, in units for each second. Passing null for `memory` throws `ArgumentNullException`. |
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-footprints = EffectMarks.Read(start.Data, "effects/footprints-in-snow.json");
+footprints = EffectMarks.Load(start.Data, "effects/footprints-in-snow.json");
 ```
 
 ## EffectScreen
@@ -452,7 +488,7 @@ footprints = EffectMarks.Read(start.Data, "effects/footprints-in-snow.json");
 
 A look of the whole picture, from the file of an effect, such as an old TV or rain on the lens. It can come and go softly. Call `Step` in every step, and `Use(Frame)` for every picture. To use several at once, give all of them to `Use(Frame, ReadOnlySpan<EffectScreen>)`. `PictureLooks` explains in which order the picture goes through them.
 
-Load with `EffectScreen.Read`.
+Load with `EffectScreen.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -462,7 +498,7 @@ Load with `EffectScreen.Read`.
 | `bool IsCalm { get; set; }` | Gets or sets whether it is calm: a broken signal and color fringes keep only `CalmShare` of their strength, danger does not beat, and an old film stands still. Connect it to the same setting as `EffectPlayer.IsCalm`. |
 | `float CalmShare { get; set; } = 0.2f` | Gets or sets how much is left of a broken signal and color fringes while it is calm, from 0 to 1. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
 | `bool IsVisible { get; }` | Gets whether something of it is seen at the moment. |
-| `static EffectScreen Read(GameData data, string name)` | Reads a look of the screen from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/old-tv.json`. Returns the look. It is there from the beginning. Call `HideAtOnce` when it should come later. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no look of the screen. |
+| `static EffectScreen Load(GameData data, string fileName)` | Reads a look of the screen from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/old-tv.json`. Returns the look. It is there from the beginning. Call `HideAtOnce` when it should come later. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no look of the screen. |
 | `void Show()` | Lets it come. It needs as long as the file says. |
 | `void Hide()` | Lets it go. It needs as long as the file says. |
 | `void HideAtOnce()` | Takes it away at once, such as before it comes for the first time. |
@@ -471,6 +507,8 @@ Load with `EffectScreen.Read`.
 | `static void Use(Frame frame, params ReadOnlySpan<EffectScreen> screens)` | Uses several looks at once for a picture. Their order makes no difference. Of two with the same form, the last one counts. Texts and menus change too when one of the looks that are seen wants it. `frame` — The picture. `screens` — The looks. Passing null for `frame` throws `ArgumentNullException`. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 EffectScreen.Use(frame, tv!, danger!);
@@ -482,7 +520,7 @@ EffectScreen.Use(frame, tv!, danger!);
 
 Water from the file of an effect for a flat view, seen from the side: a pond, a stream or a world under water. Call `AddLine` once for each pond, `Step` once in every step, and `Draw` in every picture after everything that the water mirrors or colors. When something falls in, call `WaterLine.Splash`. For a world with depth, there is `EffectWater`.
 
-Load with `EffectSideWater.Read`.
+Load with `EffectSideWater.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -491,15 +529,17 @@ Load with `EffectSideWater.Read`.
 | `IReadOnlyList<WaterLine> Lines { get; }` | Gets the ponds, each with its waves and its splashes. |
 | `bool IsCalm { get; set; }` | Gets or sets whether it is calm: the light in the water keeps only `CalmShare` of its strength, and nothing sways. Connect it to the same setting as `EffectPlayer.IsCalm`. Waves stay as high as they are, because things float on them. |
 | `float CalmShare { get; set; } = 0.2f` | Gets or sets how much is left of the light and the swaying while it is calm, from 0 to 1. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
-| `static EffectSideWater Read(GameData data, string name, ArtStyle? style = null)` | Reads water from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/calm-pond-2d.json`. `style` — How the game is drawn, or null for the style that the file was made for. Returns the water, without a pond yet. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no water for a flat view. |
+| `static EffectSideWater Load(GameData data, string fileName, ArtStyle? style = null)` | Reads water from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/calm-pond-2d.json`. `style` — How the game is drawn, or null for the style that the file was made for. Returns the water, without a pond yet. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no water for a flat view. |
 | `WaterLine AddLine(float left, float right, float height, float spacing = 0.125f)` | Adds a pond whose waves, splashes and speeds are as the file says. `left` — Its left end, along X. Waves come back from there. `right` — Its right end. `height` — How high still water is, along Y. `spacing` — How far apart its springs are. Smaller ones give finer waves. Returns the surface of the pond. `ArgumentException` — Thrown when the ends are not possible, or when it would need too many springs. |
 | `void Step(float stepSeconds)` | Lets time go by in all ponds. Call it once in every step. `stepSeconds` — The length of the step. |
 | `void Draw(Frame frame, int layer = 0, float bottom = -1000f)` | Draws all ponds over what is in the picture so far. The picture needs a flat camera. `frame` — The picture. `layer` — The draw layer. Everything on lower layers is mirrored and colored. `bottom` — How far down the water reaches, along Y. Passing null for `frame` throws `ArgumentNullException`. |
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-water = EffectSideWater.Read(start.Data, "effects/calm-pond-2d.json", style);
+water = EffectSideWater.Load(start.Data, "effects/calm-pond-2d.json", style);
 ```
 
 ## EffectSlime
@@ -508,7 +548,7 @@ water = EffectSideWater.Read(start.Data, "effects/calm-pond-2d.json", style);
 
 Slime from the file of an effect: a puddle whose drops flow into each other and apart again, with drops that fall from a ceiling. It lies at `Place`. Call `Step` once in every step and `Draw` in every picture. When something steps in or lands in it, call `Push`. The same steps always give the same slime. It is only seen: a game decides itself what the slime does.
 
-Load with `EffectSlime.Read`.
+Load with `EffectSlime.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -517,7 +557,7 @@ Load with `EffectSlime.Read`.
 | `float? Ceiling { get; set; }` | Gets or sets how high above the ground the ceiling is from which drops fall, or null for none. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number above 0. |
 | `float Width { get; }` | Gets how wide the puddle is, in units. |
 | `int FallenCount { get; }` | Gets how many drops have fallen into the puddle so far. |
-| `static EffectSlime Read(GameData data, string name, ArtStyle? style = null)` | Reads slime from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/green-slime-2d.json`. `style` — How the game is drawn, or null for the style that the file was made for. Returns the slime, at the middle of the world. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no slime. |
+| `static EffectSlime Load(GameData data, string fileName, ArtStyle? style = null)` | Reads slime from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/green-slime-2d.json`. `style` — How the game is drawn, or null for the style that the file was made for. Returns the slime, at the middle of the world. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no slime. |
 | `void ContinueFrom(EffectSlime other)` | Begins where another slime is, so that a change of its look does not let it jump. `other` — The other slime. With another number of drops, they begin where they want to be. Passing null for `other` throws `ArgumentNullException`. |
 | `void Push(Vector2 place, float reach, float pushSpeed)` | Pushes the slime away from a place, such as when somebody lands in it. Then it flows back. `place` — The place in the world. `reach` — How far away drops still notice it, in units. `pushSpeed` — How fast the nearest drops fly away, in units each second. `ArgumentException` — Thrown when a number is not an ordinary one, or the reach is not above 0. |
 | `void Step(float stepSeconds)` | Lets the slime move. Call it once in every step. `stepSeconds` — The length of the step. |
@@ -525,8 +565,10 @@ Load with `EffectSlime.Read`.
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-slime = EffectSlime.Read(start.Data, "effects/green-slime-2d.json", style);
+slime = EffectSlime.Load(start.Data, "effects/green-slime-2d.json", style);
 ```
 
 ## EffectSurface
@@ -535,21 +577,23 @@ slime = EffectSlime.Read(start.Data, "effects/green-slime-2d.json", style);
 
 A material from the file of an effect, such as gold, glass or a lawn. Many things can wear it. Give `Material` to `MeshInstance.Material`. Call `Step` once in every step when it is lava, because only that moves. Things mirror more than the sky only after `Frame.UseSurroundings`.
 
-Load with `EffectSurface.Read`.
+Load with `EffectSurface.Load`.
 
 | Member | Behavior |
 | --- | --- |
 | `string Name { get; }` | Gets the name that people read. |
 | `Material Material { get; }` | Gets the material itself. A game can change it at any time, such as `Material.Wetness` when it rains. Without that, it stays as the file says. When the file is for the floor, its pattern stays in its place in the world, and goes on from one piece to the next. |
 | `double Seconds { get; }` | Gets for how many seconds lava has moved. A slow one has fewer than went by. |
-| `static EffectSurface Read(GameData data, string name)` | Reads a material from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/gold.json`. Returns the material. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no material. |
+| `static EffectSurface Load(GameData data, string fileName)` | Reads a material from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/gold.json`. Returns the material. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no material. |
 | `void Step(float stepSeconds)` | Lets time go by, which moves lava. Everything else stays as it is. `stepSeconds` — The length of the step. |
 | `void GoTo(double moment)` | Goes to a moment at once, such as after a saved game. `moment` — For how many seconds lava has moved. |
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-gold = EffectSurface.Read(start.Data, "effects/gold.json");
+gold = EffectSurface.Load(start.Data, "effects/gold.json");
 ```
 
 ## EffectWater
@@ -558,7 +602,7 @@ gold = EffectSurface.Read(start.Data, "effects/gold.json");
 
 Water from the file of an effect, with its time and its rings. One can draw many areas, such as all puddles of a yard. Call `Step` once in every step, and `Draw` for each area in every picture, or `DrawSea` once for a sea. For rings, call `AddRings` once and then `Touch` whenever something hits the water. To let things float, give `FindPoint` to the library Shvlchck.Floating. For a flat view, there is `EffectSideWater`.
 
-Load with `EffectWater.Read`.
+Load with `EffectWater.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -572,7 +616,7 @@ Load with `EffectWater.Read`.
 | `WaterRings? Rings { get; set; }` | Gets or sets the rings, or null before `AddRings`. Rings from another water get the speed of this one, such as when a lake turns to mud. |
 | `bool IsCalm { get; set; }` | Gets or sets whether it is calm: the glitter and the light on the ground keep only `CalmShare` of their strength. Connect it to the same setting as `EffectPlayer.IsCalm`. Waves stay as high as they are, because things float on them. |
 | `float CalmShare { get; set; } = 0.2f` | Gets or sets how much is left of the glitter and of the light on the ground while it is calm, from 0 to 1. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
-| `static EffectWater Read(GameData data, string name)` | Reads water from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/mountain-lake.json`. Returns the water. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no water. |
+| `static EffectWater Load(GameData data, string fileName)` | Reads water from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/mountain-lake.json`. Returns the water. `ShvlchckException` — Thrown when the file is missing, has mistakes or is no water. |
 | `WaterRings AddRings(Vector2 corner, Vector2 size, float cellSize, Func<Vector2, bool> isWater)` | Says where the water is, so that rings can run on it. They are as fast and last as long as the file says. `corner` — The corner with the smallest X and Z, as X and Z of the world. `size` — How far the rings can run along X and along Z, in units of the world. `cellSize` — How large the cells are in which rings are worked out. Rings are smooth when they are at least six cells wide. `isWater` — Says for the X and Z of a place whether there is water. Rings come back from everything else, such as rocks. Returns the rings. `ArgumentException` — Thrown when a size is not possible, or when there would be more than `WaterRings.MostCells` cells along one side. |
 | `void Touch(Vector2 place, float radius, float depth)` | Lets something hit the water, which starts a ring. Where there is no water, nothing happens. `place` — The X and Z of the place in the world. `radius` — How wide the thing is, from its middle to its edge. `depth` — How far it pushes the water down in its middle, in units of the world. `InvalidOperationException` — Thrown when nobody called `AddRings`. |
 | `void Step(float stepSeconds)` | Lets time go by for the ripples and the rings. Call it once in every step. `stepSeconds` — The length of the step. |
@@ -583,8 +627,10 @@ Load with `EffectWater.Read`.
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-sea = EffectWater.Read(start.Data, "effects/gentle-sea.json");
+sea = EffectWater.Load(start.Data, "effects/gentle-sea.json");
 ```
 
 ## EffectWeather
@@ -593,7 +639,7 @@ sea = EffectWater.Read(start.Data, "effects/gentle-sea.json");
 
 A weather from the file of an effect, such as a drizzle, a blizzard or a thunderstorm. Call `Step` once in every step, and in every picture `Use(Frame, Sky, Haze, Light)` right after the sky, or `Use(Frame)` to leave the sky as it is. The world begins dry. A saved game needs only `Graphics.Weather.Wetness` and `Graphics.Weather.SnowCover`.
 
-Load with `EffectWeather.Read`.
+Load with `EffectWeather.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -608,7 +654,7 @@ Load with `EffectWeather.Read`.
 | `bool IsCalm { get; set; }` | Gets or sets whether it is calm, so that lightning lights the world only a little. Connect it to the same setting as `EffectPlayer.IsCalm`. |
 | `float CalmShare { get; set; } = 0.2f` | Gets or sets how much of the light of lightning is left while it is calm, from 0 to 1. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
 | `float Share { get; set; } = 1f` | Gets or sets how much of it there is, from 0 for none to 1 for what the file says. A storm can come up and go away with it. It changes what falls, the sky, the haze and the wind. How wet and how white the world is follows slowly. Below a half, no lightning strikes. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
-| `static EffectWeather Read(GameData data, string name)` | Reads a weather from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/thunderstorm.json`. Returns the weather, over a dry world. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no weather. |
+| `static EffectWeather Load(GameData data, string fileName)` | Reads a weather from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/thunderstorm.json`. Returns the weather, over a dry world. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no weather. |
 | `void Settle()` | Makes the world as wet and as white at once as this weather can make it. |
 | `void ContinueFrom(EffectWeather other)` | Begins where another weather is: the world is as wet and as white, and the time of the next lightning is the same. A game can let one weather become another with it. `other` — The other weather. Passing null for `other` throws `ArgumentNullException`. |
 | `void Step(float stepSeconds, Vector3 viewer = default, EffectPlayer? player = null)` | Lets time go by: things fall, the wind blows, the world changes, and lightning strikes. `stepSeconds` — The length of the step. `viewer` — Where the camera is. Lightning strikes around it. `player` — What plays the strikes of lightning, or null to see only their light. Call this before `EffectPlayer.Step`. Both together never flash more than three times in one second. |
@@ -617,17 +663,19 @@ Load with `EffectWeather.Read`.
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-storm = EffectWeather.Read(start.Data, "effects/thunderstorm.json");
+storm = EffectWeather.Load(start.Data, "effects/thunderstorm.json");
 ```
 
 ## EffectWind
 
 [Source](../../src/Shvlchck.Effects/Playing/EffectWind.cs) · [AI guide](../man/AI-Guide.md#wind-grass-trees-and-flags)
 
-A wind from the file of an effect, such as a light breeze or a sandstorm. Call `Step` once in every step, before everything that moves in the wind. Give `Wind` to grass, trees, flags, water, clouds and `EffectPlayer.UseWind(Wind)`, and `Haze` to `Frame.UseHaze`. When the file has parts too, such as flying sand, read them with `Effect.Read` from the same file.
+A wind from the file of an effect, such as a light breeze or a sandstorm. Call `Step` once in every step, before everything that moves in the wind. Give `Wind` to grass, trees, flags, water, clouds and `EffectPlayer.UseWind(Wind)`, and `Haze` to `Frame.UseHaze`. When the file has parts too, such as flying sand, read them with `Effect.Load` from the same file.
 
-Load with `EffectWind.Read`.
+Load with `EffectWind.Load`.
 
 | Member | Behavior |
 | --- | --- |
@@ -635,13 +683,15 @@ Load with `EffectWind.Read`.
 | `Wind Wind { get; }` | Gets the wind itself. A game can turn it slowly with `Wind.Degrees`. |
 | `Haze? Haze { get; }` | Gets the dust that hides what is far away, or null when the wind carries none. |
 | `float Share { get; set; } = 1f` | Gets or sets how much of it there is, from 0 for no wind to 1 for what the file says. A storm can come up slowly with it. It sets `Wind.Speed`, and how much the dust hides. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
-| `static EffectWind Read(GameData data, string name)` | Reads a wind from a file of the game. `data` — The game's data. `name` — The name of the file, such as `effects/storm.json`. Returns the wind. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no wind. |
+| `static EffectWind Load(GameData data, string fileName)` | Reads a wind from a file of the game. `data` — The game's data. `fileName` — The name of the file, such as `effects/storm.json`. Returns the wind. `ShvlchckException` — Thrown when the file is missing, has mistakes or has no wind. |
 | `void Step(float stepSeconds)` | Lets time go by. The gusts travel on. `stepSeconds` — The length of the step. |
 
 Example from the AI guide
 
+*Not compiled.*
+
 ```csharp
-wind = EffectWind.Read(start.Data, "effects/gusts.json");
+wind = EffectWind.Load(start.Data, "effects/gusts.json");
 ```
 
 ## FigureLook
@@ -670,6 +720,8 @@ Create with `new FigureLook()`.
 | `void Remember(ReadOnlySpan<MeshInstance> pieces)` | Remembers how the figure stands in a step, for its copies and its pieces. Drawing it does the same, so a game needs this only when it does not draw every step, such as for a single picture of a moment. `pieces` — The meshes of the figure. |
 
 Example from the AI guide
+
+*Not compiled.*
 
 ```csharp
 effects.Start(flash!, place).ShowOn(postLook);

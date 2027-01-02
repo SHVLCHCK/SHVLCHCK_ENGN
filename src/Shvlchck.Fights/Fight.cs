@@ -95,7 +95,12 @@ public sealed class Fight
     /// How much health is left at the beginning, such as for a hero who comes from another room with fewer hearts. Null is all of it.
     /// </param>
     /// <returns>The fighter.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when the health is below 1 or above what the settings say.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the body has no size, or the health is below 1 or above what the settings say.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the settings make no sense, the place is not an ordinary one, or something works only in a fight that is seen from the side.
+    /// </exception>
     public Fighter Add(
         FightSide side, FighterSettings settings, MovesFile? moves, Vector2 body, Vector2 feet, string? name = null, int? health = null)
     {
@@ -154,6 +159,7 @@ public sealed class Fight
     /// <see cref="FightEventKind.Gone"/>.
     /// </summary>
     /// <param name="fighter">The fighter.</param>
+    /// <exception cref="ArgumentException">Thrown when this fighter is not in the fight.</exception>
     public void Remove(Fighter fighter)
     {
         ArgumentNullException.ThrowIfNull(fighter);
@@ -201,6 +207,7 @@ public sealed class Fight
 
     /// <summary>Takes a weapon away. What it has sent off already flies on.</summary>
     /// <param name="weapon">The weapon.</param>
+    /// <exception cref="ArgumentException">Thrown when this weapon is not in the fight.</exception>
     public void RemoveWeapon(Weapon weapon)
     {
         ArgumentNullException.ThrowIfNull(weapon);

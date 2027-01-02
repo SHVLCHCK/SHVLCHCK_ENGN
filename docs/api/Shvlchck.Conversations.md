@@ -67,6 +67,8 @@ Both constructors require a validated conversation and non-null `file`, `hasFact
 | `void GoOn()` | Advances a line or follows an automatic route. Does nothing when over or when an answer is required. |
 | `void Choose(int choice)` | Follows the answer at the given index in `Choices`. Throws `ArgumentOutOfRangeException` unless the index is from 0 through `Choices.Count - 1`. |
 
+*Not compiled.*
+
 ```csharp
 Conversation conversation = new(conversations["conversations/baker.json"], hasFact, addFact);
 ```
@@ -93,6 +95,8 @@ Create a box for each conversation to reveal text, scroll it and handle player i
 `void Step(in ConversationInput input, int? charactersSpoken = null)` advances one game step. Supply the number of characters the voice has begun in the current line, starting at 0, or omit it to use typing speed. A press during reveal shows what fits or starts a scroll, and switches the rest of that line to its own timing. The game can stop the voice then. With choices showing, up and down wrap the selection. Pressing continue or clicking a choice selects it after the choice delay. An ended conversation ignores input.
 
 `void ReportState(GameState state)` adds the current speaker, visible lines, button wait state and choices to the supplied state. Give it a group dedicated to the box. Null `state` throws `ArgumentNullException`. Reusing a group with the same field names can throw `ArgumentException`.
+
+*Not compiled.*
 
 ```csharp
 ConversationBox box = new(conversation, style, font, stepsPerSecond);
@@ -124,10 +128,16 @@ Get this record from `LoadAll`, or build it with an initializer and check it bef
 
 Both methods need game data and a style with a loadable font. They throw `ArgumentNullException` for null required arguments. The checks cover bad destinations, unreachable parts, missing ways to end, facts, missing font characters and oversized names or choices. Reported conversation problems throw `ShvlchckException` with code `SHV11001`. Earlier data or font loading errors can throw their own exceptions. The checks can report multiple problems together after files and font have loaded.
 
+*Not compiled.*
+
 ```csharp
 IReadOnlyDictionary<string, ConversationFile> conversations =
     ConversationFile.LoadAll(data, ["conversations/baker.json"], style);
 ```
+
+| Member | What it does |
+| --- | --- |
+| `IReadOnlyList<FactRule> ListFactRules()` | Gives which facts this conversation can set, and what has to be set before, so that a check of what a player can reach knows it. It looks at every way through the conversation and at the facts that the ways need. It does not look at `unless` and at the order of the beginnings, so it can say that something is reachable when one of these closes it. **Returns** The ways in which facts are set. A part that several ways lead to can be in the list several times. |
 
 ## ConversationInput
 
@@ -159,18 +169,23 @@ Read this record from a part or make one with an initializer.
 
 [Source](../../src/Shvlchck.Conversations/ConversationPainter.cs) · [AI guide](../man/AI-Guide.md#talk-to-people)
 
-Make one during game loading and dispose it when the game releases its drawing resources. Keep the font alive while using the painter. `Dispose()` frees the painter’s graphics resources and leaves the font for its owner to dispose.
+`sealed class ConversationPainter`
 
-`ConversationPainter(ConversationStyle style, Font font, GraphicsDevice graphics)` takes a style, the matching drawing font and the game’s graphics device. A null argument throws `ArgumentNullException`.
+Draws a conversation in a box at the lower edge of the screen, and the choices in another one above it.
 
-`void Draw(Frame frame, ConversationBox box, Color? nameColor = null)` draws the box over the picture drawn so far. Use the frame for the current draw call. Pass a speaker name color or leave it `null` to use the style. Null frame or box throws `ArgumentNullException`.
+Use the constructor below.
+
+| Member | What it does |
+| --- | --- |
+| `ConversationPainter(ConversationStyle style, Font font, GraphicsDevice graphics)` | Prepares for drawing. Call this while the game loads. `style` — The sizes and colors. `font` — The font, which `Font.Load` reads with the name in `ConversationStyle.Font`. `graphics` — The graphics card. `ArgumentNullException` if `style` is null. `ArgumentNullException` if `font` is null. `ArgumentNullException` if `graphics` is null. |
+| `void Draw(Frame frame, ConversationBox box, Color? nameColor = null)` | Draws a conversation on top of everything that was drawn before. `frame` — The picture to draw on. `box` — The conversation. `nameColor` — The color of the name of who speaks, or null for the one in the style. `ArgumentNullException` if `frame` is null. `ArgumentNullException` if `box` is null. |
+
+*Not compiled.*
 
 ```csharp
 ConversationPainter painter = new(style, font, graphics);
 // During Draw.
 painter.Draw(frame, box);
-// When releasing the drawing resources.
-painter.Dispose();
 ```
 
 ## ConversationPart
@@ -217,6 +232,8 @@ Read this record from game data or create it for a box. All properties are requi
 
 `IReadOnlyList<string> SplitIntoLines(Font font, string words)` wraps the text to fit the panel after accounting for its margins and continue sign. Returns the display lines. A measuring font works here. Null font or words throws `ArgumentNullException`. A missing character without a fallback glyph can throw `ShvlchckException`.
 
+*Not compiled.*
+
 ```csharp
 IReadOnlyList<string> lines = style.SplitIntoLines(font, "Welcome to the village.");
 ```
@@ -262,6 +279,8 @@ Get it from `ConversationBox.Text` or make one for standalone text. `ScrollingTe
 | `void Step()` | Advances a game step using the typing speed. Stops revealing while waiting for a scroll. |
 | `void StepTo(int characters)` | Reveals toward a cumulative count of UTF-16 code units across all wrapped lines. UTF-16 code units are the units counted by `string.Length`. It can scroll automatically, subject to the scroll timer. Lower counts leave revealed text in place. |
 | `void GoOn()` | Reveals what fits at once or requests a scroll when the visible area is full. |
+
+*Not compiled.*
 
 ```csharp
 ScrollingText text = new(lines, visibleLines: 3, speed, stepsPerSecond);

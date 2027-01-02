@@ -20,12 +20,19 @@ This library provides shared game types, input, data loading and player-file acc
 | [ShvlchckException](#shvlchckexception) | Reports an engine error with a stable code. |
 | [Amount](#amount) | Holds a fixed number, range and optional named curve. |
 | [EngineInfo](#engineinfo) | Says which version of the engine this is. |
+| [DataMistake](#datamistake) | Creates the errors for mistakes in data files that only a game can find, such as a name that none of its other files has. |
+| [EngineIntroLength](#engineintrolength) | Which video of the engine a game shows when it starts. |
+| [FactRule](#factrule) | One way in which facts can come to be set: once all of `Needs` are set, `Sets` can be set. |
+| [FilledText](#filledtext) | Puts numbers and names into the texts of data files. |
+| [VoiceMode](#voicemode) | What the player hears when somebody speaks. |
 
 ## StepTime
 
 [Source](../../src/Shvlchck.Core/StepTime.cs) · [AI guide](../man/AI-Guide.md#the-main-ideas)
 
 Get it in the game’s update callback or construct `StepTime(long StepNumber, int StepsPerSecond)`. Those init-only properties are the zero-based step index and steps per second. Use a nonnegative index and a positive rate. The constructor stores the values and `Deconstruct` outputs them in order. `float StepSeconds { get; }` gives the step duration. `double TotalSeconds { get; }` gives game time before the current step. A zero rate produces nonfinite results.
+
+*Not compiled.*
 
 ```csharp
 float way = unitsPerSecond * time.StepSeconds;
@@ -63,6 +70,8 @@ Use the supplied state when reporting the game, or construct an empty `GameState
 
 Blank or duplicate names in a group throw `ArgumentException`. Null names, list items collection or callback throw `ArgumentNullException` when required. List enumeration and callback exceptions can propagate.
 
+*Not compiled.*
+
 ```csharp
 GameState state = new();
 state.AddGroup("player").Add("score", 10L);
@@ -87,6 +96,8 @@ Get the game’s random generator at startup, or construct `RandomNumbers(int se
 
 [Random choices in game rules](../man/AI-Guide.md#random-numbers)
 
+*Not compiled.*
+
 ```csharp
 RandomNumbers random = new(seed: 3);
 int roll = random.NextInteger(1, 6);
@@ -99,6 +110,8 @@ int roll = random.NextInteger(1, 6);
 Construct `Color(float Red, float Green, float Blue, float Alpha = 1f)`. The components are init-only properties and can be deconstructed in that order. For ordinary colors use 0 to 1 per channel, with alpha 0 transparent and 1 opaque. The constructor stores supplied values. The zero-initialized value has alpha 0.
 
 `static Color Black { get; }` and `static Color White { get; }` are opaque. `static Color Blend(Color from, Color to, float amount)` linearly interpolates each component. Use amount 0 for the first color and 1 for the second. The method does not clamp the amount.
+
+*Not compiled.*
 
 ```csharp
 Color gray = Color.Blend(Color.Black, Color.White, 0.5f);
@@ -118,6 +131,8 @@ Catch it for failures reported by the engine, or construct `ShvlchckException(st
 
 Construct `Amount(float From, float To, string? Curve = null)` with endpoints and a curve name, or `Amount(float number)` for a single value. The three init-only properties deconstruct in constructor order. `bool IsRange { get; }` is true when the endpoints differ. `float Choose(RandomNumbers random)` takes one random number even for a fixed amount, interpolates between the endpoints and ignores the curve. Null random throws `ArgumentNullException`. The caller interprets the curve name.
 
+*Not compiled.*
+
 ```csharp
 Amount size = new(2f, 3f);
 float chosen = size.Choose(random);
@@ -133,9 +148,91 @@ Says which version of SHVLCHCK the game is made with, such as for its credits or
 | --- | --- |
 | `static string Version { get; }` | The version in four numbers, such as `26.12.8.8`. It is not the game's own version. |
 
+*Not compiled.*
+
 ```csharp
 string madeWith = $"Made with SHVLCHCK {EngineInfo.Version}";
 ```
+
+## DataMistake
+
+[Source](../../src/Shvlchck.Core/DataMistake.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+`static class DataMistake`
+
+Creates the errors for mistakes in data files that only a game can find, such as a name that none of its other files has. What a file alone can have wrong, the engine finds by itself, with the ranges of `DataValueAttribute`. Look for the other mistakes inside `GameData.ReadChecked`, right after the file was read.
+
+Call the methods on `DataMistake` directly.
+
+| Member | What it does |
+| --- | --- |
+| `const string ErrorCode = "SHV3008"` | The code of these errors, for tests. `docs/TROUBLESHOOTING.md` explains it. |
+| `static ShvlchckException In(string fileName, string message)` | Creates the error for a mistake in a file. `fileName` — The file, as the game reads it, such as `rules.json`. `message` — What is wrong, and how to correct it. **Returns** The error, to throw. `ArgumentNullException` if `fileName` is null. An empty or blank string causes `ArgumentException`. `ArgumentNullException` if `message` is null. An empty or blank string causes `ArgumentException`. |
+
+Given `string fileName`.
+
+```csharp
+throw DataMistake.In(fileName, "The exit needs a key that is missing from the list.");
+```
+
+## EngineIntroLength
+
+[Source](../../src/Shvlchck.Core/EngineIntroLength.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+`enum EngineIntroLength`
+
+Which video of the engine a game shows when it starts.
+
+Use `EngineIntroLength.Full` or another value below.
+
+| Value | What it does |
+| --- | --- |
+| `Full = 0` | The whole one, which has 15 seconds. |
+| `Short = 1` | The short one, which has 4 seconds. |
+
+## FactRule
+
+[Source](../../src/Shvlchck.Core/FactRule.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+`sealed record FactRule(IReadOnlyList<string> Needs, IReadOnlyList<string> Sets)`
+
+One way in which facts can come to be set: once all of `Needs` are set, `Sets` can be set. A fact is a name, such as `met-the-baker`. Conversations and quests say their ways with this, so that a check can find out what a player can reach. `Needs` — The facts that have to be set before. None means that it can happen at once. `Sets` — The facts that are set then.
+
+Pass the arguments shown above. They are also properties and can be read back in order with `Deconstruct`.
+
+## FilledText
+
+[Source](../../src/Shvlchck.Core/FilledText.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+`static class FilledText`
+
+Puts numbers and names into the texts of data files.
+
+Call the methods on `FilledText` directly.
+
+| Member | What it does |
+| --- | --- |
+| `static string Fill(this string text, params ReadOnlySpan<(string Name, object Value)> values)` | Replaces names in braces by their values, such as `{beaten}` in `Beaten: {beaten}`. Other names in braces stay, because they can be the names of keys. `text` — The text from a data file. `values` — The names without their braces, each with its value. Numbers have a dot and not a comma. **Returns** The text with the values. `ArgumentNullException` if `text` is null. |
+
+```csharp
+string label = "Score {points}".Fill(("points", 12));
+```
+
+## VoiceMode
+
+[Source](../../src/Shvlchck.Core/VoiceMode.cs) · [AI guide](../man/AI-Guide.md#speak-with-a-voice)
+
+`enum VoiceMode`
+
+What the player hears when somebody speaks.
+
+Use `VoiceMode.WordsAndMurmurs` or another value below.
+
+| Value | What it does |
+| --- | --- |
+| `WordsAndMurmurs = 0` | Each voice speaks as the voice editor made it: some say real words, and others murmur. |
+| `OnlyMurmurs = 1` | Everybody murmurs, also a voice that could say real words. |
+| `Silent = 2` | Nobody is heard. A line still takes its time, so that text and mouths can follow it. The music does not get quieter. |
 
 ***
 

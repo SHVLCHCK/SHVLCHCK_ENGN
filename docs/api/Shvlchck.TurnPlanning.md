@@ -44,6 +44,8 @@ Both start methods throw `ArgumentNullException` for null arguments and `Argumen
 
 `int Step(int mostSituations)` advances the search by up to the given number of examined situations and returns how many it examined. Call each game step until `IsDone`, or pass `int.MaxValue` to finish under the full search budget. Returns 0 if already done. A nonpositive budget throws `ArgumentOutOfRangeException`.
 
+*Not compiled.*
+
 ```csharp
 TurnPlanner<Situation, int> planner = new(game);
 planner.Begin(start, settings, random);
@@ -64,6 +66,8 @@ Read the record from game data or initialize all five required properties. They 
 | `int AnswersKept` | Candidate replies kept after each move, 1 to 1,000. |
 | `int MostSituations` | Total situation budget per turn, 1 to 10,000,000. |
 | `int AlmostEqual` | Maximum score difference from the best plan for random selection, 0 to 1,000,000. Zero still allows random selection among plans tied for the best score. The planner chooses among plans with the same answered status as the first plan. |
+
+*Not compiled.*
 
 ```csharp
 TurnPlannerSettings settings = new()
