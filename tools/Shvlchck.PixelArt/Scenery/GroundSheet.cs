@@ -1,29 +1,10 @@
-// 270101_code
-// 270101_documentation
-using Shvlchck.Core;
+// 270102_code
+// 270102_documentation
 using Shvlchck.Graphics;
 using Shvlchck.PixelArt.Files;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.PixelArt.Scenery;
-
-/// <summary>Everything around the people and animals.</summary>
-/// <param name="Grounds">The ground, the water and the walls of each place.</param>
-/// <param name="Things">Houses, trees and so on.</param>
-internal sealed record WorldArt(GroundSheet Grounds, ThingSheet Things)
-{
-    /// <summary>Draws everything that the text files describe.</summary>
-    /// <param name="data">The folder with the text files.</param>
-    /// <exception cref="ShvlchckException">Thrown when a file has a mistake.</exception>
-    public static WorldArt Draw(GameData data)
-    {
-        ColorsFile colors = data.Read(ColorsFile.FileName, ColorsFile.Format);
-        GroundsFile grounds = data.Read(GroundsFile.FileName, GroundsFile.Format);
-        ThingsFile things = data.Read(ThingsFile.FileName, ThingsFile.Format);
-        WorldArtCheck.ThrowIfWrong(colors, grounds, things);
-        return new WorldArt(GroundSheet.Draw(grounds, colors), ThingSheet.Draw(things, colors));
-    }
-}
 
 /// <summary>Where a picture begins in the large picture, from its upper left corner.</summary>
 internal readonly record struct SheetPlace(int X, int Y);
@@ -124,27 +105,5 @@ internal sealed record GroundSheet(Image Picture, IReadOnlyDictionary<string, Pl
         atlas.StartRow();
         (int x, int y) = atlas.Add(InkPicture.Draw(width, height, findInk));
         return new SheetPlace(x, y);
-    }
-}
-
-/// <summary>All things in one picture.</summary>
-/// <param name="Picture">The picture.</param>
-/// <param name="Places">Where each thing is in it.</param>
-/// <param name="Art">The sizes of the things.</param>
-internal sealed record ThingSheet(Image Picture, IReadOnlyDictionary<string, SheetPlace> Places, IReadOnlyDictionary<string, ThingArt> Art)
-{
-    public static ThingSheet Draw(ThingsFile file, ColorsFile colors)
-    {
-        PictureAtlas atlas = new();
-        Shading shading = new(colors.Light);
-        Dictionary<string, SheetPlace> places = [];
-
-        foreach ((string name, ThingArt art) in file.Things.OrderByDescending(pair => pair.Value.Height).ThenBy(pair => pair.Key, StringComparer.Ordinal))
-        {
-            (int x, int y) = atlas.Add(ThingPicture.Draw(art, shading, file.Seed));
-            places.Add(name, new SheetPlace(x, y));
-        }
-
-        return new ThingSheet(atlas.Paint(colors.Materials), places, file.Things);
     }
 }

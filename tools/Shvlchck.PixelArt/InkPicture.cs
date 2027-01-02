@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Graphics;
 
 namespace Shvlchck.PixelArt;
@@ -67,6 +67,14 @@ internal sealed class InkPicture(int width, int height)
         {
             this[x, y] = ink;
         }
+    }
+
+    /// <summary>Makes an image of its own out of the picture.</summary>
+    public Image ToImage(IReadOnlyDictionary<string, MaterialColors> materials)
+    {
+        Image image = new(Width, Height);
+        Paint(image, 0, 0, materials);
+        return image;
     }
 
     /// <summary>Copies the picture into an image.</summary>

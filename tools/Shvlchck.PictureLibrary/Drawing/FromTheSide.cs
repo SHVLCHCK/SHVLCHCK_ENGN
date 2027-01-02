@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -22,7 +22,7 @@ internal static class FromTheSide
         WorldArtCheck.ThrowIfWrong(colors, tiles: null, file, background: null);
 
         Shading shading = new(colors.Light);
-        Image[] pictures = [.. file.Decorations.Values.Select(art => Paint(DecorationPicture.Draw(art, shading, file.Seed ?? 0), colors))];
+        Image[] pictures = [.. file.Decorations.Values.Select(art => DecorationPicture.Draw(art, shading, file.Seed ?? 0).ToImage(colors.Materials))];
         (Image sheet, IReadOnlyList<ImageArea> areas) = Images.Lay(pictures);
         Dictionary<string, PicturePiece> pieces = file.Decorations.Zip(areas).ToDictionary(
             pair => pair.First.Key, pair => Describe(pair.First.Value, pair.Second));
@@ -35,7 +35,7 @@ internal static class FromTheSide
         TilesArtFile file = recipe.Read(TilesArtFile.FileName, TilesArtFile.Format);
         WorldArtCheck.ThrowIfWrong(colors, file, decorations: null, background: null);
 
-        TileSheet sheet = TileSheet.Draw(file, new DecorationsFile { Decorations = new Dictionary<string, DecorationArt>() }, colors);
+        TileSheet sheet = TileSheet.Draw(file, colors);
         Dictionary<string, PicturePiece> pieces = sheet.Materials
             .SelectMany(material => DescribePieces(material.Key, material.Value))
             .ToDictionary(piece => piece.Role, piece => Describe(piece.Piece));
@@ -61,14 +61,7 @@ internal static class FromTheSide
         WorldColorsFile colors = recipe.Read(WorldColorsFile.FileName, WorldColorsFile.Format);
         BackgroundFile file = recipe.Read(BackgroundFile.FileName, BackgroundFile.Format);
         WorldArtCheck.ThrowIfWrong(colors, tiles: null, decorations: null, file);
-        return DrawnPicture.Create(Paint(BackgroundPicture.Draw(file.Pictures.Values.Single(), new Shading(colors.Light)), colors));
-    }
-
-    private static Image Paint(InkPicture picture, WorldColorsFile colors)
-    {
-        Image image = new(picture.Width, picture.Height);
-        picture.Paint(image, 0, 0, colors.Materials);
-        return image;
+        return DrawnPicture.Create(BackgroundPicture.Draw(file.Pictures.Values.Single(), new Shading(colors.Light)).ToImage(colors.Materials));
     }
 
     private static PicturePiece Describe(DecorationArt art, ImageArea area)

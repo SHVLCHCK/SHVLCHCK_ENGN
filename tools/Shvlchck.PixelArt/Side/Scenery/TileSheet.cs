@@ -1,7 +1,5 @@
-// 270101_code
-// 270101_documentation
-using Shvlchck.Core;
-using Shvlchck.PixelArt.Side.Drawing;
+// 270102_code
+// 270102_documentation
 using Shvlchck.PixelArt.Side.Files;
 using Shvlchck.Graphics;
 
@@ -29,16 +27,10 @@ internal sealed record TileMaterialPieces(
     IReadOnlyDictionary<string, TilePiece> Bottoms,
     IReadOnlyDictionary<string, TilePiece> Edges);
 
-/// <summary>All tiles and decorations in one picture.</summary>
+/// <summary>All tiles in one picture.</summary>
 /// <param name="Picture">The picture.</param>
 /// <param name="Materials">The pieces of each kind of ground, by its name.</param>
-/// <param name="Decorations">The piece of each decoration, by its name.</param>
-/// <param name="DecorationArt">The sizes of the decorations.</param>
-internal sealed record TileSheet(
-    Image Picture,
-    IReadOnlyDictionary<string, TileMaterialPieces> Materials,
-    IReadOnlyDictionary<string, TilePiece> Decorations,
-    IReadOnlyDictionary<string, DecorationArt> DecorationArt)
+internal sealed record TileSheet(Image Picture, IReadOnlyDictionary<string, TileMaterialPieces> Materials)
 {
     private const int TileSize = GroundShape.TileSize;
 
@@ -60,11 +52,10 @@ internal sealed record TileSheet(
     /// <summary>How far the piece at the end of an upper edge covers the ground.</summary>
     private const int OverhangInside = 4;
 
-    /// <summary>Draws everything that the text files describe.</summary>
+    /// <summary>Draws the ground that the text files describe.</summary>
     /// <param name="tiles">The shapes in the ground.</param>
-    /// <param name="decorations">The decorations.</param>
     /// <param name="colors">The colors and the light.</param>
-    public static TileSheet Draw(TilesArtFile tiles, DecorationsFile decorations, WorldColorsFile colors)
+    public static TileSheet Draw(TilesArtFile tiles, WorldColorsFile colors)
     {
         PictureAtlas atlas = new();
         Shading shading = new(colors.Light);
@@ -76,16 +67,7 @@ internal sealed record TileSheet(
             ["ledge"] = AddMaterial(atlas, new LedgeMaterial(tiles.Ledge, tiles.Seed + 100), [GroundShape.Solid with { Name = "ledge" }]),
         };
 
-        atlas.StartRow();
-        Dictionary<string, TilePiece> pieces = [];
-
-        foreach ((string name, DecorationArt art) in decorations.Decorations.OrderByDescending(pair => pair.Value.Height).ThenBy(pair => pair.Key, StringComparer.Ordinal))
-        {
-            (int x, int y) = atlas.Add(DecorationPicture.Draw(art, shading, decorations.Seed ?? tiles.Seed));
-            pieces.Add(name, Describe(art, x, y));
-        }
-
-        return new TileSheet(atlas.Paint(colors.Materials), materials, pieces, decorations.Decorations);
+        return new TileSheet(atlas.Paint(colors.Materials), materials);
     }
 
     /// <summary>Says where a decoration belongs on its tile.</summary>

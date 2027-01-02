@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -25,7 +25,7 @@ internal static class FromAbove
         WorldArtCheck.ThrowIfWrong(colors, grounds: null, file);
 
         Shading shading = new(colors.Light);
-        Image[] pictures = [.. file.Things.Values.Select(art => Paint(ThingPicture.Draw(art, shading, file.Seed), colors))];
+        Image[] pictures = [.. file.Things.Values.Select(art => ThingPicture.Draw(art, shading, file.Seed).ToImage(colors.Materials))];
         (Image sheet, IReadOnlyList<ImageArea> areas) = Images.Lay(pictures);
         Dictionary<string, PicturePiece> pieces = file.Things.Zip(areas).ToDictionary(pair => pair.First.Key, pair => Describe(pair.First.Value, pair.Second));
         return DrawnPicture.Create(sheet, paths.WritePieces(pieces, PixelsPerTile), PieceSizes.FindLargest(pieces.Values), PieceShow.Show(sheet, pieces, PictureKind.Thing, PictureView.FromAbove, PixelsPerTile));
@@ -67,13 +67,6 @@ internal static class FromAbove
             PersonSheets.Draw(recipe).Sheets.ToDictionary(pair => pair.Key == MainSheet ? DrawnPicture.First : $"-{pair.Key}", pair => pair.Value),
             paths,
             shows);
-    }
-
-    private static Image Paint(InkPicture picture, ColorsFile colors)
-    {
-        Image image = new(picture.Width, picture.Height);
-        picture.Paint(image, 0, 0, colors.Materials);
-        return image;
     }
 
     private static PicturePiece Describe(ThingArt art, ImageArea area)
