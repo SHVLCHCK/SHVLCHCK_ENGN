@@ -162,15 +162,7 @@ internal sealed class MatchTable
     /// <summary>Says whether a card could come onto the table of a side, where the oldest one may leave for it.</summary>
     public bool HasRoom(PrintedCard printed, int side)
     {
-        if (CountKind(side, printed.KindNumber) >= printed.KindRules.Most)
-        {
-            // The one that leaves makes room in the whole row too.
-            return printed.KindRules.DoesOldestLeave;
-        }
-
-        return printed.KindRules.CountsAs is not string row
-            || Rules.Kinds[row].DoesOldestLeave
-            || !(Cards.Count(state.Places.GetRowOfKind(side, printed.KindNumber)) >= Rules.Kinds[row].Most);
+        return TableRoom.Count(state, printed, side) != 0;
     }
 
     /// <summary>Puts a card onto the table of a side, from wherever it is. Ask <see cref="HasRoom"/> before.</summary>
@@ -470,52 +462,12 @@ internal sealed class MatchTable
         WriteForOwner(MatchEventKind.CardDrawn, side, card);
     }
 
-    private int CountKind(int side, int kindNumber)
-    {
-        int count = 0;
-
-        // What counts as another kind also counts for that one.
-        bool isWholeRow = Rules.Kinds[state.Places.GetKindName(kindNumber)].CountsAs is null;
-
-        foreach (int card in Cards.GetCards(state.Places.GetRowOfKind(side, kindNumber)))
-        {
-            count += isWholeRow || state.GetPrinted(card).KindNumber == kindNumber ? 1 : 0;
-        }
-
-        return count;
-    }
-
     private void MakeRoom(PrintedCard printed, int side)
     {
-        int row = state.Places.GetRowOfKind(side, printed.KindNumber);
-
-        while (printed.KindRules.DoesOldestLeave && CountKind(side, printed.KindNumber) >= printed.KindRules.Most)
+        while (TableRoom.FindLeaving(state, printed, side) is int oldest)
         {
-            bool isWholeRow = printed.KindRules.CountsAs is null;
-            Destroy(FindOldest(row, isWholeRow ? null : printed.KindNumber), isSacrifice: true);
+            Destroy(oldest, isSacrifice: true);
         }
-
-        if (printed.KindRules.CountsAs is string parent && Rules.Kinds[parent].DoesOldestLeave)
-        {
-            while (Cards.Count(row) >= Rules.Kinds[parent].Most)
-            {
-                Destroy(FindOldest(row, kindNumber: null), isSacrifice: true);
-            }
-        }
-    }
-
-    /// <summary>The cards of a row lie in the order in which they came.</summary>
-    private int FindOldest(int row, int? kindNumber)
-    {
-        foreach (int card in Cards.GetCards(row))
-        {
-            if (kindNumber is null || state.GetPrinted(card).KindNumber == kindNumber)
-            {
-                return card;
-            }
-        }
-
-        throw new InvalidOperationException("The row has no such card.");
     }
 
     private int? Make(PrintedCard printed, int side, int original)

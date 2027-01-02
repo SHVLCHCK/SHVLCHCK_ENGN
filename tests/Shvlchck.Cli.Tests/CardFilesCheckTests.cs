@@ -10,6 +10,8 @@ public sealed class CardFilesCheckTests : IDisposable
 {
     private static readonly string Repository = SavedSchema.FindRepository();
 
+    private static readonly string[] FileNames = ["card-rules", "garden-cards", "card-words", "card-decks", "card-opponent"];
+
     private readonly TemporaryFolder folder = new();
     private readonly PretendGame game;
 
@@ -22,7 +24,7 @@ public sealed class CardFilesCheckTests : IDisposable
             File.Copy(schema, folder.PathTo("schemas", Path.GetFileName(schema)));
         }
 
-        foreach (string name in new[] { "card-rules", "garden-cards", "card-words", "card-decks" })
+        foreach (string name in FileNames)
         {
             WriteCards($"cards/{name}.json", name);
         }
@@ -44,6 +46,7 @@ public sealed class CardFilesCheckTests : IDisposable
     [InlineData("garden-cards", "\"kind\": \"banner\"", "\"kind\": \"flag\"", "There is no kind 'flag'")]
     [InlineData("card-words", "\"when\": \"turnBegins\"", "\"when\": \"turnEnds\"", "There are no words for 'turnBegins', and the card 'queen' needs them")]
     [InlineData("card-decks", "\"wasp\": 5", "\"hornet\": 5", "There is no card 'hornet'")]
+    [InlineData("card-opponent", "\"banner\": -1", "\"flag\": -1", "There is no kind 'flag'")]
     public void AMistakeIsReportedOnceWithItsFileAndLine(string file, string from, string to, string expected)
     {
         WriteCards($"cards/{file}.json", file, text => text.Replace(from, to));
@@ -64,7 +67,7 @@ public sealed class CardFilesCheckTests : IDisposable
     [Fact]
     public void TwoCardGamesInOneProgramAreCheckedApart()
     {
-        foreach (string name in new[] { "card-rules", "garden-cards", "card-words", "card-decks" })
+        foreach (string name in FileNames)
         {
             WriteCards($"more/{name}.json", name);
         }

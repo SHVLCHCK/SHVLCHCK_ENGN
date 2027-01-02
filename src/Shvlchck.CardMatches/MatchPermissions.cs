@@ -113,8 +113,14 @@ internal sealed class MatchPermissions(MatchTable table)
             : !state.IsFighter(blocker) ? MatchRefusal.DoesNotFight
             : state.Cards[blocker].Is(CardMarks.IsExhausted) ? MatchRefusal.IsExhausted
             : !state.Attackers.Contains(attacker) ? MatchRefusal.DoesNotAttack
-            : state.Has(attacker, CardKeyword.CannotBeBlocked) ? MatchRefusal.CannotBeBlocked
-            : state.Has(attacker, CardKeyword.Flies) && !state.Has(blocker, CardKeyword.Flies) && !state.Has(blocker, CardKeyword.BlocksFlying)
+            : CheckBlock(state.GetKeywords(blocker), state.GetKeywords(attacker));
+    }
+
+    /// <summary>Says whether the keywords of two cards let one block the other.</summary>
+    public static MatchRefusal CheckBlock(KeywordSet blocker, KeywordSet attacker)
+    {
+        return attacker.Contains(CardKeyword.CannotBeBlocked) ? MatchRefusal.CannotBeBlocked
+            : attacker.Contains(CardKeyword.Flies) && !blocker.Contains(CardKeyword.Flies) && !blocker.Contains(CardKeyword.BlocksFlying)
                 ? MatchRefusal.AttackerFlies
             : MatchRefusal.None;
     }
@@ -217,7 +223,7 @@ internal sealed class MatchPermissions(MatchTable table)
     private MatchRefusal CheckPriceAndRoom(int card, int side)
     {
         PrintedCard printed = state.GetPrinted(card);
-        int needed = state.GetNeededShardsOfGroup(card);
+        int needed = printed.NeededShardsOfGroup;
         return needed > 0 && state.CountShardsOfGroup(side, printed.Group) < needed ? MatchRefusal.TooFewShardsOfGroup
             : state.CountReadyShards(side) < state.GetCost(card) ? MatchRefusal.TooFewShards
             : printed.KindRules.StaysOnTable && !table.HasRoom(printed, side) ? MatchRefusal.NoRoomOnTable

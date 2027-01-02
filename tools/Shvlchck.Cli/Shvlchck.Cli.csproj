@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
     <ProjectReference Include="../../src/Shvlchck.CardMatches/Shvlchck.CardMatches.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.CardOpponents/Shvlchck.CardOpponents.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Composing/Shvlchck.Composing.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />

@@ -8,6 +8,12 @@ public readonly record struct MatchCard
     /// <summary>Gets its number in the match. A token that is gone can leave its number to a later one.</summary>
     public required int Number { get; init; }
 
+    /// <summary>
+    /// Gets when it came into the match, counted over all cards. The cards of the decks came first, in the order of their numbers, and then each
+    /// token gets the next one. So two tokens that had the same number one after the other can be told apart.
+    /// </summary>
+    public required int Serial { get; init; }
+
     /// <summary>Gets what is printed on it.</summary>
     public required PrintedCard Printed { get; init; }
 
@@ -59,6 +65,15 @@ public readonly record struct MatchCard
     /// <summary>Gets whether it has used an ability in this turn that it can use only once in each turn.</summary>
     public bool HasUsedAbility { get; init; }
 
+    /// <summary>
+    /// Says whether it could block another card that attacks, if it is the other side's turn and nothing changes until then.
+    /// </summary>
+    /// <param name="attacker">The card that would attack.</param>
+    public bool CanBlock(in MatchCard attacker)
+    {
+        return Printed.KindRules.Fights == true && !IsExhausted && MatchPermissions.CheckBlock(Keywords, attacker.Keywords) == MatchRefusal.None;
+    }
+
     internal static MatchCard Read(MatchState state, int card)
     {
         ref CardState marks = ref state.Cards[card];
@@ -67,6 +82,7 @@ public readonly record struct MatchCard
         return new MatchCard
         {
             Number = card,
+            Serial = marks.Serial,
             Printed = printed,
             Side = state.FindSide(card) ?? marks.Home,
             Home = marks.Home,

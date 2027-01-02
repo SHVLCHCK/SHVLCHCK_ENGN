@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "card-opponent",
+  "description": "What a computer player of a card game likes.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "firstHand": {
+      "description": "When it keeps its first hand. Otherwise it puts the hand back, as often as the rules allow.",
+      "type": "object",
+      "properties": {
+        "cheapCost": {
+          "description": "A card is cheap when it costs this much or less. Reactions do not count. Left out, it is 3.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        },
+        "leastCheap": {
+          "description": "A good hand has at least this many cheap cards. Left out, it is 2.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        },
+        "expensiveCost": {
+          "description": "A card is expensive when it costs this much or more. Left out, it is 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        },
+        "mostExpensive": {
+          "description": "A good hand has at most this many expensive cards. Left out, it is 2.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "shards": {
+      "description": "When it puts a card down as a shard, and which one. Only for games with shards.",
+      "type": "object",
+      "properties": {
+        "alwaysBelow": {
+          "description": "With fewer shards than this, it always wants one more. Left out, it is 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        },
+        "mostlyBelow": {
+          "description": "With fewer shards than this, it wants one more when its hand has 'mostlyWithCards'. Left out, it is 7.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        },
+        "mostlyWithCards": {
+          "description": "How many cards the hand has to have at least, below 'mostlyBelow'. Left out, it is 3.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        },
+        "laterWithCards": {
+          "description": "How many cards the hand has to have at least, from 'mostlyBelow' on. It also wants one more when it cannot pay for any of its cards. Left out, it is 7.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        },
+        "cards": {
+          "description": "What makes a card worth keeping in the hand. The one with the fewest points becomes the shard.",
+          "type": "object",
+          "properties": {
+            "forCost": {
+              "description": "The points for each shard that a card costs, up to 'mostCost'. Left out, it is 0.5.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "mostCost": {
+              "description": "The cost up to which 'forCost' counts. Left out, it is 6.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400
+            },
+            "forSoon": {
+              "description": "The points of a card that it could just pay for with one more shard. Left out, it is 2.5.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "forLate": {
+              "description": "How many points a card loses that is much too expensive for a long time. Left out, it is 3.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "forNoGroup": {
+              "description": "The points of a card without a group, because as a shard it helps to play no other card. Only for games with 'costForEachOfGroup' in the rules. Left out, it is 1.5.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "forNeededGroup": {
+              "description": "How many points a card loses while there are too few shards of its group to play it. Only for games with 'costForEachOfGroup' in the rules. Left out, it is 2.5.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "kinds": {
+              "description": "More points for a card of a kind, with names from 'kinds' in the rules. Below 0, it goes sooner.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "labels": {
+              "description": "More points for a card with a label, such as \"rare\": 3. The labels are names of the game, which says in its code which card has which one.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "plays": {
+      "description": "What it plays in its turn. It gives points to every card that it could play and every ability that it could use, and takes the best one until none is good enough. One point is about what one point of attack on the table is worth.",
+      "type": "object",
+      "properties": {
+        "above": {
+          "description": "A play is good enough with more points than this. A higher number makes it save its cards. Left out, it is 3.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "forShard": {
+          "description": "How many points the use of an ability loses for each shard that it costs. Left out, it is 0.8.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "forExhausting": {
+          "description": "How many points the use of an ability loses when it exhausts a card that fights, which cannot attack or block then. Left out, it is 0.5.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "kinds": {
+          "description": "What it is worth to play a card of each kind, with names from 'kinds' in the rules. Reactions are not among them. A kind that is left out has the usual numbers.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "points": {
+                "description": "The points that each card of this kind has. Left out, it is 5 for one that fights, 0 for one that is used up, and else 4.2.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "forCost": {
+                "description": "The points for each shard that it costs now. Left out, it is 0.15 for one that fights, 0.25 for one that is used up, and else 0.4.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "forAttack": {
+                "description": "The points for each point of its attack. Left out, it is 0.8.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "forHealth": {
+                "description": "The points for each point of its health. Left out, it is 0.6.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "forKeyword": {
+                "description": "The points for each of its keywords. Left out, it is 0.75.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "forAbility": {
+                "description": "The points for each of its abilities, whatever it does. Left out, it is 0.75 for one that fights, 0 for one that is used up, and else 0.8.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "forPlayed": {
+                "description": "How much of the points for what it does at once counts, by 'effects'. With 1, all of it. Left out, it is 0.6 for one that fights, and else 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "forReplacing": {
+                "description": "How many points it loses when another card has to leave the table for it. Left out, it is 4 for one that fights, and else 5.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "forReplacingBetter": {
+                "description": "How many it loses instead when the one that leaves costs as much or more. Left out, it is the same as 'forReplacing'.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "effects": {
+      "description": "What the effects of cards are worth to it, in the same points. Most have the name that they have in the card files.",
+      "type": "object",
+      "properties": {
+        "damage": {
+          "description": "Each point of damage to the other player, and how much of the points of a card counts that is chosen for damage. Damage to itself counts against it. Left out, it is 0.9.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "damageByChance": {
+          "description": "Each point of damage to a card that chance takes. Left out, it is 0.8.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "hurt": {
+          "description": "Each point of damage to each card of a group that is not destroyed by it. One that is destroyed counts with its worth. Left out, it is 0.3.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "heal": {
+          "description": "Each point of life for a player who has little left. Left out, it is 0.6.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "strengthen": {
+          "description": "Each point of attack and of health more, when it stays. For one turn, it is about half. Left out, it is 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "weaken": {
+          "description": "Each point of attack and of health less for a card of the other side. Left out, it is 0.7.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "giveKeyword": {
+          "description": "A keyword that cards get. Left out, it is 1.2.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "holdBack": {
+          "description": "How much of the worth of each card of a group counts when it goes back to the hand, or is exhausted or frozen. Left out, it is 0.35.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "leaveFight": {
+          "description": "Each point of damage that an attacker does not deal, because it leaves the fight. Left out, it is 0.8.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "makeTokens": {
+          "description": "Each token for which there is room. Left out, it is 2.4.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "draw": {
+          "description": "Each card that it draws, as long as the hand has room. Left out, it is 3.4.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "discard": {
+          "description": "Each card that the hand of the other player loses. Left out, it is 2.4.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "putAwayFromDeck": {
+          "description": "Each card that the deck of the other player loses. Left out, it is 0.4.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "findInDeck": {
+          "description": "A card that it finds in its deck. Left out, it is 4.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "bringBackToHand": {
+          "description": "A card that comes back from the graveyard into the hand. Left out, it is 3.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "bringBackToTable": {
+          "description": "A card that comes back from the graveyard onto the table. An expensive one is worth more. Left out, it is 3.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "addExtraShards": {
+          "description": "Extra shards for this turn, when they make another card of the hand possible. Otherwise they are worth nothing. Left out, it is 5.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "addShardsFromDeck": {
+          "description": "Shards from the deck, until it has nearly as many as it can have. Left out, it is 3.5.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "fights": {
+      "description": "When it attacks and blocks. Only for games with a kind that fights.",
+      "type": "object",
+      "properties": {
+        "worstAttack": {
+          "description": "It attacks although both cards would be destroyed, when its own is worth at most this many times as much as the blocker. It risks more when the other player has less than half of the life. Left out, it is 1.15.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "caution": {
+          "description": "How much of the whole attack on the other side it expects in the next turn. When its life would hardly be enough, it keeps cards back for blocking. With 0, it never does. Left out, it is 0.8.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "worstBlock": {
+          "description": "It blocks although both cards would be destroyed, when the attacker is worth at least this many times as much as its own. Left out, it is 0.9.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "reactions": {
+      "description": "When it plays a reaction to an attack. Only for games with a kind that is a reaction.",
+      "type": "object",
+      "properties": {
+        "above": {
+          "description": "A reaction is good enough with more points than this, by 'effects'. Left out, it is 3.5.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "forCost": {
+          "description": "The points for each shard that it costs. Left out, it is 0.2.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "inDanger": {
+          "description": "The points that every reaction has more when the attack could take the whole life. Left out, it is 8.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion"
+  ],
+  "additionalProperties": false
+}

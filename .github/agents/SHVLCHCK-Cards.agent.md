@@ -1,5 +1,5 @@
 ---
-description: Guides changes to decks, hands and piles of cards, to what each side may see, to the rules of matches, and to how cards lie and move.
+description: Guides changes to decks, hands and piles of cards, to what each side may see, to the rules of matches, to their computer opponent, and to how cards lie and move.
 ---
 
 <!--
@@ -15,16 +15,17 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.Cards`, `src/Shvlchck.CardMatches` and `src/Shvlchck.CardViews` with their test projects. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. Picking cards up is [dragging](SHVLCHCK-Dragging.agent.md), which has rules of its own. A game that only uses these parts needs the guide and not this file: [Card games](../../docs/man/AI-Guide.md#card-games).
+Own `src/Shvlchck.Cards`, `src/Shvlchck.CardMatches`, `src/Shvlchck.CardOpponents` and `src/Shvlchck.CardViews` with their test projects. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. Picking cards up is [dragging](SHVLCHCK-Dragging.agent.md), which has rules of its own. A game that only uses these parts needs the guide and not this file: [Card games](../../docs/man/AI-Guide.md#card-games).
 
 [Cards](../../docs/dev/systems/Cards.md) has the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 
-- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, and `CardViews` only on `Cards`, `Core` and `Graphics`.** `PublicApiTests` checks it.
+- **`Cards` depends only on `Core`, `CardMatches` only on `Cards` and `Core`, `CardOpponents` only on these three, and `CardViews` only on `Cards`, `Core` and `Graphics`.** `PublicApiTests` checks it.
 - **None of them knows dragging.** A game connects them: it says what is carried, and answers the questions of `IDragGame` with `FindCard` and `FindPlace`.
 - **`Cards` and `CardViews` know no rules.** No turns, no points, no money, and nothing that a card can do. What an ace counts belongs to the game.
 - **`CardMatches` knows rules, but no game.** Every number and every limit is in the data of the game, and so are the names of kinds and keywords. No name of a card or of a game is in its code, its tests or its texts.
+- **`CardOpponents` uses only public names of `CardMatches`.** So it cannot see more than a player. `InternalsVisibleTo` is there only for its tests, and never for the library.
 - **They draw nothing and play no sound.** `CardViews` says where each card is and what can be heard.
 
 ## Rules to keep
@@ -45,7 +46,10 @@ Each of these has tests.
 - **All chance of a match goes through `MatchTable.Choose`.** The order of the questions is a promise: first the decks of side 0 and side 1, then who begins.
 - **What is offered is accepted,** and what is refused changes nothing.
 - **The same start and the same choices give the same match.** A change of the rules therefore breaks matches that were saved. Say so in the changelog.
-- **The rules are compared with csb's old game,** and 30 recorded matches in the tests of Aetherfall 2b hold them in place. Run those tests too when a change can touch how a match goes. When they fail and the change is wanted, ask csb first.
+- **A new block needs points too.** `LifeEffectJudge`, `CardEffectJudge` or `PlayerEffectJudge` in `CardOpponents` says what it is worth, with a line in `EffectPointsTests` and a number in `EffectNumbers` when it is a matter of taste. An opponent has no list of special cards.
+- **The opponent always gives a choice that is allowed,** and ends its turn at some point. It remembers nothing between two choices.
+- **How good a target is** comes from `MatchView.Judge`, with which the match itself chooses. Do not write it a second time.
+- **The rules are compared with csb's old game,** and 30 recorded matches in the tests of Aetherfall 2b hold them in place. Run those tests too when a change can touch how a match goes. When they fail and the change is wanted, ask csb first. The game also has 11 matches between two opponents. They may change with the numbers of the opponent, and the test says how to save them again.
 - **A hidden card has no number in the picture** as soon as its back is up.
 - **The same seed shuffles the same way,** on every computer. `Gather` therefore restores the order of the deck.
 - **The movement never changes the game, and the rules never wait for it.** `Finish` puts everything into its place at once, but for what is carried.
@@ -56,4 +60,4 @@ Each of these has tests.
 
 ## Verification
 
-Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardMatches.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for both places in Common Ground. Then look at pictures of both, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade, which is in the archive, has its own, older cards.
+Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardMatches.Tests`, `tests/Shvlchck.CardOpponents.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for both places in Common Ground. Then look at pictures of both, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade, which is in the archive, has its own, older cards.

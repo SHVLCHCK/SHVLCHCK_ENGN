@@ -5832,12 +5832,13 @@ public void Strike(in HitArea area, int damage, Fighter? boss)
 
 ## Card games
 
-Three parts help a game with cards. The first works without the others, and only the second one knows rules:
+Four parts help a game with cards. The first works without the others, and only the second one knows rules:
 
 | Part | What it does |
 |---|---|
 | `Shvlchck.Cards` | A deck from a file, shuffling, and a table on which each card is in exactly one place. It says what one side may see |
 | `Shvlchck.CardMatches` | [A match between two sides](#a-match-with-rules), as in a trading card game: turns, costs, fights, reactions, keywords and tokens, from data files |
+| `Shvlchck.CardOpponents` | [A computer opponent](#an-opponent-for-a-match) for any match with these rules, with what it likes in a data file |
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D |
 
 Each needs a line in the `.csproj` file, and so does [dragging](#drag-things-to-places):
@@ -6095,7 +6096,7 @@ View = match.CreateView(side: 0);
 return View.GetCard(card)?.Printed is PrintedCard printed ? $"{printed.Title}\n{words.Describe(printed)}" : null;
 ```
 
-The command `check` reads these files together, and finds the same mistakes without starting the game. Keep them in one folder, or the cards, words and decks in folders below the rules.
+The command `check` reads these files together, and finds the same mistakes without starting the game. Keep them in one folder, or the cards, words, decks and [opponents](#an-opponent-for-a-match) in folders below the rules.
 
 Everything that somebody does is a `MatchChoice`. Ask the view first, and then let the match do it:
 
@@ -6134,17 +6135,50 @@ string who = happened.Side == View.Side ? "You" : "The computer";
 string card = happened.Printed?.Title ?? "a card";
 ```
 
-A computer player gets a view of its own side, and a guess of the match from it. In the guess, everything that it does not see lies at random. It can try a choice there, and look at what came of it:
-
-<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
-```csharp
-guess.FillWithGuess(computerView, random);
-guess.Do(choice);
-```
-
 - **The same start and the same choices always give the same match.** `Save` gives both for a saved game, and `CardMatch.Continue` plays them again. It refuses a match that does not fit the rules and cards any more.
 - For a first match that teaches the game, set `AreDecksInOrder` and `FirstSide` in `MatchStart`. To decide all chance yourself, give the match an `IMatchChance`.
 - The whole example is a small game against the computer, in `GardenDuel.cs` in `tests/Shvlchck.Samples.Tests/Guide`.
+
+### An opponent for a match
+
+`Shvlchck.CardOpponents` has a computer player for every game with [these rules](#a-match-with-rules). It needs no list of your cards, because it reads what they do from their building blocks:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
+```csharp
+opponent = new CardOpponent(catalog, CardOpponentFile.Load(data, catalog, "card-opponent.json"));
+computerView = match.CreateView(Computer);
+```
+
+Ask it for one choice at a time, until the match waits for the player. `Choose` always gives a choice that the match allows:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
+```csharp
+while (computerView.IsChoosing)
+{
+    match.Do(opponent.Choose(computerView));
+}
+```
+
+What it likes is in a file with the schema `schemas/card-opponent.schema.json`, where each value is explained. All of it has usual values, so write only what your game wants to change, or leave out the file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/card-opponent.json -->
+```json
+"firstHand": { "cheapCost": 2 },
+"shards": {
+  "alwaysBelow": 4,
+  "mostlyBelow": 6,
+  "cards": { "kinds": { "banner": -1 } }
+},
+"plays": { "above": 2 },
+"fights": { "caution": 0.5 }
+```
+
+- **It cannot peek.** It gets only the `MatchView` of its side, which hides the same as from a player.
+- **It gives points to each choice and takes the best one.** It does not think ahead, so a choice takes far less than 1 ms, and the same situation always leads to the same choice. To let the player watch, wait a moment before each `Do`.
+- **What a card on the table is worth** is in `worth` in the rules, because the match needs it too. Change it there when the opponent fights for the wrong cards.
+- `labels` in `shards` keeps cards in the hand for a reason that only your game knows, such as how rare they are. Give `CardOpponent` a function as `getLabel` that says which label a card has.
+- One `CardOpponent` can play any number of matches, and both sides of one. For several characters, load a file for each.
+- **To write an opponent of your own,** start with `view.ListChoices()`. `view.Judge` says what cards and targets are worth. `view.CreateGuess` makes a match in which everything hidden lies at random, and `FillWithGuess` deals it anew. Try a choice there and look at what comes of it. That is slower, but looks ahead.
 
 ### What the parts for card games cannot do
 
@@ -6152,7 +6186,7 @@ guess.Do(choice);
 - The text of a card is plain, without colors, bold words or pictures. It says what is printed on the card, and not how its numbers changed in a match. Parts are put together in one order, which fits English and may not fit every language.
 - Without an end, abilities that set each other off are cut off after 5,000. An event says so. Loading finds only the simple ones.
 - A match has two sides, and shards are the only way to pay. Each side attacks once in a turn. A reaction is possible only against an attack.
-- There is no finished computer player for matches. [The planner](#a-computer-opponent) plays any game with turns, and your game tells it the moves.
+- [The opponent](#an-opponent-for-a-match) does not plan a turn ahead, never puts two blockers on one attacker, and does not foresee a shield or a card that survives once. It has no levels of strength. [The planner](#a-computer-opponent) can look ahead in any game with turns, when your game tells it the moves.
 - They draw nothing and play no sound. Pictures of cards, numbers and the table are up to your game.
 - A deck for `CardTable` has at most 1,000 cards. A match has at most 1,000 too, with both decks and the tokens. There is no page for building a deck.
 - A place lies still. Tables that turn and hands that scroll are not there.

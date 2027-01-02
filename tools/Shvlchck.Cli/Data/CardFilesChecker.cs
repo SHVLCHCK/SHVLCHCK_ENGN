@@ -3,12 +3,13 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Shvlchck.CardMatches;
+using Shvlchck.CardOpponents;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 
 namespace Shvlchck.Cli.Data;
 
-/// <summary>Checks the files of a card game together, because most mistakes in cards, decks and words only show beside the others.</summary>
+/// <summary>Checks the files of a card game together, because most mistakes in cards, decks, words and opponents only show beside the others.</summary>
 /// <remarks>The files of one game are those in the folder of its rules and below it. So a program can have several card games.</remarks>
 internal sealed partial class CardFilesChecker
 {
@@ -16,8 +17,9 @@ internal sealed partial class CardFilesChecker
     private const string CardsFormat = "card-set";
     private const string WordsFormat = "card-words";
     private const string DecksFormat = "card-decks";
+    private const string OpponentFormat = "card-opponent";
 
-    private static readonly string[] FormatNames = [RulesFormat, CardsFormat, WordsFormat, DecksFormat];
+    private static readonly string[] FormatNames = [RulesFormat, CardsFormat, WordsFormat, DecksFormat, OpponentFormat];
 
     private readonly string dataFolder;
     private readonly List<CardFile> files = [];
@@ -92,6 +94,7 @@ internal sealed partial class CardFilesChecker
             : [
                 .. Find(group, WordsFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardWords.Load(data, catalog, file.Name))),
                 .. Find(group, DecksFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardDecksFile.Load(data, catalog, file.Name))),
+                .. Find(group, OpponentFormat).Where(file => !file.HasMistakes).SelectMany(file => Try(() => CardOpponentFile.Load(data, catalog, file.Name))),
             ];
     }
 

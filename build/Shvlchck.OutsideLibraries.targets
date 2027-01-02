@@ -32,4 +32,15 @@
              RemoveProperties="$(GameOnlyProperties)" />
   </Target>
 
+  <!--
+    A program finds only the libraries that its .deps.json lists. The SDK writes that file again when a project or package changes, but not for
+    a library that is named by its file. So a game that was built before the engine got a new library would end with "Could not load file".
+  -->
+  <Target Name="NoticeNewEngineLibraries" BeforeTargets="GenerateBuildDependencyFile">
+    <WriteLinesToFile File="$(IntermediateOutputPath)engine-libraries.txt" Lines="@(EngineLibrary->'%(Filename)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <PropertyGroup>
+      <MSBuildAllProjects>$(MSBuildAllProjects);$(IntermediateOutputPath)engine-libraries.txt</MSBuildAllProjects>
+    </PropertyGroup>
+  </Target>
+
 </Project>

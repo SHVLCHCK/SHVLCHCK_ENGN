@@ -72,7 +72,8 @@ internal sealed class TargetChooser(MatchState state)
         return TargetNumber.IsPlayer(target) ? target : state.Cards[target].Serial;
     }
 
-    private double GetPoints(PreparedEffect effect, in CardIdentity source, int side, int target)
+    /// <summary>How good a target is for a side. Below 0, the effect would do harm to this side.</summary>
+    public double GetPoints(PreparedEffect effect, in CardIdentity source, int side, int target)
     {
         int times = AbilityCounts.Count(state, effect.ForEach, state.FindSide(source));
 

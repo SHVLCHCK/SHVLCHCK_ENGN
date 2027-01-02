@@ -254,3 +254,4 @@ A card game in a repository of its own. What any card game can use goes into the
 - [27.1.1.3](R27.01.01.03.md): step 3, cards with abilities that a data file puts together from building blocks.
 - [27.1.1.4](R27.01.01.04.md): step 4, the text of each card, written from its abilities, and ready-made decks from a file.
 - [27.1.1.5](R27.01.01.05.md): step 5, the same 30,000 matches in csb's old game and in the new one, and four corrected mistakes.
+- [27.1.1.6](R27.01.01.06.md): step 6, a computer opponent for any card game, compared with the one of csb's old game.

@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.5.
+Versions after 27.1.1.0 to 27.1.1.6.
 
 ### Added
 
@@ -21,8 +21,14 @@ Versions after 27.1.1.0 to 27.1.1.5.
 - [The text of each card](man/AI-Guide.md#a-match-with-rules), written by the engine from its abilities with the words of the game, so a card always says what it does. `CardWords` reads the words from a data file, and a missing one is a mistake with its place.
 - [Ready-made decks from a data file](man/AI-Guide.md#a-match-with-rules), with `CardDecksFile`. A deck with which nobody could play is a mistake.
 - A kind of card that no ability can copy, with `cannotBeCopied` in the rules, such as a champion of which there is only one.
-- `check` reads the rules, cards, words and decks of a card game together, and finds what a schema cannot, such as a token that is not there.
+- [A computer opponent for matches with cards](man/AI-Guide.md#an-opponent-for-a-match), `Shvlchck.CardOpponents`. It plays any cards made of the building blocks, sees only what its side may see, and has what it likes in a data file with usual values.
+- `MatchView.Judge` says what cards and targets are worth in a match, for games that write an opponent of their own.
+- `check` reads the rules, cards, words, decks and opponents of a card game together, and finds what a schema cannot, such as a token that is not there.
 - `CardTable.Exchange` lets two cards change places.
+
+### Fixed
+
+- A game in a folder of its own no longer ends with "Could not load file" when it was built before the engine got a new library.
 
 ## [27.1.1.0] - 2027-01-01
 

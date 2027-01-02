@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Measuring games lets it choose many thousand times, so this is fast in debug builds too. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.CardMatches/Shvlchck.CardMatches.csproj" />
+    <ProjectReference Include="../Shvlchck.Cards/Shvlchck.Cards.csproj" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.CardOpponents.Tests" />
+  </ItemGroup>
+
+</Project>

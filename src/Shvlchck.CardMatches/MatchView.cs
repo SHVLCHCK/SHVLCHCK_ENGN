@@ -25,6 +25,7 @@ public sealed class MatchView
         Side = side;
         cards = new CardView(match.State.Table, side);
         seenVersion = match.Version;
+        Judge = new MatchJudge(match.State, side);
     }
 
     /// <summary>Gets the side that looks, or null for somebody who only watches.</summary>
@@ -53,6 +54,9 @@ public sealed class MatchView
             return cards;
         }
     }
+
+    /// <summary>Gets what says how much cards and targets are worth to the side that looks, for a computer player.</summary>
+    public MatchJudge Judge { get; }
 
     /// <summary>Gets what the match waits for.</summary>
     public MatchPhase Phase => State.Phase;

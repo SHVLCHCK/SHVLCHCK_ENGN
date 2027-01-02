@@ -1,6 +1,7 @@
 // 270101_code
 // 270101_documentation
 using Shvlchck.CardMatches;
+using Shvlchck.CardOpponents;
 using Shvlchck.Core;
 
 namespace Shvlchck.Samples.Tests.Guide;
@@ -12,9 +13,8 @@ internal sealed class GardenDuel
 
     private readonly CardMatch match;
     private readonly CardWords words;
+    private readonly CardOpponent opponent;
     private readonly MatchView computerView;
-    private readonly CardMatch guess;
-    private readonly RandomNumbers random;
 
     public GardenDuel(GameData data, int seed)
     {
@@ -25,9 +25,8 @@ internal sealed class GardenDuel
         match = new CardMatch(catalog, new MatchStart { Deck = deck, OtherDeck = deck, Seed = seed });
         View = match.CreateView(side: 0);
 
+        opponent = new CardOpponent(catalog, CardOpponentFile.Load(data, catalog, "card-opponent.json"));
         computerView = match.CreateView(Computer);
-        guess = computerView.CreateGuess(seed);
-        random = new RandomNumbers(seed);
     }
 
     /// <summary>Gets what the player sees.</summary>
@@ -68,7 +67,7 @@ internal sealed class GardenDuel
     {
         while (computerView.IsChoosing)
         {
-            match.Do(computerView.ListChoices().MaxBy(Rate)!);
+            match.Do(opponent.Choose(computerView));
         }
     }
 
@@ -96,18 +95,6 @@ internal sealed class GardenDuel
                 yield return line;
             }
         }
-    }
-
-    /// <summary>Tries a choice in a guess, so the computer never knows more than it sees.</summary>
-    private int Rate(MatchChoice choice)
-    {
-        guess.FillWithGuess(computerView, random);
-        guess.Do(choice);
-        MatchView after = guess.CreateView(Computer);
-        int onTable = after.Cards.Count(after.Places.GetRow(Computer, "creature")) - after.Cards.Count(after.Places.GetRow(0, "creature"));
-        int shards = after.Cards.Count(after.Places.GetShards(Computer));
-        int ending = choice.Kind == MatchChoiceKind.EndTurn ? 1 : 0;
-        return (10 * (after.GetLife(Computer) - after.GetLife(0))) + (5 * onTable) + (3 * shards) - ending;
     }
 
     private static string Explain(MatchRefusal refusal)

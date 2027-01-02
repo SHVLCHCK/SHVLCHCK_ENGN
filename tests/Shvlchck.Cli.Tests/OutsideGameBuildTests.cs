@@ -1,5 +1,5 @@
 // 270101_code
-// 261228_documentation
+// 270101_documentation
 using System.Diagnostics;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Setup;
@@ -60,6 +60,20 @@ public sealed class OutsideGameBuildTests : IDisposable
         FileVersionInfo program = FileVersionInfo.GetVersionInfo(programPath);
         Assert.Equal($"Made with SHVLCHCK {EngineInfo.Version}", program.LegalTrademarks);
         Assert.Equal("2.0.0", program.ProductVersion);
+    }
+
+    /// <summary>A program finds only the libraries in its .deps.json. An old one would end it with "Could not load file".</summary>
+    [Fact]
+    public async Task AGameThatWasBuiltBeforeFindsANewLibraryOfTheEngine()
+    {
+        const string NewLibrary = "Shvlchck.BrandNew";
+        await AssertWorksAsync("", "build", "src");
+        Directory.CreateDirectory(engine.PathTo("src", NewLibrary));
+        File.WriteAllText(engine.PathTo("src", NewLibrary, $"{NewLibrary}.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\" />");
+        await AssertWorksAsync("", "build", "src");
+
+        string listPath = Assert.Single(Directory.GetFiles(Path.Combine(GameFolder, "src", "bin"), "StarCatch.deps.json", SearchOption.AllDirectories));
+        Assert.Contains(NewLibrary, File.ReadAllText(listPath), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -17,6 +17,7 @@ public sealed class PrintedCard
         Health = entry.Health ?? 0;
         Keywords = new KeywordSet([.. (entry.Keywords ?? []).Select(keyword => rules.Keywords![keyword])]);
         LocksShards = entry.LocksShards ?? 0;
+        NeededShardsOfGroup = rules.Shards?.CostForEachOfGroup is int each && Group is not null ? (Cost + each - 1) / each : 0;
         IsToken = entry.IsToken ?? false;
         Number = number;
         KindNumber = kindNumber;
@@ -52,6 +53,12 @@ public sealed class PrintedCard
 
     /// <summary>Gets how many shards of its player stay spent in their next turn after it was played.</summary>
     public int LocksShards { get; }
+
+    /// <summary>
+    /// Gets how many shards of its <see cref="Group"/> a player needs to play it, by <see cref="ShardRules.CostForEachOfGroup"/>. It is 0 when the
+    /// group does not matter.
+    /// </summary>
+    public int NeededShardsOfGroup { get; }
 
     /// <summary>Gets whether it is a token, which cannot be in a deck.</summary>
     public bool IsToken { get; }

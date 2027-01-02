@@ -266,12 +266,6 @@ internal sealed class MatchState
         return Math.Max(printed > 0 ? 1 : 0, printed + change);
     }
 
-    public int GetNeededShardsOfGroup(int card)
-    {
-        PrintedCard printed = GetPrinted(card);
-        return Catalog.Rules.Shards?.CostForEachOfGroup is int each && printed.Group is not null ? (printed.Cost + each - 1) / each : 0;
-    }
-
     public int CountShardsOfGroup(int side, string? group)
     {
         int count = 0;

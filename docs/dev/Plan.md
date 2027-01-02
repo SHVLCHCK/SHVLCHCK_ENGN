@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 5 of 13 are done. About 11 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 6 of 13 are done. About 10 hours are left |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -47,8 +47,8 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 3. Abilities from building blocks, in the engine | Done | A card with a power that is only data | Opus 5.6 | high | 1.5 |
 | 4. All cards and decks as data files, and the text of each card | Done | 370 cards that `check` accepts | Opus 5.6 | high | 1 |
 | 5. The same matches in the original and the new game, then the mistakes that csb chose to fix | Done | A list of matches that agree | Opus 5.6 | high | 1.5 |
-| 6. The computer opponent | Next | The computer plays a whole match | Opus 5.6 | high | 1 |
-| 7. csb's new card pictures and their movement | Waiting | Every card with its picture | Opus 5.6 | high | 1 |
+| 6. The computer opponent | Done | The computer plays a whole match | Opus 5.6 | high | 1 |
+| 7. csb's new card pictures and their movement | Next | Every card with its picture | Opus 5.6 | high | 1 |
 | 8. The card design and the table. **csb looks** | Waiting | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
 | 9. Effects and movements for every faction and keyword. **csb looks** | Waiting | A match with all its effects | Opus 5.6 | high | 2 |
 | 10. The card browser and building a deck | Waiting | A deck of one's own | Opus 5.6 | high | 1.5 |
@@ -56,7 +56,7 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 12. The music and the sounds. **csb listens** | Waiting | Music that follows the match | Opus 5.6 | high | 1 |
 | 13. A place in Common Ground, manual, export, trial | Waiting | A download to play | Opus 5.6 | high | 1.5 |
 
-csb chose Opus 5.6 and high effort for every step on 2027-01-01. The original game, which steps 2, 5 and 6 read, is in `D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II`. Nothing is changed, built or run there: steps 5 and 6 work on a copy.
+csb chose Opus 5.6 and high effort for every step on 2027-01-01. The original game, which steps 2, 5, 6 and 7 read, is in `D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II`. Nothing is changed, built or run there: steps 5 and 6 work on a copy.
 
 ### The Soundtrack Editor
 
@@ -72,77 +72,67 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 6: The computer opponent
+### Aetherfall 2b, step 7: The card pictures and their movement
 
-Step 5 is done: 30,000 matches agreed with the original after every choice, and the four mistakes that csb chose are corrected. [Its making-of](makingof/R27.01.01.05.md) has the numbers, and what csb still decides. Now the game needs somebody to play against.
+Step 6 is done: the computer plays whole matches, and chooses as in the original wherever the original makes no mistake. [Its making-of](makingof/R27.01.01.06.md) has the numbers, and what csb still decides. Now the cards get csb's new pictures.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. Other card games will use this opponent too, so its public names and its data file have to last.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The engine gets a second format for pictures and a way to let pictures move, and other games will rely on both.
 
 ```text
-Do step 6 of the card game Aetherfall 2b: the computer opponent. It is a part of the engine for any card game with Shvlchck.CardMatches, with its numbers in a data file, and with the numbers of Aetherfall it makes the same choices as the opponent of the original. The plan is agreed, so build and do not plan again.
+Do step 7 of the card game Aetherfall 2b: csb's 384 new card pictures, and their movement. Each card shows its picture, and the picture lives: a slow camera, ripples, embers or bubbles, glowing eyes, and a shine on rare cards. The plan is agreed, so build and do not plan again.
 
 WHERE
-- The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card or text of Aetherfall goes into the engine.
-- The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own. Never touch its folder card-art.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. Its opponent is src/CardGame.Core/AI/HeuristicAi.cs, about 400 lines. It also uses Engine/TargetPicker.cs. .github/development/ is off-limits, except ClaudeOnly.
-- The comparison of step 5 is in C:\Users\cbanw\AppData\Local\Temp\claude\s\043613292755\scratchpad, if the PC has not cleared it: "original" is the copy of the rules, and "compare" the program. Copy both into your own scratch folder. "dotnet run -- 2000" plays 2,000 matches in both games. Pair.cs plays one match in both and translates every choice, Corrected.cs stops where one of the four corrections takes place, and Record.cs wrote the matches for the game's tests. If it is gone, write it again: R27.01.01.05.md and the next part say how.
+- The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text or picture of Aetherfall goes into the engine, also not into its tests.
+- The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own.
+- csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists.
+- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. CardAnim.cs in src/CardGame.Game/Gfx moves the pictures. Its method Living is the one for a single painting. Write our own code, and do not translate it.
+- .github/development/ is off-limits, except ClaudeOnly.
 
-WHAT STEP 5 FOUND OUT
-- CardMatch takes an IMatchChance that asks the Rng of the original with the same seed. Then both shuffle in the same way. The order of each deck has to be the same, from DeckList.ToIds.
-- The id of a card in the original is always its serial number in ours plus 1, also for tokens. A card of a deck has its serial as its number. A token does not, because numbers come back. MatchCard has no serial. The original decides ties by id, so find out where that matters.
-- The choice of a target by the match itself (TargetChooser) already agrees with TargetPicker in 1.2 million cases, and so does the worth of each card. It is internal. Do not write it a second time.
-- The original allows a few choices that ours does not, and the other way round, only because of the four corrections. Its opponent can choose such a one. Stop the match there.
-- Nothing about the rules differs. If a match differs in this step, the opponent is the reason.
+WHAT IS KNOWN
+- There are 384 JPG files with 1152 x 864 points, all baseline and with 3 colors, 296 MB together. Each file name is the title of one card or token, when only letters and digits count. A test of the game, EveryCardHasOnePictureWithItsName, checks it.
+- The engine reads only PNG (src/Shvlchck.Graphics/Png). As PNG with 1024 x 768, one picture has about 2 MB, so all would have nearly 800 MB. That is too much for Git and for a download. So the engine needs a smaller format.
+- Suggestion: a reader for baseline JPG in Shvlchck.Graphics, in our own code from the public standard, without a new package. Any game can use it then. Everything that reads a PNG by its name should take a JPG too: the loader, check, the library of pictures where it makes sense, and files that players change. A JPG that the reader cannot read, such as a progressive one, gets an error that says what to do.
+- On this PC, System.Drawing in PowerShell makes smaller JPG copies. Python and ImageMagick are not installed.
+- The name of a card in the data, such as "abyss-cartographer", follows from its title. CardDetails in src/Cards has what only this game knows about a card, with its rarity.
+- The opponent is GameCards.Opponent. This step does not need it.
 
-READ FIRST
-AGENTS.md of both repositories, docs/dev/Plan.md of both (in the game "The rules" and "Mistakes of the original"), .github/agents/SHVLCHCK-Cards.agent.md, docs/dev/systems/Cards.md and Computer-Turn.md, the making-of files R27.01.01.02.md to R27.01.01.05.md, "A match with rules" and "A computer opponent" in docs/man/AI-Guide.md, GardenDuel.cs in tests/Shvlchck.Samples.Tests/Guide, and in src/Shvlchck.CardMatches: MatchView, MatchChoice, MatchCard, MatchPermissions, TargetChooser, CardWorthRules and CardDecksFile with its check.
+WHAT CSB WANTS
+"The card pictures" in docs/dev/Plan.md of the game. In short: a smaller copy of each picture for the game, the data of each card says which picture it has, and the pictures move as in the original. The slow camera hides the edges, so what matters is in the middle 80 %. The window of a card is 4:3.
 
-WHAT THE OPPONENT OF THE ORIGINAL DOES
-It has one strength. It never looks ahead, and it gives one choice at a time.
-- First hand: keeps it with at least 2 cards that cost 3 or less and are no reactions, and at most 2 that cost 5 or more. It puts a hand back only once.
-- Shard: puts one down with fewer than 5 shards, with fewer than 7 when it has 3 cards or more, and later only with 7 cards or when every card is too expensive. It takes the card that is worth the least to keep, by rarity, cost, kind, faction and how soon it can be played.
-- Turn: gives points to each card that it can play and each ability that it can use, and takes the best one above 3 points. Then it attacks, then it plays again, and then it ends the turn.
-- Attack: everybody, when that could win. Otherwise each card alone: one that nobody can block, or that no blocker would kill for nothing, and that is no bad trade while it has to defend itself.
-- Block: first good blocks, then weak cards in the way when it would be left with 4 life or less. Never two blockers on one attacker.
-- Reactions: the best one above 3.5 points, with 8 points more when the attack could kill.
-It reads the other side's life, table and the number of cards in the hand, and nothing that is hidden.
+PART 1: THE PICTURES
+1. Measure first: how large all copies are with 1024 x 768 and with a smaller size, at two or three qualities, and how long one takes to load. Choose a size that looks good in the large view of a card, and keep all together well below 150 MB. Write the numbers down.
+2. Make the copies with a small program or script that stays in the game, so that csb can change a picture and run it again. It reads card-art, writes into src/data, and says which picture is missing or has a name that fits no card.
+3. A picture is loaded when it is needed, and not all 384 at the start. Loading must not stop the game: a page with 20 cards and a match with about 30 have to stay smooth. Look for what the engine has already. If it has nothing, build a general part that keeps the last ones and lets go of the others, with a limit for memory.
 
-PART 1: THE OPPONENT IN THE ENGINE
-1. It gets a MatchView of its own side and gives a MatchChoice. It reads nothing else, so that it cannot peek. Make this certain, such as with a library of its own that sees only the public names of CardMatches, or with a test that hidden cards change no choice. Decide which, and write down why.
-2. Everything that is a number of taste is data, with a schema and a check: when to keep a hand, when to put a shard, the limits for playing and reacting, and what each kind of effect is worth. Leave out what would only make the file long. What is the same in every card game stays code, such as whether a fight kills. The worth of cards is in the rules already. Left out values have usual ones, so that a new card game has an opponent with a few lines.
-3. Rarity is data of the game, and the engine does not know it. Find a general way, such as a number for how much a card should be kept.
-4. It works with any rules: no shards, no fights, other kinds, other limits. Test it with the small games of the tests, and with cards of every building block. It always finds a choice that is allowed, and every match ends.
-5. It is calm code: one class for each of the jobs above, and no list of special cards.
+PART 2: THE MOVEMENT
+1. A general part of the engine: a picture that lives, for cards, title screens and portraits. What moves and how much is data of the game, and the engine knows no faction. Look first at Shvlchck.PaintedPlaces, Shvlchck.Effects and the ripples and shines that Shvlchck.Graphics has, and use them where they fit.
+2. What the original does, by faction: the camera moves and zooms slowly, always within the picture. Tidecallers ripple most, like water. Cinderborn shimmer fast and weakly, like heat. Gravesong and Thornwild sway slowly. All others hardly move. A glow in the color of the faction breathes in the middle. Small things drift by: embers, bubbles, leaves, wisps. Rare and mythic cards have a shine that sweeps over them, and mythic ones a golden one.
+3. Glowing eyes need their place in each picture. Look at the pictures on sheets with many small ones, and write the places down for those cards where it looks good, such as champions and mythic ones. Not every card needs it. Say how many have it.
+4. Two cards with the same movement never move in step.
+5. Calm movements, a setting of the engine, leave only the soft glow. A picture that is small or far away can do less.
+6. 30 moving pictures at once must not cost much. Measure it with the tool of the engine.
 
-PART 2: THE SAME CHOICES AS THE ORIGINAL
-Play matches in both games as in step 5, and ask both opponents at every choice, for both sides. Every choice has to be the same, with its target, attackers and blocks, also their order. At the first difference, find the reason in the code of the original. Play at least 2,000 matches, with every pair of the 11 decks in both orders and decks of random cards. Let the match also follow choices by chance, because the opponent then has to answer strange tables.
-If a difference comes from a mistake of the original's opponent, keep it like the original and put it into the report. If copying it would make the engine strange for other games, do it in the better way, count how often it matters, and say so.
-
-PART 3: IN THE GAME
-- Its numbers in src/data/cards/card-opponent.json, or a better name.
-- Write about 10 matches between two opponents into the game's tests, as in tests/Original/matches.json, so that a change of its choices is noticed without the original. Use RecordedMatch.cs.
-- A test plays each ready-made deck against each other one, and every match ends.
-- The screen of the match comes in step 8. So there is nothing to see yet.
-- Measure how long one choice takes. It should be far below 1 ms, so that step 8 can ask between two pictures.
+PART 3: TO SEE IT
+The card design comes in step 8 and the card browser in step 10. So make only a plain page in the game for now, on which csb can look through all pictures with their names and see them move. Step 10 takes its place. Look at pictures of it yourself, made without a window, for each faction and each rarity.
 
 CSB MAY HAVE DECIDED MEANWHILE
-Step 5 found more in the original: Mirror Weaver, played alone, copies itself until the table is full. Thorngrowth Elder, played alone, gives itself the bonus for an ally. Ask the coordinator whether csb has answered. If a card may not choose itself any more, make it a rule of the engine with a test, and let the comparison stop there too. None of the 30 recorded matches has such a case. Without an answer, leave it.
+Ask the coordinator: may Mirror Weaver copy itself when it is played alone, and may Thorngrowth Elder give itself the bonus? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Should the opponent block as badly as in the original? Without an answer, leave all three.
 
 TESTS
-- In the engine: tests/Shvlchck.CardMatches.Tests and those of a new library, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests, Shvlchck.Cli.Tests. Build them first, and then run them at the same time.
-- In the game: its tests and "check". A new schema goes into the folder engine/schemas of the game too. Its build copies it.
+- In the engine: those of Shvlchck.Graphics, with small JPG files that the tests or you made, also broken ones, and those of every library that changes. Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests. Build them first, and then run them at the same time. Because games draw with the changed parts, run the tests of games/Spaces too.
+- In the game: its tests and "check". Every card has a picture, and every picture has a card.
 
 DOCUMENTS
-docs/dev/systems/Cards.md, "A match with rules" in docs/man/AI-Guide.md with an example that a test runs (GardenDuel can use the new opponent in the place of its own), "What the parts for card games cannot do" there, which still says that there is no finished computer player, docs/man/Engine-Systems.md, docs/man/README.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, the Cards agent, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md and README.md.
+The pages of the systems that change in docs/dev/systems, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/man/README.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md when an idea comes from elsewhere, and the table in AGENTS.md when a library is new. Search the documents for "PNG", because some say that the engine reads nothing else. In the game: docs/dev/Plan.md and README.md.
 
 WHEN IT IS DONE
-- Put the new status and the full prompt of step 7 (csb's new card pictures and their movement) into docs/dev/Plan.md in the worktree, in the place of this one. "The card pictures" in the game's plan says what csb wants. The large pictures stay where they are, and are only read.
-- Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push.
-- If the step is too big, finish parts 1 and 2, and say what is left.
+- Put the new status and the full prompt of step 8 (the card design and the table) into docs/dev/Plan.md in the worktree, in the place of this one.
+- Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push. Before the commit in the game, look at the list of its files: nothing from card-art may be in it.
+- If the step is too big, finish part 1 and a page that shows the pictures, and say what is left.
 
-Done when the opponent makes the same choices as that of the original in at least 2,000 matches, or the few differences are explained, when it plays with the small games of the engine's tests, and when a test shows that it does not peek.
+Done when each of the 384 cards shows its moving picture on the page, when the game stays smooth with 30 of them, and when card-art is as it was.
 
-Report in a few plain lines: how many choices agreed, what differs and why, how long a choice takes, what csb should decide, and what step 7 has to know.
+Report in a few plain lines: the command to see the pictures, how large they are together, how long loading takes, which cards csb should look at, and what step 8 has to know.
 ```
 
 ***
