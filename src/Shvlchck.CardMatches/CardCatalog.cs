@@ -9,6 +9,7 @@ public sealed class CardCatalog
 {
     private readonly Dictionary<string, PrintedCard> cardsByName = new(StringComparer.Ordinal);
     private readonly List<PrintedCard> cards = [];
+    private readonly double[] worthOfKeywords = new double[(int)CardKeyword.Shielded + 1];
 
     /// <summary>Puts together what was checked before.</summary>
     internal CardCatalog(CardRulesFile rules, IEnumerable<CardSetFile> sets)
@@ -22,6 +23,20 @@ public sealed class CardCatalog
             cards.Add(card);
             cardsByName.Add(name, card);
         }
+
+        AbilityPreparer preparer = new(this);
+
+        foreach (PrintedCard card in cards)
+        {
+            card.Prepare(preparer);
+        }
+
+        HasLastingAbilities = cards.Exists(card => card.LastingAbilities.Length > 0);
+
+        foreach ((string name, double worth) in rules.Worth?.Keywords ?? new Dictionary<string, double>())
+        {
+            worthOfKeywords[(int)rules.Keywords![name]] = worth;
+        }
     }
 
     /// <summary>Gets the rules.</summary>
@@ -29,6 +44,9 @@ public sealed class CardCatalog
 
     /// <summary>Gets all cards, also the tokens, in the order of the files.</summary>
     public IReadOnlyList<PrintedCard> Cards => cards;
+
+    /// <summary>Without any, a match never has to look for them.</summary>
+    internal bool HasLastingAbilities { get; }
 
     /// <summary>Reads the cards, and finds everything that cannot work, also together with the rules.</summary>
     /// <param name="data">The game's data.</param>
@@ -47,14 +65,13 @@ public sealed class CardCatalog
         ArgumentOutOfRangeException.ThrowIfZero(fileNames.Length, nameof(fileNames));
         return data.ReadChecked(() =>
         {
-            List<CardSetFile> sets = [];
+            // An ability can name a token of any file, so all of them are read before the first one is checked.
+            CardSetFile[] sets = [.. fileNames.Select(fileName => data.Read(fileName, CardSetFile.Format))];
 
-            foreach (string fileName in fileNames)
+            for (int number = 0; number < sets.Length; number++)
             {
-                CardSetFile set = data.Read(fileName, CardSetFile.Format);
-                CardMistakes.ThrowIfAny(
-                    fileName, data.ReadBytes(fileName), CardSetCheck.FindMistakes(set, rules, name => sets.Any(other => other.Cards.ContainsKey(name))));
-                sets.Add(set);
+                IReadOnlyList<CardMistake> mistakes = CardSetCheck.FindMistakes(sets[number], rules, sets[..number], sets);
+                CardMistakes.ThrowIfAny(fileNames[number], data.ReadBytes(fileNames[number]), mistakes);
             }
 
             return new CardCatalog(rules, sets);
@@ -102,6 +119,12 @@ public sealed class CardCatalog
         }
 
         return mistakes;
+    }
+
+    /// <summary>What a keyword is worth when the match chooses a target.</summary>
+    internal double GetWorth(CardKeyword keyword)
+    {
+        return worthOfKeywords[(int)keyword];
     }
 
     /// <summary>A match needs at least cards that exist, and that are no tokens.</summary>

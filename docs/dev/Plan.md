@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 and 2 of 13 are done. About 14.5 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 3 of 13 are done. About 13.5 hours are left |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -44,8 +44,8 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 |---|---|---|---|---|---|
 | 1. Set up the game's folder | Done | A program of its own name that starts | Opus 5.6 | high | 0.5 |
 | 2. Turns, costs, places, tokens, combat and reactions, in the engine | Done | Tests that play a match with plain cards | Opus 5.6 | high | 1.5 |
-| 3. Abilities from building blocks, in the engine | Next | A card with a power that is only data | Opus 5.6 | high | 1.5 |
-| 4. All cards and decks as data files | Waiting | 370 cards that `check` accepts | Opus 5.6 | high | 0.5 |
+| 3. Abilities from building blocks, in the engine | Done | A card with a power that is only data | Opus 5.6 | high | 1.5 |
+| 4. All cards and decks as data files, and the text of each card | Next | 370 cards that `check` accepts | Opus 5.6 | high | 1 |
 | 5. The same matches in the original and the new game, then the mistakes that csb chose to fix | Waiting | A list of matches that agree | Opus 5.6 | high | 1.5 |
 | 6. The computer opponent | Waiting | The computer plays a whole match | Opus 5.6 | high | 1 |
 | 7. csb's new card pictures and their movement | Waiting | Every card with its picture | Opus 5.6 | high | 1 |
@@ -72,92 +72,67 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 3: Abilities from building blocks, in the engine
+### Aetherfall 2b, step 4: All cards and decks as data files
 
-Step 2 is done: `Shvlchck.CardMatches` plays whole matches with cards that have only numbers and keywords. [Its making-of](makingof/R27.01.01.02.md) says what was decided, and [the page about cards](systems/Cards.md) how it is built.
+Step 3 is done: cards in `Shvlchck.CardMatches` have abilities that are only data. [Its making-of](makingof/R27.01.01.03.md) says what was decided, and [the page about cards](systems/Cards.md) how it is built. All 274 cards with abilities were turned into the new format once, and loaded without a mistake. So no new block should be needed.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. 274 cards rest on the format of the abilities, other games will use it, and a wrong order of events is hard to find later.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The names of the cards are in saved decks later, and every step after this one uses these files.
 
 ```text
-Do step 3 of the card game Aetherfall 2b: give the cards of the SHVLCHCK engine abilities that a data file puts together from building blocks. The plan is agreed, so build and do not plan again. It is for any card game and not only for this one, so no name, card or picture of Aetherfall goes into the engine.
+Do step 4 of the card game Aetherfall 2b: bring all 370 cards, the 14 tokens, the rules and the 11 ready-made decks into the new game as data files, and let the engine write the text of each card from its abilities. The plan is agreed, so build and do not plan again.
 
 WHERE
-- The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. Change nothing in SHVLCHCK_ENGN itself, which has the branch development.
-- The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own. This step probably changes nothing there. Never touch its folder card-art.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. Abilities are in src/CardGame.Core: Model/AbilityParser.cs, Model/CardDef.cs, Model/Enums.cs, Model/RulesText.cs, Engine/Game.Triggers.cs, Engine/EffectRegistry.cs, Engine/TargetPicker.cs, Engine/Game.Stats.cs, Engine/Game.Play.cs, Engine/Game.Primitives.cs, and the cards in Data/*.json. Its tests are in src/CardGame.Tests/RulesTests.cs. It belongs to csb, but write our own design and code all the same. .github/development/ is off-limits, except ClaudeOnly.
+- The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card or text of Aetherfall goes into the engine.
+- The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own. Most of this step is there. Never touch its folder card-art.
+- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. The cards are in src/CardGame.Core/Data: seven files *.cards.json, tokens.json and decks.json. Its code is in src/CardGame.Core/Model: CardDatabase.cs, CardDef.cs, AbilityParser.cs, RulesText.cs, DeckList.cs. .github/development/ is off-limits, except ClaudeOnly.
 
 READ FIRST
-AGENTS.md, docs/dev/Plan.md ("Aetherfall 2b", "Three jobs at the same time", "Rules for every step"), .github/agents/SHVLCHCK-Cards.agent.md, SHVLCHCK-Development.agent.md and SHVLCHCK-GameData.agent.md, docs/dev/systems/Cards.md, docs/dev/makingof/R27.01.01.02.md, docs/man/AI-Guide.md ("A match with rules"), all of src/Shvlchck.CardMatches, and docs/dev/Plan.md of the game.
-
-WHAT STEP 2 LEFT FOR YOU
-- IMatchPowers (WaitingPowers.cs) is the one place at which powers come in. Notice says that something happened, and may only put powers into the queue. Resolve does one. MatchTable.Settle works the queue through, first in and first out, and removes the dead before each entry. It is internal. CardMatch has internal constructors that take an IMatchPowers. tests/Shvlchck.CardMatches.Tests/WildPowers.cs shows powers written in code.
-- MatchTable has the changes that a power needs: Draw, Shuffle, Enter, MakeToken, MakeCopy, TakeOver, DealDamage, DamagePlayer, HealPlayer, HealCard, Freeze, LeaveFight, Destroy (also as a sacrifice) and ReturnToHand. Every change goes through it, writes its event there, and all chance goes through MatchTable.Choose.
-- Still missing there: exhausting without freezing, discarding by chance, putting cards of a deck away, looking for a card in the deck, bringing a card back from the graveyard to the table or the hand, a shard from the deck, and lasting or one-turn changes of numbers and keywords. Extra shards for one turn exist only as a field of SideState. New events need the right CardSight, so that nobody reads what is hidden from them: a card that was looked for goes into the hand unseen by the other side.
-- MatchMoment has to grow. Used becomes two: first "this side cast a spell", then "this card was played". Reactions have only the second. Entered becomes "this card was played", also for tokens, copies and cards from the graveyard, and then "an ally enters", only for cards that fight. Leaves becomes "this card dies", then "an ally dies" and "an enemy dies", and the last two only for cards that fight.
-- MatchChoice needs a target (a card or a player), and a new kind for using an ability, with the number of the ability. Check, ListChoices, MatchView.Check, the saved list and MatchRefusal follow, and a card needs a mark for "used this turn".
-- Auras and changed costs belong into MatchState.GetAttack, GetHealth, GetKeywords and GetCost. All rules ask only those.
-- CardKeyword.CannotBeChosen has no effect until there are targets.
-- A token that is gone keeps what was printed on it and its home only until its number is used again. A power that waits needs its own copy of both. WaitingPower has CardSerial to compare.
+AGENTS.md of both repositories, docs/dev/Plan.md of both, .github/agents/SHVLCHCK-Cards.agent.md and SHVLCHCK-GameData.agent.md, docs/dev/systems/Cards.md, docs/dev/makingof/R27.01.01.03.md, docs/man/AI-Guide.md ("A match with rules"), and in src/Shvlchck.CardMatches: CardRulesFile.cs, CardSetFile.cs, CardAbility.cs, CardEffect.cs, LastingEffect.cs, EffectTarget.cs, CardCatalog.cs.
 
 WHAT TO BUILD
-1. Abilities in the card file, with a schema. Use fields that the schema can check, and not a little language inside a string: when it happens, a condition, what it costs, and a list of effects, each with its target and its numbers. Step 4 turns the 289 lines of the original into this format with a program, so it has to be able to say all of them. Mistakes such as an unknown token, an effect without a target, an aura on a spell, or a free ability that can be used without end are reported with line and column.
-2. Three kinds of abilities: those that begin at a moment, those that a player uses (for shards, by exhausting the card, once per turn), and those that always hold (auras, keywords for others, changed costs).
-3. 13 moments: played, dies, begin of turn, end of turn, attacks, damaged, blocks, hits the player, an ally enters, an ally dies, an enemy dies, a spell was cast, a shard was put down.
-4. 28 effects. In the cards of the original, with how often: damage 64, tokens 45, draw 36, heal 33, more for one turn 19, more for good 18, auras 14, destroy 13, back to the hand 10, freeze 9, shard from the deck 9, back from the graveyard to the table 8, damage that heals 7, back from the graveyard to the hand 6, discard 6, out of the fight 6, look for a card 5, extra shards 5, keyword for one turn 4, keyword by an aura 4, sacrifice 3, cards of a deck away 3, copy 3, changed cost 3, fight 2, take over 2, exhaust 2, keyword for good 1.
-5. Targets. Without a choice: itself, its player, the other player, the card that set it off, all allies, all other allies, all enemies, everybody else, everybody, an enemy by chance, another ally by chance. Chosen: anybody, an enemy or the other player, an enemy, an ally, any card that fights, an enemy's relic (as data: a kind of card), an attacker.
-6. Conditions. The cards use only "at least or at most so many allies", "at most so many cards in hand" and "on my turn". The original also knows enemies, shards, life, graveyard, allies of a group and "damaged", and amounts that count something, such as "1 for each ally". No card uses those. Build them only where it costs next to nothing.
-7. The choice of a target by the rules, for every ability that a player does not play or use. See below.
-8. The text of an ability, written by the program from its blocks, so that text and behavior cannot disagree. Which words it uses is data of the game. RulesText.cs shows what the original writes. If this gets too big, leave it for step 4 and say so.
+1. The rules of the game as card-rules.json. 20 life. Decks of 40 with at most 3 copies, and an empty deck loses. 5 cards at the start, put back once for 4, at most 10. One card drawn in each turn, none for the first player in turn 1, damage heals at the end of a turn, last turn 120. One shard in each turn, at most 10, costForEachOfGroup 3. Creatures: at most 7. Champions: count as creatures, at most 1, oldestLeaves. Relics: at most 4, oldestLeaves. Locations: at most 1, oldestLeaves. Spells and reactions are used up. Check these limits against the code. mostTokens needs room for 14 on the table and for some that are just leaving, such as 20. The 13 keywords have the names of the original.
+2. worth in the rules, from TargetPicker.cs: forAttack 1.6, forHealth 1.2, forAbility 1.5, forOtherCard 4. Keywords: Soar 2, Skyguard 1, Pierce 1, Lifebond 2, Veil 2, Venom 3, Regrow 2, Plated 1.5, Quick 1.5, Fury 3, Shade 2.5, Swift 0.5, Barrier 0. Kinds: champion 3.
+3. The cards, made by a small program from the files of the original, and not by hand. One line of the original is one ability, because the number of abilities counts for the worth of a card. Keep the order of the lines. "ov" is locksShards.
+4. What only this game knows belongs in a file of the game under the same names: rarity, subtype, flavor, set, and the old id, which step 5 and the decks need. It gets a schema and a check too.
+5. The 11 ready-made decks with title, faction, blurb and cards. Could another game use such a file? Yes, so its format is in the engine, and it is checked with CheckDeck while loading. Players' own decks come in step 10, and may use the same format.
+6. The text of an ability, written by the engine from its blocks. The words are data of the game, such as "Deal {amount} damage to {target}", with its own words for each moment, effect, target, count, condition and price, and a way to say one and many. It is a part of Shvlchck.CardMatches, or a small library on top, and draws nothing. A missing word is a mistake that loading reports. The guide shows it, and the example in tests/Shvlchck.Samples.Tests/Guide gets its words.
+7. The game loads all of it when it starts, and "check" says when something is wrong.
 
-THE RULES OF THE ORIGINAL, EXACTLY
-Step 5 plays the same matches in both games, so the order counts.
-- Order in the queue: the card's own abilities in the order of its file. For "an ally enters", "an ally dies" and "an enemy dies", first the cards of the active player, then the others, each side with creatures, then relics, then the location. For begin and end of a turn, for shards and for spells, only the cards of that player. A card that dies together with another one still sees or does not see it by who was removed first.
-- The side of a power is the one at the moment when it was put into the queue.
-- When its turn comes: a power whose card is not on the table any more does nothing, except for "played" and "dies". The condition is checked only now, and not when it began. So is the target.
-- A card that is played with a chosen target: with legal targets, one must be named. Without any, the card can still be played. When its target is not legal any more, only the effects without a chosen target happen. A reaction that needs an attacker cannot be played without one. An ability that is used needs a legal target.
-- One choice counts for all effects of an ability.
-- The cost of a used ability is not changed by other cards, and needs no shards of a group. A card that has to be exhausted for it must not have come this turn, unless it is Swift.
-- Auras: counted anew each time somebody asks. They hold only for cards that fight and are on the table. Attack is never below 0. A cost is never below 1, unless the card itself costs 0. An aura keyword and a given one count like a printed one.
-- Extra shards are spent first, and go away at the end of the turn. Cards that add a shard from the deck do not begin "a shard was put down", take the top card, and stop at the most shards.
-- Looking for a card: of all that fit, chance takes one, then the deck is shuffled, also when nothing fits. With a full hand it goes to the graveyard. Count how often chance is asked, because step 5 answers in its place.
-- Back from the graveyard: the most expensive creature or champion up to a cost, and with the same cost the one with the lower number. Nothing happens with a full row or a full hand.
-- Discarding: chance takes one card after the other.
-- Cards that a deck loses never end the match. Only drawing from an empty deck does.
-- Fighting: both attacks are read first, then the own card hits, then the other one.
-- Damage that heals: as much as was really dealt.
-- More than 5000 powers after one choice are cut off. Ours needs such an end too, and says so.
-- The choice by the rules is in TargetPicker.cs: a value for each creature from its numbers, keywords and number of abilities, then points for each effect, and the lowest number wins when two are the same. Players have numbers too. Step 6 uses the same for the computer opponent. Put it into a class of its own with a plain name. Decide whether its numbers are data of the game, and say why.
-Where this text and the code of the original differ, the code is right. Write down what you found.
+NAMES OF CARDS
+They are in every saved deck, so they cannot change later. A name has lowercase letters, digits and hyphens. I suggest the title, such as "ember-courier", because it can be read, and because csb's pictures have the titles as names too. Titles are all different among the cards. Look whether tokens have the title of a card.
 
-KEEP THE MISTAKES until step 5 has compared both games: the three in KeptMistakes, and that copying your own champion sacrifices the original. Step 5 corrects them.
-
-DECISIONS THAT YOU HAVE TO MAKE, AND WHAT SPEAKS FOR WHAT
-- Where it goes: into Shvlchck.CardMatches, or into a library of its own on top. A game with plain fighting cards carries little, so I suggest the same library, as long as its classes stay small. IMatchPowers can stay internal: a game describes abilities with data, and a new block goes into the engine.
-- No garbage: the computer opponent plays thousands of copies. Abilities are read once into arrays, and a target is a number and not an object.
-- What the other side may see: an ability of a card on the table is open. What an ability did in a hand or a deck is not.
+FROM THE OLD FORMAT TO THE NEW ONE
+- Heads: OnPlay played, OnDeath dies, StartTurn turnBegins, EndTurn turnEnds, OnAttack attacks, OnDamaged damaged, OnBlock blocks, OnHit hitsPlayer, AllyEnters, AllyDies and EnemyDies the same, OnCast spellPlayed, Resonate shardPut. "Act 2 T Once" is used with shards 2, exhausts, oncePerTurn. Static is always.
+- Conditions: Allies>=3 is count allies, atLeast 3. Hand is cardsInHand. MyTurn is isOwnTurn true.
+- Effects: Damage damage, Drain damage with healsYou, Heal heal, Buff strengthen, Boost strengthen with thisTurn, Aura strengthen in an ability that always holds, Grant and AuraKw giveKeyword, GrantTurn giveKeyword with thisTurn, Destroy destroy, Sacrifice sacrifice, Bounce returnToHand, Exhaust exhaust, Freeze freeze, Fog leaveFight, Steal takeOver, Copy copy, Fight fight, Summon makeTokens, Draw draw, Discard discard, Mill putAwayFromDeck, Search findInDeck, Recall bringBackToHand, Reanimate bringBackToTable, GainShard addExtraShards, Ramp addShardsFromDeck, CostMod changeCost. Leave out an attack or a health of 0.
+- Without a target: Discard and Mill mean the other player, all others the own one.
+- Targets: Self thisCard, Owner you, Opponent otherPlayer, Trigger newcomer, AllAlly allAllies, AllyOthers otherAllies, AllEnemy allEnemies, AllOther allOthers, All allCards, RandomEnemy randomEnemy, RandomAlly randomOtherAlly, Any chosenAnybody, EnemyAny chosenEnemyOrPlayer, Enemy chosenEnemy, Ally chosenAlly, AnyCreature chosenCard, Attacking chosenAttacker, Relic chosenEnemyOfKind with targetKinds relic.
+- Kinds: Search(Creature) is creature alone. Recall and Reanimate are creature and champion. CostMod Creature is creature and champion, and Spell is spell and reaction. CostMod changes the own cards.
+- tests/Shvlchck.CardMatches.Tests/Data/lines.json has the 196 forms that come out of it.
 
 TESTS
-- Each moment, each effect, each target and each condition at least once, with cards of the tests' own, and the cases of RulesTests.cs about abilities.
-- The order of the queue: two cards that die together, an ability that begins another one, an aura that goes away and lets others die, a card that changes sides while its power waits, and a token whose number is used again while its power waits.
-- Random matches with abilities, as in RandomMatches.cs: every card is in exactly one place, no limit is broken, all that is offered is accepted, every match ends, and the saved list plays it again.
-- Nothing that one side gets names a hidden card, also not through the new events, targets and refusals.
-- A copy makes no garbage, also with auras and powers that wait.
-- Each mistake in a card file has a message that says where it is and what to do.
-- Every form of line that the original's card files have can be said in the new format. Write the forms into a test with names of your own.
-- Run tests/Shvlchck.CardMatches.Tests, Shvlchck.Cards.Tests, Shvlchck.CardViews.Tests, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests, Shvlchck.Spaces.Tests and Shvlchck.Cli.Tests. Then build the game, run its tests and "check".
-- Git writes Windows line endings into a fresh folder. When tests that compare files fail there, look at that first.
+- In the game: 370 cards and 14 tokens, as many of each kind and faction as its plan says, every card with its old id, each title once, every deck accepted by CheckDeck, and random matches between the ready-made decks that all end.
+- Numbers, keywords and abilities of each card are those of the original. The program that makes the files compares them once more in the other direction: from the new format back to the line. Say in the report how many agreed.
+- The text of each card, compared with what RulesText.cs writes. Do not run the original for that: read its rules and write the words so that they say the same. Where ours is better, such as "a" and "an", keep ours and say so. Look through all 289 lines by eye.
+- In the engine: each block has its words, a missing word is reported with its place, and one and many are right.
+- Each mistake that a file can have is reported with its line and column.
+- Run tests/Shvlchck.CardMatches.Tests, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and in the game its tests and "check".
+- Some of these take minutes: build them first, and then run them at the same time.
+- A new public name must not be one that another library of the engine has already. The PublicApiTests use all of them at once, and then do not build.
+
+KEEP THE MISTAKES until step 5: the three in KeptMistakes, and that a copy of the own champion takes the place of the original. In the data, Resonate says "a shard from your hand", because csb decided that the text says so.
 
 DOCUMENTS
-docs/man/AI-Guide.md (an example with an ability, which a test runs, and the limits), docs/man/Engine-Systems.md (the row of cards with powers), docs/man/README.md, docs/dev/systems/Cards.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, the Cards agent, PublicApiTests and the schemas. The place in Common Ground comes in step 13.
+docs/man/AI-Guide.md (the text of a card, and decks from a file), docs/man/Engine-Systems.md, docs/man/README.md, docs/dev/systems/Cards.md, docs/KNOWN-ISSUES.md (it says that the text is missing), docs/CHANGELOG.md, docs/TROUBLESHOOTING.md for new codes, the Cards agent and the schemas. In the game: its README.md, and docs/dev/Plan.md when a decision is new.
 
 WHEN IT IS DONE
-- Put the new status and the full prompt of step 4 (all cards and decks as data files) into docs/dev/Plan.md in the worktree, in the place of this one.
-- Commit, and raise the version by one with its making-of file, as "Three jobs at the same time" says. Commit in the repository of the game too when it changed. Never push.
+- Put the new status and the full prompt of step 5 (the same matches in both games) into docs/dev/Plan.md in the worktree, in the place of this one. Step 5 works on a copy of the original.
+- Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push.
 - If the step is too big, finish a part that runs, and say what is left.
 
-Done when a card with a power that is only data works in a whole match, and the game still builds and starts.
+Done when "check" accepts 370 cards, 14 tokens and 11 decks, and two ready-made decks play a whole match in a test.
 
-Report in a few plain lines: what works, what differs from the text above, what the format of an ability looks like, and what step 4 has to know.
+Report in a few plain lines: what works, what differs from the text above, and what step 5 has to know.
 ```
 
 ***

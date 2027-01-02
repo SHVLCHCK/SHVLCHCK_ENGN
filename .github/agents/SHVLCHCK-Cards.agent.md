@@ -36,6 +36,10 @@ Each of these has tests.
 - **The same holds for a match:** `MatchView`, its events, its refusals and the texts of its exceptions. Everybody sees the group of a shard, and nothing else about it. A new event needs the right `CardSight`.
 - **A guess depends only on what the side sees.** A new value of a card that stays with it in a hidden place has to be mixed too.
 - **Whatever changes a match goes through `MatchTable`,** also a power. So there is one way to destroy a card, and each one is written down and noticed.
+- **An ability is only data.** A new block goes into the engine, with its entry in the schema, its check, its preparation and a card in `Data/powers.json`. A test finds a block that no card there uses.
+- **Abilities wait in one queue,** first in and first out. All that are destroyed go away before each one. `Notice` only puts abilities into the queue, and nothing takes place inside of it.
+- **When its turn comes,** an ability finds its card by number and serial, because a token can be another one by then. Its side is the one of the moment when it began to wait. Its condition and its target are looked at only now.
+- **What lasts is counted anew** each time somebody asks for a number, a keyword or a cost. Nothing stores the result.
 - **All chance of a match goes through `MatchTable.Choose`.** The order of the questions is a promise: first the decks of side 0 and side 1, then who begins.
 - **What is offered is accepted,** and what is refused changes nothing.
 - **The same start and the same choices give the same match.** A change of the rules therefore breaks matches that were saved. Say so in the changelog.
@@ -44,7 +48,7 @@ Each of these has tests.
 - **The same seed shuffles the same way,** on every computer. `Gather` therefore restores the order of the deck.
 - **The movement never changes the game, and the rules never wait for it.** `Finish` puts everything into its place at once, but for what is carried.
 - **Flat cards and cards in 3D come from the same poses.** Anything new has to work for both.
-- **A step makes no garbage,** and neither do `Look`, `CopyFrom`, `FillWithGuess` and `Do` in a copy of a match, because a planner calls them often.
+- **A step makes no garbage,** and neither do `Look`, `CopyFrom`, `FillWithGuess` and `Do` in a copy of a match, also with abilities, because a planner calls them often.
 - **Calm movements** are shorter, and nothing hops or tilts.
 - **The limits of settings are written down twice,** for the schema and for settings made in code.
 

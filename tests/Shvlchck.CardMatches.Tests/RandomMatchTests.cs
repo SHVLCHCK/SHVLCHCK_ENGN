@@ -40,7 +40,7 @@ public sealed class RandomMatchTests
         // These matches are worth something only when everything happens in them.
         Assert.True(choices > 10000, $"Only {choices} choices.");
         Assert.True(ends.GetValueOrDefault(MatchEnd.NoLife) > 50 && ends.GetValueOrDefault(MatchEnd.EmptyDeck) > 2, string.Join(", ", ends));
-        Assert.Empty(Enum.GetValues<MatchEventKind>().Except(happened).Except([MatchEventKind.CardHealed]));
+        Assert.Empty(Enum.GetValues<MatchEventKind>().Except(happened).Except([MatchEventKind.CardFoundTooMany, MatchEventKind.AbilitiesStopped]));
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class RandomMatchTests
             }
 
             SavedMatch saved = match.Save();
-            CardMatch again = CardMatch.Continue(TestGames.Forest, saved, chance: null, RandomMatches.GetPowers(number));
+            CardMatch again = CardMatch.Continue(RandomMatches.GetCatalog(number), saved);
 
             Assert.Equal(match.Events, again.Events);
             Assert.Equal(TestText.DescribeAll(match), TestText.DescribeAll(again));
@@ -101,7 +101,7 @@ public sealed class RandomMatchTests
             Assert.Equal(before, TestText.DescribeAll(copy));
             List<MatchChoice> choices = [];
 
-            // After the first hands, nothing is up to chance any more, so the copy has to go the same way.
+            // After the first hands, only abilities ask chance, and the copy has its own. Without them it has to go the same way.
             for (int count = 0; count < 30 && !copy.IsOver && copy.Phase != MatchPhase.FirstHand; count++)
             {
                 choices.Add(RandomMatches.Choose(copy, random));
@@ -109,8 +109,12 @@ public sealed class RandomMatchTests
             }
 
             Assert.Equal(before, TestText.DescribeAll(match));
-            choices.ForEach(match.Do);
-            Assert.Equal(TestText.DescribeAll(copy), TestText.DescribeAll(match));
+
+            if (!match.Catalog.Cards.Any(card => card.Abilities.Count > 0))
+            {
+                choices.ForEach(match.Do);
+                Assert.Equal(TestText.DescribeAll(copy), TestText.DescribeAll(match));
+            }
         }
     }
 
@@ -152,6 +156,63 @@ public sealed class RandomMatchTests
             }
         });
         Assert.Equal(16, copy.State.Sides[1].Life);
+    }
+
+    /// <summary>A whole card game of 274 cards has these forms, so each of them has to be there, and has to work in a match.</summary>
+    [Fact]
+    public void EveryFormOfAWholeGameCanBeSaidAndPlayed()
+    {
+        HashSet<string> begun = [];
+
+        for (int number = 0; number < 150; number++)
+        {
+            CardMatch match = RandomMatches.Begin(number, TestGames.Lines);
+            RandomNumbers random = new(number);
+            PlaySome(match, random, 5000);
+            Assert.True(match.IsOver);
+            CheckEverything(match, hasPowers: true);
+            begun.UnionWith(match.Events.Select(it => it.Event).Where(it => it.Kind == MatchEventKind.AbilityBegan).Select(it => it.Printed!.Name));
+        }
+
+        string[] lines = [.. TestGames.Lines.Cards.Where(card => card.PreparedAbilities.Any(ability => !ability.IsLasting)).Select(card => card.Name)];
+        Assert.Empty(lines.Except(begun));
+    }
+
+    /// <summary>With what lasts, abilities that wait and choose, a token that comes, and cards that are played with a target.</summary>
+    [Fact]
+    public void AbilitiesInACopyMakeNoGarbage()
+    {
+        TestMatch game = new(
+            TestCards.Creature("chief", TestCards.Always("""{ "do": "strengthen", "attack": 1, "forEach": "allies", "target": "otherAllies" }"""))
+            + "," + TestCards.Creature("ghost", TestCards.When("dies", """{ "do": "makeTokens", "token": "sprout" }""") + "," + TestCards.When("turnEnds", TestCards.Damage(1, "chosenEnemyOrPlayer")))
+            + "," + TestCards.Creature("archer", TestCards.Use("\"exhausts\": true", TestCards.Damage(1, "chosenCard")))
+            + "," + TestCards.Trick("quake", TestCards.Damage(1, "allOthers") + """, { "do": "draw", "amount": 2, "forEach": "allies" }, { "do": "findInDeck" }""")
+            + "," + TestCards.Trick("axe", TestCards.Do("destroy", "chosenCard")));
+        _ = game.PutOnTable(0, "chief");
+        int ghost = game.PutOnTable(0, "ghost");
+        _ = game.PutOnTable(1, "ghost");
+        int archer = game.PutOnTable(0, "archer");
+        int bear = game.PutOnTable(1, "bear");
+        int quake = game.PutInHand(0, "quake");
+        int axe = game.PutInHand(0, "axe");
+        MatchChoice[] choices =
+        [
+            MatchChoice.UseAbility(archer, 0, MatchTarget.OfCard(bear)),
+            MatchChoice.Play(quake),
+            MatchChoice.Play(axe, MatchTarget.OfCard(ghost)),
+            MatchChoice.EndTurn(),
+        ];
+        CardMatch copy = game.Match.CreateCopy(1);
+        GarbageCheck.AssertMakesNone(() =>
+        {
+            copy.CopyFrom(game.Match);
+
+            foreach (MatchChoice choice in choices)
+            {
+                copy.Do(choice);
+            }
+        });
+        Assert.Contains(copy.State.Table.GetCards(copy.Places.GetRow(0, "creature")).ToArray(), card => copy.State.GetPrinted(card).IsToken);
     }
 
     private static void PlaySome(CardMatch match, RandomNumbers random, int count)

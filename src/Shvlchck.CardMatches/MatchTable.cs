@@ -6,17 +6,30 @@ namespace Shvlchck.CardMatches;
 
 /// <summary>
 /// Everything that can be done to the cards and the players of a match, each in one way only, whether a fight, a rule or the power of a card does
-/// it. It writes down what happened, and says it to the powers.
+/// it. It writes down what happened, and says it to the abilities of the cards.
 /// </summary>
-internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchChance chance, MatchLog? log)
+internal sealed class MatchTable
 {
-    /// <summary>Powers that set each other off forever would never end, so a match stops them here.</summary>
-    private const int MostPowersAtOnce = 5000;
+    private readonly MatchState state;
+    private readonly IMatchChance chance;
+    private readonly MatchLog? log;
+    private readonly int[] looked;
 
-    private readonly Queue<WaitingPower> waiting = [];
-    private readonly int[] looked = new int[state.Cards.Length];
+    public MatchTable(MatchState state, IMatchChance chance, MatchLog? log)
+    {
+        this.state = state;
+        this.chance = chance;
+        this.log = log;
+        looked = new int[state.Cards.Length];
+        Targets = new AbilityTargets(state);
+        Powers = new MatchPowers(this);
+    }
 
     public MatchState State => state;
+
+    public AbilityTargets Targets { get; }
+
+    public MatchPowers Powers { get; }
 
     private CardTable Cards => state.Table;
 
@@ -24,35 +37,39 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
 
     public void Notice(MatchMoment moment, int card, int side)
     {
-        powers.Notice(this, moment, card, side);
+        Powers.Notice(moment, card, side);
     }
 
-    public void Enqueue(in WaitingPower power)
-    {
-        waiting.Enqueue(power);
-    }
-
-    /// <summary>Works through the queue, first in and first out. Before each power, and at the end, whatever has no health left goes.</summary>
     public void Settle()
     {
-        for (int done = 0; !state.IsOver; done++)
-        {
-            RemoveDead();
-
-            if (state.IsOver || waiting.Count == 0 || done >= MostPowersAtOnce)
-            {
-                break;
-            }
-
-            powers.Resolve(this, waiting.Dequeue());
-        }
-
-        waiting.Clear();
+        Powers.Settle();
     }
 
     public void Write(MatchEventKind kind, int? side, int card = MatchState.NoCard, int other = MatchState.NoCard, int amount = 0)
     {
-        log?.Add(Describe(kind, side, card, other, amount), CardSight.Everybody);
+        Write(kind, side, card, state.Identify(other), amount);
+    }
+
+    /// <summary>Writes something down of which only the side itself may know the card.</summary>
+    public void WriteForOwner(MatchEventKind kind, int side, int card, string? group = null)
+    {
+        log?.Add(Describe(kind, side, card, CardIdentity.None, amount: 0) with { Group = group }, CardSight.Owner);
+    }
+
+    /// <summary>Writes down that an ability does something now.</summary>
+    public void WriteAbility(in WaitingPower power, int chosen)
+    {
+        log?.Add(
+            new MatchEvent
+            {
+                Kind = MatchEventKind.AbilityBegan,
+                Side = power.Side,
+                Card = state.IsStill(power.Source) ? power.Source.Number : null,
+                Printed = state.GetPrinted(power.Source),
+                Target = TargetNumber.Show(chosen),
+                Amount = power.Ability.Number,
+            },
+            CardSight.Everybody);
     }
 
     public int Choose(int count)
@@ -117,7 +134,7 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
     {
         Cards.Move(card, state.Places.GetShards(side));
         state.Cards[card].Set(CardMarks.IsSpent, false);
-        log?.Add(Describe(MatchEventKind.ShardPut, side, card) with { Group = state.GetPrinted(card).Group }, CardSight.Owner);
+        WriteForOwner(MatchEventKind.ShardPut, side, card, state.GetPrinted(card).Group);
         Notice(MatchMoment.ShardPut, card, side);
     }
 
@@ -159,7 +176,10 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
     }
 
     /// <summary>Puts a card onto the table of a side, from wherever it is. Ask <see cref="HasRoom"/> before.</summary>
-    public void Enter(int card, int side)
+    /// <param name="card">The card.</param>
+    /// <param name="side">The side that gets it.</param>
+    /// <param name="target">The target that a player chose for it, or <see cref="TargetNumber.None"/>.</param>
+    public void Enter(int card, int side, int target = TargetNumber.None)
     {
         PrintedCard printed = state.GetPrinted(card);
         state.Cards[card].Forget();
@@ -167,15 +187,15 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
         MakeRoom(printed, side);
         Cards.Move(card, state.Places.GetRowOfKind(side, printed.KindNumber));
         Write(MatchEventKind.CardEntered, side, card);
-        Notice(MatchMoment.Entered, card, side);
+        Powers.Notice(MatchMoment.Entered, card, side, target);
     }
 
     /// <summary>Puts a card away that was played and does not stay on the table.</summary>
-    public void UseUp(int card, int side)
+    public void UseUp(int card, int side, int target)
     {
         Cards.Move(card, state.Places.GetGraveyard(state.Cards[card].Home));
         state.Cards[card].Forget();
-        Notice(MatchMoment.Used, card, side);
+        Powers.Notice(MatchMoment.Used, card, side, target);
     }
 
     /// <summary>Makes a token for a side.</summary>
@@ -211,6 +231,13 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
     /// <returns>How much damage it really took.</returns>
     public int DealDamage(int source, int target, int amount)
     {
+        return DealDamage(state.Identify(source), target, amount);
+    }
+
+    /// <summary>Deals damage to a card, where the source can be gone already.</summary>
+    /// <returns>How much damage it really took.</returns>
+    public int DealDamage(in CardIdentity source, int target, int amount)
+    {
         if (!state.IsFighter(target))
         {
             return 0;
@@ -236,7 +263,7 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
         hurt.Damage += dealt;
         Write(MatchEventKind.CardDamaged, side, target, source, dealt);
 
-        if (source != MatchState.NoCard && state.Has(source, CardKeyword.Deadly))
+        if (HasKeyword(source, CardKeyword.Deadly))
         {
             hurt.Set(CardMarks.IsPoisoned, true);
         }
@@ -248,7 +275,7 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
 
     /// <summary>Deals damage to a player. Whoever has no life left then loses at once, also when more would follow.</summary>
     /// <returns>How much damage it was.</returns>
-    public int DamagePlayer(int source, int side, int amount, bool isInFight)
+    public int DamagePlayer(in CardIdentity source, int side, int amount)
     {
         if (amount <= 0 || state.IsOver)
         {
@@ -256,16 +283,19 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
         }
 
         state.Sides[side].Life -= amount;
-        Write(MatchEventKind.PlayerDamaged, side, other: source, amount: amount);
+        Write(MatchEventKind.PlayerDamaged, side, MatchState.NoCard, source, amount);
         HealForDamage(source, amount);
-
-        if (isInFight)
-        {
-            Notice(MatchMoment.HitPlayer, source, state.FindSide(source)!.Value);
-        }
-
         CheckLife();
         return amount;
+    }
+
+    /// <summary>Lets an attacker hit the other player in a fight.</summary>
+    public void HitPlayer(int attacker, int side, int amount)
+    {
+        if (DamagePlayer(state.Identify(attacker), side, amount) > 0 && !state.IsOver)
+        {
+            Notice(MatchMoment.HitPlayer, attacker, state.FindSide(attacker)!.Value);
+        }
     }
 
     /// <summary>Gives a player life. There is no limit.</summary>
@@ -286,6 +316,58 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
         {
             state.Cards[card].Damage -= healed;
             Write(MatchEventKind.CardHealed, state.FindSide(card), card, amount: healed);
+        }
+    }
+
+    /// <summary>Changes the numbers of a card that fights, for this turn or until it leaves the table.</summary>
+    public void Strengthen(int card, int attack, int health, bool isForThisTurn)
+    {
+        if (!state.IsFighter(card) || (attack == 0 && health == 0))
+        {
+            return;
+        }
+
+        ref CardState changed = ref state.Cards[card];
+        changed.AddedAttack += isForThisTurn ? 0 : attack;
+        changed.AddedHealth += isForThisTurn ? 0 : health;
+        changed.AttackThisTurn += isForThisTurn ? attack : 0;
+        changed.HealthThisTurn += isForThisTurn ? health : 0;
+        log?.Add(
+            Describe(MatchEventKind.NumbersChanged, state.FindSide(card), card, CardIdentity.None, attack) with { HealthAmount = health },
+            CardSight.Everybody);
+    }
+
+    /// <summary>Gives a card that fights a keyword, for this turn or until it leaves the table.</summary>
+    public void GiveKeyword(int card, CardKeyword keyword, bool isForThisTurn)
+    {
+        if (!state.IsFighter(card))
+        {
+            return;
+        }
+
+        ref CardState changed = ref state.Cards[card];
+        KeywordSet given = new(keyword);
+        changed.AddedKeywords = isForThisTurn ? changed.AddedKeywords : changed.AddedKeywords.Add(given);
+        changed.KeywordsThisTurn = isForThisTurn ? changed.KeywordsThisTurn.Add(given) : changed.KeywordsThisTurn;
+        log?.Add(
+            Describe(MatchEventKind.KeywordGiven, state.FindSide(card), card, CardIdentity.None, amount: 0) with { Keyword = keyword },
+            CardSight.Everybody);
+    }
+
+    /// <summary>Gives a side shards that are there only in this turn.</summary>
+    public void AddExtraShards(int side, int count)
+    {
+        state.Sides[side].ExtraShards += count;
+        Write(MatchEventKind.ExtraShardsAdded, side, amount: count);
+    }
+
+    /// <summary>Exhausts a card.</summary>
+    public void Exhaust(int card)
+    {
+        if (state.IsOnTable(card) && !state.Cards[card].Is(CardMarks.IsExhausted))
+        {
+            state.Cards[card].Set(CardMarks.IsExhausted, true);
+            Write(MatchEventKind.Exhausted, state.FindSide(card), card);
         }
     }
 
@@ -356,7 +438,12 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
         }
     }
 
-    private MatchEvent Describe(MatchEventKind kind, int? side, int card, int other = MatchState.NoCard, int amount = 0)
+    private void Write(MatchEventKind kind, int? side, int card, in CardIdentity other, int amount = 0)
+    {
+        log?.Add(Describe(kind, side, card, other, amount), CardSight.Everybody);
+    }
+
+    private MatchEvent Describe(MatchEventKind kind, int? side, int card, in CardIdentity other, int amount)
     {
         return new MatchEvent
         {
@@ -364,8 +451,8 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
             Side = side,
             Card = card == MatchState.NoCard ? null : card,
             Printed = card == MatchState.NoCard ? null : state.GetPrinted(card),
-            Other = other == MatchState.NoCard ? null : other,
-            OtherPrinted = other == MatchState.NoCard ? null : state.GetPrinted(other),
+            Other = state.IsStill(other) ? other.Number : null,
+            OtherPrinted = other.IsCard ? state.GetPrinted(other) : null,
             Amount = amount,
         };
     }
@@ -373,7 +460,7 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
     private void DrawOne(int side)
     {
         int card = Cards.Draw(state.Places.GetDeck(side), state.Places.GetHand(side))!.Value;
-        log?.Add(Describe(MatchEventKind.CardDrawn, side, card), CardSight.Owner);
+        WriteForOwner(MatchEventKind.CardDrawn, side, card);
     }
 
     private int CountKind(int side, int kindNumber)
@@ -474,11 +561,16 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
         state.Cards[card].Forget();
     }
 
-    private void HealForDamage(int source, int amount)
+    private bool HasKeyword(in CardIdentity card, CardKeyword keyword)
     {
-        if (source != MatchState.NoCard && state.Has(source, CardKeyword.HealsPlayer))
+        return card.IsCard && state.GetKeywords(card).Contains(keyword);
+    }
+
+    private void HealForDamage(in CardIdentity source, int amount)
+    {
+        if (HasKeyword(source, CardKeyword.HealsPlayer))
         {
-            HealPlayer(state.FindSide(source) ?? state.Cards[source].Home, amount);
+            HealPlayer(state.FindSide(source), amount);
         }
     }
 
@@ -486,7 +578,7 @@ internal sealed class MatchTable(MatchState state, IMatchPowers powers, IMatchCh
     /// Destroys whatever has no health left, first on the side whose turn it is, until nothing changes any more. Then it looks at the life of both
     /// players.
     /// </summary>
-    private void RemoveDead()
+    public void RemoveDead()
     {
         bool hasChanged = true;
 

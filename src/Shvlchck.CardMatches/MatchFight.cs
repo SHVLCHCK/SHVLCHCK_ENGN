@@ -162,7 +162,7 @@ internal sealed class MatchFight(MatchTable table, MatchPermissions permissions)
 
             if (hit.Target == ThePlayer)
             {
-                _ = table.DamagePlayer(hit.Source, state.OtherSide, hit.Amount, isInFight: true);
+                table.HitPlayer(hit.Source, state.OtherSide, hit.Amount);
             }
             else
             {

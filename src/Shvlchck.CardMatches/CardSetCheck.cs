@@ -11,18 +11,30 @@ internal static class CardSetCheck
 
     /// <param name="set">The cards.</param>
     /// <param name="rules">The rules, without mistakes.</param>
-    /// <param name="isKnown">Says whether another file has a card with this name already.</param>
-    public static IReadOnlyList<CardMistake> FindMistakes(CardSetFile set, CardRulesFile rules, Predicate<string> isKnown)
+    /// <param name="earlier">The files that were checked before.</param>
+    /// <param name="all">All files, because an ability can make a token of any of them.</param>
+    public static IReadOnlyList<CardMistake> FindMistakes(
+        CardSetFile set, CardRulesFile rules, IReadOnlyList<CardSetFile> earlier, IReadOnlyList<CardSetFile> all)
     {
         CardMistake[] wrongNames =
         [
             .. set.Cards.Keys.Where(name => !Regex.IsMatch(name, CardMistakes.NamePattern))
                 .Select(name => CardMistakes.DescribeWrongName(CardsPath, name)),
-            .. set.Cards.Keys.Where(name => isKnown(name))
+            .. set.Cards.Keys.Where(name => earlier.Any(other => other.Cards.ContainsKey(name)))
                 .Select(name => new CardMistake(CardsPath, $"Another file has a card '{name}' already. Give one of them another name.", name)),
         ];
 
-        return wrongNames.Length > 0 ? wrongNames : [.. set.Cards.SelectMany(card => FindMistakes(card.Value, rules, $"{CardsPath}.{card.Key}"))];
+        if (wrongNames.Length > 0)
+        {
+            return wrongNames;
+        }
+
+        CardAbilityCheck abilities = new(rules, name => all.Select(file => file.Cards.GetValueOrDefault(name)).FirstOrDefault(card => card is not null));
+        return
+        [
+            .. set.Cards.SelectMany(card => FindMistakes(card.Value, rules, $"{CardsPath}.{card.Key}")
+                .Concat(abilities.FindMistakes(card.Value, $"{CardsPath}.{card.Key}"))),
+        ];
     }
 
     private static IEnumerable<CardMistake> FindMistakes(CardEntry card, CardRulesFile rules, string path)

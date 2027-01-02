@@ -61,6 +61,40 @@ public sealed class GardenDuelTests : IDisposable
         Assert.Equal("Only one shard in each turn.", duel.Choose(MatchChoice.PutShard(another)));
     }
 
+    /// <summary>The abilities are only data, and both the player and the computer use them.</summary>
+    [Fact]
+    public void AbilitiesFromTheFileHappenInAMatch()
+    {
+        HashSet<string> told = [];
+        bool wasAsked = false;
+
+        for (int seed = 1; seed <= 10; seed++)
+        {
+            GardenDuel duel = new(folder.Data, seed);
+            duel.LetComputerChoose();
+            RandomNumbers random = new(seed);
+
+            while (!duel.View.IsOver)
+            {
+                MatchChoice choice = random.Pick(duel.View.ListChoices());
+
+                if (choice is { Kind: MatchChoiceKind.Play, Target: not null })
+                {
+                    wasAsked = true;
+                    Assert.Contains(choice.Target.Value, duel.ListTargets(choice.Card!.Value));
+                    Assert.Equal("Choose a target first.", duel.Choose(MatchChoice.Play(choice.Card!.Value)));
+                }
+
+                Assert.Null(duel.Choose(choice));
+            }
+
+            told.UnionWith(duel.Tell(firstEvent: 0));
+        }
+
+        Assert.True(wasAsked);
+        Assert.Superset(new HashSet<string> { "Wasp does something", "Ant Queen does something", "Warm Rain does something" }, told);
+    }
+
     private static int FindInHand(MatchView view, string group)
     {
         return view.Cards.GetCards(view.Places.GetHand(0)).ToArray().First(card => view.GetCard(card!.Value)!.Value.Printed.Group == group)!.Value;

@@ -8,6 +8,7 @@ internal static class MatchChoiceList
     public static IReadOnlyList<MatchChoice> Create(MatchState state, MatchPermissions permissions)
     {
         List<MatchChoice> choices = [];
+        List<MatchTarget> targets = [];
 
         switch (state.Phase)
         {
@@ -17,6 +18,7 @@ internal static class MatchChoiceList
                 break;
             case MatchPhase.Turn:
                 AddCards();
+                AddAbilities();
                 AddAttacks();
                 choices.Add(MatchChoice.EndTurn());
                 break;
@@ -46,9 +48,30 @@ internal static class MatchChoiceList
         {
             foreach (int card in state.Table.GetCards(state.Places.GetHand(state.Chooser)))
             {
-                AddIfAllowed(MatchChoice.Play(card));
+                AddWithTargets(MatchChoice.Play(card));
                 AddIfAllowed(MatchChoice.PutShard(card));
             }
+        }
+
+        void AddAbilities()
+        {
+            for (int row = 0; row < state.Places.RowCount; row++)
+            {
+                foreach (int card in state.Table.GetCards(state.Places.GetRow(state.Chooser, row)))
+                {
+                    for (int number = 0; number < state.GetPrinted(card).Abilities.Count; number++)
+                    {
+                        AddWithTargets(MatchChoice.UseAbility(card, number));
+                    }
+                }
+            }
+        }
+
+        void AddWithTargets(MatchChoice choice)
+        {
+            AddIfAllowed(choice);
+            permissions.ListTargets(choice, targets);
+            choices.AddRange(targets.Select(target => choice with { Target = target }));
         }
 
         void AddAttacks()

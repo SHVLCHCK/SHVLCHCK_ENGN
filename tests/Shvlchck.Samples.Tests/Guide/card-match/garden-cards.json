@@ -5,6 +5,55 @@
     "ant": { "title": "Busy Ant", "kind": "creature", "group": "garden", "cost": 1, "attack": 1, "health": 2 },
     "bee": { "title": "Angry Bee", "kind": "creature", "group": "garden", "cost": 2, "attack": 2, "health": 1, "keywords": ["Swift", "Winged"] },
     "snail": { "title": "Old Snail", "kind": "creature", "group": "garden", "cost": 2, "attack": 1, "health": 3, "keywords": ["Sturdy"] },
-    "scarecrow": { "title": "Scarecrow", "kind": "banner", "cost": 1 }
+    "scarecrow": {
+      "title": "Scarecrow",
+      "kind": "banner",
+      "cost": 1,
+      "abilities": [{ "kind": "always", "effects": [{ "do": "strengthen", "health": 1, "target": "allAllies" }] }]
+    },
+    "wasp": {
+      "title": "Wasp",
+      "kind": "creature",
+      "group": "garden",
+      "cost": 2,
+      "attack": 2,
+      "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 1, "target": "chosenEnemyOrPlayer" }] }
+      ]
+    },
+    "queen": {
+      "title": "Ant Queen",
+      "kind": "creature",
+      "group": "garden",
+      "cost": 3,
+      "attack": 0,
+      "health": 4,
+      "abilities": [
+        { "kind": "used", "shards": 1, "exhausts": true, "effects": [{ "do": "makeTokens", "token": "larva" }] },
+        {
+          "kind": "moment",
+          "when": "turnBegins",
+          "if": { "count": "allies", "atLeast": 3 },
+          "effects": [{ "do": "draw", "amount": 1 }]
+        }
+      ]
+    },
+    "rain": {
+      "title": "Warm Rain",
+      "kind": "trick",
+      "cost": 1,
+      "abilities": [
+        {
+          "kind": "moment",
+          "when": "played",
+          "effects": [
+            { "do": "heal", "amount": 2, "target": "you" },
+            { "do": "draw", "amount": 1 }
+          ]
+        }
+      ]
+    },
+    "larva": { "title": "Larva", "kind": "creature", "isToken": true, "attack": 1, "health": 1 }
   }
 }

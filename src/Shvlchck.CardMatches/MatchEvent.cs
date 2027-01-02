@@ -25,8 +25,17 @@ public readonly record struct MatchEvent
     /// <summary>Gets what is printed on the other card, or null like <see cref="Other"/>.</summary>
     public PrintedCard? OtherPrinted { get; init; }
 
+    /// <summary>Gets whom an ability has as its chosen target, or null when it has none.</summary>
+    public MatchTarget? Target { get; init; }
+
     /// <summary>Gets how much it was, such as the damage or the number of the turn.</summary>
     public int Amount { get; init; }
+
+    /// <summary>Gets how much the health changed, for <see cref="MatchEventKind.NumbersChanged"/>.</summary>
+    public int HealthAmount { get; init; }
+
+    /// <summary>Gets the keyword that a card got, or null.</summary>
+    public CardKeyword? Keyword { get; init; }
 
     /// <summary>Gets the group of a new shard. Everybody sees it.</summary>
     public string? Group { get; init; }
@@ -115,6 +124,55 @@ public enum MatchEventKind
 
     /// <summary>A card of the side does not attack any more.</summary>
     LeftFight,
+
+    /// <summary>
+    /// An ability of a card does something now, and what follows is its work. <see cref="MatchEvent.Amount"/> is its place in
+    /// <see cref="PrintedCard.Abilities"/>, and <see cref="MatchEvent.Target"/> whom it was aimed at. A token that is gone has no number any more.
+    /// </summary>
+    AbilityBegan,
+
+    /// <summary>
+    /// The attack of a card of the side changed by <see cref="MatchEvent.Amount"/>, and its health by <see cref="MatchEvent.HealthAmount"/>.
+    /// </summary>
+    NumbersChanged,
+
+    /// <summary>A card of the side got the keyword <see cref="MatchEvent.Keyword"/>.</summary>
+    KeywordGiven,
+
+    /// <summary>A card of the side was exhausted by an ability, or to use one.</summary>
+    Exhausted,
+
+    /// <summary>The side lost a card from its hand. Everybody sees which one.</summary>
+    CardDiscarded,
+
+    /// <summary>A card from the top of the deck of the side was put into the graveyard.</summary>
+    CardPutAwayFromDeck,
+
+    /// <summary>The side looked for a card in its deck and took it into its hand. Only the side itself knows which one.</summary>
+    CardFound,
+
+    /// <summary>The side found a card in its deck, but its hand was full. So the card was put away, and everybody saw it.</summary>
+    CardFoundTooMany,
+
+    /// <summary>The deck of the side was shuffled after somebody looked for a card in it.</summary>
+    DeckShuffled,
+
+    /// <summary>A card of the side came back from the graveyard into the hand.</summary>
+    BroughtBackToHand,
+
+    /// <summary>A card of the side comes back from the graveyard. It enters next.</summary>
+    BroughtBackToTable,
+
+    /// <summary>The side got <see cref="MatchEvent.Amount"/> shards that are there only in this turn.</summary>
+    ExtraShardsAdded,
+
+    /// <summary>
+    /// A card from the deck of the side became a shard. Only the side itself knows which one, and everybody sees its <see cref="MatchEvent.Group"/>.
+    /// </summary>
+    ShardAddedFromDeck,
+
+    /// <summary>Abilities began each other without end, so the match stopped them. Change one of the cards.</summary>
+    AbilitiesStopped,
 
     /// <summary>The match is over, and the side has won.</summary>
     MatchEnded,

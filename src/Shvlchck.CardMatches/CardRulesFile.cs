@@ -44,6 +44,12 @@ public sealed record CardRulesFile
             + "game does not have.")]
     public IReadOnlyDictionary<string, CardKeyword>? Keywords { get; init; }
 
+    /// <summary>Gets what cards are worth when the match chooses a target, or null for the usual.</summary>
+    [DataValue(
+        "What a card is worth when the match itself chooses a target, for abilities that begin by themselves. It hurts the card of the other side "
+            + "that is worth the most, and helps the best own one. Leave it out for the usual numbers.")]
+    public CardWorthRules? Worth { get; init; }
+
     /// <summary>Gets how many tokens and copies can be on the table at once, or null for none.</summary>
     [DataValue(
         "How many tokens and copies can be on the table at once, for both sides together. When no more fit, a new one does not come. Leave it "
@@ -233,4 +239,45 @@ public enum FullRow
 
     /// <summary>The oldest one goes away.</summary>
     OldestLeaves,
+}
+
+/// <summary>What a card is worth when the match itself chooses a target, for data files.</summary>
+/// <remarks>Only how the numbers compare to each other matters. A card is worth the sum of everything that is true of it.</remarks>
+public sealed record CardWorthRules
+{
+    private const double UsualForNumbers = 1;
+    private const double UsualForAbility = 1.5;
+    private const double UsualForOtherCard = 4;
+
+    /// <summary>Gets what each point of attack is worth.</summary>
+    [DataValue("What each point of attack is worth. Left out, it is 1.", Minimum = 0, Maximum = 1000)]
+    public double? ForAttack { get; init; }
+
+    /// <summary>Gets what each point of health is worth.</summary>
+    [DataValue("What each point of health is worth. Left out, it is 1.", Minimum = 0, Maximum = 1000)]
+    public double? ForHealth { get; init; }
+
+    /// <summary>Gets what each ability is worth, whatever it does.</summary>
+    [DataValue("What each ability is worth, whatever it does. Left out, it is 1.5.", Minimum = 0, Maximum = 1000)]
+    public double? ForAbility { get; init; }
+
+    /// <summary>Gets what a card that does not fight is worth, beside what it costs.</summary>
+    [DataValue("What a card that does not fight is worth, together with what it costs. Left out, it is 4.", Minimum = 0, Maximum = 1000)]
+    public double? ForOtherCard { get; init; }
+
+    /// <summary>Gets what each keyword is worth, by the names of the game, or null.</summary>
+    [DataValue("What each keyword is worth, with its name from 'keywords'. One that is left out is worth nothing.", Minimum = 0, Maximum = 1000)]
+    public IReadOnlyDictionary<string, double>? Keywords { get; init; }
+
+    /// <summary>Gets what a card that fights is worth more because of its kind, or null.</summary>
+    [DataValue("What a card that fights is worth more because of its kind, with names from 'kinds'.", Minimum = 0, Maximum = 1000)]
+    public IReadOnlyDictionary<string, double>? Kinds { get; init; }
+
+    internal double Attack => ForAttack ?? UsualForNumbers;
+
+    internal double Health => ForHealth ?? UsualForNumbers;
+
+    internal double Ability => ForAbility ?? UsualForAbility;
+
+    internal double OtherCard => ForOtherCard ?? UsualForOtherCard;
 }

@@ -22,6 +22,29 @@ public sealed partial class SavedMatchTests
         Assert.Equal(match.Save().Choices, again.Save().Choices);
     }
 
+    /// <summary>A choice with an ability and a target is in the file too, and chance goes on as it did.</summary>
+    [Fact]
+    public void AMatchWithAbilitiesGoesOnFromAFile()
+    {
+        CardMatch match = RandomMatches.Begin(9);
+        RandomNumbers random = new(9);
+
+        for (int done = 0; done < 200 && !match.IsOver; done++)
+        {
+            match.Do(RandomMatches.Choose(match, random));
+        }
+
+        SavedMatch saved = match.Save();
+        string text = JsonSerializer.Serialize(saved, TestJson.Default.SavedMatch);
+        CardMatch again = CardMatch.Continue(RandomMatches.GetCatalog(9), JsonSerializer.Deserialize(text, TestJson.Default.SavedMatch)!);
+
+        Assert.Contains(saved.Choices, choice => choice.Kind == MatchChoiceKind.UseAbility);
+        Assert.Contains(saved.Choices, choice => choice.Target?.Card is not null);
+        Assert.Contains(saved.Choices, choice => choice.Target?.Player is not null);
+        Assert.Equal(saved.Choices, again.Save().Choices);
+        Assert.Equal(TestText.DescribeAll(match), TestText.DescribeAll(again));
+    }
+
     [Fact]
     public void WhatDoesNotFitAnyMoreIsRefused()
     {

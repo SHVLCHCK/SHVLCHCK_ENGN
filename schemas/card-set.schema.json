@@ -61,6 +61,2105 @@
             "minimum": 1,
             "maximum": 400
           },
+          "abilities": {
+            "description": "What it can do beyond fighting, put together from building blocks. 'kind' says whether an ability begins at a moment, is used by the player, or always holds. Abilities that begin at the same moment come in this order.",
+            "type": "array",
+            "items": {
+              "x-kind": "kind",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "description": "The kind. It decides which other values there are.",
+                      "enum": [
+                        "moment"
+                      ]
+                    },
+                    "when": {
+                      "description": "What has to happen. 'played' also counts for a token, a copy and a card that comes back from the graveyard. Cards that are used up when they are played can have only this one.",
+                      "enum": [
+                        "played",
+                        "dies",
+                        "turnBegins",
+                        "turnEnds",
+                        "attacks",
+                        "damaged",
+                        "blocks",
+                        "hitsPlayer",
+                        "allyEnters",
+                        "allyDies",
+                        "enemyDies",
+                        "spellPlayed",
+                        "shardPut"
+                      ]
+                    },
+                    "effects": {
+                      "description": "What it does, in this order.",
+                      "type": "array",
+                      "items": {
+                        "x-kind": "do",
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "damage"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How much damage it is.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9999
+                              },
+                              "forEach": {
+                                "description": "The amount counts once for each of these. Leave it out for an amount that is always the same.",
+                                "enum": [
+                                  "allies",
+                                  "enemies",
+                                  "cardsInHand",
+                                  "cardsInGraveyard",
+                                  "shards",
+                                  "life"
+                                ]
+                              },
+                              "target": {
+                                "description": "Who takes it. One that begins with 'chosen' is chosen by the player for a card that is played and an ability that is used.",
+                                "enum": [
+                                  "thisCard",
+                                  "you",
+                                  "otherPlayer",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenAnybody",
+                                  "chosenEnemyOrPlayer",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker"
+                                ]
+                              },
+                              "healsYou": {
+                                "description": "Put true when the player of the card gets as much life as the damage that was really dealt.",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "heal"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How much damage a card loses at most, and how much life a player gets. Life has no limit.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9999
+                              },
+                              "forEach": {
+                                "description": "The amount counts once for each of these. Leave it out for an amount that is always the same.",
+                                "enum": [
+                                  "allies",
+                                  "enemies",
+                                  "cardsInHand",
+                                  "cardsInGraveyard",
+                                  "shards",
+                                  "life"
+                                ]
+                              },
+                              "target": {
+                                "description": "Who gets it. One that begins with 'chosen' is chosen by the player for a card that is played and an ability that is used.",
+                                "enum": [
+                                  "thisCard",
+                                  "you",
+                                  "otherPlayer",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenAnybody",
+                                  "chosenEnemyOrPlayer",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "strengthen"
+                                ]
+                              },
+                              "attack": {
+                                "description": "How much more attack they have. Below 0 it is less.",
+                                "type": "integer",
+                                "minimum": -9999,
+                                "maximum": 9999
+                              },
+                              "health": {
+                                "description": "How much more health they have. Below 0 it is less, and a card without any is gone.",
+                                "type": "integer",
+                                "minimum": -9999,
+                                "maximum": 9999
+                              },
+                              "forEach": {
+                                "description": "Both numbers count once for each of these, as it is at that moment. Leave it out for numbers that are always the same.",
+                                "enum": [
+                                  "allies",
+                                  "enemies",
+                                  "cardsInHand",
+                                  "cardsInGraveyard",
+                                  "shards",
+                                  "life"
+                                ]
+                              },
+                              "thisTurn": {
+                                "description": "Put true when it is over at the end of the turn. Left out, it lasts until the card leaves the table.",
+                                "type": "boolean"
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "giveKeyword"
+                                ]
+                              },
+                              "keyword": {
+                                "description": "The keyword, with its name from 'keywords' in the rules.",
+                                "type": "string"
+                              },
+                              "thisTurn": {
+                                "description": "Put true when it is over at the end of the turn. Left out, it lasts until the card leaves the table.",
+                                "type": "boolean"
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "keyword",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "destroy"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "sacrifice"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "returnToHand"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "exhaust"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "freeze"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "leaveFight"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "takeOver"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "copy"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "fight"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "makeTokens"
+                                ]
+                              },
+                              "token": {
+                                "description": "The name of a card with 'isToken', from any of the card files.",
+                                "type": "string"
+                              },
+                              "amount": {
+                                "description": "How many it makes, as far as there is room. Left out, it is one.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100
+                              },
+                              "player": {
+                                "description": "Who gets them. Left out, it is the player of the card.",
+                                "enum": [
+                                  "you",
+                                  "otherPlayer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "token"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "draw"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many cards it is.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              },
+                              "forEach": {
+                                "description": "The amount counts once for each of these. Leave it out for an amount that is always the same.",
+                                "enum": [
+                                  "allies",
+                                  "enemies",
+                                  "cardsInHand",
+                                  "cardsInGraveyard",
+                                  "shards",
+                                  "life"
+                                ]
+                              },
+                              "player": {
+                                "description": "Who draws. Left out, it is the player of the card.",
+                                "enum": [
+                                  "you",
+                                  "otherPlayer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "discard"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many cards it is. Chance takes one after the other.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              },
+                              "player": {
+                                "description": "Who loses them.",
+                                "enum": [
+                                  "you",
+                                  "otherPlayer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount",
+                              "player"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "putAwayFromDeck"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many cards it is. An empty deck hurts nobody here.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              },
+                              "player": {
+                                "description": "Whose deck it is.",
+                                "enum": [
+                                  "you",
+                                  "otherPlayer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount",
+                              "player"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "findInDeck"
+                                ]
+                              },
+                              "kinds": {
+                                "description": "The kinds of cards that fit, with names from 'kinds' in the rules. Left out, all fit.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "mostCost": {
+                                "description": "What the card can cost at most. Left out, it can cost anything.",
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 400
+                              },
+                              "sameGroup": {
+                                "description": "Put true when it has to be of the same group as the card with this ability.",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "do"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "bringBackToHand"
+                                ]
+                              },
+                              "kinds": {
+                                "description": "The kinds of cards that fit, with names from 'kinds' in the rules. Left out, all fit that can be there.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "mostCost": {
+                                "description": "What the card can cost at most. Of all that fit, it is the one that costs the most. Left out, it can cost anything.",
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "do"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "bringBackToTable"
+                                ]
+                              },
+                              "kinds": {
+                                "description": "The kinds of cards that fit, with names from 'kinds' in the rules. Left out, all fit that can be there.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "mostCost": {
+                                "description": "What the card can cost at most. Of all that fit, it is the one that costs the most. Left out, it can cost anything.",
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "do"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "addExtraShards"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many it is. They are spent first, and go away at the end of the turn.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "addShardsFromDeck"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many it is, up to the most shards that a player can have. They do not begin abilities with 'shardPut'.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "if": {
+                      "description": "What has to be true for it. It is checked when the ability takes place, and not when it begins. An ability that always holds does so only while this is true. Leave it out for nothing.",
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "description": "What is counted, from the side of the card. It needs 'atLeast' or 'atMost' or both.",
+                          "enum": [
+                            "allies",
+                            "enemies",
+                            "cardsInHand",
+                            "cardsInGraveyard",
+                            "shards",
+                            "life"
+                          ]
+                        },
+                        "atLeast": {
+                          "description": "How many there have to be at least.",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9999
+                        },
+                        "atMost": {
+                          "description": "How many there can be at most.",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9999
+                        },
+                        "isOwnTurn": {
+                          "description": "Put true when it has to be a turn of the player of the card, and false for a turn of the other player. Left out, it can be any.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "when",
+                    "effects"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "description": "The kind. It decides which other values there are.",
+                      "enum": [
+                        "used"
+                      ]
+                    },
+                    "shards": {
+                      "description": "How many shards it costs each time. Left out, it costs none.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 400
+                    },
+                    "exhausts": {
+                      "description": "Put true when the card is exhausted for it. So it must not be exhausted, and a card that fights must not have come in this turn.",
+                      "type": "boolean"
+                    },
+                    "oncePerTurn": {
+                      "description": "Put true when it can be used only once in each turn. All such abilities of one card count together.",
+                      "type": "boolean"
+                    },
+                    "effects": {
+                      "description": "What it does, in this order.",
+                      "type": "array",
+                      "items": {
+                        "x-kind": "do",
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "damage"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How much damage it is.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9999
+                              },
+                              "forEach": {
+                                "description": "The amount counts once for each of these. Leave it out for an amount that is always the same.",
+                                "enum": [
+                                  "allies",
+                                  "enemies",
+                                  "cardsInHand",
+                                  "cardsInGraveyard",
+                                  "shards",
+                                  "life"
+                                ]
+                              },
+                              "target": {
+                                "description": "Who takes it. One that begins with 'chosen' is chosen by the player for a card that is played and an ability that is used.",
+                                "enum": [
+                                  "thisCard",
+                                  "you",
+                                  "otherPlayer",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenAnybody",
+                                  "chosenEnemyOrPlayer",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker"
+                                ]
+                              },
+                              "healsYou": {
+                                "description": "Put true when the player of the card gets as much life as the damage that was really dealt.",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "heal"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How much damage a card loses at most, and how much life a player gets. Life has no limit.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9999
+                              },
+                              "forEach": {
+                                "description": "The amount counts once for each of these. Leave it out for an amount that is always the same.",
+                                "enum": [
+                                  "allies",
+                                  "enemies",
+                                  "cardsInHand",
+                                  "cardsInGraveyard",
+                                  "shards",
+                                  "life"
+                                ]
+                              },
+                              "target": {
+                                "description": "Who gets it. One that begins with 'chosen' is chosen by the player for a card that is played and an ability that is used.",
+                                "enum": [
+                                  "thisCard",
+                                  "you",
+                                  "otherPlayer",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenAnybody",
+                                  "chosenEnemyOrPlayer",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "strengthen"
+                                ]
+                              },
+                              "attack": {
+                                "description": "How much more attack they have. Below 0 it is less.",
+                                "type": "integer",
+                                "minimum": -9999,
+                                "maximum": 9999
+                              },
+                              "health": {
+                                "description": "How much more health they have. Below 0 it is less, and a card without any is gone.",
+                                "type": "integer",
+                                "minimum": -9999,
+                                "maximum": 9999
+                              },
+                              "forEach": {
+                                "description": "Both numbers count once for each of these, as it is at that moment. Leave it out for numbers that are always the same.",
+                                "enum": [
+                                  "allies",
+                                  "enemies",
+                                  "cardsInHand",
+                                  "cardsInGraveyard",
+                                  "shards",
+                                  "life"
+                                ]
+                              },
+                              "thisTurn": {
+                                "description": "Put true when it is over at the end of the turn. Left out, it lasts until the card leaves the table.",
+                                "type": "boolean"
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "giveKeyword"
+                                ]
+                              },
+                              "keyword": {
+                                "description": "The keyword, with its name from 'keywords' in the rules.",
+                                "type": "string"
+                              },
+                              "thisTurn": {
+                                "description": "Put true when it is over at the end of the turn. Left out, it lasts until the card leaves the table.",
+                                "type": "boolean"
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "keyword",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "destroy"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "sacrifice"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "returnToHand"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "exhaust"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "freeze"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "leaveFight"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "takeOver"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "copy"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "fight"
+                                ]
+                              },
+                              "target": {
+                                "description": "To which cards it happens. The player chooses one of those that begin with 'chosen' for a card that is played and an ability that is used. Otherwise the match chooses it. All chosen ones of an ability are the same card.",
+                                "enum": [
+                                  "thisCard",
+                                  "newcomer",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards",
+                                  "randomEnemy",
+                                  "randomOtherAlly",
+                                  "chosenEnemy",
+                                  "chosenAlly",
+                                  "chosenCard",
+                                  "chosenAttacker",
+                                  "chosenEnemyOfKind"
+                                ]
+                              },
+                              "targetKinds": {
+                                "description": "The kinds of cards that 'chosenEnemyOfKind' can be, with names from 'kinds' in the rules. Only for that target.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "makeTokens"
+                                ]
+                              },
+                              "token": {
+                                "description": "The name of a card with 'isToken', from any of the card files.",
+                                "type": "string"
+                              },
+                              "amount": {
+                                "description": "How many it makes, as far as there is room. Left out, it is one.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100
+                              },
+                              "player": {
+                                "description": "Who gets them. Left out, it is the player of the card.",
+                                "enum": [
+                                  "you",
+                                  "otherPlayer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "token"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "draw"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many cards it is.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              },
+                              "forEach": {
+                                "description": "The amount counts once for each of these. Leave it out for an amount that is always the same.",
+                                "enum": [
+                                  "allies",
+                                  "enemies",
+                                  "cardsInHand",
+                                  "cardsInGraveyard",
+                                  "shards",
+                                  "life"
+                                ]
+                              },
+                              "player": {
+                                "description": "Who draws. Left out, it is the player of the card.",
+                                "enum": [
+                                  "you",
+                                  "otherPlayer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "discard"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many cards it is. Chance takes one after the other.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              },
+                              "player": {
+                                "description": "Who loses them.",
+                                "enum": [
+                                  "you",
+                                  "otherPlayer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount",
+                              "player"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "putAwayFromDeck"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many cards it is. An empty deck hurts nobody here.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              },
+                              "player": {
+                                "description": "Whose deck it is.",
+                                "enum": [
+                                  "you",
+                                  "otherPlayer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount",
+                              "player"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "findInDeck"
+                                ]
+                              },
+                              "kinds": {
+                                "description": "The kinds of cards that fit, with names from 'kinds' in the rules. Left out, all fit.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "mostCost": {
+                                "description": "What the card can cost at most. Left out, it can cost anything.",
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 400
+                              },
+                              "sameGroup": {
+                                "description": "Put true when it has to be of the same group as the card with this ability.",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "do"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "bringBackToHand"
+                                ]
+                              },
+                              "kinds": {
+                                "description": "The kinds of cards that fit, with names from 'kinds' in the rules. Left out, all fit that can be there.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "mostCost": {
+                                "description": "What the card can cost at most. Of all that fit, it is the one that costs the most. Left out, it can cost anything.",
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "do"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "bringBackToTable"
+                                ]
+                              },
+                              "kinds": {
+                                "description": "The kinds of cards that fit, with names from 'kinds' in the rules. Left out, all fit that can be there.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "mostCost": {
+                                "description": "What the card can cost at most. Of all that fit, it is the one that costs the most. Left out, it can cost anything.",
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "do"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "addExtraShards"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many it is. They are spent first, and go away at the end of the turn.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "addShardsFromDeck"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many it is, up to the most shards that a player can have. They do not begin abilities with 'shardPut'.",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "if": {
+                      "description": "What has to be true for it. It is checked when the ability takes place, and not when it begins. An ability that always holds does so only while this is true. Leave it out for nothing.",
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "description": "What is counted, from the side of the card. It needs 'atLeast' or 'atMost' or both.",
+                          "enum": [
+                            "allies",
+                            "enemies",
+                            "cardsInHand",
+                            "cardsInGraveyard",
+                            "shards",
+                            "life"
+                          ]
+                        },
+                        "atLeast": {
+                          "description": "How many there have to be at least.",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9999
+                        },
+                        "atMost": {
+                          "description": "How many there can be at most.",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9999
+                        },
+                        "isOwnTurn": {
+                          "description": "Put true when it has to be a turn of the player of the card, and false for a turn of the other player. Left out, it can be any.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "effects"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "description": "The kind. It decides which other values there are.",
+                      "enum": [
+                        "always"
+                      ]
+                    },
+                    "effects": {
+                      "description": "What holds as long as the card is on the table.",
+                      "type": "array",
+                      "items": {
+                        "x-kind": "do",
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "strengthen"
+                                ]
+                              },
+                              "attack": {
+                                "description": "How much more attack they have. Below 0 it is less.",
+                                "type": "integer",
+                                "minimum": -9999,
+                                "maximum": 9999
+                              },
+                              "health": {
+                                "description": "How much more health they have. Below 0 it is less.",
+                                "type": "integer",
+                                "minimum": -9999,
+                                "maximum": 9999
+                              },
+                              "forEach": {
+                                "description": "Both numbers count once for each of these, always as it is now. Leave it out for numbers that are always the same.",
+                                "enum": [
+                                  "allies",
+                                  "enemies",
+                                  "cardsInHand",
+                                  "cardsInGraveyard",
+                                  "shards",
+                                  "life"
+                                ]
+                              },
+                              "target": {
+                                "description": "For which cards on the table it holds. Only cards that fight count.",
+                                "enum": [
+                                  "thisCard",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "giveKeyword"
+                                ]
+                              },
+                              "keyword": {
+                                "description": "The keyword, with its name from 'keywords' in the rules.",
+                                "type": "string"
+                              },
+                              "target": {
+                                "description": "For which cards on the table it holds. Only cards that fight count.",
+                                "enum": [
+                                  "thisCard",
+                                  "allAllies",
+                                  "otherAllies",
+                                  "allEnemies",
+                                  "allOthers",
+                                  "allCards"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "keyword",
+                              "target"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "do": {
+                                "description": "The kind. It decides which other values there are.",
+                                "enum": [
+                                  "changeCost"
+                                ]
+                              },
+                              "amount": {
+                                "description": "How many shards more they cost. Below 0 it is less, but a card that costs something always costs at least 1.",
+                                "type": "integer",
+                                "minimum": -400,
+                                "maximum": 400
+                              },
+                              "kinds": {
+                                "description": "The kinds of cards for which it holds, with names from 'kinds' in the rules. Left out, it holds for all.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "player": {
+                                "description": "For whose cards it holds.",
+                                "enum": [
+                                  "you",
+                                  "otherPlayer"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "do",
+                              "amount",
+                              "player"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "if": {
+                      "description": "What has to be true for it. It is checked when the ability takes place, and not when it begins. An ability that always holds does so only while this is true. Leave it out for nothing.",
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "description": "What is counted, from the side of the card. It needs 'atLeast' or 'atMost' or both.",
+                          "enum": [
+                            "allies",
+                            "enemies",
+                            "cardsInHand",
+                            "cardsInGraveyard",
+                            "shards",
+                            "life"
+                          ]
+                        },
+                        "atLeast": {
+                          "description": "How many there have to be at least.",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9999
+                        },
+                        "atMost": {
+                          "description": "How many there can be at most.",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9999
+                        },
+                        "isOwnTurn": {
+                          "description": "Put true when it has to be a turn of the player of the card, and false for a turn of the other player. Left out, it can be any.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "effects"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
           "isToken": {
             "description": "Put true for a token, which comes only from other cards. It cannot be in a deck, and is gone when it leaves the table.",
             "type": "boolean"

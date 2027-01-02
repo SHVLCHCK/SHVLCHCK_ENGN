@@ -47,6 +47,8 @@ public sealed class CardFilesTests
     [InlineData("\"trick\": { \"staysOnTable\": false }", "\"trick\": { \"staysOnTable\": false, \"most\": 2 }", "only for cards that stay")]
     [InlineData("\"fights\": true, \"most\": 7", "\"fights\": true, \"whenFull\": \"oldestLeaves\"", "there is always room")]
     [InlineData("\"Wings\": \"flies\"", "\"Wings\": \"pierces\"", "are the same keyword")]
+    [InlineData("\"Twice\": 3 }", "\"Gills\": 3 }", "There is no keyword 'Gills'")]
+    [InlineData("{ \"captain\": 4 }", "{ \"tool\": 4 }", "There is no kind 'tool' that fights")]
     [InlineData("\"tool\":", "\"Big Tool\":", "The name 'Big Tool' cannot be used")]
     public void RulesThatCannotWorkAreRefusedWithTheirLine(string oldText, string newText, string expected)
     {
@@ -133,21 +135,5 @@ public sealed class CardFilesTests
         folder.Write("cards.json", cards);
         using GameData data = GameData.OpenFolder(folder.Path);
         _ = CardCatalog.Load(data, CardRulesFile.Load(data, "card-rules.json"), "cards.json");
-    }
-
-    /// <summary>A folder that is gone after the test.</summary>
-    private sealed class TestFolder : IDisposable
-    {
-        public string Path { get; } = Directory.CreateTempSubdirectory("shvlchck-card-matches-").FullName;
-
-        public void Write(string fileName, string text)
-        {
-            File.WriteAllText(System.IO.Path.Combine(Path, fileName), text);
-        }
-
-        public void Dispose()
-        {
-            Directory.Delete(Path, recursive: true);
-        }
     }
 }

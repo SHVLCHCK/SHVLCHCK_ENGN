@@ -18,6 +18,7 @@ internal enum CardMarks
     IsPoisoned = 1 << 6,
     IsSpent = 1 << 7,
     IsCopy = 1 << 8,
+    HasUsedAbility = 1 << 9,
 }
 
 /// <summary>Everything about a card that can change, apart from where it is.</summary>
@@ -88,6 +89,7 @@ internal sealed class MatchState
 
     private readonly int[] attackers;
     private readonly MatchBlock[] blocks;
+    private readonly LastingEffects lasting;
     private int attackerCount;
     private int blockCount;
 
@@ -100,6 +102,7 @@ internal sealed class MatchState
         Sides = new SideState[MatchPlaces.SideCount];
         attackers = new int[cards.Count];
         blocks = new MatchBlock[cards.Count];
+        lasting = new LastingEffects(this);
     }
 
     public CardCatalog Catalog { get; }
@@ -180,6 +183,35 @@ internal sealed class MatchState
         return Places.All[Table.FindPlace(card)].Owner;
     }
 
+    /// <summary>Remembers a card for later, or that there is none.</summary>
+    public CardIdentity Identify(int card)
+    {
+        return card == NoCard ? CardIdentity.None : new CardIdentity(card, Cards[card].Serial, Cards[card].Printed, Cards[card].Home);
+    }
+
+    /// <summary>Says whether the number of a card that was remembered still means this card.</summary>
+    public bool IsStill(in CardIdentity card)
+    {
+        return card.IsCard && Cards[card.Number].Serial == card.Serial;
+    }
+
+    /// <summary>The side of a card that was remembered. One that is gone belongs to its home again.</summary>
+    public int FindSide(in CardIdentity card)
+    {
+        return IsStill(card) ? FindSide(card.Number) ?? card.Home : card.Home;
+    }
+
+    public PrintedCard GetPrinted(in CardIdentity card)
+    {
+        return Catalog.Cards[card.Printed];
+    }
+
+    /// <summary>The keywords of a card that was remembered. One that is gone has only what is printed on it.</summary>
+    public KeywordSet GetKeywords(in CardIdentity card)
+    {
+        return IsStill(card) ? GetKeywords(card.Number) : GetPrinted(card).Keywords;
+    }
+
     public bool IsOnTable(int card)
     {
         return Places.FindRow(Table.FindPlace(card)) >= 0;
@@ -194,13 +226,13 @@ internal sealed class MatchState
     public int GetAttack(int card)
     {
         ref CardState state = ref Cards[card];
-        return Math.Max(0, GetPrinted(card).Attack + state.AddedAttack + state.AttackThisTurn);
+        return Math.Max(0, GetPrinted(card).Attack + state.AddedAttack + state.AttackThisTurn + lasting.GetChange(card).Attack);
     }
 
     public int GetHealth(int card)
     {
         ref CardState state = ref Cards[card];
-        return GetPrinted(card).Health + state.AddedHealth + state.HealthThisTurn;
+        return GetPrinted(card).Health + state.AddedHealth + state.HealthThisTurn + lasting.GetChange(card).Health;
     }
 
     public int GetHealthLeft(int card)
@@ -211,7 +243,7 @@ internal sealed class MatchState
     public KeywordSet GetKeywords(int card)
     {
         ref CardState state = ref Cards[card];
-        return GetPrinted(card).Keywords.Add(state.AddedKeywords).Add(state.KeywordsThisTurn);
+        return GetPrinted(card).Keywords.Add(state.AddedKeywords).Add(state.KeywordsThisTurn).Add(lasting.GetChange(card).Keywords);
     }
 
     public bool Has(int card, CardKeyword keyword)
@@ -219,11 +251,19 @@ internal sealed class MatchState
         return GetKeywords(card).Contains(keyword);
     }
 
-    /// <summary>What a card costs. Whatever changes it later, a card that costs something never costs less than 1.</summary>
+    /// <summary>What a card costs now. Only cards in a hand change, and one that costs something never costs less than 1.</summary>
     public int GetCost(int card)
     {
-        int cost = GetPrinted(card).Cost;
-        return Catalog.Rules.Shards is null ? 0 : Math.Max(cost > 0 ? 1 : 0, cost);
+        int printed = GetPrinted(card).Cost;
+
+        if (Catalog.Rules.Shards is null)
+        {
+            return 0;
+        }
+
+        int owner = Cards[card].Home;
+        int change = Table.FindPlace(card) == Places.GetHand(owner) ? lasting.GetCostChange(card, owner) : 0;
+        return Math.Max(printed > 0 ? 1 : 0, printed + change);
     }
 
     public int GetNeededShardsOfGroup(int card)

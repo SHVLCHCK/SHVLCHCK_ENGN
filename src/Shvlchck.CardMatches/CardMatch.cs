@@ -21,7 +21,6 @@ public sealed class CardMatch
     private const int MostCards = 1000;
 
     private readonly MatchStart start;
-    private readonly IMatchPowers powers;
     private readonly MatchLog? log;
     private readonly MatchTable table;
     private readonly MatchPermissions permissions;
@@ -38,22 +37,16 @@ public sealed class CardMatch
     /// <see cref="CardCatalog.CheckDeck"/> to say.
     /// </exception>
     public CardMatch(CardCatalog catalog, MatchStart start, IMatchChance? chance = null)
-        : this(catalog, start, chance, new NoPowers())
-    {
-    }
-
-    internal CardMatch(CardCatalog catalog, MatchStart start, IMatchChance? chance, IMatchPowers powers)
-        : this(start, CreateState(catalog, start), chance ?? new SeededChance(start.Seed), powers, new MatchLog())
+        : this(start, CreateState(catalog, start), chance ?? new SeededChance(start.Seed), new MatchLog())
     {
         turns.Begin(start);
     }
 
-    private CardMatch(MatchStart start, MatchState state, IMatchChance chance, IMatchPowers powers, MatchLog? log)
+    private CardMatch(MatchStart start, MatchState state, IMatchChance chance, MatchLog? log)
     {
         this.start = start;
-        this.powers = powers;
         this.log = log;
-        table = new MatchTable(state, powers, chance, log);
+        table = new MatchTable(state, chance, log);
         permissions = new MatchPermissions(table);
         fight = new MatchFight(table, permissions);
         turns = new MatchTurns(table, permissions);
@@ -103,7 +96,29 @@ public sealed class CardMatch
     /// <exception cref="ShvlchckException">Thrown when it does not fit the cards and the rules any more.</exception>
     public static CardMatch Continue(CardCatalog catalog, SavedMatch saved, IMatchChance? chance = null)
     {
-        return Continue(catalog, saved, chance, new NoPowers());
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(saved);
+
+        if (saved.Start.Deck.Concat(saved.Start.OtherDeck).FirstOrDefault(name => catalog.Find(name) is null or { IsToken: true }) is string missing)
+        {
+            throw Refuse($"No deck can have a card '{missing}' now");
+        }
+
+        CardMatch match = new(catalog, saved.Start, chance);
+
+        for (int number = 0; number < saved.Choices.Count; number++)
+        {
+            MatchRefusal refusal = match.Check(saved.Choices[number]);
+
+            if (refusal != MatchRefusal.None)
+            {
+                throw Refuse($"Choice {number + 1} of {saved.Choices.Count}, '{saved.Choices[number]}', is not allowed now: {refusal}");
+            }
+
+            match.Do(saved.Choices[number]);
+        }
+
+        return match;
     }
 
     /// <summary>Says whether the side for which the match waits can do something.</summary>
@@ -134,7 +149,8 @@ public sealed class CardMatch
 
     /// <summary>
     /// Lists what the side for which the match waits can do. There can be far too many ways to attack and to block, so the list has each
-    /// attacker alone, all of them together, no block, and each block alone. <see cref="Check"/> also allows all others.
+    /// attacker alone, all of them together, no block, and each block alone. <see cref="Check"/> also allows all others. A card or an ability
+    /// that needs a target is there once for each target.
     /// </summary>
     /// <returns>The choices, always in the same order. Each one is allowed. The list is empty when the match is over.</returns>
     public IReadOnlyList<MatchChoice> ListChoices()
@@ -159,6 +175,18 @@ public sealed class CardMatch
         MatchChoiceList.FindBlockers(State, permissions, attacker, found);
     }
 
+    /// <summary>Lists the targets that could be chosen now for playing a card or using an ability.</summary>
+    /// <param name="choice">The choice. Whether it has a target already does not matter.</param>
+    /// <param name="found">
+    /// The list for the targets. What was in it is gone. It is empty when the choice needs no target, and when it is not allowed anyway.
+    /// </param>
+    public void ListTargets(MatchChoice choice, List<MatchTarget> found)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        ArgumentNullException.ThrowIfNull(found);
+        permissions.ListTargets(choice, found);
+    }
+
     /// <summary>Makes a view that shows what one side may know, and that always shows how the match is now.</summary>
     /// <param name="side">The side, or null for somebody who only watches.</param>
     /// <returns>The view. Make one for each side and keep it.</returns>
@@ -173,7 +201,7 @@ public sealed class CardMatch
     public CardMatch CreateCopy(int seed)
     {
         MatchState state = new(Catalog, Places, State.Table.Deck);
-        CardMatch copy = new(start, state, new SeededChance(seed), powers, log: null);
+        CardMatch copy = new(start, state, new SeededChance(seed), log: null);
         copy.CopyFrom(this);
         return copy;
     }
@@ -231,33 +259,6 @@ public sealed class CardMatch
         return log is null
             ? throw new InvalidOperationException("A copy does not know its choices. Save the match itself.")
             : new SavedMatch { Start = start, Choices = [.. log.Choices] };
-    }
-
-    internal static CardMatch Continue(CardCatalog catalog, SavedMatch saved, IMatchChance? chance, IMatchPowers powers)
-    {
-        ArgumentNullException.ThrowIfNull(catalog);
-        ArgumentNullException.ThrowIfNull(saved);
-
-        if (saved.Start.Deck.Concat(saved.Start.OtherDeck).FirstOrDefault(name => catalog.Find(name) is null or { IsToken: true }) is string missing)
-        {
-            throw Refuse($"No deck can have a card '{missing}' now");
-        }
-
-        CardMatch match = new(catalog, saved.Start, chance, powers);
-
-        for (int number = 0; number < saved.Choices.Count; number++)
-        {
-            MatchRefusal refusal = match.Check(saved.Choices[number]);
-
-            if (refusal != MatchRefusal.None)
-            {
-                throw Refuse($"Choice {number + 1} of {saved.Choices.Count}, '{saved.Choices[number]}', is not allowed now: {refusal}");
-            }
-
-            match.Do(saved.Choices[number]);
-        }
-
-        return match;
     }
 
     private static ShvlchckException Refuse(string reason)
@@ -320,7 +321,10 @@ public sealed class CardMatch
                 PutShard(choice.Card!.Value);
                 break;
             case MatchChoiceKind.Play:
-                Play(choice.Card!.Value);
+                Play(choice.Card!.Value, TargetNumber.Read(choice.Target));
+                break;
+            case MatchChoiceKind.UseAbility:
+                UseAbility(choice.Card!.Value, choice.Ability!.Value, TargetNumber.Read(choice.Target));
                 break;
             case MatchChoiceKind.Attack:
                 fight.Attack(choice.Attackers ?? []);
@@ -345,7 +349,27 @@ public sealed class CardMatch
         table.Settle();
     }
 
-    private void Play(int card)
+    private void UseAbility(int card, int number, int target)
+    {
+        PreparedAbility ability = State.GetPrinted(card).PreparedAbilities[number];
+        UsedAbility use = ability.Use!;
+        table.Pay(Chooser, use.Shards ?? 0);
+
+        if (use.Exhausts == true)
+        {
+            table.Exhaust(card);
+        }
+
+        if (use.OncePerTurn == true)
+        {
+            State.Cards[card].Set(CardMarks.HasUsedAbility, true);
+        }
+
+        table.Powers.Use(ability, card, Chooser, target);
+        table.Settle();
+    }
+
+    private void Play(int card, int target)
     {
         int side = Chooser;
         PrintedCard printed = State.GetPrinted(card);
@@ -356,11 +380,11 @@ public sealed class CardMatch
 
         if (printed.KindRules.StaysOnTable)
         {
-            table.Enter(card, side);
+            table.Enter(card, side, target);
         }
         else
         {
-            table.UseUp(card, side);
+            table.UseUp(card, side, target);
         }
 
         table.Settle();

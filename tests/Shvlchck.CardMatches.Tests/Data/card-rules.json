@@ -29,5 +29,13 @@
     "Ghost": "cannotBeBlocked",
     "Ward": "shielded"
   },
-  "mostTokens": 12
+  "mostTokens": 12,
+  "worth": {
+    "forAttack": 1.5,
+    "forHealth": 1,
+    "forAbility": 2,
+    "forOtherCard": 3,
+    "keywords": { "Wings": 2, "Poison": 3, "Twice": 3 },
+    "kinds": { "captain": 4 }
+  }
 }

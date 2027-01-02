@@ -8,14 +8,14 @@
 
 </div>
 
-The engine has what every card game needs: a deck, hands and piles, what each side may see, cards that are dealt, move and turn over, and dragging them to places. For a game like a trading card game, it also has the rules: turns, costs, fights, reactions, keywords and tokens.
+The engine has what every card game needs: a deck, hands and piles, what each side may see, cards that are dealt, move and turn over, and dragging them to places. For a game like a trading card game, it also has the rules: turns, costs, fights, reactions, keywords, tokens, and abilities that a data file puts together.
 
 ## Libraries
 
 | Library | What it does | Uses |
 |---|---|---|
 | `Shvlchck.Cards` | A deck from a file, shuffling, a table on which each card is in one place, and what one side may see of it | `Core` |
-| `Shvlchck.CardMatches` | A match between two sides, from data files: turns, shards, fights, reactions, keywords, tokens, and what each side can do and may know | `Cards`, `Core` |
+| `Shvlchck.CardMatches` | A match between two sides, from data files: turns, shards, fights, reactions, keywords, tokens, abilities, and what each side can do and may know | `Cards`, `Core` |
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D | `Cards`, `Core`, `Graphics` |
 | `Shvlchck.Dragging` | Moves things to places with the mouse, clicks, keys and a gamepad | `Core` |
 | `Shvlchck.Graphics` | Has the soft movements: values, turns and poses that follow a goal | `Core`, `Platform` |
@@ -23,8 +23,9 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 ## Public names
 
 - **Cards:** `CardDeck`, `CardKind`, `CardsFile`, `CardSeries`, `SingleCard`, `CardTable`, `CardPlace`, `CardSight`, `CardView`, `CardMove`
-- **CardMatches, the data:** `CardRulesFile` with `DeckRules`, `EmptyDeck`, `HandRules`, `TurnRules`, `ShardRules`, `CardKindRules` and `FullRow`, `CardSetFile`, `CardEntry`, `CardKeyword`, `KeywordSet`, `CardCatalog`, `PrintedCard`, `DeckMistake`, `DeckMistakeKind`
-- **CardMatches, a match:** `CardMatch`, `MatchStart`, `SavedMatch`, `IMatchChance`, `MatchChoice`, `MatchChoiceKind`, `MatchBlock`, `MatchRefusal`, `MatchPhase`, `MatchEnd`, `MatchPlaces`, `MatchView`, `MatchCard`, `MatchShard`, `MatchEvent`, `MatchEventKind`
+- **CardMatches, the data:** `CardRulesFile` with `DeckRules`, `EmptyDeck`, `HandRules`, `TurnRules`, `ShardRules`, `CardKindRules`, `FullRow` and `CardWorthRules`, `CardSetFile`, `CardEntry`, `CardKeyword`, `KeywordSet`, `CardCatalog`, `PrintedCard`, `DeckMistake`, `DeckMistakeKind`
+- **CardMatches, abilities:** `CardAbility` with `MomentAbility`, `UsedAbility` and `AlwaysAbility`, `AbilityMoment`, `AbilityCondition`, `AbilityCount`, `CardEffect` with a type for each effect, such as `DamageEffect`, `LastingEffect` with `LastingStrength`, `LastingKeyword` and `LastingCost`, `EffectTarget`, `CardTarget`, `LastingTarget`, `AffectedPlayer`
+- **CardMatches, a match:** `CardMatch`, `MatchStart`, `SavedMatch`, `IMatchChance`, `MatchChoice`, `MatchChoiceKind`, `MatchTarget`, `MatchBlock`, `MatchRefusal`, `MatchPhase`, `MatchEnd`, `MatchPlaces`, `MatchView`, `MatchCard`, `MatchShard`, `MatchEvent`, `MatchEventKind`
 - **CardViews:** `CardMovement`, `ShownCard`, `CardSpread`, `CardSize`, `CardMovementSettings`, `CardEvent`, `CardEventKind`, `CardCamera`, `FlatCard`
 - **Dragging:** `DragAndDrop`, `IDragGame`, `IDragMap`, `DragInput`, `DragKind`, `DragResult`, `DragEnd`, `DragSettings`
 - **Soft movements, in Graphics:** `SmoothedValue`, `SmoothedTurn`, `SmoothedPose`, `Pose`, `BlendedValue`
@@ -48,10 +49,17 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **All chance goes through `IMatchChance`:** the shuffles and who begins. A test can answer in its place. A copy gets chance of its own, so trying things out tells nothing about what will really come.
 - **The place of the shards has the sight of its owner.** Their group goes out only through `MatchView` and the event, so `Shvlchck.Cards` did not need a new kind of sight.
 - **A match has its own guess.** `CardTable.FillWithGuess` would give one side the cards of the other. This one deals the hidden cards of each player only among their own places, and each shard gets a card of its group. It begins with an order that depends only on what the side sees, or else many guesses could tell how the cards really lie.
-- **One class for each job:** `MatchPermissions` says what is allowed, `MatchTable` does each single thing in one way, `MatchFight` and `MatchTurns` say what comes when, and `MatchState` only holds everything. Powers will change the match through `MatchTable` too.
-- **Powers come in at one place, `IMatchPowers`.** `Notice` says what happened and can put powers into a queue. `Settle` works through it, first in and first out, and removes the dead before each one. It is internal until cards have powers from data.
+- **One class for each job:** `MatchPermissions` says what is allowed, `MatchTable` does each single thing in one way, `MatchFight` and `MatchTurns` say what comes when, and `MatchState` only holds everything. Abilities change the match through `MatchTable` too.
+- **Abilities come in at one place, `MatchPowers`.** `Notice` says what happened and puts abilities into a queue. `Settle` works through it, first in and first out, and removes the dead before each one. After 5,000 it stops, and an event says so.
+- **An ability is made of fields that the schema checks,** and not of a little language in a string. So an editor can offer the blocks, and each mistake has a line and a column. There is one type for each effect, so that an effect has only the values that mean something for it.
+- **Abilities are in the same library as the rules,** because a match with cards that only fight needs the queue for nothing else. Games with plain cards carry neither.
+- **A game cannot add a block in code.** What no block can say becomes a new block, so that the schema, the check and the choice of targets know it too.
+- **Abilities are read once into arrays, and a target is a number.** So a copy in which the computer tries things out makes no garbage.
+- **What a card is worth is data, and what an effect makes of it is code.** `TargetChooser` chooses a target when no player does. The worth of keywords and kinds belongs to the game, because their names do, and it changes when the game is balanced. That damage should destroy the best card that it can destroy is the same in every game.
+- **A waiting ability knows its card by number and serial, and keeps what was printed on it.** The number of a token that is gone can belong to another one when its turn comes.
+- **A player who names a wrong target gets one answer, whatever was wrong.** So the refusal says nothing about a hidden card.
 - **All damage of a round is worked out before any of it is dealt.** The match still ends with the first hit that takes the last life, so the order of the hits can decide.
-- **`KeptMistakes` has three mistakes of csb's first Aetherfall,** each used in one place. They stay until step 5 has compared the matches of both games.
+- **`KeptMistakes` has three mistakes of csb's first Aetherfall,** each used in one place. They stay until step 5 has compared the matches of both games. That a copy of the own captain takes the place of its original stays for the same reason.
 
 **Showing cards**
 
@@ -85,7 +93,11 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 ## What is still weak
 
 - Nobody has dragged a card of the engine with a real mouse or a gamepad. Common Ground and the example in the guide were only played by tests.
-- No cards with powers yet, and no page for building a deck. Both come with Aetherfall 2b. Until then, a card that is used up does nothing, and `cannotBeChosen` has no effect.
+- No page for building a deck yet. It comes with Aetherfall 2b.
+- The text of an ability is not written from its blocks yet, so a card can say something else than it does. Step 4 of Aetherfall 2b brings it.
+- An ability has one chosen target and no choice between effects, and it cannot ask the player something in the middle. No ability lets a player look at cards and take one.
+- The choice of a target looks only at the first effect that has one.
+- Common Ground has no place for a match yet.
 - A match always has two sides, one attack in each turn, and shards as the only way to pay. Reactions are possible only against an attack.
 - The pause for a reaction tells the attacker that the other side can play one. The first Aetherfall does the same.
 - A guess does not remember a card that everybody saw when it went back to a hand.
@@ -102,7 +114,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - [Card games](../../man/AI-Guide.md#card-games), [Drag things to places](../../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide, and the manual [Dragging](../../man/Dragging.md)
 - The rules for changing [cards](../../../.github/agents/SHVLCHCK-Cards.agent.md), and [dragging and soft movements](../../../.github/agents/SHVLCHCK-Dragging.agent.md)
 
-**History:** step 2 of Aetherfall 2b, in [its making-of](../makingof/R27.01.01.02.md), step 134 (F9), in [its making-of](../makingof/R27.01.00.09.md), and steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
+**History:** steps 2 and 3 of Aetherfall 2b, in [their](../makingof/R27.01.01.02.md) [making-of](../makingof/R27.01.01.03.md) files, step 134 (F9), in [its making-of](../makingof/R27.01.00.09.md), and steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
 
 ***
 

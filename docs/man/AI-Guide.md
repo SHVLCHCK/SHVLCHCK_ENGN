@@ -5992,15 +5992,17 @@ cards.Step(view);
 <!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/card-rules.json -->
 ```json
 "life": 10,
-"deck": { "cards": 20, "mostCopies": 5, "whenEmpty": "loses" },
+"deck": { "cards": 35, "mostCopies": 5, "whenEmpty": "loses" },
 "hand": { "atStart": 4, "timesPutBack": 1, "most": 8 },
 "turns": { "cardsDrawn": 1, "firstPlayerDraws": false, "healsAtEnd": true },
 "shards": { "inEachTurn": 1, "most": 6, "costForEachOfGroup": 2 },
 "kinds": {
   "creature": { "staysOnTable": true, "fights": true, "most": 5 },
-  "banner": { "staysOnTable": true, "most": 1, "whenFull": "oldestLeaves" }
+  "banner": { "staysOnTable": true, "most": 1, "whenFull": "oldestLeaves" },
+  "trick": { "staysOnTable": false }
 },
-"keywords": { "Swift": "attacksAtOnce", "Winged": "flies", "Sturdy": "armored" }
+"keywords": { "Swift": "attacksAtOnce", "Winged": "flies", "Sturdy": "armored" },
+"mostTokens": 6
 ```
 
 - **Shards pay for cards.** A player puts a card from the hand down as a shard. Each one pays for 1 in every turn. Leave `shards` out, and cards cost nothing.
@@ -6015,13 +6017,34 @@ The other kind of file has the cards, with the schema `schemas/card-set.schema.j
 "bee": { "title": "Angry Bee", "kind": "creature", "group": "garden", "cost": 2, "attack": 2, "health": 1, "keywords": ["Swift", "Winged"] },
 ```
 
+What a card can do beyond fighting is in its `abilities`. You put each one together from building blocks, and write no code for it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-match/garden-cards.json -->
+```json
+"abilities": [
+  { "kind": "used", "shards": 1, "exhausts": true, "effects": [{ "do": "makeTokens", "token": "larva" }] },
+  {
+    "kind": "moment",
+    "when": "turnBegins",
+    "if": { "count": "allies", "atLeast": 3 },
+    "effects": [{ "do": "draw", "amount": 1 }]
+  }
+]
+```
+
+- **There are three kinds.** `moment` begins when something happens, such as `played`, `dies` or `turnBegins`. `used` is for the player, and costs shards, exhausts the card or works once in each turn. `always` holds as long as the card is on the table, such as more health for all others.
+- **An effect says what it does and to whom.** There are 22, from `damage` and `draw` to `takeOver`, and three that always hold. The schema lists all of them, with their values. So an editor that knows schemas offers them while you write.
+- **A target that begins with `chosen` is chosen by the player** for a card that is played and an ability that is used. In all other cases the match chooses the best one. `worth` in the rules says what it finds valuable.
+- `if` is checked when the turn of the ability comes, and not when it begins. Several abilities at once take place one after the other, and all that are destroyed go away in between.
+- **Loading finds what cannot work,** such as an ability that could be used without end, a token that is not there, or a spell with `always`.
+
 Load both, and begin a match with two decks. A deck is a list of names. `CheckDeck` says what is wrong with one, such as while a player builds it:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
 ```csharp
 CardRulesFile rules = CardRulesFile.Load(data, "card-rules.json");
 CardCatalog catalog = CardCatalog.Load(data, rules, "garden-cards.json");
-string[] deck = [.. catalog.Cards.SelectMany(card => Enumerable.Repeat(card.Name, rules.Deck.MostCopies))];
+string[] deck = [.. catalog.Cards.Where(card => !card.IsToken).SelectMany(card => Enumerable.Repeat(card.Name, rules.Deck.MostCopies))];
 match = new CardMatch(catalog, new MatchStart { Deck = deck, OtherDeck = deck, Seed = seed });
 View = match.CreateView(side: 0);
 ```
@@ -6038,6 +6061,14 @@ if (refusal != MatchRefusal.None)
 }
 
 match.Do(choice);
+```
+
+A card that asks for a target is refused with `NeedsTarget` until the choice has one. Ask for those that are possible, such as to light them up, and give the one that the player takes to `MatchChoice.Play` or `MatchChoice.UseAbility`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GardenDuel.cs -->
+```csharp
+List<MatchTarget> targets = [];
+View.ListTargets(MatchChoice.Play(card), targets);
 ```
 
 - **The match waits for one side at a time.** `Phase` says for what: the first hand, the turn, a reaction or the blocks. `Chooser` says for whom. It waits for a reaction or a block only when one is possible. So a pause tells the attacker that the other side can react.
@@ -6069,7 +6100,9 @@ guess.Do(choice);
 
 ### What the parts for card games cannot do
 
-- **Cards have no powers yet.** They fight with their numbers and keywords. A card that is used up only costs something, and nothing makes tokens yet. This comes next.
+- **An ability can do only what there is a block for,** and a game cannot add one in code. A player chooses one target for each card or ability, and never between two effects. An ability never asks the player something in the middle.
+- The match does not write the text of an ability yet. Write what a card says yourself, and compare it with its blocks.
+- Without an end, abilities that set each other off are cut off after 5,000. An event says so. Loading finds only the simple ones.
 - A match has two sides, and shards are the only way to pay. Each side attacks once in a turn. A reaction is possible only against an attack.
 - There is no finished computer player for matches. [The planner](#a-computer-opponent) plays any game with turns, and your game tells it the moves.
 - They draw nothing and play no sound. Pictures of cards, numbers and the table are up to your game.

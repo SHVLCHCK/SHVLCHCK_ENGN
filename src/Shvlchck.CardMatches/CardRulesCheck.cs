@@ -21,7 +21,7 @@ internal static class CardRulesCheck
         // A wrong name cannot be a part of a path, so the place of any other mistake could not be found.
         return wrongNames.Length > 0
             ? wrongNames
-            : [.. FindWrongHand(rules), .. rules.Kinds.SelectMany(kind => FindMistakes(rules, kind.Key, kind.Value)), .. FindTwoNames(rules)];
+            : [.. FindWrongHand(rules), .. rules.Kinds.SelectMany(kind => FindMistakes(rules, kind.Key, kind.Value)), .. FindTwoNames(rules), .. FindWrongWorth(rules)];
     }
 
     private static IEnumerable<CardMistake> FindWrongHand(CardRulesFile rules)
@@ -82,6 +82,23 @@ internal static class CardRulesCheck
             : !parent.StaysOnTable ? $"'{other}' does not stay on the table, so nothing can lie among those cards."
             : (parent.Fights ?? false) != (kind.Fights ?? false) ? $"Only one of '{name}' and '{other}' fights. Give both the same 'fights'."
             : null;
+    }
+
+    private static IEnumerable<CardMistake> FindWrongWorth(CardRulesFile rules)
+    {
+        foreach (string name in (rules.Worth?.Keywords?.Keys ?? []).Where(name => rules.Keywords?.ContainsKey(name) != true))
+        {
+            yield return new CardMistake(
+                "worth.keywords", $"There is no keyword '{name}'. The keywords are {CardMistakes.ListNames(rules.Keywords?.Keys ?? [])}.", name);
+        }
+
+        foreach (string name in (rules.Worth?.Kinds?.Keys ?? []).Where(name => rules.Kinds.GetValueOrDefault(name)?.Fights != true))
+        {
+            yield return new CardMistake(
+                "worth.kinds",
+                $"There is no kind '{name}' that fights. Those are {CardMistakes.ListNames(rules.Kinds.Where(kind => kind.Value.Fights == true).Select(kind => kind.Key))}.",
+                name);
+        }
     }
 
     private static IEnumerable<CardMistake> FindTwoNames(CardRulesFile rules)

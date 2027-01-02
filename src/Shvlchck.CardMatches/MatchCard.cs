@@ -56,6 +56,9 @@ public readonly record struct MatchCard
     /// <summary>Gets whether its shield has stopped damage in this turn, and stops no more.</summary>
     public bool HasUsedShield { get; init; }
 
+    /// <summary>Gets whether it has used an ability in this turn that it can use only once in each turn.</summary>
+    public bool HasUsedAbility { get; init; }
+
     internal static MatchCard Read(MatchState state, int card)
     {
         ref CardState marks = ref state.Cards[card];
@@ -79,6 +82,7 @@ public readonly record struct MatchCard
             IsAttacking = marks.Is(CardMarks.IsAttacking),
             IsToken = printed.IsToken || marks.Is(CardMarks.IsCopy),
             HasUsedShield = marks.Is(CardMarks.HasUsedShield),
+            HasUsedAbility = marks.Is(CardMarks.HasUsedAbility),
         };
     }
 }

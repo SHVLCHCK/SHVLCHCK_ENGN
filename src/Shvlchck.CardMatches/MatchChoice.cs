@@ -12,9 +12,17 @@ public sealed record MatchChoice
     [DataValue("What it is.")]
     public required MatchChoiceKind Kind { get; init; }
 
-    /// <summary>Gets the number of the card that is played or put down, or null.</summary>
-    [DataValue("The number of the card, for 'play' and 'putShard'.", Minimum = 0)]
+    /// <summary>Gets the number of the card that is played, put down or used, or null.</summary>
+    [DataValue("The number of the card, for 'play', 'putShard' and 'useAbility'.", Minimum = 0)]
     public int? Card { get; init; }
+
+    /// <summary>Gets which ability of the card is used, or null.</summary>
+    [DataValue("Which ability of the card it is, for 'useAbility'. The first one in the card file is 0.", Minimum = 0)]
+    public int? Ability { get; init; }
+
+    /// <summary>Gets the target of the card or the ability, or null when it has none.</summary>
+    [DataValue("The target that was chosen, for 'play' and 'useAbility'. Left out, there is none.")]
+    public MatchTarget? Target { get; init; }
 
     /// <summary>Gets the numbers of the cards that attack, or null.</summary>
     [DataValue("The numbers of the cards that attack, for 'attack'.", Minimum = 0)]
@@ -48,10 +56,21 @@ public sealed record MatchChoice
 
     /// <summary>Plays a card from the hand, also a reaction.</summary>
     /// <param name="card">The number of the card.</param>
+    /// <param name="target">The target, or null. <see cref="MatchView.ListTargets"/> says which ones there are.</param>
     /// <returns>The choice.</returns>
-    public static MatchChoice Play(int card)
+    public static MatchChoice Play(int card, MatchTarget? target = null)
     {
-        return new MatchChoice { Kind = MatchChoiceKind.Play, Card = card };
+        return new MatchChoice { Kind = MatchChoiceKind.Play, Card = card, Target = target };
+    }
+
+    /// <summary>Uses an ability of a card on the table.</summary>
+    /// <param name="card">The number of the card.</param>
+    /// <param name="ability">Its place in <see cref="PrintedCard.Abilities"/>, from 0.</param>
+    /// <param name="target">The target, or null. <see cref="MatchView.ListTargets"/> says which ones there are.</param>
+    /// <returns>The choice.</returns>
+    public static MatchChoice UseAbility(int card, int ability, MatchTarget? target = null)
+    {
+        return new MatchChoice { Kind = MatchChoiceKind.UseAbility, Card = card, Ability = ability, Target = target };
     }
 
     /// <summary>Attacks with any number of cards at once. A side can do this once in its turn.</summary>
@@ -91,6 +110,8 @@ public sealed record MatchChoice
         return other is not null
             && Kind == other.Kind
             && Card == other.Card
+            && Ability == other.Ability
+            && Target == other.Target
             && (Attackers ?? []).SequenceEqual(other.Attackers ?? [])
             && (Blocks ?? []).SequenceEqual(other.Blocks ?? []);
     }
@@ -99,7 +120,7 @@ public sealed record MatchChoice
     /// <returns>The number.</returns>
     public override int GetHashCode()
     {
-        return HashCode.Combine(Kind, Card, Attackers?.Count ?? 0, Blocks?.Count ?? 0);
+        return HashCode.Combine(Kind, Card, Ability, Target, Attackers?.Count ?? 0, Blocks?.Count ?? 0);
     }
 
     /// <summary>Writes the choice down with numbers, for messages and tests. It never says what is printed on a card.</summary>
@@ -110,8 +131,10 @@ public sealed record MatchChoice
         {
             MatchChoiceKind.Attack => string.Join(", ", Attackers ?? []),
             MatchChoiceKind.Block => string.Join(", ", (Blocks ?? []).Select(block => $"{block.Blocker} blocks {block.Attacker}")),
+            MatchChoiceKind.UseAbility => $"{Card} number {Ability}",
             _ => $"{Card}",
         };
+        cards += Target is MatchTarget target ? $" on {target}" : "";
         return cards.Length == 0 ? $"{Kind}" : $"{Kind} {cards}";
     }
 }
@@ -153,6 +176,9 @@ public enum MatchChoiceKind
 
     /// <summary>Plays a card from the hand.</summary>
     Play,
+
+    /// <summary>Uses an ability of a card on the table.</summary>
+    UseAbility,
 
     /// <summary>Attacks.</summary>
     Attack,

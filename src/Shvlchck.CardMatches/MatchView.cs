@@ -184,6 +184,23 @@ public sealed class MatchView
         }
     }
 
+    /// <summary>Lists the targets that the side that looks could choose now for playing a card or using an ability.</summary>
+    /// <param name="choice">The choice. Whether it has a target already does not matter.</param>
+    /// <param name="found">
+    /// The list for the targets. What was in it is gone. It is empty when the choice needs no target, and when it is not allowed anyway.
+    /// </param>
+    public void ListTargets(MatchChoice choice, List<MatchTarget> found)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        ArgumentNullException.ThrowIfNull(found);
+        found.Clear();
+
+        if (IsChoosing)
+        {
+            Match.ListTargets(choice, found);
+        }
+    }
+
     /// <summary>
     /// Makes a match that could be true for the side that looks, to try things out in it. Whatever the side does not see lies at random.
     /// </summary>

@@ -1,0 +1,411 @@
+{
+  "$schema": "../../../schemas/card-set.schema.json",
+  "formatVersion": 1,
+  "cards": {
+    "spark-imp": { "title": "Spark Imp", "kind": "creature", "cost": 1, "attack": 1, "health": 1,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 1, "target": "chosenAnybody" }] }
+      ] },
+    "hunter-captain": { "title": "Hunter Captain", "kind": "captain", "group": "oak", "cost": 3, "attack": 3, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 2, "target": "chosenEnemyOrPlayer" }] },
+        { "kind": "moment", "when": "attacks", "effects": [{ "do": "damage", "amount": 1, "target": "randomEnemy" }] }
+      ] },
+    "sniper": { "title": "Sniper", "kind": "creature", "group": "ash", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 2, "target": "chosenEnemy" }] }
+      ] },
+    "ember": { "title": "Ember", "kind": "creature", "cost": 2, "attack": 2, "health": 1,
+      "abilities": [
+        { "kind": "moment", "when": "dies", "effects": [{ "do": "damage", "amount": 2, "target": "otherPlayer" }] }
+      ] },
+    "bomb-beetle": { "title": "Bomb Beetle", "kind": "creature", "group": "oak", "cost": 2, "attack": 1, "health": 1,
+      "abilities": [
+        { "kind": "moment", "when": "dies", "effects": [{ "do": "damage", "amount": 1, "target": "allCards" }] }
+      ] },
+    "quake-mole": { "title": "Quake Mole", "kind": "creature", "group": "ash", "cost": 3, "attack": 2, "health": 4,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 1, "target": "allOthers" }] }
+      ] },
+    "storm-crow": { "title": "Storm Crow", "kind": "creature", "cost": 3, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 1, "target": "allEnemies" }] }
+      ] },
+    "reckless-ram": { "title": "Reckless Ram", "kind": "creature", "group": "oak", "cost": 2, "attack": 4, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 1, "target": "you" }] },
+        { "kind": "moment", "when": "attacks", "effects": [{ "do": "damage", "amount": 1, "target": "thisCard" }] }
+      ] },
+    "blood-moth": { "title": "Blood Moth", "kind": "creature", "group": "ash", "cost": 2, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 1, "target": "chosenEnemyOrPlayer", "healsYou": true }] },
+        { "kind": "moment", "when": "turnEnds", "effects": [{ "do": "damage", "amount": 1, "target": "otherPlayer", "healsYou": true }] }
+      ] },
+    "healer": { "title": "Healer", "kind": "creature", "cost": 2, "attack": 1, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "heal", "amount": 3, "target": "chosenAnybody" }] },
+        { "kind": "moment", "when": "turnBegins", "effects": [{ "do": "heal", "amount": 1, "target": "allAllies" }] }
+      ] },
+    "priest": { "title": "Priest", "kind": "creature", "group": "oak", "cost": 2, "attack": 1, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "spellPlayed", "effects": [{ "do": "heal", "amount": 1, "target": "you" }] },
+        { "kind": "moment", "when": "damaged", "effects": [{ "do": "heal", "amount": 1, "target": "you" }] }
+      ] },
+    "drummer": { "title": "Drummer", "kind": "creature", "group": "ash", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "allyEnters", "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "target": "newcomer", "thisTurn": true }] }
+      ] },
+    "trainer": { "title": "Trainer", "kind": "creature", "cost": 3, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "allyEnters", "effects": [{ "do": "strengthen", "attack": 1, "health": 0, "target": "newcomer" }] }
+      ] },
+    "scout-leader": { "title": "Scout Leader", "kind": "creature", "group": "oak", "cost": 3, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "allyEnters", "effects": [{ "do": "giveKeyword", "keyword": "Rush", "target": "newcomer", "thisTurn": true }] }
+      ] },
+    "mourner": { "title": "Mourner", "kind": "creature", "group": "ash", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "allyDies", "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "target": "thisCard" }] }
+      ] },
+    "vulture": { "title": "Vulture", "kind": "creature", "cost": 2, "attack": 2, "health": 1,
+      "abilities": [
+        { "kind": "moment", "when": "enemyDies", "effects": [{ "do": "draw", "amount": 1 }] }
+      ] },
+    "avenger": { "title": "Avenger", "kind": "creature", "group": "oak", "cost": 3, "attack": 2, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "enemyDies", "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "target": "thisCard", "thisTurn": true }] },
+        { "kind": "moment", "when": "allyDies", "effects": [{ "do": "damage", "amount": 1, "target": "randomEnemy" }] }
+      ] },
+    "shield-bearer": { "title": "Shield Bearer", "kind": "creature", "group": "ash", "cost": 2, "attack": 1, "health": 4,
+      "abilities": [
+        { "kind": "moment", "when": "blocks", "effects": [{ "do": "strengthen", "attack": 0, "health": 2, "target": "thisCard", "thisTurn": true }] }
+      ] },
+    "thief": { "title": "Thief", "kind": "creature", "cost": 2, "attack": 2, "health": 1,
+      "abilities": [
+        { "kind": "moment", "when": "hitsPlayer", "effects": [{ "do": "discard", "amount": 1, "player": "otherPlayer" }, { "do": "draw", "amount": 1 }] }
+      ] },
+    "angry-bull": { "title": "Angry Bull", "kind": "creature", "group": "oak", "cost": 3, "attack": 2, "health": 4,
+      "abilities": [
+        { "kind": "moment", "when": "damaged", "effects": [{ "do": "strengthen", "attack": 1, "health": 0, "target": "thisCard" }] }
+      ] },
+    "banner-wolf": { "title": "Banner Wolf", "kind": "creature", "group": "ash", "cost": 3, "attack": 2, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "attacks", "effects": [{ "do": "strengthen", "attack": 1, "health": 0, "target": "allAllies", "thisTurn": true }] }
+      ] },
+    "growing-vine": { "title": "Growing Vine", "kind": "creature", "cost": 2, "attack": 0, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "shardPut", "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "target": "thisCard" }] }
+      ] },
+    "root-spirit": { "title": "Root Spirit", "kind": "creature", "group": "oak", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "shardPut", "effects": [{ "do": "strengthen", "attack": 2, "health": 2, "target": "chosenAlly", "thisTurn": true }] }
+      ] },
+    "tide-caller": { "title": "Tide Caller", "kind": "creature", "group": "ash", "cost": 2, "attack": 1, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "shardPut", "effects": [{ "do": "putAwayFromDeck", "amount": 1, "player": "otherPlayer" }] }
+      ] },
+    "digger": { "title": "Digger", "kind": "creature", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "putAwayFromDeck", "amount": 2, "player": "you" }, { "do": "bringBackToHand", "kinds": ["creature", "captain"], "mostCost": 3 }] }
+      ] },
+    "grave-caller": { "title": "Grave Caller", "kind": "creature", "group": "oak", "cost": 4, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "bringBackToTable", "kinds": ["creature", "captain"], "mostCost": 3 }] }
+      ] },
+    "librarian": { "title": "Librarian", "kind": "creature", "group": "ash", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "findInDeck", "kinds": ["trick"] }] }
+      ] },
+    "tamer": { "title": "Tamer", "kind": "creature", "cost": 3, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "findInDeck", "kinds": ["creature"], "mostCost": 2 }] }
+      ] },
+    "kin-seeker": { "title": "Kin Seeker", "kind": "creature", "group": "oak", "cost": 3, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "findInDeck", "sameGroup": true }] }
+      ] },
+    "mirror-mage": { "title": "Mirror Mage", "kind": "creature", "group": "ash", "cost": 4, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "copy", "target": "chosenAlly" }] }
+      ] },
+    "bouncer": { "title": "Bouncer", "kind": "creature", "cost": 3, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "returnToHand", "target": "chosenEnemy" }] }
+      ] },
+    "ice-witch": { "title": "Ice Witch", "kind": "creature", "group": "oak", "cost": 3, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "freeze", "target": "chosenEnemy" }] },
+        { "kind": "moment", "when": "turnEnds", "effects": [{ "do": "freeze", "target": "randomEnemy" }] }
+      ] },
+    "brawler": { "title": "Brawler", "kind": "creature", "group": "ash", "cost": 3, "attack": 3, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "fight", "target": "chosenEnemy" }] }
+      ] },
+    "tool-breaker": { "title": "Tool Breaker", "kind": "creature", "cost": 2, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "destroy", "target": "chosenEnemyOfKind", "targetKinds": ["tool", "place"] }] }
+      ] },
+    "nest-mother": { "title": "Nest Mother", "kind": "creature", "group": "oak", "cost": 3, "attack": 1, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "makeTokens", "token": "chick", "amount": 2 }] },
+        { "kind": "moment", "when": "dies", "effects": [{ "do": "makeTokens", "token": "chick" }] }
+      ] },
+    "lone-wolf": { "title": "Lone Wolf", "kind": "creature", "group": "ash", "cost": 2, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "if": { "count": "allies", "atMost": 1 }, "when": "turnEnds", "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "target": "thisCard" }] }
+      ] },
+    "pack-wolf": { "title": "Pack Wolf", "kind": "creature", "cost": 2, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "moment", "if": { "count": "allies", "atLeast": 3 }, "when": "played", "effects": [{ "do": "draw", "amount": 1 }] }
+      ] },
+    "weaver": { "title": "Weaver", "kind": "creature", "group": "oak", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "moment", "if": { "count": "cardsInHand", "atMost": 1 }, "when": "turnEnds", "effects": [{ "do": "draw", "amount": 1 }] },
+        { "kind": "moment", "if": { "count": "cardsInHand", "atMost": 2 }, "when": "turnBegins", "effects": [{ "do": "draw", "amount": 1 }] }
+      ] },
+    "dark-priest": { "title": "Dark Priest", "kind": "creature", "group": "ash", "cost": 3, "attack": 2, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "turnBegins", "effects": [{ "do": "sacrifice", "target": "randomOtherAlly" }, { "do": "draw", "amount": 2 }] }
+      ] },
+    "standard": { "title": "Standard", "kind": "creature", "cost": 3, "attack": 1, "health": 4,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "strengthen", "attack": 1, "health": 0, "target": "otherAllies" }] }
+      ] },
+    "fire-drake": { "title": "Fire Drake", "kind": "creature", "group": "oak", "cost": 3, "attack": 2, "health": 3,
+      "abilities": [
+        { "kind": "always", "if": { "isOwnTurn": true }, "effects": [{ "do": "strengthen", "attack": 2, "health": 0, "target": "allAllies" }] }
+      ] },
+    "sky-lord": { "title": "Sky Lord", "kind": "captain", "group": "ash", "cost": 4, "attack": 2, "health": 4,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "giveKeyword", "keyword": "Wings", "target": "otherAllies" }] },
+        { "kind": "moment", "when": "played", "effects": [{ "do": "giveKeyword", "keyword": "Stubborn", "target": "chosenAlly" }] }
+      ] },
+    "wind-chief": { "title": "Wind Chief", "kind": "creature", "cost": 3, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "always", "if": { "count": "allies", "atLeast": 3 }, "effects": [{ "do": "giveKeyword", "keyword": "Rush", "target": "allAllies" }] }
+      ] },
+    "sapper": { "title": "Sapper", "kind": "creature", "group": "oak", "cost": 3, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "used", "shards": 1, "effects": [{ "do": "strengthen", "attack": 1, "health": 0, "target": "thisCard", "thisTurn": true }] }
+      ] },
+    "acolyte": { "title": "Acolyte", "kind": "creature", "group": "ash", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "used", "exhausts": true, "effects": [{ "do": "addExtraShards", "amount": 1 }] }
+      ] },
+    "archer-girl": { "title": "Archer Girl", "kind": "creature", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "used", "shards": 1, "exhausts": true, "effects": [{ "do": "damage", "amount": 1, "target": "chosenAnybody" }] }
+      ] },
+    "squire": { "title": "Squire", "kind": "creature", "group": "oak", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "used", "shards": 1, "oncePerTurn": true, "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "target": "chosenAlly", "thisTurn": true }] }
+      ] },
+    "warlord": { "title": "Warlord", "kind": "captain", "group": "ash", "cost": 4, "attack": 3, "health": 4,
+      "abilities": [
+        { "kind": "used", "shards": 2, "exhausts": true, "effects": [{ "do": "makeTokens", "token": "chick" }], "if": { "count": "allies", "atLeast": 2 } }
+      ] },
+    "war-drum": { "title": "War Drum", "kind": "tool", "cost": 2,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "target": "allAllies" }] }
+      ] },
+    "cheap-stall": { "title": "Cheap Stall", "kind": "tool", "group": "oak", "cost": 2,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "changeCost", "amount": -1, "kinds": ["trick", "answer"], "player": "you" }] }
+      ] },
+    "stable": { "title": "Stable", "kind": "place", "group": "ash", "cost": 2,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "changeCost", "amount": -1, "kinds": ["creature", "captain"], "player": "you" }] }
+      ] },
+    "toll-gate": { "title": "Toll Gate", "kind": "place", "cost": 2,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "changeCost", "amount": 1, "player": "otherPlayer" }] }
+      ] },
+    "thorn-hedge": { "title": "Thorn Hedge", "kind": "tool", "group": "oak", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "allyDies", "effects": [{ "do": "damage", "amount": 1, "target": "otherPlayer" }] },
+        { "kind": "used", "exhausts": true, "effects": [{ "do": "damage", "amount": 1, "target": "chosenEnemyOrPlayer" }] }
+      ] },
+    "seed-box": { "title": "Seed Box", "kind": "tool", "group": "ash", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "shardPut", "effects": [{ "do": "makeTokens", "token": "chick" }] }
+      ] },
+    "spell-lens": { "title": "Spell Lens", "kind": "tool", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "spellPlayed", "effects": [{ "do": "strengthen", "attack": 1, "health": 0, "target": "allAllies", "thisTurn": true }] }
+      ] },
+    "curse-stone": { "title": "Curse Stone", "kind": "tool", "group": "oak", "cost": 3,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "strengthen", "attack": -1, "health": 0, "target": "allEnemies" }] }
+      ] },
+    "fountain": { "title": "Fountain", "kind": "place", "group": "ash", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "turnBegins", "effects": [{ "do": "heal", "amount": 1, "target": "you" }] }
+      ] },
+    "broken-idol": { "title": "Broken Idol", "kind": "tool", "cost": 1,
+      "abilities": [
+        { "kind": "used", "shards": 1, "effects": [{ "do": "sacrifice", "target": "thisCard" }, { "do": "draw", "amount": 1 }] }
+      ] },
+    "big-fire": { "title": "Big Fire", "kind": "trick", "group": "oak", "cost": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 4, "target": "chosenCard" }] }
+      ] },
+    "rain-of-stones": { "title": "Rain Of Stones", "kind": "trick", "group": "ash", "cost": 4,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 2, "target": "allEnemies" }, { "do": "draw", "amount": 1 }] }
+      ] },
+    "execution": { "title": "Execution", "kind": "trick", "cost": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "destroy", "target": "chosenEnemy" }] }
+      ] },
+    "great-flood": { "title": "Great Flood", "kind": "trick", "group": "oak", "cost": 5,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "destroy", "target": "allCards" }] }
+      ] },
+    "tidal-wave": { "title": "Tidal Wave", "kind": "trick", "group": "ash", "cost": 4,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "returnToHand", "target": "allEnemies" }] }
+      ] },
+    "deep-frost": { "title": "Deep Frost", "kind": "trick", "cost": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "freeze", "target": "allEnemies" }] }
+      ] },
+    "sleep-song": { "title": "Sleep Song", "kind": "trick", "group": "oak", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "exhaust", "target": "allEnemies" }] }
+      ] },
+    "seduction": { "title": "Seduction", "kind": "trick", "group": "ash", "cost": 4,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "takeOver", "target": "chosenEnemy" }] }
+      ] },
+    "weakness": { "title": "Weakness", "kind": "trick", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "strengthen", "attack": -2, "health": -2, "target": "chosenEnemy" }, { "do": "draw", "amount": 1 }] }
+      ] },
+    "plague": { "title": "Plague", "kind": "trick", "group": "oak", "cost": 4,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "strengthen", "attack": -1, "health": -1, "target": "allEnemies" }] }
+      ] },
+    "blessing": { "title": "Blessing", "kind": "trick", "group": "ash", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "target": "allAllies" }] }
+      ] },
+    "charge": { "title": "Charge", "kind": "trick", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "strengthen", "attack": 2, "health": 0, "target": "allAllies", "thisTurn": true }, { "do": "giveKeyword", "keyword": "Trample", "target": "allAllies", "thisTurn": true }] }
+      ] },
+    "gift": { "title": "Gift", "kind": "trick", "group": "oak", "cost": 1,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "strengthen", "attack": 2, "health": 2, "target": "chosenAlly" }, { "do": "giveKeyword", "keyword": "Wings", "target": "chosenAlly", "thisTurn": true }] }
+      ] },
+    "lucky-charm": { "title": "Lucky Charm", "kind": "trick", "group": "ash", "cost": 1,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "strengthen", "attack": 2, "health": 1, "target": "randomOtherAlly" }] }
+      ] },
+    "study": { "title": "Study", "kind": "trick", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "draw", "amount": 3 }, { "do": "discard", "amount": 1, "player": "you" }] }
+      ] },
+    "fast-growth": { "title": "Fast Growth", "kind": "trick", "group": "oak", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "addShardsFromDeck", "amount": 1 }] }
+      ] },
+    "coin": { "title": "Coin", "kind": "trick", "group": "ash", "cost": 0,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "addExtraShards", "amount": 1 }] }
+      ] },
+    "search-party": { "title": "Search Party", "kind": "trick", "cost": 1,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "findInDeck", "mostCost": 3 }] }
+      ] },
+    "harvest": { "title": "Harvest", "kind": "trick", "group": "oak", "cost": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "draw", "amount": 1, "forEach": "allies" }, { "do": "heal", "amount": 1, "forEach": "cardsInGraveyard", "target": "you" }] }
+      ] },
+    "drain-life": { "title": "Drain Life", "kind": "trick", "group": "ash", "cost": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 3, "target": "chosenEnemyOrPlayer", "healsYou": true }] }
+      ] },
+    "deep-mist": { "title": "Deep Mist", "kind": "answer", "cost": 1,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "leaveFight", "target": "chosenAttacker" }] }
+      ] },
+    "arrow-trap": { "title": "Arrow Trap", "kind": "answer", "group": "oak", "cost": 1,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 2, "target": "chosenAttacker" }] }
+      ] },
+    "leech-trap": { "title": "Leech Trap", "kind": "answer", "group": "ash", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 2, "target": "chosenAttacker", "healsYou": true }] }
+      ] },
+    "trapdoor": { "title": "Trapdoor", "kind": "answer", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "returnToHand", "target": "chosenAttacker" }] }
+      ] },
+    "ice-trap": { "title": "Ice Trap", "kind": "answer", "group": "oak", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "freeze", "target": "chosenAttacker" }, { "do": "leaveFight", "target": "chosenAttacker" }] }
+      ] },
+    "pitfall": { "title": "Pitfall", "kind": "answer", "group": "ash", "cost": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "destroy", "target": "chosenAttacker" }] }
+      ] },
+    "reinforcements": { "title": "Reinforcements", "kind": "answer", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "makeTokens", "token": "chick", "amount": 2 }] }
+      ] },
+    "purge": { "title": "Purge", "kind": "trick", "group": "oak", "cost": 5,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "destroy", "target": "allEnemies" }] }
+      ] },
+    "world-eater": { "title": "World Eater", "kind": "creature", "group": "ash", "cost": 6, "attack": 5, "health": 5,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "destroy", "target": "allOthers" }] }
+      ] },
+    "elder": { "title": "Elder", "kind": "creature", "cost": 3, "attack": 2, "health": 3,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "target": "otherAllies" }] }
+      ] },
+    "crowd-fear": { "title": "Crowd Fear", "kind": "trick", "group": "oak", "cost": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "damage", "amount": 1, "target": "chosenCard", "forEach": "enemies" }] }
+      ] },
+    "last-stand": { "title": "Last Stand", "kind": "creature", "group": "ash", "cost": 2, "attack": 2, "health": 2,
+      "abilities": [
+        { "kind": "always", "if": { "count": "life", "atMost": 10 }, "effects": [{ "do": "strengthen", "attack": 2, "health": 2, "target": "thisCard" }] },
+        { "kind": "always", "effects": [{ "do": "giveKeyword", "keyword": "Ward", "target": "thisCard" }] }
+      ] },
+    "crystal-golem": { "title": "Crystal Golem", "kind": "creature", "cost": 4, "attack": 0, "health": 1,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "strengthen", "attack": 1, "health": 1, "forEach": "shards", "target": "thisCard" }] }
+      ] },
+    "full-moon": { "title": "Full Moon", "kind": "place", "group": "oak", "cost": 2,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "giveKeyword", "keyword": "First", "target": "allCards" }] }
+      ] },
+    "great-bell": { "title": "Great Bell", "kind": "place", "group": "ash", "cost": 2,
+      "abilities": [
+        { "kind": "always", "effects": [{ "do": "strengthen", "attack": 0, "health": 1, "target": "allOthers" }] }
+      ] },
+    "lullaby": { "title": "Lullaby", "kind": "trick", "cost": 1,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "exhaust", "target": "chosenCard" }, { "do": "heal", "amount": 2, "target": "chosenCard" }] }
+      ] },
+    "wild-gift": { "title": "Wild Gift", "kind": "trick", "group": "oak", "cost": 1,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "strengthen", "attack": 1, "health": 0, "target": "allCards" }] }
+      ] },
+    "drill-master": { "title": "Drill Master", "kind": "creature", "group": "ash", "cost": 2, "attack": 1, "health": 2,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "strengthen", "attack": 1, "health": 0, "target": "allOthers", "thisTurn": true }] }
+      ] },
+    "old-library": { "title": "Old Library", "kind": "place", "cost": 1,
+      "abilities": [
+        { "kind": "moment", "when": "turnBegins", "effects": [{ "do": "draw", "amount": 2 }] }
+      ] },
+    "treasure": { "title": "Treasure", "kind": "creature", "group": "oak", "cost": 1, "attack": 1, "health": 1,
+      "abilities": [
+        { "kind": "moment", "when": "played", "effects": [{ "do": "draw", "amount": 4 }] }
+      ] },
+    "chick": { "title": "Chick", "kind": "creature", "group": "oak", "attack": 1, "health": 1, "isToken": true }
+  }
+}

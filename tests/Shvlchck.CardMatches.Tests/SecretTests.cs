@@ -70,7 +70,8 @@ public sealed class SecretTests
             {
                 MatchEvent seen = view.GetEvent(number);
                 MatchEvent truth = match.Events[number].Event;
-                bool isSecret = truth.Kind is MatchEventKind.CardDrawn or MatchEventKind.ShardPut && truth.Side != view.Side;
+                bool isSecret = truth.Kind is MatchEventKind.CardDrawn or MatchEventKind.ShardPut or MatchEventKind.CardFound or MatchEventKind.ShardAddedFromDeck
+                    && truth.Side != view.Side;
                 Assert.Equal(isSecret ? truth with { Card = null, Printed = null } : truth, seen);
             }
         });
@@ -108,6 +109,29 @@ public sealed class SecretTests
             Assert.Equal($"'Play {card}' is not allowed now: NotInHand. Ask Check before Do.", exception.Message);
         });
         Assert.All(game.Match.CreateView(1).Cards.Deck[0].Name, letter => Assert.Contains(letter, "card"));
+    }
+
+    /// <summary>What an ability takes from a deck is hidden like a card that is drawn. What is put away is open.</summary>
+    [Fact]
+    public void AbilitiesDoNotTellWhatTheyTakeFromADeck()
+    {
+        TestMatch game = new(
+            TestCards.Trick("map", """{ "do": "findInDeck", "kinds": ["captain"] }, { "do": "addShardsFromDeck", "amount": 1 }, { "do": "putAwayFromDeck", "amount": 1, "player": "you" }"""));
+        int before = game.Match.CreateView(1).EventCount;
+        _ = game.Play(0, "map");
+        MatchView own = game.Match.CreateView(0);
+        MatchView other = game.Match.CreateView(1);
+        MatchEvent Find(MatchView view, MatchEventKind kind)
+        {
+            return Enumerable.Range(before, view.EventCount - before).Select(view.GetEvent).Single(happened => happened.Kind == kind);
+        }
+
+        Assert.Equal("captain", Find(own, MatchEventKind.CardFound).Printed!.Kind);
+        Assert.Equal(new MatchEvent { Kind = MatchEventKind.CardFound, Side = 0 }, Find(other, MatchEventKind.CardFound) with { Group = null });
+        Assert.NotNull(Find(own, MatchEventKind.ShardAddedFromDeck).Card);
+        Assert.Equal((null, null), (Find(other, MatchEventKind.ShardAddedFromDeck).Card, Find(other, MatchEventKind.ShardAddedFromDeck).Printed));
+        Assert.Equal(Find(own, MatchEventKind.CardPutAwayFromDeck), Find(other, MatchEventKind.CardPutAwayFromDeck));
+        Assert.Equal(Find(own, MatchEventKind.DeckShuffled), Find(other, MatchEventKind.DeckShuffled));
     }
 
     [Fact]

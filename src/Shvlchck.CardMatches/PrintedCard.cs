@@ -20,6 +20,7 @@ public sealed class PrintedCard
         IsToken = entry.IsToken ?? false;
         Number = number;
         KindNumber = kindNumber;
+        Abilities = entry.Abilities ?? [];
     }
 
     /// <summary>Gets its name in the data, such as <c>gate-guard</c>.</summary>
@@ -55,11 +56,31 @@ public sealed class PrintedCard
     /// <summary>Gets whether it is a token, which cannot be in a deck.</summary>
     public bool IsToken { get; }
 
+    /// <summary>Gets its abilities, in the order of the file. A choice to use one has its place in this list, from 0.</summary>
+    public IReadOnlyList<CardAbility> Abilities { get; }
+
+    /// <summary>All of its abilities, as a match needs them.</summary>
+    internal PreparedAbility[] PreparedAbilities { get; private set; } = [];
+
+    /// <summary>Those that always hold.</summary>
+    internal PreparedAbility[] LastingAbilities { get; private set; } = [];
+
+    /// <summary>The effect for which a player chooses a target when they play the card, or null.</summary>
+    internal PreparedEffect? ChosenWhenPlayed { get; private set; }
+
     /// <summary>Its place in the catalog.</summary>
     internal int Number { get; }
 
     /// <summary>The place of its kind in the rules.</summary>
     internal int KindNumber { get; }
+
+    /// <summary>An ability can name any other card, so this comes only when all cards are there.</summary>
+    internal void Prepare(AbilityPreparer preparer)
+    {
+        PreparedAbilities = [.. Abilities.Select(preparer.Prepare)];
+        LastingAbilities = [.. PreparedAbilities.Where(ability => ability.IsLasting)];
+        ChosenWhenPlayed = Array.Find(PreparedAbilities, ability => ability.Moment == AbilityMoment.Played && ability.Chosen is not null)?.Chosen;
+    }
 
     /// <summary>Gives its name in the data, for messages and tests.</summary>
     /// <returns>The name.</returns>

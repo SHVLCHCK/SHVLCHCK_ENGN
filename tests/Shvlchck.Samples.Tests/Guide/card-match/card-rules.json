@@ -2,13 +2,15 @@
   "$schema": "../../../../schemas/card-rules.schema.json",
   "formatVersion": 1,
   "life": 10,
-  "deck": { "cards": 20, "mostCopies": 5, "whenEmpty": "loses" },
+  "deck": { "cards": 35, "mostCopies": 5, "whenEmpty": "loses" },
   "hand": { "atStart": 4, "timesPutBack": 1, "most": 8 },
   "turns": { "cardsDrawn": 1, "firstPlayerDraws": false, "healsAtEnd": true },
   "shards": { "inEachTurn": 1, "most": 6, "costForEachOfGroup": 2 },
   "kinds": {
     "creature": { "staysOnTable": true, "fights": true, "most": 5 },
-    "banner": { "staysOnTable": true, "most": 1, "whenFull": "oldestLeaves" }
+    "banner": { "staysOnTable": true, "most": 1, "whenFull": "oldestLeaves" },
+    "trick": { "staysOnTable": false }
   },
-  "keywords": { "Swift": "attacksAtOnce", "Winged": "flies", "Sturdy": "armored" }
+  "keywords": { "Swift": "attacksAtOnce", "Winged": "flies", "Sturdy": "armored" },
+  "mostTokens": 6
 }

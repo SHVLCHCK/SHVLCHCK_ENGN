@@ -213,6 +213,56 @@
         ]
       }
     },
+    "worth": {
+      "description": "What a card is worth when the match itself chooses a target, for abilities that begin by themselves. It hurts the card of the other side that is worth the most, and helps the best own one. Leave it out for the usual numbers.",
+      "type": "object",
+      "properties": {
+        "forAttack": {
+          "description": "What each point of attack is worth. Left out, it is 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "forHealth": {
+          "description": "What each point of health is worth. Left out, it is 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "forAbility": {
+          "description": "What each ability is worth, whatever it does. Left out, it is 1.5.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "forOtherCard": {
+          "description": "What a card that does not fight is worth, together with what it costs. Left out, it is 4.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "keywords": {
+          "description": "What each keyword is worth, with its name from 'keywords'. One that is left out is worth nothing.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "kinds": {
+          "description": "What a card that fights is worth more because of its kind, with names from 'kinds'.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
     "mostTokens": {
       "description": "How many tokens and copies can be on the table at once, for both sides together. When no more fit, a new one does not come. Leave it out when the game has none.",
       "type": "integer",

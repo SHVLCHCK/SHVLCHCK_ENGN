@@ -82,4 +82,22 @@ public enum MatchRefusal
 
     /// <summary>The attacker flies, and the blocker cannot reach it.</summary>
     AttackerFlies,
+
+    /// <summary>A target has to be chosen for the ability. Ask <see cref="MatchView.ListTargets"/> for those that are allowed.</summary>
+    NeedsTarget,
+
+    /// <summary>The ability cannot have this target.</summary>
+    CannotBeTarget,
+
+    /// <summary>There is nobody now whom the ability could have as a target.</summary>
+    NoTarget,
+
+    /// <summary>The card has no ability with this number that a player uses.</summary>
+    NoSuchAbility,
+
+    /// <summary>What has to be true for the ability is not true now.</summary>
+    ConditionNotMet,
+
+    /// <summary>The card has used an ability in this turn that it can use only once in each turn.</summary>
+    UsedThisTurn,
 }

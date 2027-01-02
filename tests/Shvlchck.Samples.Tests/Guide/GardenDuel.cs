@@ -19,7 +19,7 @@ internal sealed class GardenDuel
     {
         CardRulesFile rules = CardRulesFile.Load(data, "card-rules.json");
         CardCatalog catalog = CardCatalog.Load(data, rules, "garden-cards.json");
-        string[] deck = [.. catalog.Cards.SelectMany(card => Enumerable.Repeat(card.Name, rules.Deck.MostCopies))];
+        string[] deck = [.. catalog.Cards.Where(card => !card.IsToken).SelectMany(card => Enumerable.Repeat(card.Name, rules.Deck.MostCopies))];
         match = new CardMatch(catalog, new MatchStart { Deck = deck, OtherDeck = deck, Seed = seed });
         View = match.CreateView(side: 0);
 
@@ -47,6 +47,14 @@ internal sealed class GardenDuel
         return null;
     }
 
+    /// <summary>Lists whom the player can choose for a card in the hand, to light them up. It is empty when the card asks for nobody.</summary>
+    public IReadOnlyList<MatchTarget> ListTargets(int card)
+    {
+        List<MatchTarget> targets = [];
+        View.ListTargets(MatchChoice.Play(card), targets);
+        return targets;
+    }
+
     /// <summary>The computer goes on until the match waits for the player.</summary>
     public void LetComputerChoose()
     {
@@ -69,6 +77,7 @@ internal sealed class GardenDuel
                 MatchEventKind.CardDrawn => $"{who} drew {card}",
                 MatchEventKind.ShardPut => $"{who} put down a shard: {happened.Group ?? "no group"}",
                 MatchEventKind.CardPlayed => $"{who} played {card}",
+                MatchEventKind.AbilityBegan => $"{card} does something",
                 MatchEventKind.PlayerDamaged => $"{who} took {happened.Amount} damage from {happened.OtherPrinted?.Title}",
                 MatchEventKind.Destroyed => $"{card} was destroyed",
                 _ => null,
@@ -100,6 +109,7 @@ internal sealed class GardenDuel
             MatchRefusal.TooFewShards => "You cannot pay for it yet.",
             MatchRefusal.TooFewShardsOfGroup => "You need more shards of its group.",
             MatchRefusal.ShardPutAlready => "Only one shard in each turn.",
+            MatchRefusal.NeedsTarget => "Choose a target first.",
             MatchRefusal.CameThisTurn => "It came in this turn, and is still tired.",
             _ => "That is not possible now.",
         };

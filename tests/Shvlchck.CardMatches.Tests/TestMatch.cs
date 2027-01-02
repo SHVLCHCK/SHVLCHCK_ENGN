@@ -5,13 +5,22 @@ namespace Shvlchck.CardMatches.Tests;
 /// <summary>A match in the first turn of side 0, in which a test puts cards where it needs them.</summary>
 internal sealed class TestMatch
 {
-    public TestMatch(CardCatalog? catalog = null, IMatchPowers? powers = null)
+    public TestMatch(CardCatalog? catalog = null, IMatchChance? chance = null)
     {
-        // Three of every card, so that each test finds what it needs in the decks.
-        string[] deck = [.. Enumerable.Repeat(TestGames.AllCards, 3).SelectMany(cards => cards)];
         CardCatalog rules = catalog ?? TestGames.Change(forest => forest with { Hand = new HandRules { AtStart = 0, Most = 10 } });
+
+        // Three of every card, so that each test finds what it needs in the decks.
+        IEnumerable<string> names = rules.Cards.Where(card => !card.IsToken).Select(card => card.Name);
+        string[] deck = [.. Enumerable.Repeat(names, 3).SelectMany(cards => cards)];
         Match = new CardMatch(
-            rules, new MatchStart { Deck = deck, OtherDeck = deck, Seed = 1, FirstSide = 0, AreDecksInOrder = true }, chance: null, powers ?? new NoPowers());
+            rules, new MatchStart { Deck = deck, OtherDeck = deck, Seed = 1, FirstSide = 0, AreDecksInOrder = true }, chance);
+    }
+
+    /// <summary>Begins a match that also has a few cards of the test's own.</summary>
+    /// <param name="cards">The cards, as <see cref="TestGames.Add"/> wants them.</param>
+    public TestMatch(string cards)
+        : this(TestGames.Add(cards))
+    {
     }
 
     public CardMatch Match { get; }
@@ -37,6 +46,21 @@ internal sealed class TestMatch
         int card = Find(side, name);
         State.Table.Move(card, Match.Places.GetHand(side));
         return card;
+    }
+
+    /// <summary>Plays a card that costs nothing.</summary>
+    public int Play(int side, string name, MatchTarget? target = null)
+    {
+        int card = PutInHand(side, name);
+        Do(MatchChoice.Play(card, target));
+        return card;
+    }
+
+    /// <summary>Ends turns until it is the next turn of the same side.</summary>
+    public void PassARound()
+    {
+        Do(MatchChoice.EndTurn());
+        Do(MatchChoice.EndTurn());
     }
 
     public void PutShards(int side, string name, int count)
@@ -81,6 +105,17 @@ internal sealed class TestMatch
     public bool IsInGraveyard(int card, int side)
     {
         return State.Table.FindPlace(card) == Match.Places.GetGraveyard(side);
+    }
+
+    /// <summary>The names of the cards of a side that lie in a row, in their order.</summary>
+    public IReadOnlyList<string> GetNames(int side, string row = "creature")
+    {
+        return [.. State.Table.GetCards(Match.Places.GetRow(side, row)).ToArray().Select(card => State.GetPrinted(card).Name)];
+    }
+
+    public int CountHand(int side)
+    {
+        return State.Table.Count(Match.Places.GetHand(side));
     }
 
     public MatchCard Look(int card)

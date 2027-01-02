@@ -374,7 +374,7 @@ A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and
 Three libraries are for games with cards. They draw nothing:
 
 - **Cards,** `Shvlchck.Cards`: a deck from a data file, shuffling, and hands and piles between which cards move. Each side gets a view in which a hidden card has no name, so a picture or a computer player cannot give it away.
-- **Matches,** `Shvlchck.CardMatches`: the rules of a card game for two, from data files. It has turns, costs, attacks with blocks and reactions, keywords and tokens, and says what each side can do and what happened. Cards have no powers of their own yet.
+- **Matches,** `Shvlchck.CardMatches`: the rules of a card game for two, from data files. It has turns, costs, attacks with blocks and reactions, keywords and tokens, and says what each side can do and what happened. What a card can do is put together from building blocks in its data file, such as "when it is played, deal 2 damage to an enemy".
 - **Showing cards,** `Shvlchck.CardViews`: where cards lie in a hand, a row or a pile. It deals them one after the other, moves them softly and turns them over, for flat pictures and for a table in 3D.
 
 [Card games](AI-Guide.md#card-games) builds a small game on a table in 3D with them, and [Common Ground](../../games/Spaces/src/Cards/README.md) has flat cards to drag and a tiny game of 21. Call a Spade in [our archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) is a whole card game, which is older than these libraries.

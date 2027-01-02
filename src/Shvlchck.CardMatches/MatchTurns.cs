@@ -143,7 +143,7 @@ internal sealed class MatchTurns(MatchTable table, MatchPermissions permissions)
             {
                 // What is frozen stays exhausted for this turn.
                 bool wasFrozen = state.Cards[card].Is(CardMarks.IsFrozen);
-                state.Cards[card].Set(wasFrozen ? CardMarks.IsFrozen : CardMarks.IsExhausted, false);
+                state.Cards[card].Set(CardMarks.HasUsedAbility | (wasFrozen ? CardMarks.IsFrozen : CardMarks.IsExhausted), false);
             }
         }
 

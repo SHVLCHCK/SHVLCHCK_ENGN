@@ -7,17 +7,21 @@ namespace Shvlchck.CardMatches.Tests;
 /// <summary>Plays matches that nobody would think of.</summary>
 internal static class RandomMatches
 {
-    /// <summary>Begins the match of a number. The same number always gives the same one. Every second one has powers.</summary>
+    /// <summary>Begins the match of a number. The same number always gives the same one. Every second one has cards with abilities.</summary>
     public static CardMatch Begin(int number)
     {
-        RandomNumbers random = new(number);
-        MatchStart start = new() { Deck = CreateDeck(random), OtherDeck = CreateDeck(random), Seed = number };
-        return new CardMatch(TestGames.Forest, start, chance: null, GetPowers(number));
+        return Begin(number, GetCatalog(number));
     }
 
-    public static IMatchPowers GetPowers(int number)
+    public static CardMatch Begin(int number, CardCatalog catalog)
     {
-        return number % 2 == 0 ? new NoPowers() : new WildPowers();
+        RandomNumbers random = new(number);
+        return new CardMatch(catalog, new MatchStart { Deck = CreateDeck(catalog, random), OtherDeck = CreateDeck(catalog, random), Seed = number });
+    }
+
+    public static CardCatalog GetCatalog(int number)
+    {
+        return number % 2 == 0 ? TestGames.Forest : TestGames.Wild;
     }
 
     /// <summary>Chooses anything that is allowed. Ending the turn is rarer, or else little would happen.</summary>
@@ -63,9 +67,10 @@ internal static class RandomMatches
         return MatchChoice.Block([.. blocks.DistinctBy(block => block.Blocker)]);
     }
 
-    private static IReadOnlyList<string> CreateDeck(RandomNumbers random)
+    private static IReadOnlyList<string> CreateDeck(CardCatalog catalog, RandomNumbers random)
     {
-        List<string> cards = [.. TestGames.AllCards, .. TestGames.AllCards, .. TestGames.AllCards];
+        string[] names = [.. catalog.Cards.Where(card => !card.IsToken).Select(card => card.Name)];
+        List<string> cards = [.. names, .. names, .. names];
         random.Shuffle(cards);
         return [.. cards.Take(TestGames.Forest.Rules.Deck.Cards)];
     }

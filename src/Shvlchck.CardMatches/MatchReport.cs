@@ -65,6 +65,7 @@ internal static class MatchReport
         MatchCard card = view.GetCard(number)!.Value;
         state.Add("card", number);
         state.Add("name", card.Printed.Name);
+        state.Add("isExhausted", card.IsExhausted);
 
         if (card.Printed.KindRules.Fights != true)
         {
@@ -74,7 +75,6 @@ internal static class MatchReport
         state.Add("attack", card.Attack);
         state.Add("healthLeft", card.HealthLeft);
         state.Add("keywords", string.Join(", ", card.Keywords.ToList().Select(keyword => view.Catalog.Rules.FindName(keyword) ?? $"{keyword}")));
-        state.Add("isExhausted", card.IsExhausted);
         state.Add("isFrozen", card.IsFrozen);
     }
 }

@@ -23,13 +23,33 @@ internal sealed class MatchPermissions(MatchTable table)
             MatchChoiceKind.KeepHand => AllowIn(MatchPhase.FirstHand),
             MatchChoiceKind.PutHandBack => AllowIn(MatchPhase.FirstHand, CanPutHandBack(state.Chooser) ? MatchRefusal.None : MatchRefusal.CannotPutBackAgain),
             MatchChoiceKind.PutShard => AllowIn(MatchPhase.Turn, CheckShard(card)),
-            MatchChoiceKind.Play => CheckPlay(card),
+            MatchChoiceKind.Play => CheckPlay(card, TargetNumber.Read(choice.Target)),
+            MatchChoiceKind.UseAbility => AllowIn(MatchPhase.Turn, CheckAbility(card, choice.Ability ?? -1, TargetNumber.Read(choice.Target))),
             MatchChoiceKind.Attack => AllowIn(MatchPhase.Turn, CheckAttackers(choice.Attackers ?? [])),
             MatchChoiceKind.StopReacting => AllowIn(MatchPhase.Reaction),
             MatchChoiceKind.Block => AllowIn(MatchPhase.Block, CheckBlocks(choice.Blocks ?? [])),
             MatchChoiceKind.EndTurn => AllowIn(MatchPhase.Turn),
             _ => MatchRefusal.NotNow,
         };
+    }
+
+    /// <summary>Lists the targets for playing a card or using an ability, when it needs one and nothing else speaks against it.</summary>
+    public void ListTargets(MatchChoice choice, List<MatchTarget> found)
+    {
+        found.Clear();
+
+        if (Check(choice with { Target = null }) != MatchRefusal.NeedsTarget)
+        {
+            return;
+        }
+
+        PrintedCard printed = state.GetPrinted(choice.Card!.Value);
+        PreparedEffect chosen = choice.Kind == MatchChoiceKind.Play ? printed.ChosenWhenPlayed! : printed.PreparedAbilities[choice.Ability!.Value].Chosen!;
+
+        foreach (int target in table.Targets.FindChoices(chosen, state.Chooser))
+        {
+            found.Add(TargetNumber.Show(target)!.Value);
+        }
     }
 
     public bool CanPutHandBack(int side)
@@ -42,7 +62,8 @@ internal sealed class MatchPermissions(MatchTable table)
     {
         foreach (int card in state.Table.GetCards(state.Places.GetHand(state.OtherSide)))
         {
-            if (state.GetPrinted(card).KindRules.IsReaction == true && CheckPriceAndRoom(card, state.OtherSide) == MatchRefusal.None)
+            if (state.GetPrinted(card).KindRules.IsReaction == true && CheckPriceAndRoom(card, state.OtherSide) == MatchRefusal.None
+                && HasNeededTarget(state.GetPrinted(card), state.OtherSide))
             {
                 return true;
             }
@@ -113,7 +134,7 @@ internal sealed class MatchPermissions(MatchTable table)
             : MatchRefusal.None;
     }
 
-    private MatchRefusal CheckPlay(int card)
+    private MatchRefusal CheckPlay(int card, int target)
     {
         int side = state.Chooser;
 
@@ -130,10 +151,67 @@ internal sealed class MatchPermissions(MatchTable table)
 
         bool isReaction = state.GetPrinted(card).KindRules.IsReaction ?? false;
         bool isOwnTurn = state.Phase == MatchPhase.Turn;
-        return isReaction && isOwnTurn ? MatchRefusal.OnlyWhenAttacked
+        MatchRefusal refusal = isReaction && isOwnTurn ? MatchRefusal.OnlyWhenAttacked
             : !isReaction && !isOwnTurn ? MatchRefusal.OnlyInOwnTurn
             : isOwnTurn && state.Sides[side].CardsPlayed >= Rules.Turns.MostCardsPlayed ? MatchRefusal.PlayedEnoughCards
             : CheckPriceAndRoom(card, side);
+        return refusal == MatchRefusal.None ? CheckTargetOfCard(state.GetPrinted(card), side, target) : refusal;
+    }
+
+    /// <summary>A card can be played when nobody is there whom it could have as a target. Only one that needs an attacker cannot.</summary>
+    private MatchRefusal CheckTargetOfCard(PrintedCard printed, int side, int target)
+    {
+        return !HasNeededTarget(printed, side) ? MatchRefusal.NoTarget
+            : printed.ChosenWhenPlayed is not PreparedEffect chosen || table.Targets.FindChoices(chosen, side).Length == 0
+                ? target == TargetNumber.None ? MatchRefusal.None : MatchRefusal.CannotBeTarget
+            : CheckTarget(chosen, side, target);
+    }
+
+    private bool HasNeededTarget(PrintedCard printed, int side)
+    {
+        return printed.ChosenWhenPlayed is not { Target: TargetGroup.ChosenAttacker } chosen || table.Targets.FindChoices(chosen, side).Length > 0;
+    }
+
+    private MatchRefusal CheckTarget(PreparedEffect chosen, int side, int target)
+    {
+        return target == TargetNumber.None ? MatchRefusal.NeedsTarget
+            : table.Targets.FindChoices(chosen, side).Contains(target) ? MatchRefusal.None
+            : MatchRefusal.CannotBeTarget;
+    }
+
+    private MatchRefusal CheckAbility(int card, int number, int target)
+    {
+        int side = state.ActiveSide;
+
+        if (!IsOnRowOf(card, side))
+        {
+            return MatchRefusal.NotOnOwnTable;
+        }
+
+        PreparedAbility[] abilities = state.GetPrinted(card).PreparedAbilities;
+
+        if (number < 0 || number >= abilities.Length || abilities[number].Use is not UsedAbility use)
+        {
+            return MatchRefusal.NoSuchAbility;
+        }
+
+        MatchRefusal refusal = CheckUse(card, abilities[number], use, side);
+        return refusal != MatchRefusal.None ? refusal
+            : abilities[number].Chosen is not PreparedEffect chosen ? target == TargetNumber.None ? MatchRefusal.None : MatchRefusal.CannotBeTarget
+            : table.Targets.FindChoices(chosen, side).Length == 0 ? MatchRefusal.NoTarget
+            : CheckTarget(chosen, side, target);
+    }
+
+    private MatchRefusal CheckUse(int card, PreparedAbility ability, UsedAbility use, int side)
+    {
+        ref CardState user = ref state.Cards[card];
+        bool isNew = state.IsFighter(card) && user.EnteredTurn == state.Turn && !state.Has(card, CardKeyword.AttacksAtOnce);
+        return !AbilityCounts.IsTrue(state, ability.If, side) ? MatchRefusal.ConditionNotMet
+            : use.Exhausts == true && user.Is(CardMarks.IsExhausted) ? MatchRefusal.IsExhausted
+            : use.Exhausts == true && isNew ? MatchRefusal.CameThisTurn
+            : use.OncePerTurn == true && user.Is(CardMarks.HasUsedAbility) ? MatchRefusal.UsedThisTurn
+            : state.CountReadyShards(side) < (use.Shards ?? 0) ? MatchRefusal.TooFewShards
+            : MatchRefusal.None;
     }
 
     private MatchRefusal CheckPriceAndRoom(int card, int side)

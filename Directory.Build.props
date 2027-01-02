@@ -4,7 +4,7 @@
   <PropertyGroup>
     <RepositoryRoot>$(MSBuildThisFileDirectory)</RepositoryRoot>
     <!-- The engine's version. Raise it here together with the release badge in README.md. A test compares them. -->
-    <ShvlchckEngineVersion>27.1.1.2</ShvlchckEngineVersion>
+    <ShvlchckEngineVersion>27.1.1.3</ShvlchckEngineVersion>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -56,6 +56,12 @@ public sealed record CardEntry
     [DataValue("How many shards of its player stay spent in their next turn, as a part of its price. Left out, it is none.", Minimum = 1, Maximum = 400)]
     public int? LocksShards { get; init; }
 
+    /// <summary>Gets what it can do beyond fighting, or null for nothing.</summary>
+    [DataValue(
+        "What it can do beyond fighting, put together from building blocks. 'kind' says whether an ability begins at a moment, is used by the "
+            + "player, or always holds. Abilities that begin at the same moment come in this order.")]
+    public IReadOnlyList<CardAbility>? Abilities { get; init; }
+
     /// <summary>Gets whether it is a token.</summary>
     [DataValue("Put true for a token, which comes only from other cards. It cannot be in a deck, and is gone when it leaves the table.")]
     public bool? IsToken { get; init; }

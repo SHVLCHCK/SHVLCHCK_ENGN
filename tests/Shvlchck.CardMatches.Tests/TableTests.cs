@@ -166,79 +166,6 @@ public sealed class TableTests
     }
 
     [Fact]
-    public void WaitingPowersComeInTheirOrderAndTheDeadGoBeforeEachOne()
-    {
-        ScriptedPowers powers = new();
-        TestMatch game = new(powers: powers);
-        int wolf = game.PutOnTable(1, "wolf");
-        powers.WhenNoticed = (table, moment, card, side) =>
-        {
-            if (moment == MatchMoment.Used)
-            {
-                table.Enqueue(new WaitingPower(1, card, 0, side, wolf, 0));
-                table.Enqueue(new WaitingPower(2, card, 0, side, wolf, 0));
-            }
-
-            if (moment == MatchMoment.Leaves)
-            {
-                table.Enqueue(new WaitingPower(3, card, 0, side, card, 0));
-            }
-        };
-        List<string> done = [];
-        powers.WhenResolved = (table, power) =>
-        {
-            done.Add($"{power.Power} {(table.State.IsOnTable(wolf) ? "before" : "after")}");
-
-            if (power.Power == 1)
-            {
-                _ = table.DealDamage(power.Card, wolf, 2);
-            }
-        };
-        game.Do(MatchChoice.Play(game.PutInHand(0, "feast")));
-
-        Assert.Equal(["1 before", "2 after", "3 after"], done);
-    }
-
-    [Fact]
-    public void PowersThatNeverEndAreStopped()
-    {
-        ScriptedPowers powers = new();
-        int count = 0;
-        powers.WhenNoticed = (table, moment, card, side) => table.Enqueue(new WaitingPower(1, card, 0, side, card, 0));
-        powers.WhenResolved = (table, power) =>
-        {
-            count++;
-            table.Enqueue(power);
-        };
-        TestMatch game = new(powers: powers);
-
-        Assert.InRange(count, 1000, 10000);
-        Assert.Equal(MatchPhase.Turn, game.Match.Phase);
-    }
-
-    [Fact]
-    public void AReactionCanTakeTheAttackerOutOfTheFight()
-    {
-        ScriptedPowers powers = new();
-        TestMatch game = new(powers: powers);
-        powers.WhenNoticed = (table, moment, card, side) =>
-        {
-            if (moment == MatchMoment.Used)
-            {
-                table.LeaveFight(table.State.Attackers[0]);
-            }
-        };
-        int wolf = game.PutOnTable(0, "wolf");
-        game.PutShards(1, "mouse", 1);
-        int fog = game.PutInHand(1, "fog");
-        game.Do(MatchChoice.Attack(wolf));
-        game.Do(MatchChoice.Play(fog));
-
-        Assert.Equal((MatchPhase.Turn, 0, 20), (game.Match.Phase, game.Match.Chooser, game.LifeOfDefender));
-        Assert.Equal((true, false), (game.Look(wolf).IsExhausted, game.Look(wolf).IsAttacking));
-    }
-
-    [Fact]
     public void ATokenHasAPlaceInTheCatalogLikeEveryCard()
     {
         Assert.True(Sprout.IsToken);
@@ -253,23 +180,6 @@ public sealed class TableTests
         foreach (string name in new[] { "mouse", "wolf", "bear", "hawk", "hound", "bat", "boar" }.Take(count))
         {
             _ = game.PutOnTable(0, name);
-        }
-    }
-
-    private sealed class ScriptedPowers : IMatchPowers
-    {
-        public Action<MatchTable, MatchMoment, int, int>? WhenNoticed { get; set; }
-
-        public Action<MatchTable, WaitingPower>? WhenResolved { get; set; }
-
-        public void Notice(MatchTable table, MatchMoment moment, int card, int side)
-        {
-            WhenNoticed?.Invoke(table, moment, card, side);
-        }
-
-        public void Resolve(MatchTable table, in WaitingPower power)
-        {
-            WhenResolved?.Invoke(table, power);
         }
     }
 }
