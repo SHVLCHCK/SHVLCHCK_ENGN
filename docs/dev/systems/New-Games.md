@@ -47,7 +47,7 @@ A new game begins nearly empty. It takes the places that it needs from Common Gr
 **`add`**
 
 - **No list says what a place needs.** `PlaceNeeds` finds it in the code and the data each time: files, schemas, sounds, actions and tests. A new place in `SpaceList` can be copied at once, and a test builds it.
-- **All or nothing.** `FileChanges` in Core undoes everything after an error.
+- **All or nothing.** `FileChanges` in Core undoes everything after an error. Until all is done, the old contents lie beside each file, as `~before`.
 - **What is there already stays.** Shared files and keys keep the version of the game. Files of the place itself are replaced only with `--replace`.
 
 **`placeholders` and `swap`**

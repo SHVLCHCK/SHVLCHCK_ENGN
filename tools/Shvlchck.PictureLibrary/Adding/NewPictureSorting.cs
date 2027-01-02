@@ -44,7 +44,7 @@ internal static class NewPictureSorting
     /// <param name="library">The data with the library.</param>
     /// <param name="name">The name of its folder.</param>
     /// <returns>Everything that was removed.</returns>
-    /// <exception cref="ShvlchckException">Thrown when it is not new, or a file cannot be removed. Then all files are still there.</exception>
+    /// <exception cref="ShvlchckException">Thrown when it is not new, or a file cannot be removed. Then all files are still there, unless the message names some that could not be brought back.</exception>
     public static RemovedPicture Remove(GameData library, string name)
     {
         PictureCard card = library.Read(LibraryPictures.GetPath(name, PictureCard.FileName), PictureCard.Format);
@@ -56,17 +56,16 @@ internal static class NewPictureSorting
 
         string folder = FindFolder(library, name);
         Dictionary<string, byte[]> files = ReadAll(folder, out List<string> folders);
-        using FileChanges changes = new();
-
-        // The card goes first, because without it the folder is no picture.
-        changes.Delete(Path.Combine(folder, PictureCard.FileName));
-
-        foreach (string path in files.Keys)
+        FileChanges.Make(changes =>
         {
-            changes.Delete(Path.Combine(folder, path));
-        }
+            // The card goes first, because without it the folder is no picture.
+            changes.Delete(Path.Combine(folder, PictureCard.FileName));
 
-        changes.Keep();
+            foreach (string path in files.Keys)
+            {
+                changes.Delete(Path.Combine(folder, path));
+            }
+        });
         DeleteEmptyFolders(folders);
         return new RemovedPicture(name, card.Name, files);
     }
@@ -82,24 +81,22 @@ internal static class NewPictureSorting
             throw CreateMistake($"There is a folder {removed.Name} again, so {removed.Title} cannot be put back. Move that folder away first.");
         }
 
-        using FileChanges changes = new();
-
-        // The card comes last, as when a picture is made.
-        foreach ((string path, byte[] contents) in removed.Files.OrderBy(file => file.Key == PictureCard.FileName))
+        FileChanges.Make(changes =>
         {
-            changes.Write(Path.Combine(folder, path), contents, canReplace: false);
-        }
-
-        changes.Keep();
+            // The card comes last, as when a picture is made.
+            foreach ((string path, byte[] contents) in removed.Files.OrderBy(file => file.Key == PictureCard.FileName))
+            {
+                changes.Write(Path.Combine(folder, path), contents, canReplace: false);
+            }
+        });
     }
 
     private static void ChangeCard(GameData library, string name, Func<string, string> change)
     {
         string path = LibraryPictures.GetPath(name, PictureCard.FileName);
         string card = Encoding.UTF8.GetString(library.ReadBytes(path));
-        using FileChanges changes = new();
-        changes.Write(Path.Combine(FindFolder(library, name), PictureCard.FileName), Encoding.UTF8.GetBytes(change(card)));
-        changes.Keep();
+        string cardPath = Path.Combine(FindFolder(library, name), PictureCard.FileName);
+        FileChanges.Make(changes => changes.Write(cardPath, Encoding.UTF8.GetBytes(change(card))));
     }
 
     private static string GetFolderOfLibrary(GameData library)

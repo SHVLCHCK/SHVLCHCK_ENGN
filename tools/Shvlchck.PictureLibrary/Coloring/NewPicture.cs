@@ -104,21 +104,21 @@ internal sealed class NewPicture(GameData library, LibraryPicture first)
         string name = FindName(title);
         string folder = GetFolder(name);
         IReadOnlyDictionary<string, byte[]> drawn = recolor.Draw(colors, name);
-        using FileChanges changes = new();
-
-        foreach ((string fileName, byte[] contents) in recolor.WriteRecipe(colors))
+        FileChanges.Make(changes =>
         {
-            changes.Write(GetPath(folder, $"{LibraryPictures.RecipeFolder}/{fileName}"), contents, canReplace: false);
-        }
+            foreach ((string fileName, byte[] contents) in recolor.WriteRecipe(colors))
+            {
+                changes.Write(GetPath(folder, $"{LibraryPictures.RecipeFolder}/{fileName}"), contents, canReplace: false);
+            }
 
-        foreach ((string fileName, byte[] contents) in drawn)
-        {
-            changes.Write(GetPath(folder, fileName), contents, canReplace: false);
-        }
+            foreach ((string fileName, byte[] contents) in drawn)
+            {
+                changes.Write(GetPath(folder, fileName), contents, canReplace: false);
+            }
 
-        // The card comes last, because a folder is a picture from then on.
-        changes.Write(GetPath(folder, PictureCard.FileName), Encoding.UTF8.GetBytes(WriteCard(title.Trim(), about)), canReplace: false);
-        changes.Keep();
+            // The card comes last, because a folder is a picture from then on.
+            changes.Write(GetPath(folder, PictureCard.FileName), Encoding.UTF8.GetBytes(WriteCard(title.Trim(), about)), canReplace: false);
+        });
         return name;
     }
 

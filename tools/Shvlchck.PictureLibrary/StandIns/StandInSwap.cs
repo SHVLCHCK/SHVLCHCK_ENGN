@@ -31,6 +31,9 @@ internal sealed class StandInSwap(GameSources project, GameData library)
     /// <param name="newName">The name of a picture in the library, or the path of a file in the data folder of the game.</param>
     /// <param name="canReplace">Whether other files of the game with the names of the new picture may be replaced.</param>
     /// <exception cref="StandInException">It cannot be done. The message says why, and the game is as it was.</exception>
+    /// <exception cref="ShvlchckException">
+    /// A file cannot be written. The game is as it was then, unless the message names files that could not be brought back.
+    /// </exception>
     public SwapResult Swap(StandIn old, string newName, bool canReplace)
     {
         Dictionary<string, byte[]> copies = [];
@@ -45,22 +48,33 @@ internal sealed class StandInSwap(GameSources project, GameData library)
         Dictionary<string, string> names = PairFiles(old, newFiles, newName);
         string[] missing = CompareMovements(names, copies);
         string[] deleted = [.. old.Files.Select(file => $"src/data/{file}"), .. FindDescriptions(old)];
+        ThrowIfSameFiles(old, [.. newFiles, .. copies.Keys], newName);
+        string[] changed = [];
 
-        using FileChanges changes = new();
-
-        foreach ((string path, byte[] contents) in copies)
+        FileChanges.Make(changes =>
         {
-            changes.Write(project.Game.GetPath(path), contents);
-        }
+            foreach ((string path, byte[] contents) in copies)
+            {
+                changes.Write(project.Game.GetPath(path), contents);
+            }
 
-        foreach (string path in deleted)
-        {
-            changes.Delete(Path.Combine(project.Folder, path));
-        }
+            foreach (string path in deleted)
+            {
+                changes.Delete(Path.Combine(project.Folder, path));
+            }
 
-        string[] changed = ChangeNames(names, deleted, changes);
-        changes.Keep();
+            changed = ChangeNames(names, deleted, changes);
+        });
         return new SwapResult([.. names.Values.Distinct()], changed, deleted, missing, []);
+    }
+
+    /// <summary>The files of the stand-in are deleted, so none of them can take its place. Windows does not care about large and small letters.</summary>
+    private static void ThrowIfSameFiles(StandIn old, string[] newFiles, string newName)
+    {
+        if (old.Files.Intersect(newFiles, StringComparer.OrdinalIgnoreCase).Any())
+        {
+            throw new StandInException($"Nothing was swapped. '{newName}' is {old.Name} itself. Name another picture or file.");
+        }
     }
 
     private static string? FindSchemaName(string json)

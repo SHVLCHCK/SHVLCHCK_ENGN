@@ -81,7 +81,7 @@ internal sealed class GameEffects
     /// <param name="read">Reads a file of the library, such as a sound.</param>
     /// <param name="canReplace">Whether somebody said that other files with the same names may be replaced.</param>
     /// <returns>The files that would be replaced and stop the copy, or none when everything was copied.</returns>
-    /// <exception cref="ShvlchckException">Thrown when a file cannot be written. The game is as it was then.</exception>
+    /// <exception cref="ShvlchckException">Thrown when a file cannot be written. The game is as it was then, unless the message names files that could not be brought back.</exception>
     public IReadOnlyList<string> Copy(ShelfEffect effect, Func<string, byte[]> read, bool canReplace)
     {
         return game.Copy([.. GetFiles(effect, read)], SchemaName, canReplace);
@@ -96,9 +96,7 @@ internal sealed class GameEffects
     /// <exception cref="ShvlchckException">Thrown when it cannot be written. An old one is still as it was.</exception>
     public static void Write(string path, byte[] contents, bool canReplace = true)
     {
-        using FileChanges changes = new();
-        changes.Write(path, contents, canReplace);
-        changes.Keep();
+        FileChanges.Make(changes => changes.Write(path, contents, canReplace));
     }
 
     private static string GetName(ShelfEffect effect)

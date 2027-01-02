@@ -195,6 +195,34 @@ public class CourseClockTests
         Assert.Throws<ArgumentException>(() => other.ContinueFrom(first));
     }
 
+    /// <summary>Somebody lowers the number of rounds while a game runs that has more of them already.</summary>
+    [Fact]
+    public void WithFewerRoundsThanThereWereTheCourseEndsAtTheLine()
+    {
+        CourseClock first = Start(new CourseRules { Kind = CourseKind.Rounds, Laps = 5 }, checkpointCount: 2);
+
+        foreach (int checkpoint in (int[])[0, 1, 0, 1, 0])
+        {
+            StepAndPass(first, checkpoint);
+        }
+
+        CourseClock second = new(new CourseRules { Kind = CourseKind.Rounds, Laps = 1 }, checkpointCount: 2);
+        second.ContinueFrom(first);
+        Assert.Equal((CourseState.Running, 3), (second.State, second.LapNumber));
+        StepAndPass(second, 1);
+        Assert.Equal(CourseState.Running, second.State);
+        StepAndPass(second, 0);
+        Assert.Equal(CourseState.Finished, second.State);
+        Assert.Equal(3, second.LapTimes.Count);
+
+        // Without a limit, the rounds still have no end.
+        CourseClock endless = new(new CourseRules { Kind = CourseKind.Rounds }, checkpointCount: 2);
+        endless.ContinueFrom(first);
+        StepAndPass(endless, 1);
+        StepAndPass(endless, 0);
+        Assert.Equal((CourseState.Running, 4), (endless.State, endless.LapNumber));
+    }
+
     [Fact]
     public void WrongValuesAreFoundAtOnce()
     {

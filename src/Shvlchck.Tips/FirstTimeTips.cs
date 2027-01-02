@@ -138,7 +138,10 @@ public sealed class FirstTimeTips
         Array.Clear(needed);
     }
 
-    /// <summary>Closes the tip that shows, because the player has read it. It never comes again. Without a tip, this does nothing.</summary>
+    /// <summary>
+    /// Closes the tip that shows, because the player has read it. It does not come again, unless the player turns tips off and on with
+    /// <see cref="AreOn"/>. Without a tip, this does nothing.
+    /// </summary>
     public void Close()
     {
         if (current is int number)

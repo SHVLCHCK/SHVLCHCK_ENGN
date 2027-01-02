@@ -250,6 +250,27 @@ public sealed class CardMovementTests
         }
     }
 
+    /// <summary>The moves after the new start are as many as those before, so only their number could not tell them apart.</summary>
+    [Fact]
+    public void AfterANewStartNoOldMoveIsPlayed()
+    {
+        ShownTable shown = new(new CardTable(TestTable.CreateDeck(), TestTable.Places));
+        _ = shown.Table.Draw(TestTable.Deck, TestTable.NearHand);
+        _ = shown.StepUntilStill();
+
+        shown.Table.CopyFrom(new CardTable(shown.Table.Deck, TestTable.Places));
+        _ = shown.Table.Draw(TestTable.Deck, TestTable.Pile);
+        _ = shown.Table.Draw(TestTable.Deck, TestTable.Pile);
+        shown.Movement.ClearEvents();
+        shown.Step();
+
+        // The card in the hand and one from the deck go to the pile, and nothing else moves.
+        Assert.Equal(2, shown.Movement.GetCards(TestTable.Pile).Count);
+        Assert.Empty(shown.Movement.GetCards(TestTable.NearHand));
+        _ = shown.StepUntilStill();
+        shown.AssertIsInPlace();
+    }
+
     [Fact]
     public void APointedCardComesUpAndACarriedOneIsDrawnLast()
     {

@@ -8,9 +8,17 @@ internal readonly record struct WrittenMove(int From, int FromIndex, CardSight S
 /// <summary>The last moves on a table. It always needs the same memory, so a game can go on for days.</summary>
 internal sealed class MoveLog(int length)
 {
+    private static long lastHistory;
+
     private readonly WrittenMove[] moves = new WrittenMove[length];
 
-    /// <summary>How many moves there were since the table was made, also those that are forgotten.</summary>
+    /// <summary>
+    /// A number that only this row of moves has, and the copies of it. A table that was filled anew gets another one, because its moves are
+    /// counted from 0 again and could look like the old ones.
+    /// </summary>
+    public long History { get; private set; } = CreateHistory();
+
+    /// <summary>How many moves there were since the table was made or filled anew, also those that are forgotten.</summary>
     public int Count { get; private set; }
 
     /// <summary>The number of the oldest move that is not forgotten.</summary>
@@ -32,8 +40,8 @@ internal sealed class MoveLog(int length)
     /// <summary>Takes over the moves that another log of the same length has, and this one does not have yet.</summary>
     public void CatchUp(MoveLog other)
     {
-        // A table that was filled anew begins with new moves.
-        Count = other.Count < Count ? 0 : Count;
+        Count = other.History == History ? Count : 0;
+        History = other.History;
 
         for (int number = Math.Max(Count, other.Oldest); number < other.Count; number++)
         {
@@ -46,5 +54,11 @@ internal sealed class MoveLog(int length)
     public void Clear()
     {
         Count = 0;
+        History = CreateHistory();
+    }
+
+    private static long CreateHistory()
+    {
+        return Interlocked.Increment(ref lastHistory);
     }
 }

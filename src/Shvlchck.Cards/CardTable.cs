@@ -207,7 +207,7 @@ public sealed class CardTable
     public void CopyFrom(CardTable other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        ThrowIfOther(other.Deck, other.Places.Count, nameof(other));
+        ThrowIfOther(other.Deck, other.Places, nameof(other));
 
         for (int place = 0; place < counts.Length; place++)
         {
@@ -231,7 +231,7 @@ public sealed class CardTable
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(random);
-        ThrowIfOther(view.Deck, view.Places.Count, nameof(view));
+        ThrowIfOther(view.Deck, view.Places, nameof(view));
         Span<int> hidden = unknown.AsSpan(0, FindUnknown(view));
         Shuffle(hidden, random);
         int next = 0;
@@ -248,6 +248,25 @@ public sealed class CardTable
         }
 
         Moves.Clear();
+    }
+
+    /// <summary>Another owner or sight would show a side what it must not see.</summary>
+    internal static bool AreSame(IReadOnlyList<CardPlace> places, IReadOnlyList<CardPlace> others)
+    {
+        if (places.Count != others.Count)
+        {
+            return false;
+        }
+
+        for (int place = 0; place < places.Count; place++)
+        {
+            if (places[place] != others[place])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Each place, from the last to the second, gets one of the cards that have no place yet.</summary>
@@ -308,11 +327,11 @@ public sealed class CardTable
         }
     }
 
-    private void ThrowIfOther(CardDeck deck, int placeCount, string name)
+    private void ThrowIfOther(CardDeck deck, IReadOnlyList<CardPlace> places, string name)
     {
-        if (deck != Deck || placeCount != Places.Count)
+        if (deck != Deck || !AreSame(places, Places))
         {
-            throw new ArgumentException("It has another deck or other places. Both need the same CardDeck and the same list of places.", name);
+            throw new ArgumentException("It has another deck or other places. Both need the same CardDeck and the same places in the same order.", name);
         }
     }
 }

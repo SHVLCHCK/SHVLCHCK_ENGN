@@ -39,8 +39,11 @@ public sealed class CardView
     /// <summary>Gets the side that looks, or null for somebody who only watches.</summary>
     public int? Side { get; }
 
-    /// <summary>Gets how many moves there were on the table until now. Each one has a number, from 0.</summary>
+    /// <summary>Gets how many moves there were on the table until now. Each one has a number, from 0. A table that is filled anew begins at 0 again.</summary>
     public int MoveCount => moves.Count;
+
+    /// <summary>Another number says that the moves have nothing to do with those before, whatever their count is.</summary>
+    internal long History => moves.History;
 
     /// <summary>Gets the number of the oldest move that <see cref="GetMove"/> still knows. Only the last ones are kept.</summary>
     public int OldestMove => moves.Oldest;
@@ -52,7 +55,7 @@ public sealed class CardView
     {
         ArgumentNullException.ThrowIfNull(table);
 
-        if (table.Deck != Deck || table.Places.Count != Places.Count)
+        if (table.Deck != Deck || !CardTable.AreSame(table.Places, Places))
         {
             throw new ArgumentException("The table has another deck or other places. Make a view of its own for it.", nameof(table));
         }

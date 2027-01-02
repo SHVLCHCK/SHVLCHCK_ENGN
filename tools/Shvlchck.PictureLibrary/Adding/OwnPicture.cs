@@ -120,13 +120,14 @@ internal static class OwnPicture
     {
         string name = FindName(card.Title.Trim(), card.Style);
         string folder = Path.Combine(libraryFolder, LibraryPictures.Folder, name);
-        using FileChanges changes = new();
-        changes.Write(Path.Combine(folder, $"{name}.png"), picture.Bytes, canReplace: false);
+        FileChanges.Make(changes =>
+        {
+            changes.Write(Path.Combine(folder, $"{name}.png"), picture.Bytes, canReplace: false);
 
-        // The card comes last, because a folder is a picture from then on.
-        changes.Write(
-            Path.Combine(folder, PictureCard.FileName), Encoding.UTF8.GetBytes(WriteCard(card, picture.Image)), canReplace: false);
-        changes.Keep();
+            // The card comes last, because a folder is a picture from then on.
+            changes.Write(
+                Path.Combine(folder, PictureCard.FileName), Encoding.UTF8.GetBytes(WriteCard(card, picture.Image)), canReplace: false);
+        });
         return name;
     }
 

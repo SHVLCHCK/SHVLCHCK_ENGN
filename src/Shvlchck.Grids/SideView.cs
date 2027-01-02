@@ -52,8 +52,8 @@ public sealed class SideView<TTile, TPiece>
     public bool SeesEverything { get; set; }
 
     /// <summary>
-    /// Gets everybody whom the side knows about now: all of its own, and the others of whom it sees at least one tile. Do not keep them,
-    /// because they change with the next look.
+    /// Gets everybody who is here and whom the side knows about now: all of its own, those of whom everybody knows, and the others of whom it
+    /// sees at least one tile. Do not keep them, because they change with the next look.
     /// </summary>
     public ReadOnlySpan<SeenPiece<TPiece>> Pieces => pieces.AsSpan(0, pieceCount);
 

@@ -43,21 +43,21 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 
 | Step | Status | What csb sees at the end | Model | Effort | Hours |
 |---|---|---|---|---|---|
-| 1. Set up the game's folder | Next, after the release | A program of its own name that starts | Sonnet 5.6 | medium | 0.5 |
+| 1. Set up the game's folder | Next, after the release | A program of its own name that starts | Opus 5.6 | high | 0.5 |
 | 2. Turns, costs, places, tokens, combat and reactions, in the engine | Waiting | Tests that play a match with plain cards | Opus 5.6 | high | 1.5 |
 | 3. Abilities from building blocks, in the engine | Waiting | A card with a power that is only data | Opus 5.6 | high | 1.5 |
-| 4. All cards and decks as data files | Waiting | 370 cards that `check` accepts | Sonnet 5.6 | medium | 0.5 |
-| 5. The same matches in the original and the new game, then the mistakes that csb chose to fix | Waiting | A list of matches that agree | Opus 5.6 | medium | 1.5 |
-| 6. The computer opponent | Waiting | The computer plays a whole match | Opus 5.6 | medium | 1 |
-| 7. The original card pictures and their movement | Waiting | Every card with its picture | Sonnet 5.6 | medium | 1 |
-| 8. The card design and the table. **csb looks** | Waiting | Cards that tilt, glow and shine | Opus 5.6 | medium | 2 |
-| 9. Effects and movements for every faction and keyword. **csb looks** | Waiting | A match with all its effects | Sonnet 5.6 | medium | 2 |
-| 10. The card browser and building a deck | Waiting | A deck of one's own | Sonnet 5.6 | medium | 1.5 |
-| 11. The title screen and the menus | Waiting | A moving title picture | Sonnet 5.6 | medium | 1 |
-| 12. The music and the sounds. **csb listens** | Waiting | Music that follows the match | Opus 5.6 | medium | 1 |
-| 13. A place in Common Ground, manual, export, trial | Waiting | A download to play | Sonnet 5.6 | medium | 1.5 |
+| 4. All cards and decks as data files | Waiting | 370 cards that `check` accepts | Opus 5.6 | high | 0.5 |
+| 5. The same matches in the original and the new game, then the mistakes that csb chose to fix | Waiting | A list of matches that agree | Opus 5.6 | high | 1.5 |
+| 6. The computer opponent | Waiting | The computer plays a whole match | Opus 5.6 | high | 1 |
+| 7. The original card pictures and their movement | Waiting | Every card with its picture | Opus 5.6 | high | 1 |
+| 8. The card design and the table. **csb looks** | Waiting | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
+| 9. Effects and movements for every faction and keyword. **csb looks** | Waiting | A match with all its effects | Opus 5.6 | high | 2 |
+| 10. The card browser and building a deck | Waiting | A deck of one's own | Opus 5.6 | high | 1.5 |
+| 11. The title screen and the menus | Waiting | A moving title picture | Opus 5.6 | high | 1 |
+| 12. The music and the sounds. **csb listens** | Waiting | Music that follows the match | Opus 5.6 | high | 1 |
+| 13. A place in Common Ground, manual, export, trial | Waiting | A download to play | Opus 5.6 | high | 1.5 |
 
-Steps 2 and 3 have high effort, because every card rests on them. The original game, which steps 2 and 5 read, is in `D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II`. Nothing is changed, built or run there: step 5 works on a copy.
+csb chose Opus 5.6 and high effort for every step on 2027-01-01. The original game, which steps 2 and 5 read, is in `D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II`. Nothing is changed, built or run there: step 5 works on a copy.
 
 ### The Soundtrack Editor
 
@@ -67,7 +67,7 @@ The editor for songs, built again with SHVLCHCK in `editors/SNDTRKEDTR`, looking
 
 A game in the style of Vampire Survivors, on the base of one that csb made. It has 7 characters, 15 kinds of enemies in three sizes each, and 3 environments.
 
-**What the engine gains:** elements that react with each other, a director that sends enemies by how the player is doing, experience and choices between three cards, weapons that take upgrades, kinds of enemies in three versions, and figures for a much larger crowd. It is built in stages, and each one ends with something complete. About 55 hours.
+**What the engine gains:** elements that react with each other, a director that sends enemies by how the player is doing, experience and choices between three cards, weapons that take upgrades, kinds of enemies in three versions, and figures for a much larger crowd. It is built in stages, and each one ends with something complete. About 55 hours. csb chose Opus 5.6 and high effort for every step on 2027-01-01.
 
 ***
 
@@ -77,7 +77,7 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 In progress since 2027-01-01, with Claude Opus 5.6 and high effort. It ends with version 27.1.1.0 on `main`. Its full prompt is in [the plan of 27.1.0.25](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/066c0736/docs/dev/Plan.md#the-next-step).
 
-1. **The review.** ChatGPT reviews everything since 27.1.0.0. Claude checks each find, corrects what is true, and tidies up what is new since step 140.
+1. **The review.** ChatGPT reviews everything since 27.1.0.0. Claude checks each find and corrects what is true. The refactoring after it is left out this time, because the foundation round did that already (csb, 2027-01-01).
 2. **The documents.** ChatGPT brings the manuals, the status documents and the API reference up to date. Claude checks them against the code.
 3. **The release.** New web pages and downloads, all tests, and the walk. Then csb pushes, merges and [publishes](DEVELOPMENT.md#publish-a-release).
 
@@ -85,7 +85,7 @@ In progress since 2027-01-01, with Claude Opus 5.6 and high effort. It ends with
 
 It starts when 27.1.1.0 is published.
 
-**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** the commands do most of it, and nothing in the engine changes. Medium and not low, because it also makes the branch for the engine and writes the prompt of step 2, on which the whole game rests.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. This step also makes the branch for the engine and writes the prompt of step 2, on which the whole game rests.
 
 ```text
 Do step 1 of the card game Aetherfall 2b, which is made with the SHVLCHCK game engine: set up the game's folder and the branch for its engine work. The plan is agreed, so build and do not plan again.
@@ -130,7 +130,7 @@ Each folder is a [worktree](https://git-scm.com/docs/git-worktree): a second fol
 3. **A change to what two jobs use,** such as `Shvlchck.Music`, `Shvlchck.Graphics` or a public name, is brought in at once and alone, so that the others get it early.
 4. **Only one job at a time runs all tests, the walk or a measurement.** They need the whole PC, and some tests fail when it is busy.
 5. **csb pushes `development`.** The branches stay on the PC. When a job is finished, its worktree is removed with `git worktree remove`, after csb has said yes.
-6. **There is one closing round for all three,** unless csb wants a release in between.
+6. **The release with Aetherfall 2b is 27.1.2.0.** [Before every release](#before-every-release) says what comes before it. The other two jobs go on beside it, but bring nothing into `development` from the code review until the release is published.
 
 ***
 
@@ -143,6 +143,16 @@ When a step is finished, csb says **"Start the next step on a new thread"** in t
 - Start from Claude Sonnet 5.6 (`claude-sonnet-5-6`) and low effort. Use Claude Opus 5.6 (`claude-opus-5-6`), medium and high wherever there is a reason. Saving effort is never worth doing a step again.
 - Ask csb before Claude Fable 5.2 (`claude-fable-5-2`), which is an option when a step fails twice on Opus, and before an effort above high.
 - Each step says why it has its model and its effort.
+
+### Before every release
+
+From 27.1.2.0 on, the release with Aetherfall 2b, each release has these three, in this order (csb, 2027-01-01):
+
+1. **ChatGPT's code review** of everything since the last release. Claude checks each find, and corrects what is true.
+2. **Claude's refactoring** of one chunk, as [the Refactoring agent](../../.github/agents/SHVLCHCK-Refactoring.agent.md) says.
+3. **ChatGPT's documentation round**, with the status documents and the API reference. Claude checks it against the code.
+
+Then comes [the release](DEVELOPMENT.md#publish-a-release).
 
 ***
 

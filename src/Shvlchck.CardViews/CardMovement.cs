@@ -27,6 +27,7 @@ public sealed class CardMovement
     private readonly List<ShownCard> withoutPlace = [];
     private readonly List<CardEvent> moments = [];
     private int seenMoves;
+    private long seenHistory;
     private float secondsUntilNext;
 
     /// <summary>The card that the player carries in this step, and where it should be.</summary>
@@ -69,7 +70,7 @@ public sealed class CardMovement
         this.motion = motion;
         this.stepsPerSecond = stepsPerSecond;
         cardsIn = [.. spreads.Select(_ => new List<ShownCard>(view.Deck.Count))];
-        seenMoves = view.MoveCount;
+        (seenMoves, seenHistory) = (view.MoveCount, view.History);
 
         for (int place = 0; place < cardsIn.Length; place++)
         {
@@ -283,10 +284,11 @@ public sealed class CardMovement
     /// <summary>Lets each card that changed its place set off, one after the other.</summary>
     private void FollowMoves(CardView view, float timeShare)
     {
-        int first = view.MoveCount < seenMoves ? view.MoveCount : Math.Max(seenMoves, view.OldestMove);
+        // The moves of a table that was filled anew do not begin with the cards in the picture, so nothing can follow them.
+        int first = view.History == seenHistory ? Math.Max(seenMoves, view.OldestMove) : view.MoveCount;
         int count = view.MoveCount - first;
         float pause = MathF.Min(motion.PauseSeconds, motion.MostPauseSeconds / Math.Max(1, count)) * timeShare;
-        seenMoves = view.MoveCount;
+        (seenMoves, seenHistory) = (view.MoveCount, view.History);
 
         for (int number = first; number < view.MoveCount; number++)
         {

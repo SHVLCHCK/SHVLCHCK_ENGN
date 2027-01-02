@@ -4,6 +4,7 @@
     <Compile Include="../Shared/NumberCheck.cs" Link="NumberCheck.cs" />
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Cards.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.CardViews" />
   </ItemGroup>
 
 </Project>

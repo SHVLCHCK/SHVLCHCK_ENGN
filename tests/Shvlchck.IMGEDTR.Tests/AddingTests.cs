@@ -337,6 +337,34 @@ public sealed class AddingTests : IClassFixture<NewGameTemplate>, IDisposable
         Assert.NotNull(editor.Editor.Cards.Get(editor.Page.Chosen));
     }
 
+    /// <summary>A mistake in another card stops the reading of the library after the files are gone.</summary>
+    [Fact]
+    public void WhatWasRemovedCanBeTakenBackAlsoWhenTheLibraryCannotBeRead()
+    {
+        TestEditor editor = Start();
+        Add(editor, "house.png");
+        Dictionary<string, string> files = ReadFiles();
+        string otherCard = Path.Combine(Pictures, "red-house", "card.json");
+        byte[] good = File.ReadAllBytes(otherCard);
+
+        File.WriteAllText(otherCard, "{ broken");
+        Use(editor, "Remove");
+        Use(editor, "Remove it");
+        editor.FinishReading();
+        Assert.False(Directory.Exists(Path.Combine(Pictures, "house")));
+        Assert.Equal(["house"], editor.Editor.Sorting.Removed);
+        Assert.NotEmpty(editor.Editor.Sorting.Note);
+
+        // It is put back, although the library still cannot be read.
+        Use(editor, "Take it back");
+        editor.FinishReading();
+        Assert.True(Directory.Exists(Path.Combine(Pictures, "house")));
+        Assert.Empty(editor.Editor.Sorting.Removed);
+
+        File.WriteAllBytes(otherCard, good);
+        Assert.Equal(files, ReadFiles());
+    }
+
     [Fact]
     public void ThePictureAfterTheRemovedOneIsChosen()
     {

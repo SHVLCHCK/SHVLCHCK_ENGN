@@ -110,6 +110,18 @@ public sealed class StandInsCommandTests : IDisposable
         AssertRefused(old, other, expected);
     }
 
+    /// <summary>Its files would be deleted, and the game would still name them. On Windows, other letters lead to the same file.</summary>
+    [Theory]
+    [InlineData("placeholder_sword", "sounds/placeholder_sword.wav")]
+    [InlineData("placeholder_sword", "sounds/PLACEHOLDER_sword.wav")]
+    [InlineData("placeholder_figure", "figures/finished-pictures/placeholder_figure.png")]
+    public void AStandInCannotTakeItsOwnPlace(string old, string itself)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows() || !itself.Contains("PLACEHOLDER", StringComparison.Ordinal), "Only Windows finds this file.");
+
+        AssertRefused(old, itself, "itself. Name another picture or file.");
+    }
+
     /// <summary>Blocks have no file, so nobody can swap them by name. The message leads to the code and the guide.</summary>
     [Fact]
     public void ABlockLeadsToTheCodeThatDrawsIt()

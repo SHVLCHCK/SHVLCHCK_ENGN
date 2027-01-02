@@ -86,6 +86,59 @@ public sealed class CardViewTests
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => near.GetMove(before + 2));
     }
 
+    /// <summary>A table with other owners would name cards that the side must not see.</summary>
+    [Fact]
+    public void ATableWithOtherPlacesIsRefusedEverywhere()
+    {
+        CardTable table = TestTable.CreateDealt();
+        CardView view = new(table, TestTable.Near);
+
+        foreach (CardPlace[] places in (CardPlace[][])
+        [
+            [.. TestTable.Places.Select(place => place.Name == "near hand" ? place with { Owner = TestTable.Far } : place)],
+            [.. TestTable.Places.Select(place => place.Name == "far hand" ? place with { Sight = CardSight.Everybody } : place)],
+            [.. TestTable.Places.Reverse()],
+        ])
+        {
+            CardTable other = new(table.Deck, places);
+            string before = WriteDown(view);
+
+            _ = Assert.Throws<ArgumentException>(() => view.Look(other));
+            _ = Assert.Throws<ArgumentException>(() => other.CopyFrom(table));
+            _ = Assert.Throws<ArgumentException>(() => other.FillWithGuess(view, new RandomNumbers(1)));
+            Assert.Equal(before, WriteDown(view));
+            Assert.Equal(52, other.Count(0));
+        }
+
+        // The same places in another list are the same.
+        view.Look(new CardTable(table.Deck, [.. TestTable.Places]));
+    }
+
+    /// <summary>The new game can have as many moves as the old one had, or more, before anybody looks.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(5)]
+    public void AfterATableIsFilledAnewOnlyItsNewMovesCount(int newMoves)
+    {
+        CardTable table = new(TestTable.CreateDeck(10), TestTable.Places);
+        table.Move(0, TestTable.Pile);
+        table.Move(1, TestTable.Pile);
+        CardView view = new(table, TestTable.Near);
+
+        table.CopyFrom(new CardTable(table.Deck, TestTable.Places));
+
+        for (int move = 0; move < newMoves; move++)
+        {
+            table.Move(9 - move, TestTable.Pile);
+        }
+
+        view.Look(table);
+        CardView fresh = new(table, TestTable.Near);
+        Assert.Equal((newMoves, 0), (view.MoveCount, view.OldestMove));
+        Assert.All(Enumerable.Range(0, newMoves), move => Assert.Equal(fresh.GetMove(move), view.GetMove(move)));
+    }
+
     [Fact]
     public void OnlyTheLastMovesAreKept()
     {

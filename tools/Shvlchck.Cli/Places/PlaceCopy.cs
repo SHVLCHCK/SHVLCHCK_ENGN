@@ -62,14 +62,13 @@ internal sealed class PlaceCopy
 
     private static int Write(IReadOnlyCollection<KeyValuePair<string, byte[]>> files)
     {
-        using FileChanges changes = new();
-
-        foreach ((string path, byte[] contents) in files)
+        FileChanges.Make(changes =>
         {
-            changes.Write(path, contents);
-        }
-
-        changes.Keep();
+            foreach ((string path, byte[] contents) in files)
+            {
+                changes.Write(path, contents);
+            }
+        });
         return files.Count;
     }
 

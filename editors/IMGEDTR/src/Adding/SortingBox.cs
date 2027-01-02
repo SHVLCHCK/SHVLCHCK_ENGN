@@ -17,6 +17,13 @@ internal sealed class SortingBox(PictureShelf shelf, bool canWrite)
     private readonly Stack<RemovedPicture> removed = new();
     private BackgroundWork<SortedLibrary>? sorting;
 
+    /// <summary>
+    /// What the work has removed or put back. It is so as soon as the files are changed, also when the library cannot be read afterwards
+    /// because of another picture.
+    /// </summary>
+    private RemovedPicture? justRemoved;
+    private RemovedPicture? justRestored;
+
     /// <summary>The picture that is asked about, before it is removed.</summary>
     private LibraryPicture? leaving;
 
@@ -46,16 +53,17 @@ internal sealed class SortingBox(PictureShelf shelf, bool canWrite)
         sorting = null;
         note = AddingPage.WithoutCode(problem) ?? "";
 
-        if (sorted?.Removed is RemovedPicture gone)
+        if (justRemoved is not null)
         {
-            removed.Push(gone);
+            removed.Push(justRemoved);
         }
 
-        if (sorted?.IsRestored == true)
+        if (justRestored is not null)
         {
             removed.Pop();
         }
 
+        (justRemoved, justRestored) = (null, null);
         return sorted;
     }
 
@@ -246,8 +254,8 @@ internal sealed class SortingBox(PictureShelf shelf, bool canWrite)
         note = "";
         sorting = new BackgroundWork<SortedLibrary>(() =>
         {
-            RemovedPicture gone = NewPictureSorting.Remove(data, name);
-            return new SortedLibrary(ReadLibrary.Open(folder)) { Removed = gone };
+            justRemoved = NewPictureSorting.Remove(data, name);
+            return new SortedLibrary(ReadLibrary.Open(folder)) { Removed = justRemoved };
         });
     }
 
@@ -263,7 +271,8 @@ internal sealed class SortingBox(PictureShelf shelf, bool canWrite)
         sorting = new BackgroundWork<SortedLibrary>(() =>
         {
             NewPictureSorting.Restore(data, picture);
-            return new SortedLibrary(ReadLibrary.Open(folder)) { Wanted = picture.Name, IsRestored = true };
+            justRestored = picture;
+            return new SortedLibrary(ReadLibrary.Open(folder)) { Wanted = picture.Name };
         });
     }
 }
@@ -277,7 +286,4 @@ internal sealed record SortedLibrary(ReadLibrary Library)
 
     /// <summary>The picture that was removed, or null.</summary>
     public RemovedPicture? Removed { get; init; }
-
-    /// <summary>Whether the picture that was removed last is back.</summary>
-    public bool IsRestored { get; init; }
 }

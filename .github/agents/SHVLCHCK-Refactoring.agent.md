@@ -91,7 +91,7 @@ In chunk 6, look for copies of what the engine has, for slow or doubled tests, a
 
 Replace a row's left-over list at each round. Keep it to a short line per finding.
 
-After Call a Spade, on 2026-12-27, the user skipped the code review, the refactoring round and the documentation round this one time, to go straight to Well, Spoken. The rules stay for later games.
+After Call a Spade, on 2026-12-27, the user skipped the code review, the refactoring round and the documentation round this one time, to go straight to Well, Spoken. The rules stay for later games. The release 27.1.1.0 has no refactoring round either (the user, 2027-01-01), because the foundation round had changed most of the code just before. From 27.1.2.0 on, every release has all three.
 
 ## Prompts
 

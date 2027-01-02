@@ -106,6 +106,10 @@ For a game of your own, replace each name on the left with the one on the right.
 
 Parameters matter only to code that names them: `chance` is now `seed` where it chooses a look, `middle` is `center`, `speed` is `velocity` where it has a direction, `name` is `fileName` where it is the path of a file, and the `seconds` of a step are `stepSeconds`.
 
+### Fixed
+
+- Saving a file no longer overwrites another one that happens to have the name of the temporary file beside it, which ends in `~unfinished`.
+
 ## [27.1.0.0] - 2026-12-31
 
 Versions 26.12.9.1 to 27.1.0.0.

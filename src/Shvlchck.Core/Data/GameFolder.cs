@@ -91,7 +91,7 @@ internal sealed class GameFolder
     /// <param name="usualSchema">The schema of a JSON file that does not name one.</param>
     /// <param name="canReplace">Whether somebody said that other files with the same names may be replaced.</param>
     /// <returns>The paths of the files that would be replaced and stop the copy, or none when everything was copied.</returns>
-    /// <exception cref="ShvlchckException">Thrown when a file cannot be written. The game is as it was then.</exception>
+    /// <exception cref="ShvlchckException">Thrown when a file cannot be written. The game is as it was then, unless the message names files that could not be brought back.</exception>
     public IReadOnlyList<string> Copy(IReadOnlyList<CopiedFile> files, string usualSchema, bool canReplace)
     {
         string[] inTheWay = [.. files.Where(file => File.Exists(GetPath(file.Name)) && !Has(file)).Select(file => GetPath(file.Name))];
@@ -102,14 +102,13 @@ internal sealed class GameFolder
         }
 
         CopiedFile[] adapted = [.. files.Select(file => file with { Contents = Adapt(file, usualSchema) })];
-        using FileChanges changes = new();
-
-        foreach (CopiedFile file in adapted)
+        FileChanges.Make(changes =>
         {
-            changes.Write(GetPath(file.Name), file.Contents);
-        }
-
-        changes.Keep();
+            foreach (CopiedFile file in adapted)
+            {
+                changes.Write(GetPath(file.Name), file.Contents);
+            }
+        });
         return [];
     }
 

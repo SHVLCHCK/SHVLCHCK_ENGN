@@ -130,7 +130,10 @@ public sealed class CourseClock
         }
     }
 
-    /// <summary>Says that a checkpoint was touched in this step. One that does not count now changes nothing.</summary>
+    /// <summary>
+    /// Says that a checkpoint was touched in this step. Touching the last one again changes nothing. One that has to wait for others does not
+    /// count, and then <see cref="HasMissedCheckpoint"/> says that something was left out.
+    /// </summary>
     /// <param name="checkpoint">The number of the checkpoint, from 0.</param>
     /// <param name="share">
     /// When in the step it was touched, from 0 at the beginning to 1 at the end. With it, a time is exact also within a step.
@@ -176,7 +179,10 @@ public sealed class CourseClock
         stepSeconds = 0.0;
     }
 
-    /// <summary>Goes on where another clock is now. Use it to try out changed rules while the game runs.</summary>
+    /// <summary>
+    /// Goes on where another clock is now. Use it to try out changed rules while the game runs. With fewer rounds than there were already, the
+    /// course ends at the start line the next time.
+    /// </summary>
     /// <param name="other">The clock to go on from.</param>
     /// <exception cref="ArgumentException">Thrown when the other one has another number of checkpoints.</exception>
     public void ContinueFrom(CourseClock other)
@@ -266,7 +272,8 @@ public sealed class CourseClock
 
         progress.LapStartSeconds = seconds;
 
-        if (progress.LapNumber == rules.Laps)
+        // It can be above the limit after ContinueFrom with fewer rounds.
+        if (progress.LapNumber >= rules.Laps)
         {
             Finish(seconds);
         }
