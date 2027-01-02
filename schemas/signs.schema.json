@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "signs",
+  "description": "Signs that are drawn from outlines, such as a flame or a sword.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "signs": {
+      "description": "The signs, by names of your own, such as flame.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "shapes": {
+            "description": "The outlines that are filled, in a square from 0, 0 at the upper left to 100, 100 at the lower right. They are written as in the d of a path in an SVG file, with these capital letters: M x y starts an outline, L x y is a line, H x and V y are straight lines, Q is a curve with one point between, C is a curve with two, and Z closes the outline.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "holes": {
+            "description": "Outlines that are cut out of the filled ones, written in the same way. Left out, nothing is cut out.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inlays": {
+            "description": "Outlines that are filled again inside of holes, such as the pupil of an eye. Left out, there are none.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "shapes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "signs"
+  ],
+  "additionalProperties": false
+}

@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.1.0 to 27.1.1.7.
+Versions after 27.1.1.0 to 27.1.1.8.
 
 ### Added
 
@@ -28,6 +28,12 @@ Versions after 27.1.1.0 to 27.1.1.7.
 - [JPG pictures](man/AI-Guide.md#draw) everywhere where a game names a picture, also in `check`, in manuals and in files that players change. A painted picture is about a tenth as large as its PNG.
 - [Painted pictures that live](man/AI-Guide.md#a-picture-that-lives), for cards, title screens and portraits: a slow view, ripples, a breathing light, drifting sparks or bubbles, glowing eyes and a sweeping shine, all from a data file. `LivingPictures` draws them.
 - [`TextureCache`](man/AI-Guide.md#many-large-pictures) loads large pictures when a game draws them first, without stopping it, and frees those that nobody needs.
+- [The faces of cards](man/AI-Guide.md#draw-the-face-of-a-card), `Shvlchck.CardFaces`: frames of metal, stone and gems that catch the light, a picture, texts that fit by themselves, signs, changed numbers and marks. The whole design is a data file, and groups and grades, such as factions and rarities, change its colors and frames.
+- [`Relief`](man/AI-Guide.md#metal-stone-gems-and-signs) draws raised things without a picture, such as a metal frame or a cut gem, sharp at every size and with a light that can move.
+- [Signs of your own](man/AI-Guide.md#metal-stone-gems-and-signs) from outlines in a data file, with `SignSheet`.
+- `Font.LoadSharp` for letters that stay sharp at every size. A `Text` can have an `Outline`, and with `Turn` it lies on something that is turned in the world.
+- `Frame.BeginTogether` and `EndTogether` keep the parts of a flat thing in the order in which they are drawn, also when it is tilted.
+- `LivingPicture.FindShine` tells a frame where the shine of its picture is, so that it can go on over the frame.
 
 ### Changed
 

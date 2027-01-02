@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What a <see cref="DrawItem"/> or a <see cref="DrawBatch"/> draws.</summary>
@@ -51,6 +51,12 @@ internal enum DrawKind : byte
 
     /// <summary>A painted picture that moves a little by itself.</summary>
     LivingPicture,
+
+    /// <summary>A sprite that is turned in any direction or has sharp edges, in <see cref="DrawList.FreeSprites"/>.</summary>
+    FreeSprite,
+
+    /// <summary>Something with a raised edge, in <see cref="DrawList.Reliefs"/>.</summary>
+    Relief,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>
@@ -65,6 +71,12 @@ internal readonly record struct DrawItem(DrawKind Kind, int Index, int Layer, bo
     /// Gets the number of the figure in <see cref="DrawList.FigurePlaces"/> that a sprite is a part of, counted from 1, or 0 when it is a whole thing.
     /// </summary>
     public int FigureNumber { get; init; }
+
+    /// <summary>
+    /// Gets the number of the place in <see cref="DrawList.SharedPlaces"/> that it shares with the things it belongs to, counted from 1, or 0 when it has
+    /// its own.
+    /// </summary>
+    public int SharedPlaceNumber { get; init; }
 
     /// <summary>Gets whether it comes before the other see-through things of its layer.</summary>
     public bool IsBelowOthers { get; init; }

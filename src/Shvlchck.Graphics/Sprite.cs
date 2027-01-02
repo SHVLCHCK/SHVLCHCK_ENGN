@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -32,6 +32,19 @@ public readonly record struct Sprite(SpriteSheet Sheet)
 
     /// <summary>Gets how far the sprite is turned counterclockwise, in radians.</summary>
     public float Rotation { get; init; }
+
+    /// <summary>
+    /// Gets how the sprite is turned in every direction, after <see cref="Rotation"/>, such as a sign on a card that lies on a table. Null is for a sprite
+    /// that faces the positive Z direction.
+    /// </summary>
+    /// <remarks>It is only for the world. Such a sprite cannot be lit, be a part of a figure or have a <see cref="Facing"/>.</remarks>
+    public Quaternion? Turn { get; init; }
+
+    /// <summary>Gets the line around the shape, or null for none. It needs a sheet with <see cref="SpriteSheet.HasSharpEdges"/>.</summary>
+    public Color? Outline { get; init; }
+
+    /// <summary>Gets how wide the line around the shape is, as a part of the height of the sprite. It can be about a tenth.</summary>
+    public float OutlineWidth { get; init; }
 
     /// <summary>Gets which way the sprite faces in the world. Without a choice it always faces the positive Z direction.</summary>
     public SpriteFacing Facing { get; init; }

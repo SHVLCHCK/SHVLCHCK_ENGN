@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
@@ -36,6 +36,9 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private WeatherRenderer? weatherRenderer;
     private FlatRenderer? flatRenderer;
     private LivingPictureRenderer? livingPictureRenderer;
+    private FreeSpriteRenderer? freeSpriteRenderer;
+    private FreeSpriteRenderer? screenFreeSpriteRenderer;
+    private ReliefRenderer? reliefRenderer;
     private GroundMemoryRenderer? memoryRenderer;
     private SurroundingsRenderer? surroundingsRenderer;
 
@@ -85,6 +88,9 @@ internal sealed unsafe class SceneRenderer : IDisposable
         changeRenderer?.Dispose();
         looksRenderer?.Dispose();
         surroundingsRenderer?.Dispose();
+        reliefRenderer?.Dispose();
+        screenFreeSpriteRenderer?.Dispose();
+        freeSpriteRenderer?.Dispose();
         livingPictureRenderer?.Dispose();
         flatRenderer?.Dispose();
         memoryRenderer?.Dispose();
@@ -161,7 +167,10 @@ internal sealed unsafe class SceneRenderer : IDisposable
             FindWeather(frame),
             PrepareMemory(commandBuffer, frame),
             PrepareFlatThings(commandBuffer, frame, targetSize),
-            PrepareLivingPictures(frame, targetSize));
+            PrepareLivingPictures(frame, targetSize),
+            PrepareFreeSprites(commandBuffer, frame),
+            PrepareReliefs(commandBuffer, frame));
+        PrepareFreeScreenSprites(commandBuffer, frame);
         world.Foliage?.UseMemory(world.Memory);
         LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
         PrepareWeather(commandBuffer, frame, world, targetSize);
@@ -321,6 +330,42 @@ internal sealed unsafe class SceneRenderer : IDisposable
         livingPictureRenderer ??= new LivingPictureRenderer(device, targetFormat, sampleCount);
         livingPictureRenderer.Prepare(frame.CameraPose, size.Height);
         return livingPictureRenderer;
+    }
+
+    /// <summary>Gives what draws sprites that are turned in any direction or have sharp edges, or null when there are none in the world.</summary>
+    private FreeSpriteRenderer? PrepareFreeSprites(SdlGpuCommandBuffer* commandBuffer, Frame frame)
+    {
+        if (frame.DrawList.FreeSprites.IsEmpty)
+        {
+            return null;
+        }
+
+        freeSpriteRenderer ??= new FreeSpriteRenderer(device, targetFormat, sampleCount);
+        freeSpriteRenderer.Upload(commandBuffer, frame.DrawList, worldPlan);
+        return freeSpriteRenderer;
+    }
+
+    /// <summary>Gets the same ready for what covers the world, such as sharp texts on the screen.</summary>
+    private void PrepareFreeScreenSprites(SdlGpuCommandBuffer* commandBuffer, Frame frame)
+    {
+        if (!frame.ScreenDrawList.FreeSprites.IsEmpty)
+        {
+            screenFreeSpriteRenderer ??= new FreeSpriteRenderer(device, targetFormat, SdlGpuSampleCount.One);
+            screenFreeSpriteRenderer.Upload(commandBuffer, frame.ScreenDrawList, screenPlan);
+        }
+    }
+
+    /// <summary>Gives what draws things with a raised edge, or null when there are none on this frame.</summary>
+    private ReliefRenderer? PrepareReliefs(SdlGpuCommandBuffer* commandBuffer, Frame frame)
+    {
+        if (frame.DrawList.Reliefs.IsEmpty)
+        {
+            return null;
+        }
+
+        reliefRenderer ??= new ReliefRenderer(device, targetFormat, sampleCount);
+        reliefRenderer.Upload(commandBuffer, frame.DrawList, worldPlan, frame.CameraPose);
+        return reliefRenderer;
     }
 
     private static void PrepareWeather(SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world, ScreenSize size)
@@ -521,7 +566,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null, Weather: null, Memory: null, Flat: null, LivingPictures: null);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null, Weather: null, Memory: null, Flat: null, LivingPictures: null, FreeSprites: screenFreeSpriteRenderer, Reliefs: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

@@ -1,4 +1,4 @@
-// 261228_code
+// 270102_code
 // 261228_documentation
 using System.Numerics;
 using System.Text;
@@ -17,6 +17,7 @@ internal static class TextDrawer
         text.ThrowIfImpossible();
         float down = isOnScreen ? 1f : -1f;
         float top = text.Position.Y;
+        ThrowIfTurnedOnScreen(text, isOnScreen);
 
         foreach (TextLine line in text.GetLines())
         {
@@ -47,8 +48,11 @@ internal static class TextDrawer
                 Sprite sprite = new(text.Font.Sheet)
                 {
                     Region = character.Region,
-                    Position = new Vector3(
-                        x + (center.X * scale), top + (down * center.Y * scale), text.Position.Z),
+                    Position = Turn(text, new Vector3(
+                        x + (center.X * scale), top + (down * center.Y * scale), text.Position.Z)),
+                    Turn = text.Turn,
+                    Outline = text.Outline,
+                    OutlineWidth = text.Outline is null ? 0f : text.OutlineWidth * text.Font.LineHeight / character.Height,
                     Size = size * scale,
                     Tint = text.Color,
                     Glow = text.Glow,
@@ -58,6 +62,20 @@ internal static class TextDrawer
             }
 
             x += character.Advance * scale;
+        }
+    }
+
+    /// <summary>Moves a place around the place of the text, as far as the text is turned.</summary>
+    private static Vector3 Turn(in Text text, Vector3 place)
+    {
+        return text.Turn is Quaternion turn ? text.Position + Vector3.Transform(place - text.Position, turn) : place;
+    }
+
+    private static void ThrowIfTurnedOnScreen(in Text text, bool isOnScreen)
+    {
+        if (isOnScreen && text.Turn is not null)
+        {
+            throw new ArgumentException("A text on the screen cannot be turned. Draw it in the world with Frame.Draw, or leave out its Turn.", nameof(text));
         }
     }
 

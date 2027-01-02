@@ -1,0 +1,1179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "card-faces",
+  "description": "What the cards of a game look like: frames, gems, texts, numbers and signs, and where each of them is.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "font": {
+      "description": "The JSON file of the font for all texts and numbers.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "signs": {
+      "description": "The file with the signs, such as crests and the signs of keywords.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "width": {
+      "description": "How wide a card is in its own units. All places and lengths in this file are in these units.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "height": {
+      "description": "How high a card is in its own units.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "colors": {
+      "description": "Colors that all cards share, by names of your own.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+        "format": "color-hex"
+      }
+    },
+    "looks": {
+      "description": "What frames, gems and plates are made of, by names of your own.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "shape": {
+            "description": "Its form.",
+            "enum": [
+              "box",
+              "cutBox",
+              "oval",
+              "hexagon",
+              "diamond",
+              "shield",
+              "banner",
+              "sign"
+            ]
+          },
+          "material": {
+            "description": "What it is made of.",
+            "enum": [
+              "metal",
+              "stone",
+              "gem",
+              "paper",
+              "glass",
+              "wood",
+              "light",
+              "shadow"
+            ]
+          },
+          "pattern": {
+            "description": "What is cut into it. Left out, it is plain.",
+            "enum": [
+              "none",
+              "cracks",
+              "scales",
+              "waves",
+              "rays",
+              "cells",
+              "lines",
+              "veins"
+            ]
+          },
+          "corner": {
+            "description": "How large the round or cut corners are. 0 leaves them sharp. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "border": {
+            "description": "How wide it is from its outer to its inner edge, for a frame. 0 is for a shape without a hole. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "bevel": {
+            "description": "How wide the edge is that slopes down. 0 makes it flat. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "depth": {
+            "description": "How steep that edge is. 1 is about 45 degrees. Left out, it is 1.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "patternSize": {
+            "description": "How large one piece of the pattern is. Left out, it is 10.",
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1000
+          },
+          "patternStrength": {
+            "description": "How deep the pattern is cut, and how much one sees of its color. Left out, it is 0.5.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "patternGlow": {
+            "description": "How much the pattern glows in the color of the glow, such as fire in the cracks of a stone. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "gloss": {
+            "description": "How brightly it mirrors light, from 0 for dull to 1 for polished. Left out, it is 0.5.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "foil": {
+            "description": "How much it shimmers in all colors when it is tilted, like foil. Left out, it does not.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "reach": {
+            "description": "How far it goes on beyond its shape and gets softer. It is only for the materials light and shadow. Left out, it is 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "shape",
+          "material"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "groups": {
+      "description": "What is different for each group of cards, such as a faction, by the names of the groups.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "colors": {
+            "description": "Its colors, by the names that the parts use.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "looks": {
+            "description": "Which looks it uses, by the names that the parts use. Each value is a name from the looks of this file.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "signs": {
+            "description": "Which signs it uses, by the names that the parts use, such as its crest. Each value is a name from the file with the signs.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "grades": {
+      "description": "What is different for each grade of cards, such as how rare they are, by the names of the grades. A grade comes before the group.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "colors": {
+            "description": "Its colors, by the names that the parts use.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "looks": {
+            "description": "Which looks it uses, by the names that the parts use. Each value is a name from the looks of this file.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "signs": {
+            "description": "Which signs it uses, by the names that the parts use, such as its crest. Each value is a name from the file with the signs.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "numbers": {
+      "description": "How the numbers look, and how changed ones are different.",
+      "type": "object",
+      "properties": {
+        "usual": {
+          "description": "A number that is as printed.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The name of its color.",
+              "type": "string"
+            },
+            "outline": {
+              "description": "The name of the color of the line around it. Left out, it is the one of the text.",
+              "type": "string"
+            },
+            "sign": {
+              "description": "The name of a small sign at its upper right corner, so that nobody has to tell colors apart.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "better": {
+          "description": "A number that something made better.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The name of its color.",
+              "type": "string"
+            },
+            "outline": {
+              "description": "The name of the color of the line around it. Left out, it is the one of the text.",
+              "type": "string"
+            },
+            "sign": {
+              "description": "The name of a small sign at its upper right corner, so that nobody has to tell colors apart.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "worse": {
+          "description": "A number that something made worse.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The name of its color.",
+              "type": "string"
+            },
+            "outline": {
+              "description": "The name of the color of the line around it. Left out, it is the one of the text.",
+              "type": "string"
+            },
+            "sign": {
+              "description": "The name of a small sign at its upper right corner, so that nobody has to tell colors apart.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "damaged": {
+          "description": "Health that is lower because of damage.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The name of its color.",
+              "type": "string"
+            },
+            "outline": {
+              "description": "The name of the color of the line around it. Left out, it is the one of the text.",
+              "type": "string"
+            },
+            "sign": {
+              "description": "The name of a small sign at its upper right corner, so that nobody has to tell colors apart.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "usual",
+        "better",
+        "worse",
+        "damaged"
+      ],
+      "additionalProperties": false
+    },
+    "faces": {
+      "description": "The faces, by names of your own, such as small, large and back. The parts are drawn in their order.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far its left side is from the left side of the card.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "How far its top is from the top of the card.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "width": {
+              "description": "How wide it is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 2000
+            },
+            "height": {
+              "description": "How high it is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 2000
+            },
+            "kinds": {
+              "description": "The kinds of card that have it. Left out, all have it.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "grades": {
+              "description": "The grades of card that have it. Left out, all have it.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "needs": {
+              "description": "What the card has to have, such as attack for the plate below that number. Left out, it is always there.",
+              "enum": [
+                "nothing",
+                "cost",
+                "attack",
+                "health",
+                "rules",
+                "flavor",
+                "signs",
+                "picture",
+                "noPicture"
+              ]
+            },
+            "relief": {
+              "description": "Something with a raised edge, such as a frame, a gem or a crest.",
+              "type": "object",
+              "properties": {
+                "look": {
+                  "description": "The name of its look. The grade, the group and the looks of this file are searched in this order.",
+                  "type": "string"
+                },
+                "color": {
+                  "description": "The name of its color. The grade, the group and the colors of this file are searched in this order.",
+                  "type": "string"
+                },
+                "secondColor": {
+                  "description": "The name of the color in its pattern, and deep inside a gem. Left out, it is black.",
+                  "type": "string"
+                },
+                "glowColor": {
+                  "description": "The name of the color in which its pattern glows. Left out, it is white.",
+                  "type": "string"
+                },
+                "sign": {
+                  "description": "The name of the sign whose form it has, when its look has the shape of a sign.",
+                  "type": "string"
+                },
+                "strength": {
+                  "description": "How much one sees of it, from 0 to 1. Left out, it is 1.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "halo": {
+                  "description": "How strong the soft light is that what glows has around it, from 0 to 1. Left out, there is none.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "catchesShine": {
+                  "description": "Whether the light that sweeps over a living picture goes on over this part. Left out, it does not.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "look",
+                "color"
+              ],
+              "additionalProperties": false
+            },
+            "picture": {
+              "description": "The picture of the card. It fills the whole part, so the part should be as wide for its height as the picture.",
+              "type": "object",
+              "properties": {
+                "halo": {
+                  "description": "How strong the soft light is that glowing eyes and gems have around them, from 0 to 1. Left out, there is none.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "text": {
+              "description": "Text. It gets smaller until it fits into the part.",
+              "type": "object",
+              "properties": {
+                "blocks": {
+                  "description": "What it says, one below the other.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "description": "Which text of the card it is.",
+                        "enum": [
+                          "title",
+                          "kindLine",
+                          "rules",
+                          "flavor",
+                          "cost",
+                          "attack",
+                          "health"
+                        ]
+                      },
+                      "color": {
+                        "description": "The name of its color. The number of a card has the color from the looks of numbers in its place.",
+                        "type": "string"
+                      },
+                      "scale": {
+                        "description": "How large it is compared with the size of the part. Left out, it is 1.",
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 4
+                      },
+                      "gap": {
+                        "description": "How much room is above it when another text comes before it, in heights of a line. Left out, there is none.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "color"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "size": {
+                  "description": "The height of its lines when there is enough room.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                },
+                "leastSize": {
+                  "description": "The height of its lines at which it does not get smaller any more. A text that needs smaller lines is a mistake that a test should find.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                },
+                "mostLines": {
+                  "description": "How many lines each of its texts can have. Left out, as many as fit.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "alignment": {
+                  "description": "Where its lines are from left to right. Left out, they are in the middle.",
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                },
+                "outline": {
+                  "description": "The name of the color of the line around its letters. Left out, there is none.",
+                  "type": "string"
+                },
+                "outlineWidth": {
+                  "description": "How wide that line is, as a part of the height of the text. Left out, it is 0.06.",
+                  "type": "number",
+                  "minimum": 0.01,
+                  "maximum": 0.12
+                }
+              },
+              "required": [
+                "blocks",
+                "size",
+                "leastSize"
+              ],
+              "additionalProperties": false
+            },
+            "signs": {
+              "description": "The signs of the card beside each other, such as those of its keywords.",
+              "type": "object",
+              "properties": {
+                "color": {
+                  "description": "The name of the color of the signs.",
+                  "type": "string"
+                },
+                "outline": {
+                  "description": "The name of the color of the line around the signs. Left out, there is none.",
+                  "type": "string"
+                },
+                "back": {
+                  "description": "The name of the look of what is behind each sign. Left out, there is nothing.",
+                  "type": "string"
+                },
+                "backColor": {
+                  "description": "The name of the color of what is behind each sign.",
+                  "type": "string"
+                },
+                "signScale": {
+                  "description": "How large a sign is compared with what is behind it. Left out, it is 0.7.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 2
+                },
+                "gap": {
+                  "description": "How much room is between two signs. They move together when there are too many for the part. Left out, it is 1.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "alignment": {
+                  "description": "Where the row is in its part, from left to right. Left out, it is in the middle.",
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                }
+              },
+              "required": [
+                "color"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "marks": {
+      "description": "What shows the state of a card, by names of your own, such as frozen or chosen.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "below": {
+            "description": "What is drawn below the card, such as a light around it. Only parts with a relief are possible.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How far its left side is from the left side of the card.",
+                  "type": "number",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "y": {
+                  "description": "How far its top is from the top of the card.",
+                  "type": "number",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "width": {
+                  "description": "How wide it is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 2000
+                },
+                "height": {
+                  "description": "How high it is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 2000
+                },
+                "kinds": {
+                  "description": "The kinds of card that have it. Left out, all have it.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "grades": {
+                  "description": "The grades of card that have it. Left out, all have it.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "needs": {
+                  "description": "What the card has to have, such as attack for the plate below that number. Left out, it is always there.",
+                  "enum": [
+                    "nothing",
+                    "cost",
+                    "attack",
+                    "health",
+                    "rules",
+                    "flavor",
+                    "signs",
+                    "picture",
+                    "noPicture"
+                  ]
+                },
+                "relief": {
+                  "description": "Something with a raised edge, such as a frame, a gem or a crest.",
+                  "type": "object",
+                  "properties": {
+                    "look": {
+                      "description": "The name of its look. The grade, the group and the looks of this file are searched in this order.",
+                      "type": "string"
+                    },
+                    "color": {
+                      "description": "The name of its color. The grade, the group and the colors of this file are searched in this order.",
+                      "type": "string"
+                    },
+                    "secondColor": {
+                      "description": "The name of the color in its pattern, and deep inside a gem. Left out, it is black.",
+                      "type": "string"
+                    },
+                    "glowColor": {
+                      "description": "The name of the color in which its pattern glows. Left out, it is white.",
+                      "type": "string"
+                    },
+                    "sign": {
+                      "description": "The name of the sign whose form it has, when its look has the shape of a sign.",
+                      "type": "string"
+                    },
+                    "strength": {
+                      "description": "How much one sees of it, from 0 to 1. Left out, it is 1.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "halo": {
+                      "description": "How strong the soft light is that what glows has around it, from 0 to 1. Left out, there is none.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "catchesShine": {
+                      "description": "Whether the light that sweeps over a living picture goes on over this part. Left out, it does not.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "look",
+                    "color"
+                  ],
+                  "additionalProperties": false
+                },
+                "picture": {
+                  "description": "The picture of the card. It fills the whole part, so the part should be as wide for its height as the picture.",
+                  "type": "object",
+                  "properties": {
+                    "halo": {
+                      "description": "How strong the soft light is that glowing eyes and gems have around them, from 0 to 1. Left out, there is none.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "text": {
+                  "description": "Text. It gets smaller until it fits into the part.",
+                  "type": "object",
+                  "properties": {
+                    "blocks": {
+                      "description": "What it says, one below the other.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "description": "Which text of the card it is.",
+                            "enum": [
+                              "title",
+                              "kindLine",
+                              "rules",
+                              "flavor",
+                              "cost",
+                              "attack",
+                              "health"
+                            ]
+                          },
+                          "color": {
+                            "description": "The name of its color. The number of a card has the color from the looks of numbers in its place.",
+                            "type": "string"
+                          },
+                          "scale": {
+                            "description": "How large it is compared with the size of the part. Left out, it is 1.",
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 4
+                          },
+                          "gap": {
+                            "description": "How much room is above it when another text comes before it, in heights of a line. Left out, there is none.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 10
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "size": {
+                      "description": "The height of its lines when there is enough room.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 1000
+                    },
+                    "leastSize": {
+                      "description": "The height of its lines at which it does not get smaller any more. A text that needs smaller lines is a mistake that a test should find.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 1000
+                    },
+                    "mostLines": {
+                      "description": "How many lines each of its texts can have. Left out, as many as fit.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "alignment": {
+                      "description": "Where its lines are from left to right. Left out, they are in the middle.",
+                      "enum": [
+                        "left",
+                        "center",
+                        "right"
+                      ]
+                    },
+                    "outline": {
+                      "description": "The name of the color of the line around its letters. Left out, there is none.",
+                      "type": "string"
+                    },
+                    "outlineWidth": {
+                      "description": "How wide that line is, as a part of the height of the text. Left out, it is 0.06.",
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 0.12
+                    }
+                  },
+                  "required": [
+                    "blocks",
+                    "size",
+                    "leastSize"
+                  ],
+                  "additionalProperties": false
+                },
+                "signs": {
+                  "description": "The signs of the card beside each other, such as those of its keywords.",
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "description": "The name of the color of the signs.",
+                      "type": "string"
+                    },
+                    "outline": {
+                      "description": "The name of the color of the line around the signs. Left out, there is none.",
+                      "type": "string"
+                    },
+                    "back": {
+                      "description": "The name of the look of what is behind each sign. Left out, there is nothing.",
+                      "type": "string"
+                    },
+                    "backColor": {
+                      "description": "The name of the color of what is behind each sign.",
+                      "type": "string"
+                    },
+                    "signScale": {
+                      "description": "How large a sign is compared with what is behind it. Left out, it is 0.7.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 2
+                    },
+                    "gap": {
+                      "description": "How much room is between two signs. They move together when there are too many for the part. Left out, it is 1.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "alignment": {
+                      "description": "Where the row is in its part, from left to right. Left out, it is in the middle.",
+                      "enum": [
+                        "left",
+                        "center",
+                        "right"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "color"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "above": {
+            "description": "What is drawn over the card, such as ice or a sign. Only parts with a relief are possible.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How far its left side is from the left side of the card.",
+                  "type": "number",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "y": {
+                  "description": "How far its top is from the top of the card.",
+                  "type": "number",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "width": {
+                  "description": "How wide it is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 2000
+                },
+                "height": {
+                  "description": "How high it is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 2000
+                },
+                "kinds": {
+                  "description": "The kinds of card that have it. Left out, all have it.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "grades": {
+                  "description": "The grades of card that have it. Left out, all have it.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "needs": {
+                  "description": "What the card has to have, such as attack for the plate below that number. Left out, it is always there.",
+                  "enum": [
+                    "nothing",
+                    "cost",
+                    "attack",
+                    "health",
+                    "rules",
+                    "flavor",
+                    "signs",
+                    "picture",
+                    "noPicture"
+                  ]
+                },
+                "relief": {
+                  "description": "Something with a raised edge, such as a frame, a gem or a crest.",
+                  "type": "object",
+                  "properties": {
+                    "look": {
+                      "description": "The name of its look. The grade, the group and the looks of this file are searched in this order.",
+                      "type": "string"
+                    },
+                    "color": {
+                      "description": "The name of its color. The grade, the group and the colors of this file are searched in this order.",
+                      "type": "string"
+                    },
+                    "secondColor": {
+                      "description": "The name of the color in its pattern, and deep inside a gem. Left out, it is black.",
+                      "type": "string"
+                    },
+                    "glowColor": {
+                      "description": "The name of the color in which its pattern glows. Left out, it is white.",
+                      "type": "string"
+                    },
+                    "sign": {
+                      "description": "The name of the sign whose form it has, when its look has the shape of a sign.",
+                      "type": "string"
+                    },
+                    "strength": {
+                      "description": "How much one sees of it, from 0 to 1. Left out, it is 1.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "halo": {
+                      "description": "How strong the soft light is that what glows has around it, from 0 to 1. Left out, there is none.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "catchesShine": {
+                      "description": "Whether the light that sweeps over a living picture goes on over this part. Left out, it does not.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "look",
+                    "color"
+                  ],
+                  "additionalProperties": false
+                },
+                "picture": {
+                  "description": "The picture of the card. It fills the whole part, so the part should be as wide for its height as the picture.",
+                  "type": "object",
+                  "properties": {
+                    "halo": {
+                      "description": "How strong the soft light is that glowing eyes and gems have around them, from 0 to 1. Left out, there is none.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "text": {
+                  "description": "Text. It gets smaller until it fits into the part.",
+                  "type": "object",
+                  "properties": {
+                    "blocks": {
+                      "description": "What it says, one below the other.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "description": "Which text of the card it is.",
+                            "enum": [
+                              "title",
+                              "kindLine",
+                              "rules",
+                              "flavor",
+                              "cost",
+                              "attack",
+                              "health"
+                            ]
+                          },
+                          "color": {
+                            "description": "The name of its color. The number of a card has the color from the looks of numbers in its place.",
+                            "type": "string"
+                          },
+                          "scale": {
+                            "description": "How large it is compared with the size of the part. Left out, it is 1.",
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 4
+                          },
+                          "gap": {
+                            "description": "How much room is above it when another text comes before it, in heights of a line. Left out, there is none.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 10
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "size": {
+                      "description": "The height of its lines when there is enough room.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 1000
+                    },
+                    "leastSize": {
+                      "description": "The height of its lines at which it does not get smaller any more. A text that needs smaller lines is a mistake that a test should find.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 1000
+                    },
+                    "mostLines": {
+                      "description": "How many lines each of its texts can have. Left out, as many as fit.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "alignment": {
+                      "description": "Where its lines are from left to right. Left out, they are in the middle.",
+                      "enum": [
+                        "left",
+                        "center",
+                        "right"
+                      ]
+                    },
+                    "outline": {
+                      "description": "The name of the color of the line around its letters. Left out, there is none.",
+                      "type": "string"
+                    },
+                    "outlineWidth": {
+                      "description": "How wide that line is, as a part of the height of the text. Left out, it is 0.06.",
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 0.12
+                    }
+                  },
+                  "required": [
+                    "blocks",
+                    "size",
+                    "leastSize"
+                  ],
+                  "additionalProperties": false
+                },
+                "signs": {
+                  "description": "The signs of the card beside each other, such as those of its keywords.",
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "description": "The name of the color of the signs.",
+                      "type": "string"
+                    },
+                    "outline": {
+                      "description": "The name of the color of the line around the signs. Left out, there is none.",
+                      "type": "string"
+                    },
+                    "back": {
+                      "description": "The name of the look of what is behind each sign. Left out, there is nothing.",
+                      "type": "string"
+                    },
+                    "backColor": {
+                      "description": "The name of the color of what is behind each sign.",
+                      "type": "string"
+                    },
+                    "signScale": {
+                      "description": "How large a sign is compared with what is behind it. Left out, it is 0.7.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 2
+                    },
+                    "gap": {
+                      "description": "How much room is between two signs. They move together when there are too many for the part. Left out, it is 1.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "alignment": {
+                      "description": "Where the row is in its part, from left to right. Left out, it is in the middle.",
+                      "enum": [
+                        "left",
+                        "center",
+                        "right"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "color"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "shadow": {
+      "description": "The shadow on the table below a card. Left out, cards have none.",
+      "type": "object",
+      "properties": {
+        "look": {
+          "description": "The name of its look. Its material should be shadow.",
+          "type": "string"
+        },
+        "color": {
+          "description": "The name of its color.",
+          "type": "string"
+        },
+        "slant": {
+          "description": "How far it moves away to the lower right for each unit that the card is above the table. Left out, it is 0.5.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "look",
+        "color"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "font",
+    "signs",
+    "width",
+    "height",
+    "colors",
+    "looks",
+    "groups",
+    "numbers",
+    "faces"
+  ],
+  "additionalProperties": false
+}

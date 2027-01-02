@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -532,6 +532,62 @@ public sealed class Frame
         DrawList.Add(picture);
     }
 
+    /// <summary>Draws something with a raised edge, such as the metal frame of a card, a gem or a crest.</summary>
+    /// <param name="relief">The thing.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when it has no look, when a sign is missing, or when one of its numbers is not possible.
+    /// </exception>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when there is no sign with this name.
+    /// </exception>
+    public void Draw(in Relief relief)
+    {
+        relief.ThrowIfImpossible();
+        Texture? texture = null;
+
+        if (relief.Look.Shape == ReliefShape.Sign)
+        {
+            texture = relief.Signs!.Sheet.Texture;
+            DrawableCheck.ThrowIfUnusable(texture, device);
+        }
+
+        DrawList.Add(ReliefInstance.From(relief), texture, relief.Layer);
+    }
+
+    /// <summary>
+    /// Keeps everything together that is drawn from now on, until <see cref="EndTogether"/>: each thing covers the ones that were drawn before it,
+    /// also when it is turned away from the camera. Everything else is in front of all of it or behind all of it.
+    /// </summary>
+    /// <remarks>
+    /// It is for flat things that lie on each other, such as the frame, the picture and the texts of a card that is tilted. It counts for sprites,
+    /// texts, signs, <see cref="Relief"/>, <see cref="LivingPicture"/>, <see cref="Painting"/> and <see cref="PatternPainting"/> in the world.
+    /// </remarks>
+    /// <param name="place">Where the whole thing is. How far this is from the camera decides what is in front of it.</param>
+    /// <exception cref="InvalidOperationException">Thrown when the last ones were not ended.</exception>
+    public void BeginTogether(Vector3 place)
+    {
+        NumberCheck.ThrowIfNotFinite(place, nameof(place));
+
+        if (DrawList.IsTogether)
+        {
+            throw new InvalidOperationException("BeginTogether was called twice. Call EndTogether before the next thing begins.");
+        }
+
+        DrawList.BeginTogether(place);
+    }
+
+    /// <summary>Ends what <see cref="BeginTogether"/> began.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when nothing was begun.</exception>
+    public void EndTogether()
+    {
+        if (!DrawList.IsTogether)
+        {
+            throw new InvalidOperationException("EndTogether was called without BeginTogether. Call BeginTogether before the first thing that belongs together.");
+        }
+
+        DrawList.EndTogether();
+    }
+
     /// <summary>Draws a mixed pattern on a band, such as a beam. It has a bright middle in the hot color, and the pattern runs along it.</summary>
     /// <remarks>
     /// Call <see cref="UseCamera"/> before, because the band shows its broad side to the camera. The band has the colors of its points, and
@@ -762,6 +818,15 @@ public sealed class Frame
     /// </exception>
     public void Draw(in Sprite sprite)
     {
+        if (FreeSpriteInstance.IsNeededFor(sprite))
+        {
+            FreeSpriteInstance free = FreeSpriteInstance.Create(sprite);
+            sprite.Glow.ThrowIfImpossible();
+            DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
+            DrawList.Add(free, sprite.Sheet.Texture, sprite.Layer);
+            return;
+        }
+
         SpriteInstance instance = SpriteInstance.Create(sprite);
         sprite.Glow.ThrowIfImpossible();
         DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
@@ -916,11 +981,11 @@ public sealed class Frame
     public void DrawOnScreen(in Sprite sprite)
     {
         ThrowIfPartOfFigure(sprite);
-        SpriteInstance instance = SpriteInstance.Create(sprite);
+        SpriteInstance instance = CreateOnScreen(sprite);
         DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
         instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
         instance.Center.Y = -instance.Center.Y;
-        ScreenDrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
+        AddToScreen(sprite, instance);
     }
 
     /// <summary>Draws a sprite on the screen, but only the part of it that is inside an area.</summary>
@@ -941,7 +1006,7 @@ public sealed class Frame
     public void DrawOnScreen(in Sprite sprite, ScreenArea clip)
     {
         ThrowIfPartOfFigure(sprite);
-        SpriteInstance instance = SpriteInstance.Create(sprite);
+        SpriteInstance instance = CreateOnScreen(sprite);
         DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
         instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
 
@@ -953,7 +1018,7 @@ public sealed class Frame
         if (instance.TryClip(clip))
         {
             instance.Center.Y = -instance.Center.Y;
-            ScreenDrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
+            AddToScreen(sprite, instance);
         }
     }
 
@@ -969,6 +1034,34 @@ public sealed class Frame
     public void DrawOnScreen(in Text text)
     {
         TextDrawer.Draw(this, text, isOnScreen: true);
+    }
+
+    /// <summary>Checks a sprite for the screen. Its line around it stays out, because <see cref="AddToScreen"/> adds it.</summary>
+    private static SpriteInstance CreateOnScreen(in Sprite sprite)
+    {
+        if (sprite.Turn is not null)
+        {
+            throw new ArgumentException("A sprite on the screen cannot have a Turn. Use its Rotation, or draw it in the world.", nameof(sprite));
+        }
+
+        if (FreeSpriteInstance.IsNeededFor(sprite))
+        {
+            FreeSpriteInstance.ThrowIfImpossible(sprite);
+        }
+
+        return SpriteInstance.Create(sprite with { Outline = null });
+    }
+
+    private void AddToScreen(in Sprite sprite, in SpriteInstance instance)
+    {
+        if (FreeSpriteInstance.IsNeededFor(sprite))
+        {
+            ScreenDrawList.Add(FreeSpriteInstance.Create(sprite, instance), sprite.Sheet.Texture, sprite.Layer);
+        }
+        else
+        {
+            ScreenDrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
+        }
     }
 
     /// <summary>Makes the frame ready for a new picture.</summary>
@@ -1006,6 +1099,7 @@ public sealed class Frame
     /// </exception>
     internal void ThrowIfWrong()
     {
+        ThrowIfStillTogether();
         ThrowIfSomethingWasFreed();
         ThrowIfLampsCannotShine();
         ThrowIfBendsAreAboveEffects();
@@ -1040,6 +1134,14 @@ public sealed class Frame
         if (DrawList.Uses(picture) || ScreenDrawList.Uses(picture) || VisibleChange?.Before == picture)
         {
             throw new InvalidOperationException("A drawn picture cannot show itself. Draw it on another picture, or on the window.");
+        }
+    }
+
+    private void ThrowIfStillTogether()
+    {
+        if (DrawList.IsTogether)
+        {
+            throw new InvalidOperationException("The picture is finished, but EndTogether was not called after BeginTogether.");
         }
     }
 

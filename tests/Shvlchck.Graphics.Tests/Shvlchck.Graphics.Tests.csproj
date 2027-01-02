@@ -16,9 +16,11 @@
     <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <Compile Include="../Shared/SmallFigure.cs" Link="SmallFigure.cs" />
+    <Compile Include="../Shvlchck.CardFaces.Tests/TestFaces.cs" Link="TestFaces.cs" />
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <Compile Include="../Shvlchck.RaceViews.Tests/TestLooks.cs" Link="TestLooks.cs" />
     <ProjectReference Include="../../src/Shvlchck.BattleViews/Shvlchck.BattleViews.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.CardFaces/Shvlchck.CardFaces.csproj" />
     <ProjectReference Include="../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <ProjectReference Include="../../src/Shvlchck.MapRooms/Shvlchck.MapRooms.csproj" />

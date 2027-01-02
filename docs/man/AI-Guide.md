@@ -2151,6 +2151,18 @@ The file has looks and shines with names of your own, and the places of the eyes
 - **It works in the world and on the screen,** also turned, with a `Tint`, and in [bright light](#light-that-is-brighter-than-white). Like a sprite, it has a `Layer`. A mistake in the file is `SHV2008`.
 - **32 of them, each 300 pixels wide,** took about 1.5 ms on a fast graphics card.
 
+### Metal, stone, gems and signs
+
+A flat rectangle with a color looks like paper. A `Relief` is a rectangle with an edge that catches the light: a frame of metal, a stone with glowing cracks, a cut gem, a sheet of parchment. It needs no picture, stays sharp at every size, and works in the world and in perspective:
+
+- **`new Relief(look, size)`** has a place, a turn and colors of its own. `frame.Draw` draws it, and `LightPlace` is where the light is. When the light or the relief moves, the bright places move too. Without a light place, the light comes from above on the left.
+- **The `ReliefLook`** has a shape (`box`, `cutBox`, `oval`, `hexagon`, `diamond`, `shield`, `banner` or `sign`), a material (`metal`, `stone`, `gem`, `paper`, `glass`, `wood`, `light` or `shadow`), and a pattern that is cut into it. It can be a part of your own data file. With a `border` it is a frame with a hole. `foil` shimmers in all colors when it is tilted.
+- **Signs of your own** are outlines in a file, which a `SignSheet` loads. An outline is written like a path in an SVG file, on a square of 100 by 100, with the capital letters M, L, H, V, Q, C and Z. `signs.CreateSprite(name, size)` is a flat sign, and a `Relief` with the shape `sign` a raised one. A wrong name is `SHV2009`.
+- **`Font.LoadSharp`** reads the same fonts as `Font.Load`, for letters that are drawn very large or change their size. `Text.Outline` puts a line around them, and `Text.Turn` lays a text on something in the world that is turned.
+- **`frame.BeginTogether(place)`** and `EndTogether()` keep things in the order in which they are drawn, such as the parts of a card that all lie in one plane. Without it, see-through things are sorted by how far away they are, and parts of two cards get mixed.
+
+[The face of a card](#draw-the-face-of-a-card) uses all of it.
+
 ### Many large pictures
 
 A game with hundreds of pictures cannot load all of them at the start. `TextureCache`, as in the example above, loads a picture when it is drawn first, without stopping the game, and lets go of those that nobody has drawn for the longest time.
@@ -5908,6 +5920,7 @@ Four parts help a game with cards. The first works without the others, and only 
 | `Shvlchck.CardMatches` | [A match between two sides](#a-match-with-rules), as in a trading card game: turns, costs, fights, reactions, keywords and tokens, from data files |
 | `Shvlchck.CardOpponents` | [A computer opponent](#an-opponent-for-a-match) for any match with these rules, with what it likes in a data file |
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D |
+| `Shvlchck.CardFaces` | [What a card looks like](#draw-the-face-of-a-card): frames, pictures, texts that fit, signs and numbers, from a data file |
 
 Each needs a line in the `.csproj` file, and so does [dragging](#drag-things-to-places):
 
@@ -6015,6 +6028,66 @@ foreach (ShownCard card in cards.FromBelow)
 - `CountLying(place)` is how many cards a pile shows. That is not always what the rules count.
 - `IsCalm` is for players who want less movement. Cards then move faster and straight.
 - Painted pictures on the cards can [move a little by themselves](#a-picture-that-lives). [Load them when they are needed](#many-large-pictures) when there are many.
+
+### Draw the face of a card
+
+`Shvlchck.CardFaces` draws cards with a frame of metal or stone, a picture, texts that fit by themselves, signs and numbers. What a card looks like is in a data file, so you can change it without code. It needs a line in the `.csproj` file like the other parts. Here is one card that turns toward the mouse. `Load` reads the file and puts the face together:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CardFaceGame.cs -->
+```csharp
+painter = CardPainter.Load(start.Data, "card-faces.json", devices.Graphics);
+face = painter.Create("large", new CardFaceContent("Keeper of the Tide")
+{
+    Group = "sea",
+    Grade = "rare",
+    Rules = "When it is played, draw a card. Your other creatures of the sea have +1 life.",
+    Cost = 4,
+});
+```
+
+`Draw` says how the card is at this moment:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CardFaceGame.cs -->
+```csharp
+Pose upright = CardPainter.StandUp(Vector3.Zero);
+Quaternion lean = Quaternion.CreateFromYawPitchRoll(mouse.X * GreatestLean, -mouse.Y * GreatestLean, 0f);
+
+painter!.Draw(frame, face!, new CardFaceNow(upright with { Rotation = lean * upright.Rotation }, Width: 4f)
+{
+    Picture = pictures!.Find("cave.jpg") is Texture texture ? living!.Create("cave", texture, Vector2.One, look: "sea", shine: "golden") : null,
+    Cost = new CardNumber(3, CardNumberState.Better),
+    LightPlace = new Vector3(mouse * 4f, 5f),
+    Seconds = seconds,
+});
+```
+
+The file has a list of parts for each kind of face, such as a large and a small one. The first part lies at the bottom. Places and sizes are parts of a card that is 100 wide here:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-faces/card-faces.json -->
+```json
+{ "x": 7, "y": 88, "width": 86, "height": 44, "relief": { "look": "page", "color": "parchment" } },
+{ "x": 11, "y": 91, "width": 78, "height": 38, "text": { "blocks": [{ "source": "rules", "color": "ink" }], "size": 7.5, "leastSize": 4.5 } },
+```
+
+The parts name colors, looks and signs. A group, such as a faction, and a grade, such as a rarity, give these names another meaning. So one list of parts is enough for all cards:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-faces/card-faces.json -->
+```json
+"groups": {
+  "sea": { "colors": { "stone": "#2a5a74", "crack": "#5ad0ff", "gem": "#3c9cff" }, "signs": { "crest": "drop" } }
+},
+"grades": {
+  "rare": { "colors": { "metal": "#f0b848" }, "looks": { "rim": "goldRim" } }
+},
+```
+
+- **A name is looked up in the grade first,** then in the group, then in the whole file.
+- **Create a face once** and keep it. It measures its texts. `TooLongTexts` says which ones do not fit even with the smallest letters, so a test of your game can go through all cards.
+- **What changes during a game** is in `CardFaceNow`: the numbers, signs and marks. A mark is a list of parts below or above the card, such as a green light around a card that can be played.
+- **A changed number** gets the color and the sign of its state. Give each state a sign too, because not everybody sees the colors.
+- **A card that lies on a table** has the `Pose` of its `ShownCard`. `CardPainter.StandUp` is for one that faces the viewer. The `Draw` with two faces turns to the back by itself, and `DrawShadow` draws the shadow on the table.
+- **`needs`** leaves a part out when the card has nothing for it, and `kinds` and `grades` keep a part for some cards.
+- A mistake in the file is `SHV44001`. The schema is `schemas/card-faces.schema.json`, where each value is explained.
 
 ### Drag a card
 
@@ -6256,7 +6329,7 @@ What it likes is in a file with the schema `schemas/card-opponent.schema.json`, 
 - Without an end, abilities that set each other off are cut off after 5,000. An event says so. Loading finds only the simple ones.
 - A match has two sides, and shards are the only way to pay. Each side attacks once in a turn. A reaction is possible only against an attack.
 - [The opponent](#an-opponent-for-a-match) does not plan a turn ahead, never puts two blockers on one attacker, and does not foresee a shield or a card that survives once. It has no levels of strength. [The planner](#a-computer-opponent) can look ahead in any game with turns, when your game tells it the moves.
-- They draw nothing and play no sound. Pictures of cards, numbers and the table are up to your game.
+- They play no sound. [The faces of the cards](#draw-the-face-of-a-card) come from your data, and the table around them is up to your game.
 - A deck for `CardTable` has at most 1,000 cards. A match has at most 1,000 too, with both decks and the tokens. There is no page for building a deck.
 - A place lies still. Tables that turn and hands that scroll are not there.
 - A table cannot be saved as it is. Keep the seed and what the players did, and play it again. A match does that for you.

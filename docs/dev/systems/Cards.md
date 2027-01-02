@@ -18,6 +18,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 | `Shvlchck.CardMatches` | A match between two sides, from data files: turns, shards, fights, reactions, keywords, tokens, abilities, the text of each card, ready-made decks, and what each side can do and may know | `Cards`, `Core` |
 | `Shvlchck.CardOpponents` | A computer player for any match, with what it likes in a data file | `CardMatches`, `Cards`, `Core` |
 | `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D | `Cards`, `Core`, `Graphics` |
+| `Shvlchck.CardFaces` | What a card looks like: frames, a picture, texts that fit, signs, numbers and marks, from a data file | `Core`, `Graphics` |
 | `Shvlchck.Dragging` | Moves things to places with the mouse, clicks, keys and a gamepad | `Core` |
 | `Shvlchck.Graphics` | Has the soft movements: values, turns and poses that follow a goal | `Core`, `Platform` |
 
@@ -30,6 +31,8 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **CardMatches, a match:** `CardMatch`, `MatchStart`, `SavedMatch`, `IMatchChance`, `MatchChoice`, `MatchChoiceKind`, `MatchTarget`, `MatchBlock`, `MatchRefusal`, `MatchPhase`, `MatchEnd`, `MatchPlaces`, `MatchView`, `MatchJudge`, `MatchCard`, `MatchShard`, `MatchEvent`, `MatchEventKind`
 - **CardOpponents:** `CardOpponent`, `CardOpponentFile` with `FirstHandNumbers`, `ShardNumbers`, `ShardCardNumbers`, `PlayNumbers`, `PlayKindNumbers`, `EffectNumbers`, `FightNumbers` and `ReactionNumbers`
 - **CardViews:** `CardMovement`, `ShownCard`, `CardSpread`, `CardSize`, `CardMovementSettings`, `CardEvent`, `CardEventKind`, `CardCamera`, `FlatCard`
+- **CardFaces:** `CardPainter`, `CardFace`, `CardFaceContent`, `CardFaceNow`, `CardNumber`, `CardNumberState`
+- **CardFaces, the data:** `CardFacesFile` with `CardStyle`, `CardNumberLooks`, `CardNumberLook`, `CardMark` and `CardShadow`, `CardPart` with `CardReliefPart`, `CardPicturePart`, `CardTextPart`, `CardTextBlock` and `CardSignsPart`, `CardPartNeed`, `CardTextSource`
 - **Dragging:** `DragAndDrop`, `IDragGame`, `IDragMap`, `DragInput`, `DragKind`, `DragResult`, `DragEnd`, `DragSettings`
 - **Soft movements, in Graphics:** `SmoothedValue`, `SmoothedTurn`, `SmoothedPose`, `Pose`, `BlendedValue`
 
@@ -89,6 +92,16 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - **Many cards set off within a limited time.** The pauses get shorter when a whole deck is collected.
 - **A hidden card forgets its number** as soon as its back is up.
 
+**The faces of cards**
+
+- **A library of its own, which knows no rules, no match and no deck.** It gets words, numbers and names of signs. So a game with any rules can use it, and so can a page with a collection.
+- **The whole design is data:** a face is a list of parts on a card, from the lowest to the highest. A game gets a new design without new code. What a part can be is code: something raised, the picture, a text or a row of signs.
+- **Groups and grades only change what names mean.** A part says "the rim in the color metal", and the grade says what rim and metal are. So there is one list of parts and not one for each faction and rarity.
+- **Texts are measured once, when a face is created.** The letters get smaller in steps until the text fits. `TooLongTexts` says what does not fit at all, so a test can go through all cards of a game.
+- **The usual look of a card and what is so at this moment are two things:** `CardFace` and `CardFaceNow`. So drawing makes no garbage.
+- **A state is never only a color.** The file has a sign for each state of a number, and marks can add parts with other shapes.
+- **Cards are drawn from back to front, each one as a whole,** with `BeginTogether`.
+
 **Dragging**
 
 - **It is a library of its own,** because most games never drag anything. It knows no cards and no table. A game answers its questions through `IDragGame`.
@@ -115,7 +128,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 
 - Nobody has dragged a card of the engine with a real mouse or a gamepad. Common Ground and the example in the guide were only played by tests.
 - No page for building a deck yet. It comes with Aetherfall 2b.
-- The text of a card is plain: no colors, and no changed numbers during a match. Nobody has tried the words in another language than English.
+- The text of a card is plain: no colors or bold words, and no changed numbers during a match. Nobody has tried the words in another language than English.
 - `randomOtherAlly` has one text for all cards. "Another random ally" would be wrong on a spell, and "a random ally" does not say that it is never the card itself.
 - An ability has one chosen target and no choice between effects, and it cannot ask the player something in the middle. No ability lets a player look at cards and take one.
 - The choice of a target looks only at the first effect that has one.
@@ -125,7 +138,9 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - A match always has two sides, one attack in each turn, and shards as the only way to pay. Reactions are possible only against an attack.
 - The pause for a reaction tells the attacker that the other side can play one. The first Aetherfall does the same.
 - A guess does not remember a card that everybody saw when it went back to a hand.
-- Nobody has played a match by hand. Only tests and the example in the guide did.
+- Matches were played on a table by tests only, with the mouse, keys and a gamepad that a program pressed. csb has not played one yet.
+- The table on which a match is played is in Aetherfall 2b: what the mouse, keys and a gamepad do, where everything lies, and its painter. It moves into the engine with the last step of that game.
+- Common Ground does not show the faces of cards yet.
 - Places lie still: no hand that scrolls and no table that turns. A table cannot be saved as it is.
 - Flat texts cannot turn, so the plain cards of Common Ground lie in straight rows.
 - Call a Spade has its own, older cards. It is in the archive.

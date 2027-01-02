@@ -154,6 +154,7 @@ To bring that place into your own game, use [add](Command-Line.md#add) with the 
 | Catch an enemy in a trap | [Holes, soft walls and other traps](AI-Guide.md#holes-soft-walls-and-other-traps) | [ActionRoguelite](../../games/prototypes/ActionRoguelite/docs/man/README.md#the-fight) |
 | Race against other cars | [A race against computer drivers](AI-Guide.md#a-race-against-computer-drivers) | `racing/a-race` |
 | Deal a hand | [Card games](AI-Guide.md#card-games) | `cards/deck-and-hand` |
+| Design a card | [Draw the face of a card](AI-Guide.md#draw-the-face-of-a-card) | |
 | Play a card game with turns and fights | [A match with rules](AI-Guide.md#a-match-with-rules) | The guide has a small example |
 | Let the computer play a card game | [An opponent for a match](AI-Guide.md#an-opponent-for-a-match) | The guide has a small example |
 | Let a painted picture move a little, such as on a card | [A picture that lives](AI-Guide.md#a-picture-that-lives) | The guide has a small example |
@@ -379,6 +380,7 @@ Four libraries are for games with cards. They draw nothing:
 - **Matches,** `Shvlchck.CardMatches`: the rules of a card game for two, from data files. It has turns, costs, attacks with blocks and reactions, keywords and tokens, and says what each side can do and what happened. What a card can do is put together from building blocks in its data file, such as "when it is played, deal 2 damage to an enemy". The library writes the text of the card from the same blocks, with words from a file of your game.
 - **Opponents,** `Shvlchck.CardOpponents`: a computer player for such a match. It sees only what its side may see, needs no list of your cards, and has what it likes in a data file.
 - **Showing cards,** `Shvlchck.CardViews`: where cards lie in a hand, a row or a pile. It deals them one after the other, moves them softly and turns them over, for flat pictures and for a table in 3D.
+- **The faces of cards,** `Shvlchck.CardFaces`: frames of metal, stone and gems that catch the light, a picture that can live, texts that fit by themselves, signs, and numbers that show when they changed. The whole design is in a data file, and a faction or a rarity changes its colors and frames.
 
 [Card games](AI-Guide.md#card-games) builds a small game on a table in 3D with them, and [Common Ground](../../games/Spaces/src/Cards/README.md) has flat cards to drag and a tiny game of 21. Call a Spade in [our archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) is a whole card game, which is older than these libraries.
 

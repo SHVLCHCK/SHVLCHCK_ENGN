@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 261226_documentation
 namespace Shvlchck.Graphics;
 
@@ -20,4 +20,6 @@ internal static class GraphicsErrorCodes
     public const string WrongPiece = "SHV2007";
 
     public const string WrongLivingPicture = "SHV2008";
+
+    public const string WrongSign = "SHV2009";
 }

@@ -1,5 +1,5 @@
-// 270101_code
-// 261230_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -21,6 +21,16 @@ internal sealed class DrawList
     private readonly List<GuiseInstance> guises = [];
     private readonly List<WaterInstance> waters = [];
     private readonly List<LivingPicture> livingPictures = [];
+    private readonly List<FreeSpriteInstance> freeSprites = [];
+    private readonly List<Texture> freeSpriteTextures = [];
+    private readonly List<ReliefInstance> reliefs = [];
+    private readonly List<Texture?> reliefTextures = [];
+
+    /// <summary>Stays empty until a game draws things that belong together, such as the parts of a card.</summary>
+    private readonly List<Vector3> sharedPlaces = [];
+
+    /// <summary>The number of the place that everything shares which is added now, counted from 1, or 0 for none.</summary>
+    private int sharedPlaceNumber;
 
     /// <summary>Stays empty until a sprite is a part of a figure, so that other games do not fill it.</summary>
     private readonly List<Vector3> figurePlaces = [];
@@ -61,6 +71,22 @@ internal sealed class DrawList
     public ReadOnlySpan<WaterInstance> Waters => CollectionsMarshal.AsSpan(waters);
 
     public ReadOnlySpan<LivingPicture> LivingPictures => CollectionsMarshal.AsSpan(livingPictures);
+
+    public ReadOnlySpan<FreeSpriteInstance> FreeSprites => CollectionsMarshal.AsSpan(freeSprites);
+
+    /// <summary>The texture of each sprite in <see cref="FreeSprites"/>.</summary>
+    public ReadOnlySpan<Texture> FreeSpriteTextures => CollectionsMarshal.AsSpan(freeSpriteTextures);
+
+    public ReadOnlySpan<ReliefInstance> Reliefs => CollectionsMarshal.AsSpan(reliefs);
+
+    /// <summary>The texture with the sign of each thing in <see cref="Reliefs"/>, or null for a thing with another shape.</summary>
+    public ReadOnlySpan<Texture?> ReliefTextures => CollectionsMarshal.AsSpan(reliefTextures);
+
+    /// <summary>Places that several things share, so that they are drawn one after the other.</summary>
+    public ReadOnlySpan<Vector3> SharedPlaces => CollectionsMarshal.AsSpan(sharedPlaces);
+
+    /// <summary>Whether things that belong together are added now.</summary>
+    public bool IsTogether => sharedPlaceNumber > 0;
 
     /// <summary>Where the figures stand whose parts are in the list. Parts that follow each other share a place.</summary>
     public ReadOnlySpan<Vector3> FigurePlaces => CollectionsMarshal.AsSpan(figurePlaces);
@@ -117,7 +143,7 @@ internal sealed class DrawList
         AddGlow(glow);
         HasUprightSprites |= sprite.Facing == SpriteFacing.Upright;
         HasLitSprites |= isLit;
-        items.Add(new DrawItem(DrawKind.Sprite, sprites.Count, layer, isLit) { FigureNumber = FindNumber(figure) });
+        items.Add(new DrawItem(DrawKind.Sprite, sprites.Count, layer, isLit) { FigureNumber = FindNumber(figure), SharedPlaceNumber = sharedPlaceNumber });
         sprites.Add(sprite);
         spriteTextures.Add(texture);
     }
@@ -150,7 +176,7 @@ internal sealed class DrawList
     {
         HasLitPaintings |= isLit;
         HasSoftPaintings |= painting.IsSoft;
-        items.Add(new DrawItem(DrawKind.Painting, paintings.Count, layer, isLit, isOnSurface) { IsBelowOthers = isBelowOthers });
+        items.Add(new DrawItem(DrawKind.Painting, paintings.Count, layer, isLit, isOnSurface) { IsBelowOthers = isBelowOthers, SharedPlaceNumber = sharedPlaceNumber });
         paintings.Add(painting);
     }
 
@@ -166,7 +192,7 @@ internal sealed class DrawList
     public void Add(in PatternInstance pattern, int layer, bool isInSpace)
     {
         HasSoftPaintings |= isInSpace && pattern.NeedsDistances;
-        items.Add(new DrawItem(DrawKind.Pattern, patterns.Count, layer, IsOnSurface: isInSpace && pattern.IsBall));
+        items.Add(new DrawItem(DrawKind.Pattern, patterns.Count, layer, IsOnSurface: isInSpace && pattern.IsBall) { SharedPlaceNumber = sharedPlaceNumber });
         patterns.Add(pattern);
     }
 
@@ -186,8 +212,34 @@ internal sealed class DrawList
 
     public void Add(in LivingPicture picture)
     {
-        items.Add(new DrawItem(DrawKind.LivingPicture, livingPictures.Count, picture.Layer));
+        items.Add(new DrawItem(DrawKind.LivingPicture, livingPictures.Count, picture.Layer) { SharedPlaceNumber = sharedPlaceNumber });
         livingPictures.Add(picture);
+    }
+
+    public void Add(in FreeSpriteInstance sprite, Texture texture, int layer)
+    {
+        items.Add(new DrawItem(DrawKind.FreeSprite, freeSprites.Count, layer) { SharedPlaceNumber = sharedPlaceNumber });
+        freeSprites.Add(sprite);
+        freeSpriteTextures.Add(texture);
+    }
+
+    public void Add(in ReliefInstance relief, Texture? texture, int layer)
+    {
+        items.Add(new DrawItem(DrawKind.Relief, reliefs.Count, layer) { SharedPlaceNumber = sharedPlaceNumber });
+        reliefs.Add(relief);
+        reliefTextures.Add(texture);
+    }
+
+    /// <summary>Lets everything that is added from now on share a place, until <see cref="EndTogether"/>.</summary>
+    public void BeginTogether(Vector3 place)
+    {
+        sharedPlaces.Add(place);
+        sharedPlaceNumber = sharedPlaces.Count;
+    }
+
+    public void EndTogether()
+    {
+        sharedPlaceNumber = 0;
     }
 
     public void Add(in CopiedMesh mesh, in WindPose wind)
@@ -272,6 +324,11 @@ internal sealed class DrawList
             }
         }
 
+        if (freeSpriteTextures.Contains(texture) || reliefTextures.Contains(texture))
+        {
+            return true;
+        }
+
         return foliage?.Uses(texture) == true || flat?.Uses(texture) == true;
     }
 
@@ -289,6 +346,12 @@ internal sealed class DrawList
         guises.Clear();
         waters.Clear();
         livingPictures.Clear();
+        freeSprites.Clear();
+        freeSpriteTextures.Clear();
+        reliefs.Clear();
+        reliefTextures.Clear();
+        sharedPlaces.Clear();
+        sharedPlaceNumber = 0;
         figurePlaces.Clear();
         foliage?.Clear();
         flat?.Clear();

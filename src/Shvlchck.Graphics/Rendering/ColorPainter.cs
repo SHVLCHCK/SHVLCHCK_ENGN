@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
@@ -52,6 +52,16 @@ internal readonly unsafe record struct ColorPainter(
         if (batch.Kind == DrawKind.LivingPicture)
         {
             return scene.LivingPictures!.GetPipeline(PaintingPass.Colors);
+        }
+
+        if (batch.Kind == DrawKind.FreeSprite)
+        {
+            return scene.FreeSprites!.GetPipeline(PaintingPass.Colors);
+        }
+
+        if (batch.Kind == DrawKind.Relief)
+        {
+            return scene.Reliefs!.GetPipeline(PaintingPass.Colors);
         }
 
         if (batch.Kind is DrawKind.SideWater or DrawKind.FlatThing)

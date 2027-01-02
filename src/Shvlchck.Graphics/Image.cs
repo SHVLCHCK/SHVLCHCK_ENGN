@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Jpg;
 using Shvlchck.Graphics.Png;
@@ -135,6 +135,23 @@ public sealed class Image
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(size, 1, parameterName);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(size, LargestSize, parameterName);
+    }
+
+    /// <summary>Gives how solid each pixel of a part of the picture is, row by row.</summary>
+    internal byte[] CopyAlpha(PixelRegion region)
+    {
+        byte[] alpha = new byte[region.Width * region.Height];
+
+        for (int row = 0; row < region.Height; row++)
+        {
+            for (int column = 0; column < region.Width; column++)
+            {
+                int start = GetPixelStart(region.X + column, region.Y + row);
+                alpha[(row * region.Width) + column] = pixels[start + BytesPerPixel - 1];
+            }
+        }
+
+        return alpha;
     }
 
     private int GetPixelStart(int x, int y)

@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -94,7 +94,7 @@ internal struct LivingPictureUniforms
     {
         LivingPictureLook look = picture.Look ?? LivingPictureLook.Still;
         float aspect = MathF.Abs(picture.Size.X) / MathF.Max(MathF.Abs(picture.Size.Y), 0.0001f);
-        float seconds = picture.Seconds + (picture.Seed * SecondsBetweenSeeds);
+        float seconds = FindTime(picture);
         bool hasDetails = !picture.IsCalm && pixelsHigh >= LeastPixelsForDetails;
 
         LivingPictureUniforms uniforms = new()
@@ -120,6 +120,31 @@ internal struct LivingPictureUniforms
         }
 
         return uniforms;
+    }
+
+    /// <summary>The way of the light over a picture. It leans a little, like the light on a sheet of metal that somebody tilts.</summary>
+    public static Vector2 ShineDirection { get; } = Vector2.Normalize(new Vector2(1f, -0.45f));
+
+    /// <summary>Gives the time of a picture. Pictures with different numbers are at different moments.</summary>
+    public static float FindTime(in LivingPicture picture)
+    {
+        return picture.Seconds + (picture.Seed * SecondsBetweenSeeds);
+    }
+
+    /// <summary>Gives how far from the middle the light is when it just begins or ends, in heights of the picture.</summary>
+    public static float FindReachOfShine(LivingShine shine, float aspect)
+    {
+        return (((aspect * ShineDirection.X) - ShineDirection.Y) / 2f) + (shine.Width * 1.5f);
+    }
+
+    /// <summary>Gives how far from the middle the light is now, in heights of the picture. It comes from far away, so that things beside the picture catch it too.</summary>
+    public static float FindPlaceOfShine(LivingShine shine, float aspect, float seconds)
+    {
+        float share = seconds % shine.SecondsBetween / shine.Seconds;
+        float between = shine.SecondsBetween / shine.Seconds;
+        float nearest = share - 0.5f > between / 2f ? share - between : share;
+        float reach = FindReachOfShine(shine, aspect);
+        return float.Lerp(-reach, reach, nearest);
     }
 
     /// <summary>Gives a wave from 0 to 1 that takes this long.</summary>
@@ -191,18 +216,15 @@ internal struct LivingPictureUniforms
             return;
         }
 
-        float share = seconds % shine.SecondsBetween / shine.Seconds;
+        float place = FindPlaceOfShine(shine, aspect, seconds);
 
-        if (share is < 0f or > 1f)
+        if (MathF.Abs(place) > FindReachOfShine(shine, aspect))
         {
             return;
         }
 
-        // It leans a little, like the light on a sheet of metal that somebody tilts.
-        Vector2 direction = Vector2.Normalize(new Vector2(1f, -0.45f));
-        float reach = (((aspect * direction.X) - direction.Y) / 2f) + (shine.Width * 1.5f);
         ShineColor = WithColor(shine.Color, shine.Strength);
-        ShinePlace = new Vector4(direction, float.Lerp(-reach, reach, share), shine.Width);
+        ShinePlace = new Vector4(ShineDirection, place, shine.Width);
     }
 
     private void TakeEyes(IReadOnlyList<LivingEye>? eyes, Color? usualColor, float seconds)

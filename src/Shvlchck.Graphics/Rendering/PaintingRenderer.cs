@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 270102_code
+// 270102_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -97,6 +97,18 @@ internal sealed unsafe class PaintingRenderer : IDisposable
         SdlGpu.BindVertexBuffers(renderPass, firstSlot: 0, in binding, bindingCount: 1);
         SdlGpu.DrawPrimitives(
             renderPass, CornersPerPainting, (uint)batch.Count, firstVertex: 0, firstInstance: (uint)batch.First);
+    }
+
+    /// <summary>Gives how the name of a shader begins that draws for a pass.</summary>
+    public static string FindLook(PaintingPass pass)
+    {
+        return pass switch
+        {
+            PaintingPass.Colors => "",
+            PaintingPass.BrightLight => "Bright",
+            PaintingPass.WhatShines => "Glowing",
+            _ => "BrightGlowing",
+        };
     }
 
     /// <summary>Gives the kind of pixels in the picture of a pass.</summary>

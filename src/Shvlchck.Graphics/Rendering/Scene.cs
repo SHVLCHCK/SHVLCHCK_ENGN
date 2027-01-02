@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What belongs together: the things to draw, their order, and what of them is on the graphics card.</summary>
@@ -17,6 +17,8 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Memory">What shows marks in the ground, trodden grass and opened fog, or null when there is no memory of the ground.</param>
 /// <param name="Flat">What draws the things that only a flat view shows, or null when there are none.</param>
 /// <param name="LivingPictures">What draws pictures that move a little by themselves, or null when there are none.</param>
+/// <param name="FreeSprites">What draws sprites that are turned in any direction or have sharp edges, or null when there are none.</param>
+/// <param name="Reliefs">What draws things with a raised edge, or null when there are none.</param>
 internal readonly record struct Scene(
     DrawList List,
     DrawPlan Plan,
@@ -31,7 +33,9 @@ internal readonly record struct Scene(
     WeatherRenderer? Weather,
     GroundMemoryRenderer? Memory,
     FlatRenderer? Flat,
-    LivingPictureRenderer? LivingPictures)
+    LivingPictureRenderer? LivingPictures,
+    FreeSpriteRenderer? FreeSprites,
+    ReliefRenderer? Reliefs)
 {
     /// <summary>Whether a mesh is ground that shows marks on this frame.</summary>
     public bool ShowsMarks(in MeshInstance mesh)

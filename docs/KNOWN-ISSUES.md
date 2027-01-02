@@ -74,6 +74,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - No model files can be loaded.
 - Of JPG files, only the ordinary kind can be read, not progressive ones. Those with four colors for printing do not work either.
 - [Pictures that live](man/AI-Guide.md#a-picture-that-lives) have been tried on one computer with an NVIDIA card. A picture has at most 4 glowing eyes, and somebody has to write down where they are.
+- [Metal, stone, gems and signs](man/AI-Guide.md#metal-stone-gems-and-signs) throw no shadows, and lamps do not shine on them. They have been tried on one computer with an NVIDIA card.
+- A text on the screen cannot be turned or tilted, only one in the world.
 - [Pictures that load when they are needed](man/AI-Guide.md#many-large-pictures) stay unpacked on the graphics card, so 60 large ones take about 256 MB.
 - 3D shapes have one light from a direction, and lamps. Only the light from a direction throws shadows. See-through models throw no shadow.
 - [Lamps](man/AI-Guide.md#lamps-in-a-world-with-depth) throw no shadows. In a world with depth, their light goes through walls and below things, so it can appear on the other side of a wall, and things that stand on the ground can seem to float a little. In a flat world, walls do not stop it either, and it does not light one side of a sprite more than the other.

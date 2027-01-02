@@ -28,7 +28,7 @@ The foundation round, steps 126 to 151, ended with version 27.1.1.0. Now three j
 
 | Job | Where | State |
 |---|---|---|
-| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 7 of 13 are done. About 9 hours are left |
+| [Aetherfall 2b](#aetherfall-2b), a card game | Its own repository, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a branch of this one | Steps 1 to 8 of 13 are done. About 7 hours are left |
 | [The Soundtrack Editor](#the-soundtrack-editor) | A branch of this repository | Planned. Its step S1 is done |
 | [Survive This! 3](#survive-this-3), a game against crowds | Its own repository, `D:\Repositories\SHVLCHCK\SurviveThis3`, and a branch of this one | Planned. csb still chooses some of its characters and enemies |
 
@@ -49,12 +49,12 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 5. The same matches in the original and the new game, then the mistakes that csb chose to fix | Done | A list of matches that agree | Opus 5.6 | high | 1.5 |
 | 6. The computer opponent | Done | The computer plays a whole match | Opus 5.6 | high | 1 |
 | 7. csb's new card pictures and their movement | Done | Every card with its picture | Opus 5.6 | high | 1 |
-| 8. The card design and the table. **csb looks** | Next | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
-| 9. Effects and movements for every faction and keyword. **csb looks** | Waiting | A match with all its effects | Opus 5.6 | high | 2 |
+| 8. The card design and the table. **csb looks** | Done | Cards that tilt, glow and shine | Opus 5.6 | high | 2 |
+| 9. Effects and movements for every faction and keyword. **csb looks** | Next | A match with all its effects | Opus 5.6 | high | 2 |
 | 10. The card browser and building a deck | Waiting | A deck of one's own | Opus 5.6 | high | 1.5 |
 | 11. The title screen and the menus | Waiting | A moving title picture | Opus 5.6 | high | 1 |
 | 12. The music and the sounds. **csb listens** | Waiting | Music that follows the match | Opus 5.6 | high | 1 |
-| 13. A place in Common Ground, manual, export, trial | Waiting | A download to play | Opus 5.6 | high | 1.5 |
+| 13. The table into the engine, a place in Common Ground, manual, export, trial | Waiting | A download to play | Opus 5.6 | high | 1.5 |
 
 csb chose Opus 5.6 and high effort for every step on 2027-01-01. The original game, which steps 2, 5, 6 and 7 read, is in `D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II`. Nothing is changed, built or run there: steps 5 and 6 work on a copy.
 
@@ -72,69 +72,62 @@ A game in the style of Vampire Survivors, on the base of one that csb made. It h
 
 ## The next step
 
-### Aetherfall 2b, step 8: The card design and the table
+### Aetherfall 2b, step 9: Effects and movements for every faction and keyword
 
-Step 7 is done: each of the 384 cards has its picture, and the pictures live. [Its making-of](makingof/R27.01.01.07.md) has the numbers. Now the cards get their design, and the table on which a match takes place.
+Step 8 is done: the cards have their design, and csb can play a whole match by hand. [Its making-of](makingof/R27.01.01.08.md) has the numbers. Now a match gets its effects.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. The look of a card decides how the whole game looks, and the engine gets card faces that other games will use.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** csb chose both for every step of this game on 2027-01-01. Many effects have to fit one game and stay readable when several take place at once, and that is hard to check.
 
 ```text
-Do step 8 of the card game Aetherfall 2b: the card design and the table. Cards tilt, glow and shine, and a card can be seen large. One match can be played by hand from its first turn to its end, still without the effects of step 9. The plan is agreed, so build and do not plan again.
+Do step 9 of the card game Aetherfall 2b: effects and movements for every faction and keyword. What happens in a match can be seen: who hits whom, what heals, freezes, burns, dies or comes, and which faction did it. The plan is agreed, so build and do not plan again. No music and no new sounds yet, they come in step 12.
 
 WHERE
 - The engine: work only in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\.claude\worktrees\Aetherfall2b, a worktree with the branch aetherfall2b. In SHVLCHCK_ENGN itself, which has the branch development, do only the merge at the end. No name, card, text or picture of Aetherfall goes into the engine, also not into its tests.
 - The game: D:\Repositories\SHVLCHCK\Aetherfall2b, a repository of its own.
-- csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists. The game uses the copies in src/data/card-pictures, which tools/make-card-pictures.ps1 makes.
-- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. CardRenderer.cs in src/CardGame.Game/Gfx shows what is on a card, and MatchScreen.cs and MatchScreen.Presentation.cs in Screens what the player sees and can do. Write our own code and our own design, and do not translate it.
+- csb's pictures: the folder card-art of the game. ONLY READ IT. Never change, move, rename or delete a file there, and never commit it. Maybe no other copy exists.
+- The original game: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there. MatchScreen.Presentation.cs in src/CardGame.Game/Screens shows what it did at each event. Write our own code and our own effects, and do not translate it.
 - .github/development/ is off-limits, except ClaudeOnly.
 
 WHAT IS THERE
-- CardPictures in src/Cards of the game: Find(card, size) gives the living picture of a card, or null for the moment until it is loaded. Call Step() once in each step, and Load() in Step and in Rest, so that it goes on loading in a pause. SpaceTools has it as Pictures, and the cards as Cards. So a picture is loaded only once for all places.
-- A LivingPicture has Position, Rotation, Tint and Layer, and can be turned in every direction in 3D. All pictures are 4:3. The view hides a little at the edges, and the middle 80 % is always seen.
-- src/data/living-pictures.json has a look for each faction, one named "unbound" for cards without one, and the shines "rare" and "mythic". 32 pictures of 300 pixels take about 1.5 ms of the graphics card in a window of 2560 x 1440, and a page with 32 new ones is there after about 0.7 seconds.
-- GameCards: GetDetails(card) has the rarity, the subtype and the flavor text. Words writes the text of a card. Opponent plays for the computer, and a choice takes about 0.01 ms.
-- Shvlchck.CardMatches: CardMatch, MatchView, MatchChoice and the events. Shvlchck.CardViews: where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, as poses in 3D, and as FlatCard for flat ones. Shvlchck.Dragging: picking up with the mouse, clicks, keys and a gamepad. docs/dev/systems/Cards.md has the decisions.
-- The place "pictures" of the game shows all pictures on 12 pages. Step 10 takes its place. Leave it.
+- The place "play" in src/Play of the game. PlaySpace leads it. TableControl says what a press does, and never has rules of its own. TableMap knows where everything lies: FindCard(card) gives the middle of a card on the table in the world, or null. TablePainter draws it. docs/dev/Plan.md of the game has the design of the cards and the table.
+- PlaySpace.GoOn gets every event of the match once, in its order. MatchEvent has Kind, Card, Serial, Side, Target, OtherPrinted and Amount where they make sense. PlaySpace.MoveCards gets what CardMovement says: a card set off, arrived or turned over. Both have a comment where effects belong.
+- MatchView shows the match AFTER the whole choice. So when GoOn sees that a creature took damage and was destroyed, the view already has it in the graveyard, and CardMovement sends it there at once. Effects that follow each other need the picture to wait: a list of things to show, each with its own moment, and until its moment comes, a card keeps its place, its numbers and its life. This is the hard part of this step. Nothing in the rules waits for it, a press of the player ends it at once (PlaySpace.CatchUp does that today), and PlaySpace.IsQuiet says when everything was shown. Tests use IsQuiet and CatchUp.
+- CardFaceNow has what changes on a card: numbers, marks, Strength, LightPlace and Seconds. Marks are parts in src/data/card-faces.json, so a frozen or shielded card already looks like it. The states of step 8 stay, and effects show how a state begins and ends.
+- Shvlchck.Effects plays effects from data files: EffectPlayer, Effect, EffectFeel, EffectSpot. The library of SFXEDTR has healing, fireball, breaking-shield, shield-honeycomb, creeping-frost, ice-crystals, poisoned, draining-beam, tear-in-the-air and many more. The command "effects" lists them and copies one into a game. The game does not have a reference to Shvlchck.Effects yet.
+- The table is a 3D table that leans a little, seen by a camera with perspective, and the cards lie almost flat. Cards and the table's bars are see-through for the engine and sorted by BeginTogether. Draw effects on a higher layer than the cards, and look at it when a large card is shown above.
+- A full table with 7 creatures on both sides takes 1.6 ms in 1920 x 1080 on csb's PC, and 4.1 to 4.6 ms in 4K, in a release build. There is room for effects, but measure it again.
 
-WHAT IS MISSING IN THE ENGINE
-- A text cannot be turned or tilted, and has one color. A card that tilts needs its name, numbers and text on it. Look at the ways first: texts that take a rotation, or a face that DrawnPicture draws once and that is then a texture. Numbers and texts must stay sharp on a small card and on a large one. 30 cards must stay cheap.
-- Card faces: a frame, the cost, attack and health, the line with the kind, the text that wraps, the flavor text, and the window for the picture. Where each part is belongs in a data file, also which one a kind of card has. This is a system, so it goes into the engine, for flat cards and for cards in 3D.
-
-PART 1: THE CARD
-1. One look, and a really fancy one. Suggestions: a frame of metal and stone in the color of the faction, a gem for the cost, a crest for each faction, and richer frames from common to mythic. Draw it with the tools of the repository or with shaders. Take no picture from the internet.
-2. A small card for the hand and the table with only what matters there: the picture, the name, the cost, attack, health and the signs of the keywords. A large one with everything, also the flavor text. Long texts get smaller letters, never an end that is missing. A test measures all 384 cards on both.
-3. Changed numbers of a match look different: higher, lower, and damaged. So do cards that are tired, frozen, new, shielded, chosen, possible as a target, attacking or blocking, and cards that can be played now. Never tell two of them apart by color alone.
-4. The card tilts toward the mouse, its light moves with it, and rare and mythic cards shine on their frame too, with the same colors as in living-pictures.json. OpenVFX and three.js in docs/dev/Plan.md of the game have ideas for it. Take ideas only, and write them into docs/dev/Inspiration.md of the engine.
-5. A back of the card, which is the same for all.
-
-PART 2: THE TABLE
-1. The place "play" shows a match: both hands, both rows, relics, location, champion, shards, decks, graveyards and life. Which space is 3D and which is flat is your choice. It has to work at 16:9, 16:10 and 21:9, and at 1280 x 720 all numbers must be readable.
-2. The player does everything by hand, with the mouse by dragging or clicking, and with keys or a gamepad: put back the first hand, place a shard, play a card and choose its target, use an ability, attack, block, react, and end the turn. What can be done now can be seen. The place asks the MatchView what is allowed, and never has rules of its own.
-3. The opponent plays with a short pause between its choices, so that one can follow.
-4. A card under the mouse or chosen with keys shows large after a short moment, also cards of the other side and in a graveyard.
-5. Before the match, a plain line to choose one of the 11 ready-made decks for each side is enough. Step 10 and step 11 make the real pages. After it, one sees who won and why, and can play again.
-6. Calm movements, a setting of the game, means: no tilt by itself, no shine, shorter ways.
-7. No effects yet, and no sounds beyond the plain ones. Step 9 and step 12 bring them. But say in the code where they belong: the events of the match already say what happened.
+WHAT TO BUILD
+1. The order of showing, as above: attack, hit, damage, death, one after the other, short enough that nobody waits. A whole turn of the computer stays quick. What belongs together takes place together, such as the damage of two creatures that hit each other.
+2. Movements: an attacker rushes at its target and comes back, a blocker moves into its way, a card that is destroyed breaks or burns away from its edge, one that is sacrificed or sent back to the hand leaves in another way, a token appears, a copy splits off, a stolen creature crosses over, and a played card lands with weight.
+3. Each of the 7 groups (cinderborn, tidecallers, thornwild, gravesong, sunforged, riftborn, unbound) has effects of its own for playing a card, hitting, and its spells: fire, water, plants, music of the dead, light, rifts, plain shards. They use the colors of the group in card-faces.json. An effect is a data file with values that a group changes, and not 7 copies of everything.
+4. Each of the 13 keywords shows when it does something: Swift, Soar, Skyguard, Pierce, Lifebond, Veil, Venom, Regrow, Plated, Quick, Fury, Shade and Barrier. So does Overload. A keyword that only holds needs no more than its sign.
+5. Numbers that pop up for damage and healing, on creatures and players, and a hit on a player that one feels. Shards that are attached, used and become ready. The beginning of a turn, and the end of a match, won and lost.
+6. Champions, and mythic cards, come with more than others.
+7. Calm pictures, a setting of the game, means: no shaking, no flashes, short ways, and still a sign of each thing that happens. Never more than 3 flashes in a second, also without it.
+8. Which effect belongs to which event, group and keyword is in a data file with a schema, so that csb can change it. check must find a name that is not there.
+9. What another card game can use goes into the engine: at least the order of showing the events of a match. Say in a few words why each part is where it is. Effects that are good enough for other games can go into the library of SFXEDTR later. Do not do it in this step.
+10. OpenVFX in docs/dev/Plan.md of the game has ideas: summoning, burning a discarded card, a trail when drawing. Take ideas only, and write them into docs/dev/Inspiration.md of the engine.
 
 CSB MAY HAVE DECIDED MEANWHILE
-Ask the coordinator: may Mirror Weaver copy itself when it is played alone, and may Thorngrowth Elder give itself the bonus? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Should the opponent block as badly as in the original? Without an answer, leave all three. Ask too whether csb wants something changed in the pictures or their movement.
+csb looks at step 8 before or while you work. Ask the coordinator whether csb wants something changed in the cards, the table, or the pictures and their movement, and do that first. Ask too: may Mirror Weaver copy itself when it is played alone, may Thorngrowth Elder give itself the bonus, and should the opponent block as badly as in the original? If a card may not choose itself any more, make it a rule of the engine with a test, save the matches in tests/Opponent of the game again, and look whether one of the 30 matches in tests/Original changes. Without an answer, leave all three.
 
 TESTS
-- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and those of games/Spaces when drawing changes. Build them first, and then run them at the same time.
-- In the game: its tests and "check". One test plays a whole match through the place "play" with keys only, and one with the mouse only. No text leaves its card, for all 384 cards, small and large.
-- Look at pictures without a window yourself: one card of each faction and each rarity, small and large, a champion, a token, a spell, the longest text, the back, a full table with 7 creatures on both sides, and the states of a card. Compare them with each other and improve them until they look like one game. Measure how long a full table takes.
+- In the engine: those of every library that changes, Shvlchck.Engine.Tests (PublicApiTests), Shvlchck.Samples.Tests and Shvlchck.Cli.Tests, and Shvlchck.Spaces.Tests when drawing or effects change. Build them first, and then run them at the same time.
+- In the game: its tests and "check". The tests of step 8 play whole matches by hand with every deck, and must still pass. New ones: every kind of event that needs an effect has one, every group and keyword too. Everything that is shown comes to an end, also when a match ends in the middle of it, when the player presses on, pauses, or starts a new match. The picture at the end is the same as without effects.
+- Look at pictures without a window yourself: several moments of each effect, small and in the full table, all 7 groups beside each other, the calm setting. Improve them until they look like one game and one can read the cards meanwhile. Measure a full table with the most effects that can happen at once.
 
 DOCUMENTS
-The pages of the systems that change in docs/dev/systems, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/man/README.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md, README.md, and docs/man/README.md with how to play by hand.
+The pages of the systems that change in docs/dev/systems, the guide docs/man/AI-Guide.md with an example that a test runs, docs/man/Engine-Systems.md, docs/man/README.md, docs/KNOWN-ISSUES.md, docs/CHANGELOG.md, docs/dev/Inspiration.md, and the table in AGENTS.md when a library is new. In the game: docs/dev/Plan.md, README.md and docs/man/README.md.
 
 WHEN IT IS DONE
-- Put the new status and the full prompt of step 9 (effects and movements for every faction and keyword) into docs/dev/Plan.md in the worktree, in the place of this one.
+- Put the new status and the full prompt of step 10 (the card browser and building a deck) into docs/dev/Plan.md in the worktree, in the place of this one.
 - Commit in both repositories. Raise the engine's version by one with its making-of file, and bring it into development, as "Three jobs at the same time" says. Never push. Before the commit in the game, look at the list of its files: nothing from card-art may be in it.
-- If the step is too big, finish part 1 with a page that shows each card small and large, and say what is left. It is better to end with cards that look great than with a table that is half done.
+- If the step is too big, finish the order of showing, the movements and the numbers, with one effect for each group, and say what is left.
 
-Done when csb can play a whole match by hand against the computer, when every card is readable small and large, and when a full table stays smooth.
+Done when one can follow a match without reading the list of what happened, when each faction and keyword can be told by its effects, and when a full table stays smooth.
 
-csb looks at this step before step 9 begins. Report in a few plain lines: the command to play, the keys, what csb should look at first, which choices of the design csb can change easily, and what step 9 has to know. Attach pictures.
+csb looks at this step before step 10 begins. Report in a few plain lines: the command to play, what csb should look at first, which effects csb can change easily and how, and what step 10 has to know. Attach pictures.
 ```
 
 ***

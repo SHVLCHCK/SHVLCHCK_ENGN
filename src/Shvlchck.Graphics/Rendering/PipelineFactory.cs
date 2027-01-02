@@ -1,5 +1,5 @@
-// 261230_code
-// 261229_documentation
+// 270102_code
+// 270102_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Graphics.Sdl3;
 
@@ -185,6 +185,48 @@ internal static unsafe class PipelineFactory
     }
 
     /// <summary>Makes a pipeline for places that bend the picture. Solid things in front hide them, but they hide nothing.</summary>
+    /// <remarks>Free sprites are sprites that are turned in any direction or have sharp edges.</remarks>
+    public static SdlGpuPipeline* CreateForFreeSprites(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<FreeSpriteInstance>(0, nameof(FreeSpriteInstance.Center), SdlGpuVertexElementFormat.Float3),
+            Attribute<FreeSpriteInstance>(1, nameof(FreeSpriteInstance.Right), SdlGpuVertexElementFormat.Float3),
+            Attribute<FreeSpriteInstance>(2, nameof(FreeSpriteInstance.Up), SdlGpuVertexElementFormat.Float3),
+            Attribute<FreeSpriteInstance>(3, nameof(FreeSpriteInstance.TextureArea), SdlGpuVertexElementFormat.Float4),
+            Attribute<FreeSpriteInstance>(4, nameof(FreeSpriteInstance.Tint), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<FreeSpriteInstance>(5, nameof(FreeSpriteInstance.Outline), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<FreeSpriteInstance>(6, nameof(FreeSpriteInstance.Edge), SdlGpuVertexElementFormat.Float2),
+            Attribute<FreeSpriteInstance>(7, nameof(FreeSpriteInstance.Glow), SdlGpuVertexElementFormat.Float2),
+        ];
+
+        return Create(
+            device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<FreeSpriteInstance>(slot: 0)], attributes);
+    }
+
+    public static SdlGpuPipeline* CreateForReliefs(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<ReliefInstance>(0, nameof(ReliefInstance.CenterAndSeed), SdlGpuVertexElementFormat.Float4),
+            Attribute<ReliefInstance>(1, nameof(ReliefInstance.RightAndDepth), SdlGpuVertexElementFormat.Float4),
+            Attribute<ReliefInstance>(2, nameof(ReliefInstance.UpAndBevel), SdlGpuVertexElementFormat.Float4),
+            Attribute<ReliefInstance>(3, nameof(ReliefInstance.Form), SdlGpuVertexElementFormat.Float4),
+            Attribute<ReliefInstance>(4, nameof(ReliefInstance.LightAndReach), SdlGpuVertexElementFormat.Float4),
+            Attribute<ReliefInstance>(5, nameof(ReliefInstance.SignArea), SdlGpuVertexElementFormat.Float4),
+            Attribute<ReliefInstance>(6, nameof(ReliefInstance.Pattern), SdlGpuVertexElementFormat.Float4),
+            Attribute<ReliefInstance>(7, nameof(ReliefInstance.Shine), SdlGpuVertexElementFormat.Float4),
+            Attribute<ReliefInstance>(8, nameof(ReliefInstance.BandPlace), SdlGpuVertexElementFormat.Float4),
+            Attribute<ReliefInstance>(9, nameof(ReliefInstance.BandDirection), SdlGpuVertexElementFormat.Float4),
+
+            // The four colors, and the four kinds. The shader takes them apart.
+            Attribute<ReliefInstance>(10, nameof(ReliefInstance.Color), SdlGpuVertexElementFormat.UnsignedInteger4),
+            Attribute<ReliefInstance>(11, nameof(ReliefInstance.Shape), SdlGpuVertexElementFormat.UnsignedInteger4),
+        ];
+
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<ReliefInstance>(slot: 0)], attributes);
+    }
+
     public static SdlGpuPipeline* CreateForBends(GraphicsDevice device, in PipelineSettings settings)
     {
         return Create(device, settings with { HidesNothing = true }, SdlGpuPrimitiveType.TriangleStrip, [], []);

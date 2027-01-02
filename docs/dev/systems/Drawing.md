@@ -23,6 +23,7 @@ Drawing puts sprites, 3D models and texts into one picture. A flat game and a 3D
 | The picture | `Frame`, `GraphicsDevice`, `ScreenArea` |
 | Pictures | `Texture`, `TextureFilter`, `Image`, `PixelRegion`, `PicturePart`, `DrawnPicture`, `PicturePieces`, `PicturePiecesFile`, `PicturePiece`, `TextureCache`, `TextureCacheSettings` |
 | Pictures that live | `LivingPictures`, `LivingPicture`, `LivingPicturesFile`, `LivingPictureLook`, `LivingShine`, `LivingEye`, and the parts of a look |
+| Raised things and signs | `Relief`, `ReliefLook`, `ReliefShape`, `ReliefMaterial`, `ReliefPattern`, `LightBand`, `SignSheet`, `SignsFile`, `SignOutline` |
 | Sprites | `Sprite`, `SpriteFacing`, `SpriteSheet`, `SpriteFigure`, `SoftSpot` |
 | 3D shapes | `Mesh`, `MeshData`, `MeshVertex`, `MeshInstance` |
 | Cameras | `Camera`, `CameraView`, `FollowCamera`, `FollowCameraSettings`, `LevelCamera`, `LevelCameraSettings`, `CameraWaitingArea`, `CameraLookAhead`, `ViewShake` |
@@ -30,7 +31,7 @@ Drawing puts sprites, 3D models and texts into one picture. A flat game and a 3D
 | Texts | `Text`, `TextAlignment`, `Font` |
 | Movements | `SmoothedValue`, `SmoothedTurn`, `SmoothedPose`, `Pose`, `BlendedValue` |
 
-Errors: `SHV2001` to `SHV2008`.
+Errors: `SHV2001` to `SHV2009`.
 
 ## Decisions that hold
 
@@ -72,6 +73,24 @@ Errors: `SHV2001` to `SHV2008`.
 - **`IsCalm` leaves only the breathing light.**
 - **A mode of its own, not a part of `PaintedPlaces`.** A painted place has one light for the whole window and things to click on. A card has a picture of 300 pixels, 30 times at once.
 
+**Raised things** (`Relief`)
+
+- **One rectangle with one shader, and no picture.** The shader works out how far each point is from the edge of a shape. From that come a sharp line at every size, the slope of the edge, holes, and light that reaches beyond the shape.
+- **The light is a place in the world.** So a card that is tilted or a light that follows the mouse moves the bright places, which is what makes metal look like metal. What the metal mirrors is worked out from two soft lamps and a horizon, and not from a picture.
+- **Reliefs that follow each other are one command,** also with different looks. 30 cards with about 20 parts each need few commands.
+- **The looks are data, and the shapes, materials and patterns are code.** A look has names that any game can use, and no faction.
+- **A picture tells its frame about its shine.** `LivingPicture.FindShine` gives the band of light that is just going over it, and a relief with that `Band` shows its continuation.
+
+**Signs and sharp letters**
+
+- **Both are stored as the distance to their edge,** worked out once while loading. So one small picture gives sharp edges at every size, and room for a line around a letter.
+- **`Font.Load` stays as it was.** A usual text keeps its exact pixels, and no game looks different.
+- **The outlines of signs are text in a data file,** written like the paths of SVG with six letters. So a person or an AI can write one without a drawing program.
+
+**Things that lie in one plane**
+
+- **`BeginTogether` gives all that follows one place for sorting.** Within it, the order of drawing counts. That is simpler than small distances between the parts, which show as soon as a card is tilted.
+
 **Smooth edges** (`"smoothEdges": true` in `game.json`)
 
 - Four samples for each pixel of the world. Texts on the screen are drawn after that, so they stay sharp.
@@ -97,6 +116,8 @@ Errors: `SHV2001` to `SHV2008`.
 
 - Model files, such as glTF, cannot be read. Shapes come from code or from data files.
 - Each living picture is one command for the graphics card. 30 are nothing, and thousands would be too many.
+- A relief is always see-through at its edges, so it is sorted with sprites. It throws no shadow, and it gets no light from the lamps of the world.
+- Nobody has measured reliefs on a slow graphics card.
 - Two see-through things that pass through each other can look wrong.
 - Texts have no outline and no colored words, letters do not move closer in pairs, and right-to-left languages are missing.
 - Four cameras follow something, in three libraries: in 3D, in a level from the side, over a map that the player moves, and behind a car. Their methods have the same names. They stay apart: each follows in its own way, and only one line of arithmetic is the same.

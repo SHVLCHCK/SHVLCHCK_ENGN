@@ -1,5 +1,5 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -53,6 +53,37 @@ public sealed class Font : IDisposable
         (FontFile file, Image picture) = data.ReadChecked(() => ReadFiles(data, fileName));
         SpriteSheet? sheet = graphics is null ? null : new SpriteSheet(graphics.CreateTexture(picture), pixelsPerUnit: 1f);
         return Create(fileName, file, picture.Width, picture.Height, sheet);
+    }
+
+    /// <summary>
+    /// Reads a font whose letters stay sharp when they are drawn larger, smaller or turned, such as on a card. They can have a line around them, which
+    /// is <see cref="Text.Outline"/>.
+    /// </summary>
+    /// <remarks>
+    /// It reads the same files as <see cref="Load"/>, and its texts are as wide. It takes a little longer, because it works out how far every pixel is
+    /// from the edge of its letter. Use <see cref="Load"/> for letters that should keep their own colors or hard pixels.
+    /// </remarks>
+    /// <param name="data">The game's data.</param>
+    /// <param name="fileName">The name of the font's JSON file, such as "fonts/plain.json".</param>
+    /// <param name="graphics">The graphics card, or null for a font that can only measure, such as in a test.</param>
+    /// <returns>The font.</returns>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when a file is missing or wrong, or a character is not inside the picture.
+    /// </exception>
+    public static Font LoadSharp(GameData data, string fileName, GraphicsDevice? graphics)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+
+        if (graphics is null)
+        {
+            return Load(data, fileName, graphics: null);
+        }
+
+        (FontFile file, Image picture) = data.ReadChecked(() => ReadFiles(data, fileName));
+        int reach = (int)MathF.Ceiling(file.LineHeight * (Text.WidestOutline + 0.02f)) + 1;
+        (FontFile sharpFile, Image sharpPicture) = MakeSharp(file, picture, reach);
+        SpriteSheet sheet = SpriteSheet.CreateSharp(graphics.CreateTexture(sharpPicture), pixelsPerUnit: 1f, reach);
+        return Create(fileName, sharpFile, sharpPicture.Width, sharpPicture.Height, sheet);
     }
 
     /// <summary>Reads a TrueType font from the game's data, and paints its characters for one size.</summary>
@@ -134,6 +165,37 @@ public sealed class Font : IDisposable
         Image picture = Image.FromPng(data.ReadBytes(file.Picture), file.Picture);
         Create(name, file, picture.Width, picture.Height, sheet: null);
         return (file, picture);
+    }
+
+    /// <summary>Moves all characters to a new picture that knows the distance from the edge at every pixel.</summary>
+    private static (FontFile File, Image Picture) MakeSharp(FontFile file, Image picture, int reach)
+    {
+        long area = file.Characters.Values.Sum(character => (character.Width + (2L * reach)) * (character.Height + (2L * reach)));
+        int widest = file.Characters.Values.Max(character => character.Width) + (2 * reach);
+        SharpPicture sharp = new(SharpPicture.ChooseWidth(area, widest), reach);
+        Dictionary<string, FontCharacter> characters = [];
+
+        // Characters of the same height next to each other leave the least room empty.
+        foreach ((string text, FontCharacter character) in file.Characters.OrderByDescending(entry => entry.Value.Height))
+        {
+            characters.Add(text, character.HasPicture ? Move(character, picture, sharp, reach) : character);
+        }
+
+        return (file with { Characters = characters }, sharp.CreateImage());
+    }
+
+    private static FontCharacter Move(FontCharacter character, Image picture, SharpPicture sharp, int reach)
+    {
+        PixelRegion region = sharp.Add(picture.CopyAlpha(character.Region), character.Width, character.Height);
+        return character with
+        {
+            X = region.X,
+            Y = region.Y,
+            Width = region.Width,
+            Height = region.Height,
+            Left = character.Left - reach,
+            Top = character.Top - reach,
+        };
     }
 
     /// <summary>Makes a font from the contents of its files.</summary>

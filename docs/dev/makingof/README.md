@@ -256,3 +256,4 @@ A card game in a repository of its own. What any card game can use goes into the
 - [27.1.1.5](R27.01.01.05.md): step 5, the same 30,000 matches in csb's old game and in the new one, and four corrected mistakes.
 - [27.1.1.6](R27.01.01.06.md): step 6, a computer opponent for any card game, compared with the one of csb's old game.
 - [27.1.1.7](R27.01.01.07.md): step 7, JPG pictures, large pictures that load when they are needed, and painted pictures that live.
+- [27.1.1.8](R27.01.01.08.md): step 8, the faces of cards, raised metal, stone and gems, signs, sharp letters, and a match played by hand.

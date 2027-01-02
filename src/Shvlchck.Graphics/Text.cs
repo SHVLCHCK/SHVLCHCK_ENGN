@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -18,6 +18,9 @@ namespace Shvlchck.Graphics;
 /// <param name="Content">The words. The font must have all of their characters, which <see cref="Font.CanDraw"/> finds out.</param>
 public readonly record struct Text(Font Font, string Content)
 {
+    /// <summary>The widest line around letters, as a part of the height of a line.</summary>
+    public const float WidestOutline = 0.12f;
+
     /// <summary>Gets where the text is. Y is the top of the first line, and <see cref="Alignment"/> says what X is.</summary>
     public Vector3 Position { get; init; }
 
@@ -27,6 +30,19 @@ public readonly record struct Text(Font Font, string Content)
 
     /// <summary>Gets the color. The font's pictures are multiplied by it, and a lower alpha fades the text.</summary>
     public Color Color { get; init; } = Color.White;
+
+    /// <summary>
+    /// Gets how the text is turned around its <see cref="Position"/>, such as on a card that lies on a table, or null when it faces the positive Z
+    /// direction. It is only for the world.
+    /// </summary>
+    public Quaternion? Turn { get; init; }
+
+    /// <summary>Gets the line around the letters, or null for none. It needs a font from <see cref="Font.LoadSharp"/>.</summary>
+    /// <remarks>It makes a text easy to read on a picture.</remarks>
+    public Color? Outline { get; init; }
+
+    /// <summary>Gets how wide the line around the letters is, as a part of <see cref="LineHeight"/>, from 0 to <see cref="WidestOutline"/>.</summary>
+    public float OutlineWidth { get; init; } = 0.06f;
 
     /// <summary>Gets how the text shines by itself in a dark world. It counts only for pictures with <see cref="WorldEffects"/>.</summary>
     public Glow Glow { get; init; }
@@ -108,6 +124,7 @@ public readonly record struct Text(Font Font, string Content)
 
         NumberCheck.ThrowIfNotFinite(Position, nameof(Position));
         NumberCheck.ThrowIfNotAboveZero(LineHeight, nameof(LineHeight));
+        NumberCheck.ThrowIfOutside(OutlineWidth, 0f, WidestOutline, nameof(OutlineWidth));
 
         if (WrapWidth is float width)
         {

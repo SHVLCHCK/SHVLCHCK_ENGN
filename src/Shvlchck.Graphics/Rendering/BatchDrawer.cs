@@ -1,4 +1,4 @@
-// 270101_code
+// 270102_code
 // 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
@@ -265,6 +265,18 @@ internal static unsafe class BatchDrawer
         if (batch.Kind == DrawKind.LivingPicture)
         {
             scene.LivingPictures!.Draw(commandBuffer, renderPass, scene.List.LivingPictures[batch.First]);
+            return;
+        }
+
+        if (batch.Kind == DrawKind.FreeSprite)
+        {
+            scene.FreeSprites!.Draw(renderPass, batch, scene.List, scene.Plan);
+            return;
+        }
+
+        if (batch.Kind == DrawKind.Relief)
+        {
+            scene.Reliefs!.Draw(commandBuffer, renderPass, batch, scene.List, scene.Plan);
             return;
         }
 

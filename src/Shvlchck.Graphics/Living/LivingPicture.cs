@@ -1,6 +1,7 @@
-// 270101_code
-// 270101_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
+using Shvlchck.Graphics.Rendering;
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics;
@@ -56,6 +57,35 @@ public readonly record struct LivingPicture(Texture Texture, Vector2 Size)
 
     /// <summary>Gets how strong the soft light around them is, from 0 for none to 1. It needs <see cref="WorldEffects"/> or <see cref="BrightLight"/>.</summary>
     public float Halo { get; init; }
+
+    /// <summary>
+    /// Finds where the light of <see cref="Shine"/> lies now, also beside the picture, so that it can go on over what is around it, such as the frame of
+    /// a card.
+    /// </summary>
+    /// <param name="reach">How far beyond the edges of the picture to look, in units of the world.</param>
+    /// <returns>The band of light, or null when it is farther away or there is none.</returns>
+    public LightBand? FindShine(float reach)
+    {
+        NumberCheck.ThrowIfBelowZero(reach, nameof(reach));
+
+        if (Shine is not LivingShine shine || IsCalm)
+        {
+            return null;
+        }
+
+        float height = MathF.Abs(Size.Y);
+        float place = LivingPictureUniforms.FindPlaceOfShine(shine, MathF.Abs(Size.X) / MathF.Max(height, 0.0001f), LivingPictureUniforms.FindTime(this));
+
+        // The picture itself shows the light only between its own edges. The next one is on its way before the last one is far away.
+        if (MathF.Abs(place) > LivingPictureUniforms.FindReachOfShine(shine, MathF.Abs(Size.X) / MathF.Max(height, 0.0001f)) + (reach / MathF.Max(height, 0.0001f)))
+        {
+            return null;
+        }
+
+        Quaternion rotation = Quaternion.Normalize(Rotation);
+        Vector3 direction = Vector3.Transform(new Vector3(LivingPictureUniforms.ShineDirection, 0f), rotation);
+        return new LightBand(Position + (direction * (place * height)), direction, shine.Width * height, shine.Color, shine.Strength);
+    }
 
     internal void ThrowIfImpossible()
     {

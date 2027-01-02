@@ -1,4 +1,4 @@
-// 261230_code
+// 270102_code
 // 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -35,6 +35,7 @@ internal struct SpriteInstance
             throw new ArgumentException("The sprite has no sheet. Create it with new Sprite(sheet).", nameof(sprite));
         }
 
+        ThrowIfFree(sprite);
         Texture texture = sprite.Sheet.Texture;
         PixelRegion region = sprite.Region ?? new PixelRegion(0, 0, texture.Width, texture.Height);
         CheckRegion(region, texture);
@@ -90,6 +91,15 @@ internal struct SpriteInstance
     }
 
     /// <summary>The shader would look outside its list with any other number.</summary>
+    /// <summary>Silhouettes, guises and pieces know only ordinary sprites. A free sprite comes here without its turn and its outline.</summary>
+    private static void ThrowIfFree(in Sprite sprite)
+    {
+        if (sprite.Turn is not null || sprite.Outline is not null)
+        {
+            throw new ArgumentException("A sprite with a Turn or an Outline can only be drawn by itself, with Frame.Draw(sprite).", nameof(sprite));
+        }
+    }
+
     private static void CheckFacing(SpriteFacing facing)
     {
         if (facing is not (SpriteFacing.Front or SpriteFacing.Camera or SpriteFacing.Upright))

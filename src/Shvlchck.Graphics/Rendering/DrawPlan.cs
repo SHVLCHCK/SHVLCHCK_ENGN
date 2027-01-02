@@ -1,5 +1,5 @@
-// 270101_code
-// 261230_documentation
+// 270102_code
+// 270102_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -18,7 +18,10 @@ internal sealed class DrawPlan
     private readonly List<int> spriteOrder = [];
     private readonly List<int> paintingOrder = [];
     private readonly List<int> patternOrder = [];
+    private readonly List<int> freeSpriteOrder = [];
+    private readonly List<int> reliefOrder = [];
     private readonly List<DrawBatch> batches = [];
+    private Texture? reliefBatchTexture;
     private int firstBatchOfLayer;
     private int? firstBatchWithGlow;
     private int? firstBatchAboveEffects;
@@ -34,6 +37,12 @@ internal sealed class DrawPlan
 
     /// <summary>The places of the patterns in the draw list, in the order in which they are drawn.</summary>
     public ReadOnlySpan<int> PatternOrder => CollectionsMarshal.AsSpan(patternOrder);
+
+    /// <summary>The places of the free sprites in the draw list, in the order in which they are drawn.</summary>
+    public ReadOnlySpan<int> FreeSpriteOrder => CollectionsMarshal.AsSpan(freeSpriteOrder);
+
+    /// <summary>The places of the things with a raised edge in the draw list, in the order in which they are drawn.</summary>
+    public ReadOnlySpan<int> ReliefOrder => CollectionsMarshal.AsSpan(reliefOrder);
 
     /// <summary>The commands below the layers that stay out of the effects. That is all of them on a frame without such layers.</summary>
     public DrawPart MainPart { get; private set; }
@@ -60,6 +69,8 @@ internal sealed class DrawPlan
         spriteOrder.Clear();
         paintingOrder.Clear();
         patternOrder.Clear();
+        freeSpriteOrder.Clear();
+        reliefOrder.Clear();
         batches.Clear();
         HasHalo = false;
         firstBatchOfLayer = 0;
@@ -83,6 +94,7 @@ internal sealed class DrawPlan
             ulong key = item.Kind switch
             {
                 DrawKind.SolidMesh or DrawKind.Foliage => SortEntry.CreateSolidKey(item.Layer),
+                _ when item.SharedPlaceNumber > 0 && !item.IsBelowOthers => CreateKeyAt(list, item.Layer, list.SharedPlaces[item.SharedPlaceNumber - 1], camera),
                 DrawKind.SeeThroughMesh or DrawKind.Painting when item.IsBelowOthers => SortEntry.CreateLowestKey(item.Layer),
                 DrawKind.SeeThroughMesh or DrawKind.Glass => CreateMeshKey(list, list.Meshes[item.Index], camera),
                 DrawKind.Water => SortEntry.CreateWaterKey(item.Layer),
@@ -95,6 +107,8 @@ internal sealed class DrawPlan
                 DrawKind.Painting => CreatePaintingKey(list, list.Paintings[item.Index], item.Layer, camera),
                 DrawKind.LivingPicture => CreateLivingPictureKey(list, list.LivingPictures[item.Index], camera),
                 DrawKind.Pattern => CreatePatternKey(list, list.Patterns[item.Index], item.Layer, camera),
+                DrawKind.FreeSprite => CreateKeyAt(list, item.Layer, list.FreeSprites[item.Index].Center, camera),
+                DrawKind.Relief => CreateKeyAt(list, item.Layer, list.Reliefs[item.Index].Center, camera),
                 _ => CreateSpriteKey(list, list.Sprites[item.Index], item, camera),
             };
 
@@ -112,6 +126,11 @@ internal sealed class DrawPlan
     {
         bool isAfterWater = !list.Waters.IsEmpty && camera.Eye is Vector3 eye && !WaterFinder.IsBehindWater(list.Waters, eye, center, layer);
         return isAfterWater ? SortEntry.CreateKeyAfterWater(layer, distance) : SortEntry.CreateSeeThroughKey(layer, distance);
+    }
+
+    private static ulong CreateKeyAt(DrawList list, int layer, Vector3 center, in CameraPose camera)
+    {
+        return CreateSeeThroughKey(list, layer, center, camera.GetDistance(center), camera);
     }
 
     private static ulong CreateMeshKey(DrawList list, in MeshInstance mesh, in CameraPose camera)
@@ -218,6 +237,16 @@ internal sealed class DrawPlan
                 AddPainting(item, item.Kind == DrawKind.Painting ? paintingOrder : patternOrder, clearsDepth);
                 batchTexture = null;
             }
+            else if (item.Kind == DrawKind.FreeSprite)
+            {
+                AddFreeSprite(list, item.Index, clearsDepth);
+                batchTexture = null;
+            }
+            else if (item.Kind == DrawKind.Relief)
+            {
+                AddRelief(list, item.Index, clearsDepth);
+                batchTexture = null;
+            }
             else if (item.Kind != DrawKind.Sprite)
             {
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth));
@@ -263,6 +292,42 @@ internal sealed class DrawPlan
     }
 
     /// <summary>Paintings and patterns need no textures, so all neighbors with the same light go together.</summary>
+    private void AddFreeSprite(DrawList list, int index, bool clearsDepth)
+    {
+        bool goesOn = !clearsDepth && GoesOn(DrawKind.FreeSprite) && list.FreeSpriteTextures[index] == list.FreeSpriteTextures[freeSpriteOrder[^1]];
+
+        if (!goesOn)
+        {
+            batches.Add(new DrawBatch(DrawKind.FreeSprite, freeSpriteOrder.Count, Count: 0, clearsDepth));
+        }
+
+        CollectionsMarshal.AsSpan(batches)[^1].Count++;
+        freeSpriteOrder.Add(index);
+    }
+
+    /// <summary>Only things with the shape of a sign need their texture, so all others go along with them.</summary>
+    private void AddRelief(DrawList list, int index, bool clearsDepth)
+    {
+        Texture? texture = list.ReliefTextures[index];
+        bool goesOn = !clearsDepth && GoesOn(DrawKind.Relief) && (texture is null || reliefBatchTexture is null || texture == reliefBatchTexture);
+
+        if (!goesOn)
+        {
+            batches.Add(new DrawBatch(DrawKind.Relief, reliefOrder.Count, Count: 0, clearsDepth));
+            reliefBatchTexture = null;
+        }
+
+        reliefBatchTexture ??= texture;
+        CollectionsMarshal.AsSpan(batches)[^1].Count++;
+        reliefOrder.Add(index);
+    }
+
+    /// <summary>Whether the last command draws the same kind on the same picture.</summary>
+    private bool GoesOn(DrawKind kind)
+    {
+        return batches.Count > (firstBatchAboveEffects ?? 0) && batches[^1].Kind == kind;
+    }
+
     private void AddPainting(in DrawItem item, List<int> order, bool clearsDepth)
     {
         bool goesOn = !clearsDepth && batches.Count > (firstBatchAboveEffects ?? 0)
@@ -313,6 +378,16 @@ internal sealed class DrawPlan
         {
             ref readonly LivingPicture picture = ref list.LivingPictures[item.Index];
             RememberPaintedGlow(picture.Brightness, picture.Halo);
+        }
+        else if (item.Kind == DrawKind.FreeSprite)
+        {
+            Glow glow = list.FreeSprites[item.Index].Glow;
+            RememberPaintedGlow(MathF.Max(glow.Brightness, glow.Halo), glow.Halo);
+        }
+        else if (item.Kind == DrawKind.Relief)
+        {
+            ref readonly ReliefInstance relief = ref list.Reliefs[item.Index];
+            RememberPaintedGlow(relief.Shines ? 1f : 0f, relief.Shine.W);
         }
         else if (item.Kind == DrawKind.FlatThing)
         {
